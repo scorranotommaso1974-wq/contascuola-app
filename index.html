@@ -168,6 +168,9 @@
         <button class="nav-btn" data-nav="mastrini" onclick="switchView('mastrini')">📊 Mastrini & Giornale</button>
         <button class="nav-btn" data-nav="iva" onclick="switchView('iva')">🧾 IVA & Modello F24</button>
         <button class="nav-btn" data-nav="personale" onclick="switchView('personale')">👥 Personale & Cuneo</button>
+        <button class="nav-btn" data-nav="fatture" onclick="switchView('fatture')">📄 Fattura Elettronica</button>
+        <button class="nav-btn" data-nav="cespiti" onclick="switchView('cespiti')">🏭 Cespiti & Amm.</button>
+        <button class="nav-btn" data-nav="magazzino" onclick="switchView('magazzino')">📦 Magazzino</button>
         <button class="nav-btn" data-nav="conti" onclick="switchView('conti')">🗂️ Piano dei Conti</button>
         <div class="nav-section">Didattica & Scuola</div>
         <button class="nav-btn" data-nav="palestra" onclick="switchView('palestra')">🎯 Fatti di Gestione</button>
@@ -584,6 +587,288 @@
           <div id="pag-feedback" class="hidden" style="padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
         </section>
 
+        <!-- VISTA 3C: PROTOTIPO FATTURAZIONE ELETTRONICA (SDI XML FatturaPA) -->
+        <section id="view-fatture" class="stack hidden">
+          <div class="row-between">
+            <div>
+              <h2 style="margin:0;font-size:19px;">Prototipo Fatturazione Elettronica (SDI — XML FatturaPA)</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Simula l'emissione o la ricezione di una fattura elettronica (TD01 / TD04), ispeziona e scarica il vero file XML FatturaPA v1.2 e contabilizzala con 1 clic.</div>
+            </div>
+            <span class="pill pill-warn">Simulazione Didattica SDI</span>
+          </div>
+
+          <div class="card stack">
+            <div class="grid-4">
+              <div>
+                <label class="label" for="fe-dir">Ciclo</label>
+                <select id="fe-dir" class="select" onchange="updateFatturaTotals()">
+                  <option value="vendita">Fattura Emessa (Vendita)</option>
+                  <option value="acquisto">Fattura Ricevuta (Acquisto)</option>
+                </select>
+              </div>
+              <div>
+                <label class="label" for="fe-td">Tipo Documento SDI</label>
+                <select id="fe-td" class="select" onchange="updateFatturaTotals()">
+                  <option value="TD01">TD01 — Fattura</option>
+                  <option value="TD04">TD04 — Nota di credito</option>
+                </select>
+              </div>
+              <div>
+                <label class="label" for="fe-num">Numero Fattura</label>
+                <input id="fe-num" class="input mono" value="1/2026" oninput="updateFatturaTotals()" />
+              </div>
+              <div>
+                <label class="label" for="fe-data">Data Documento</label>
+                <input id="fe-data" type="date" class="input" value="2026-03-18" onchange="updateFatturaTotals()" />
+              </div>
+            </div>
+
+            <div class="grid-4">
+              <div>
+                <label class="label" for="fe-controparte">Cliente / Fornitore</label>
+                <input id="fe-controparte" class="input" value="Beta Distribuzione S.r.l." oninput="updateFatturaTotals()" />
+              </div>
+              <div>
+                <label class="label" for="fe-piva">Partita IVA (simulata)</label>
+                <input id="fe-piva" class="input mono" value="01234567890" oninput="updateFatturaTotals()" />
+              </div>
+              <div>
+                <label class="label" for="fe-sdi">Codice Destinatario SDI</label>
+                <input id="fe-sdi" class="input mono" maxlength="7" value="M5UXCR1" placeholder="7 car. o 0000000" oninput="updateFatturaTotals()" />
+              </div>
+              <div>
+                <label class="label" for="fe-pag">Modalità Pagamento</label>
+                <select id="fe-pag" class="select" onchange="updateFatturaTotals()">
+                  <option value="MP05">MP05 — Bonifico bancario</option>
+                  <option value="MP12">MP12 — Ri.Ba.</option>
+                  <option value="MP08">MP08 — Carta di pagamento</option>
+                  <option value="MP01">MP01 — Contanti</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="stack" style="gap:8px;">
+              <strong style="font-size:12.5px;color:var(--muted);">Righe Beni / Servizi</strong>
+              <div id="fe-rows" class="stack" style="gap:8px;"></div>
+              <div>
+                <button class="btn btn-sm" onclick="addFatturaRow()">+ Aggiungi riga articolo</button>
+              </div>
+            </div>
+
+            <div class="row-between" style="padding:12px 14px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);">
+              <div class="row-wrap tabular-nums" style="gap:18px;">
+                <div><div style="font-size:11px;color:var(--muted);">Imponibile</div><strong id="fe-tot-imp">€ 0,00</strong></div>
+                <div><div style="font-size:11px;color:var(--muted);">IVA</div><strong id="fe-tot-iva">€ 0,00</strong></div>
+                <div><div style="font-size:11px;color:var(--muted);">Totale Documento</div><strong id="fe-tot-doc" style="font-size:16px;color:var(--primary);">€ 0,00</strong></div>
+              </div>
+              <div class="row-wrap">
+                <button class="btn btn-sm" onclick="toggleXmlPreview()">👁️ Anteprima XML</button>
+                <button class="btn btn-sm" onclick="scaricaFatturaXml()">⬇ Scarica XML FatturaPA</button>
+                <button class="btn btn-primary" onclick="contabilizzaFatturaElettronica()">Contabilizza in Prima Nota</button>
+              </div>
+            </div>
+
+            <div id="fe-feedback" class="hidden" style="padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
+
+            <div id="fe-xml-preview" class="hidden">
+              <div class="row-between" style="margin-bottom:6px;">
+                <strong style="font-size:12px;color:var(--primary);">Struttura Reale XML FatturaPA v1.2 (Sistema di Interscambio SDI)</strong>
+                <button class="btn btn-sm" onclick="toggleXmlPreview()">Nascondi XML</button>
+              </div>
+              <pre id="fe-xml-code" class="mono" style="margin:0;padding:12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:11.5px;overflow-x:auto;max-height:300px;"></pre>
+            </div>
+          </div>
+
+          <div class="card stack">
+            <strong style="font-size:14px;">Archivio Fatture Elettroniche Contabilizzate</strong>
+            <div class="table-wrap">
+              <table class="tbl">
+                <thead>
+                  <tr><th>Data</th><th>Documento</th><th>Ciclo</th><th>Controparte (SDI)</th><th class="num">Totale</th><th>Stato SDI</th></tr>
+                </thead>
+                <tbody id="fe-archivio-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 3D: CESPITI & AMMORTAMENTI -->
+        <section id="view-cespiti" class="stack hidden">
+          <div class="row-between">
+            <div>
+              <h2 style="margin:0;font-size:19px;">Registro Cespiti & Piano di Ammortamento</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Gestisci i beni strumentali, visualizza il piano pluriennale e contabilizza l'ammortamento annuo in Prima Nota.</div>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="card"><div class="label">Costo Storico Totale</div><strong id="cesp-kpi-costo" class="tabular-nums" style="font-size:19px;">€ 0,00</strong></div>
+            <div class="card"><div class="label">Fondo Ammortamento</div><strong id="cesp-kpi-fondo" class="tabular-nums" style="font-size:19px;">€ 0,00</strong></div>
+            <div class="card"><div class="label">Valore Netto Contabile</div><strong id="cesp-kpi-vnc" class="tabular-nums" style="font-size:19px;color:var(--primary);">€ 0,00</strong></div>
+            <div class="card"><div class="label">Quota Annua Stimata</div><strong id="cesp-kpi-quota" class="tabular-nums" style="font-size:19px;">€ 0,00</strong></div>
+          </div>
+
+          <div class="card stack">
+            <strong style="font-size:13.5px;">Inserisci un nuovo bene strumentale</strong>
+            <div class="grid-4" style="align-items:end;">
+              <div>
+                <label class="label" for="cesp-desc">Descrizione Cespite</label>
+                <input id="cesp-desc" class="input" placeholder="es. Tornio CNC / 5 Notebook" />
+              </div>
+              <div>
+                <label class="label" for="cesp-cat">Categoria</label>
+                <select id="cesp-cat" class="select" onchange="onCespiteCatChange(this.value)">
+                  <option value="ufficio">Macchine d'ufficio (20%)</option>
+                  <option value="impianti">Impianti e macchinari (15%)</option>
+                  <option value="automezzi">Automezzi (25%)</option>
+                  <option value="arredamento">Arredamento (12%)</option>
+                  <option value="fabbricati">Fabbricati (3%)</option>
+                  <option value="software">Software (20%)</option>
+                </select>
+              </div>
+              <div>
+                <label class="label" for="cesp-costo">Costo Storico (€)</label>
+                <input id="cesp-costo" type="number" step="0.01" min="1" class="input tabular-nums" placeholder="es. 3000" />
+              </div>
+              <div class="grid-2" style="gap:8px;">
+                <div>
+                  <label class="label" for="cesp-aliquota">Aliq. %</label>
+                  <input id="cesp-aliquota" type="number" step="0.5" min="1" max="100" value="20" class="input tabular-nums" />
+                </div>
+                <div>
+                  <label class="label" for="cesp-data">Data</label>
+                  <input id="cesp-data" type="date" value="2026-03-18" class="input" />
+                </div>
+              </div>
+            </div>
+            <div class="row-between">
+              <label class="row-wrap" style="font-size:12.5px;gap:5px;cursor:pointer;">
+                <input type="checkbox" id="cesp-reg-acq" checked />
+                <span>Registra anche la fattura di acquisto (+ IVA 22%) in Prima Nota</span>
+              </label>
+              <button class="btn btn-primary" onclick="addCespite()">+ Aggiungi Cespite</button>
+            </div>
+            <div id="cesp-feedback" class="hidden" style="padding:9px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
+          </div>
+
+          <div class="card table-wrap">
+            <table class="tbl">
+              <thead>
+                <tr><th>Cespite</th><th class="num">Costo Storico</th><th class="num">Aliq.</th><th class="num">Quota Annua</th><th class="num">Fondo Amm.</th><th class="num">VNC</th><th style="text-align:right;">Azioni</th></tr>
+              </thead>
+              <tbody id="cesp-tbody"></tbody>
+            </table>
+          </div>
+
+          <div id="cesp-piano-box" class="card stack hidden">
+            <div class="row-between">
+              <strong id="cesp-piano-title" style="font-size:14px;">Piano di Ammortamento</strong>
+              <button class="btn btn-sm" onclick="selectedCespitePianoId=null;renderCespitiView();">Chiudi ✕</button>
+            </div>
+            <div class="table-wrap">
+              <table class="tbl">
+                <thead>
+                  <tr><th>Anno</th><th class="num">Quota Ammortamento</th><th class="num">Fondo Accumulato</th><th class="num">Valore Netto Contabile (VNC)</th></tr>
+                </thead>
+                <tbody id="cesp-piano-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 3E: MAGAZZINO (FIFO / LIFO / CMP) -->
+        <section id="view-magazzino" class="stack hidden">
+          <div class="row-between">
+            <div>
+              <h2 style="margin:0;font-size:19px;">Contabilità di Magazzino — Confronto FIFO, LIFO e CMP</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Registra carichi e scarichi e confronta in tempo reale la valutazione delle rimanenze finali con i 3 metodi scolastici.</div>
+            </div>
+            <div class="row-wrap">
+              <label class="label" style="margin:0;" for="mag-art-select">Articolo:</label>
+              <select id="mag-art-select" class="select" style="width:auto;" onchange="switchArticoloMag(this.value)"></select>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="card"><div class="label">Giacenza Residua</div><strong id="mag-kpi-qta" class="tabular-nums" style="font-size:19px;">0 pz</strong></div>
+            <div class="card"><div class="label">Rimanenze — FIFO</div><strong id="mag-kpi-fifo" class="tabular-nums" style="font-size:19px;color:var(--primary);">€ 0,00</strong><div style="font-size:11px;color:var(--muted);">First In, First Out</div></div>
+            <div class="card"><div class="label">Rimanenze — LIFO</div><strong id="mag-kpi-lifo" class="tabular-nums" style="font-size:19px;color:var(--warning);">€ 0,00</strong><div style="font-size:11px;color:var(--muted);">Last In, First Out</div></div>
+            <div class="card"><div class="label">Rimanenze — CMP</div><strong id="mag-kpi-cmp" class="tabular-nums" style="font-size:19px;color:var(--success);">€ 0,00</strong><div style="font-size:11px;color:var(--muted);">Costo Medio Ponderato</div></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card stack">
+              <strong style="font-size:13.5px;">Nuovo Movimento (Carico / Scarico)</strong>
+              <div class="grid-2">
+                <div>
+                  <label class="label" for="mag-mov-tipo">Tipo</label>
+                  <select id="mag-mov-tipo" class="select">
+                    <option value="carico">+ Carico (Acquisto)</option>
+                    <option value="scarico">− Scarico (Vendita/Consumo)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label" for="mag-mov-data">Data</label>
+                  <input id="mag-mov-data" type="date" value="2026-03-18" class="input" />
+                </div>
+              </div>
+              <div class="grid-3">
+                <div>
+                  <label class="label" for="mag-mov-qta">Quantità</label>
+                  <input id="mag-mov-qta" type="number" min="1" step="1" class="input tabular-nums" placeholder="es. 50" />
+                </div>
+                <div>
+                  <label class="label" for="mag-mov-prezzo">Prezzo unit. (€)</label>
+                  <input id="mag-mov-prezzo" type="number" min="0" step="0.01" class="input tabular-nums" placeholder="es. 12.50" />
+                </div>
+                <div>
+                  <label class="label" for="mag-mov-doc">Documento</label>
+                  <input id="mag-mov-doc" class="input" placeholder="es. DDT n. 4" />
+                </div>
+              </div>
+              <button class="btn btn-primary" onclick="addMovimentoMagazzino()">Registra Movimento</button>
+            </div>
+
+            <div class="card stack" style="justify-content:space-between;">
+              <div class="stack" style="gap:10px;">
+                <strong style="font-size:13.5px;">Nuovo Articolo di Magazzino</strong>
+                <div class="grid-2">
+                  <div>
+                    <label class="label" for="mag-new-cod">Codice</label>
+                    <input id="mag-new-cod" class="input mono" placeholder="es. ART-02" />
+                  </div>
+                  <div>
+                    <label class="label" for="mag-new-nome">Nome Articolo</label>
+                    <input id="mag-new-nome" class="input" placeholder="es. Schermi LED" />
+                  </div>
+                </div>
+                <button class="btn" onclick="addArticoloMagazzino()">+ Crea Articolo</button>
+              </div>
+
+              <div style="padding-top:10px;border-top:1px solid var(--border);" class="row-between">
+                <select id="mag-metodo-reg" class="select" style="width:auto;">
+                  <option value="fifo">Valuta con FIFO</option>
+                  <option value="lifo">Valuta con LIFO</option>
+                  <option value="cmp">Valuta con CMP</option>
+                </select>
+                <button class="btn btn-primary btn-sm" onclick="registraRimanenzeFinali()">Registra Rimanenze al 31/12</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="mag-feedback" class="hidden" style="padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
+
+          <div class="card table-wrap">
+            <strong style="font-size:13.5px;display:block;margin-bottom:8px;">Scheda Movimenti di Magazzino</strong>
+            <table class="tbl">
+              <thead>
+                <tr><th>Data</th><th>Tipo</th><th>Documento</th><th class="num">Quantità</th><th class="num">Prezzo Unit.</th><th class="num">Giacenza Progr.</th></tr>
+              </thead>
+              <tbody id="mag-mov-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
         <!-- VISTA 4: PIANO DEI CONTI ITE -->
         <section id="view-conti" class="stack hidden">
           <div class="row-between">
@@ -758,6 +1043,9 @@
       <button class="mob-btn" data-nav="mastrini" onclick="switchView('mastrini')"><span>📊</span><span>Mastri</span></button>
       <button class="mob-btn" data-nav="iva" onclick="switchView('iva')"><span>🧾</span><span>IVA/F24</span></button>
       <button class="mob-btn" data-nav="personale" onclick="switchView('personale')"><span>👥</span><span>Paghe</span></button>
+      <button class="mob-btn" data-nav="fatture" onclick="switchView('fatture')"><span>📄</span><span>SDI</span></button>
+      <button class="mob-btn" data-nav="cespiti" onclick="switchView('cespiti')"><span>🏭</span><span>Cesp.</span></button>
+      <button class="mob-btn" data-nav="magazzino" onclick="switchView('magazzino')"><span>📦</span><span>Mag.</span></button>
       <button class="mob-btn" data-nav="conti" onclick="switchView('conti')"><span>🗂️</span><span>Conti</span></button>
       <button class="mob-btn" data-nav="palestra" onclick="switchView('palestra')"><span>🎯</span><span>Palestra</span></button>
       <button class="mob-btn" data-nav="docente" onclick="switchView('docente')"><span>🏫</span><span>Docente</span></button>
@@ -849,5 +1137,6 @@
 
   <script src="./piano_conti_ite.js"></script>
   <script src="./app.js"></script>
+  <script src="./moduli_operativi.js"></script>
 </body>
 </html>

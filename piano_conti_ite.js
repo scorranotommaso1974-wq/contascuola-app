@@ -85,6 +85,9 @@ window.PIANO_CONTI_ITE = [
   { codice: '20.30', nome: 'Ammortamento impianti e macchinari',nat: 'COSTO',   sez: 'D', gruppo: 'Ammortamenti' },
   { codice: '20.31', nome: 'Ammortamento macchine d\'ufficio',  nat: 'COSTO',   sez: 'D', gruppo: 'Ammortamenti' },
   { codice: '20.32', nome: 'Ammortamento automezzi',            nat: 'COSTO',   sez: 'D', gruppo: 'Ammortamenti' },
+  { codice: '20.33', nome: 'Ammortamento arredamento',          nat: 'COSTO',   sez: 'D', gruppo: 'Ammortamenti' },
+  { codice: '20.34', nome: 'Ammortamento fabbricati',           nat: 'COSTO',   sez: 'D', gruppo: 'Ammortamenti' },
+  { codice: '20.35', nome: 'Ammortamento software',             nat: 'COSTO',   sez: 'D', gruppo: 'Ammortamenti' },
   { codice: '20.40', nome: 'Svalutazione crediti',              nat: 'COSTO',   sez: 'D', gruppo: 'Accantonamenti' },
 
   // 30. RICAVI DELLE VENDITE E PRESTAZIONI (RICAVO · A)
@@ -95,6 +98,7 @@ window.PIANO_CONTI_ITE = [
   { codice: '30.05', nome: 'Ribassi e abbuoni passivi',         nat: 'COSTO',   sez: 'D', gruppo: 'Rettifiche Vendite' },
   { codice: '30.06', nome: 'Fitti attivi',                      nat: 'RICAVO',  sez: 'A', gruppo: 'Altri Ricavi' },
   { codice: '30.07', nome: 'Plusvalenze ordinarie',             nat: 'RICAVO',  sez: 'A', gruppo: 'Altri Ricavi' },
+  { codice: '30.08', nome: 'Merci c/rimanenze finali',          nat: 'RICAVO',  sez: 'A', gruppo: 'Rimanenze' },
 
   // 40. PROVENTI E ONERI FINANZIARI
   { codice: '40.01', nome: 'Interessi attivi bancari',          nat: 'RICAVO',  sez: 'A', gruppo: 'Finanziaria' },

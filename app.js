@@ -676,8 +676,9 @@ function logoutToLogin() {
 
 function switchView(view) {
   state.currentView = view;
-  ['primanota','mastrini','iva','personale','conti','palestra','docente'].forEach(v => {
-    document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
+  ['primanota','mastrini','iva','personale','cespiti','magazzino','fatture','conti','palestra','docente'].forEach(v => {
+    const el = document.getElementById('view-' + v);
+    if (el) el.classList.toggle('hidden', v !== view);
   });
   document.querySelectorAll('.nav-btn, .mob-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.nav === view);
@@ -685,6 +686,9 @@ function switchView(view) {
   if (view === 'mastrini') renderMastriniAndGiornale();
   if (view === 'iva') renderIvaSection();
   if (view === 'personale') updatePersonaleCalc();
+  if (view === 'cespiti' && typeof renderCespitiView === 'function') renderCespitiView();
+  if (view === 'magazzino' && typeof renderMagazzinoView === 'function') renderMagazzinoView();
+  if (view === 'fatture' && typeof renderFattureView === 'function') renderFattureView();
   if (view === 'conti') renderPianoContiView();
   if (view === 'palestra') renderPalestra();
   if (view === 'docente') renderDocente();
@@ -1855,6 +1859,7 @@ function renderAll() {
   renderMastriniAndGiornale();
   renderIvaSection();
   updatePersonaleCalc();
+  if (typeof renderAllModuliOperativi === 'function') renderAllModuliOperativi();
   renderPianoContiView();
   renderPalestra();
   renderDocente();
