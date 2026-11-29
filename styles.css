@@ -477,10 +477,12 @@ table.tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
   z-index: 40;
   background: var(--surface);
   border-top: 1px solid var(--border);
-  grid-template-columns: repeat(6, 1fr);
-  padding: 5px 2px;
+  overflow-x: auto;
+  padding: 5px 4px;
+  gap: 2px;
 }
 .mob-btn {
+  flex: 1 0 56px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -490,10 +492,44 @@ table.tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
   color: var(--muted);
   font: inherit;
   font-size: 11px;
-  padding: 4px 2px;
+  padding: 4px 3px;
   cursor: pointer;
+  white-space: nowrap;
 }
 .mob-btn.active { color: var(--primary); font-weight: 700; }
+
+/* Barra visiva Cuneo Fiscale */
+.cuneo-track {
+  display: flex;
+  height: 30px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+.cuneo-seg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffffff;
+  transition: width 0.25s ease;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.cuneo-netto { background: #16a34a; }
+.cuneo-dip   { background: #d97706; }
+.cuneo-dat   { background: #dc2626; }
+.cuneo-tfr   { background: #0284c7; }
+.cuneo-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
 
 /* Responsive */
 @media (max-width: 900px) {
@@ -501,7 +537,7 @@ table.tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
 }
 @media (max-width: 768px) {
   .sidebar { display: none; }
-  .bottom-nav { display: grid; }
+  .bottom-nav { display: flex; }
   .login-grid, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
   .pn-header { display: none; }
   .pn-row {

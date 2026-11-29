@@ -167,6 +167,7 @@
         <button class="nav-btn" data-nav="primanota" onclick="switchView('primanota')">📒 Prima Nota</button>
         <button class="nav-btn" data-nav="mastrini" onclick="switchView('mastrini')">📊 Mastrini & Giornale</button>
         <button class="nav-btn" data-nav="iva" onclick="switchView('iva')">🧾 IVA & Modello F24</button>
+        <button class="nav-btn" data-nav="personale" onclick="switchView('personale')">👥 Personale & Cuneo</button>
         <button class="nav-btn" data-nav="conti" onclick="switchView('conti')">🗂️ Piano dei Conti</button>
         <div class="nav-section">Didattica & Scuola</div>
         <button class="nav-btn" data-nav="palestra" onclick="switchView('palestra')">🎯 Fatti di Gestione</button>
@@ -433,11 +434,154 @@
           </div>
           <div class="card stack">
             <div class="row-between">
-              <strong style="font-size:14px;">Modelli F24</strong>
-              <span style="font-size:12px;color:var(--muted);">Il versamento chiude Erario c/IVA (debito)</span>
+              <strong style="font-size:14px;">Modelli F24 (IVA, Ritenute IRPEF 1001, Contributi INPS DM10)</strong>
+              <span style="font-size:12px;color:var(--muted);">Il versamento chiude automaticamente il mastrino corrispondente</span>
             </div>
             <div id="f24-list" class="stack" style="gap:9px;"></div>
           </div>
+        </section>
+
+        <!-- VISTA 3B: GESTIONE PERSONALE & LABORATORIO CUNEO FISCALE -->
+        <section id="view-personale" class="stack hidden">
+          <div class="row-between">
+            <div>
+              <h2 style="margin:0;font-size:19px;">Gestione Personale & Laboratorio Cuneo Fiscale</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Scopri la differenza tra quanto spende l'azienda e quanto entra davvero in tasca al lavoratore, poi registra la busta paga in Partita Doppia e F24.</div>
+            </div>
+            <div class="row-wrap">
+              <button class="btn btn-sm" onclick="speakCuneoExplanation()">🔊 Ascolta spiegazione Cuneo</button>
+              <button class="btn btn-sm" onclick="askSupermanCuneo()">🦸 Chiedi a Superman</button>
+            </div>
+          </div>
+
+          <!-- Controlli Simulatore Busta Paga -->
+          <div class="card stack">
+            <div class="grid-4">
+              <div>
+                <label class="label" for="pag-dipendente">Ruolo / Dipendente simulato</label>
+                <input id="pag-dipendente" class="input" value="Impiegato Amministrativo" placeholder="es. Addetto vendite" />
+              </div>
+              <div>
+                <label class="label" for="pag-ccnl">Contratto (CCNL)</label>
+                <select id="pag-ccnl" class="select" onchange="updatePersonaleCalc()">
+                  <option value="commercio">Commercio / Terziario (14 mensilità)</option>
+                  <option value="metalmeccanico">Metalmeccanico (13 mensilità)</option>
+                  <option value="turismo">Turismo / Pubblici Esercizi (14 mens.)</option>
+                  <option value="studi">Studi Professionali (14 mensilità)</option>
+                </select>
+              </div>
+              <div>
+                <label class="label" for="pag-mese">Mese di competenza</label>
+                <select id="pag-mese" class="select">
+                  <option value="01">Gennaio 2026</option>
+                  <option value="02">Febbraio 2026</option>
+                  <option value="03" selected>Marzo 2026</option>
+                  <option value="04">Aprile 2026</option>
+                  <option value="05">Maggio 2026</option>
+                  <option value="06">Giugno 2026</option>
+                  <option value="07">Luglio 2026</option>
+                  <option value="08">Agosto 2026</option>
+                  <option value="09">Settembre 2026</option>
+                  <option value="10">Ottobre 2026</option>
+                  <option value="11">Novembre 2026</option>
+                  <option value="12">Dicembre 2026</option>
+                </select>
+              </div>
+              <div>
+                <label class="label" for="pag-lordo">Retribuzione Lorda Mensile (€)</label>
+                <input id="pag-lordo" type="number" step="50" min="900" max="8000" value="2000" class="input tabular-nums" oninput="syncLordoFromInput(this.value)" />
+              </div>
+            </div>
+
+            <div>
+              <div class="row-between" style="font-size:12px;color:var(--muted);margin-bottom:4px;">
+                <span>Muovi il cursore per vedere come cambia il Cuneo Fiscale con gli scaglioni IRPEF (23% / 35% / 43%):</span>
+                <strong id="pag-ral-badge" class="mono" style="color:var(--text);">RAL stimata: € 28.000</strong>
+              </div>
+              <input id="pag-lordo-slider" type="range" min="1000" max="5500" step="50" value="2000" style="width:100%;accent-color:var(--primary);" oninput="syncLordoFromSlider(this.value)" />
+            </div>
+
+            <div class="row-wrap" style="font-size:12.5px;">
+              <label class="row-wrap" style="gap:5px;cursor:pointer;">
+                <input type="checkbox" id="pag-chk-ratei" checked onchange="updatePersonaleCalc()" />
+                <span>Includi ratei 13ª/14ª e accantonamento TFR nel costo aziendale</span>
+              </label>
+              <label class="row-wrap" style="gap:5px;cursor:pointer;">
+                <input type="checkbox" id="pag-chk-paga-subito" checked />
+                <span>Registra subito anche il bonifico dello stipendio netto</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 4 KPI Cuneo Fiscale -->
+          <div class="grid-4">
+            <div class="card">
+              <div class="label">Costo Totale Azienda</div>
+              <strong id="pag-kpi-costo" class="tabular-nums" style="font-size:19px;">€ 0,00</strong>
+              <div style="font-size:11.5px;color:var(--muted);">Quanto spende l'impresa</div>
+            </div>
+            <div class="card">
+              <div class="label">Retribuzione Lorda</div>
+              <strong id="pag-kpi-lordo" class="tabular-nums" style="font-size:19px;">€ 0,00</strong>
+              <div style="font-size:11.5px;color:var(--muted);">Base in busta paga</div>
+            </div>
+            <div class="card">
+              <div class="label">Netto in Busta</div>
+              <strong id="pag-kpi-netto" class="tabular-nums" style="font-size:19px;color:var(--success);">€ 0,00</strong>
+              <div style="font-size:11.5px;color:var(--muted);">Quanto incassa il dipendente</div>
+            </div>
+            <div class="card">
+              <div class="label">Cuneo Fiscale (Costo − Netto)</div>
+              <strong id="pag-kpi-cuneo" class="tabular-nums" style="font-size:19px;color:var(--error);">€ 0,00</strong>
+              <div id="pag-kpi-cuneo-perc" style="font-size:11.5px;font-weight:700;color:var(--error);">0% del costo azienda</div>
+            </div>
+          </div>
+
+          <!-- Barra Visiva del Cuneo Fiscale -->
+          <div class="card stack" style="gap:10px;">
+            <div class="row-between">
+              <strong style="font-size:14px;">Dove finiscono i soldi spesi dall'azienda? (Visualizzazione Cuneo Fiscale)</strong>
+              <span id="pag-100-badge" class="pill pill-primary">Su € 100 spesi...</span>
+            </div>
+            <div class="cuneo-track" aria-label="Ripartizione del costo del lavoro">
+              <div id="seg-netto" class="cuneo-seg cuneo-netto" style="width:55%;">Netto</div>
+              <div id="seg-dip"   class="cuneo-seg cuneo-dip"   style="width:15%;">Tratt. dip.</div>
+              <div id="seg-dat"   class="cuneo-seg cuneo-dat"   style="width:18%;">INPS az.</div>
+              <div id="seg-tfr"   class="cuneo-seg cuneo-tfr"   style="width:12%;">TFR/Ratei</div>
+            </div>
+            <div class="row-wrap" style="font-size:12px;gap:14px;">
+              <span><span class="cuneo-dot cuneo-netto"></span>Netto in tasca: <strong id="leg-netto" class="tabular-nums">€ 0</strong></span>
+              <span><span class="cuneo-dot cuneo-dip"></span>IRPEF + INPS dipendente: <strong id="leg-dip" class="tabular-nums">€ 0</strong></span>
+              <span><span class="cuneo-dot cuneo-dat"></span>INPS a carico azienda: <strong id="leg-dat" class="tabular-nums">€ 0</strong></span>
+              <span><span class="cuneo-dot cuneo-tfr"></span>Ratei 13ª/14ª + TFR (retrib. differita): <strong id="leg-tfr" class="tabular-nums">€ 0</strong></span>
+            </div>
+            <div id="pag-didattica-box" style="padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12.5px;color:var(--text);"></div>
+          </div>
+
+          <!-- Dettaglio Busta Paga (Lato Dipendente vs Lato Azienda) + Registra -->
+          <div class="grid-2">
+            <div class="card">
+              <strong style="font-size:13.5px;display:block;margin-bottom:8px;">Lato Lavoratore (Dalla Lorda al Netto)</strong>
+              <table class="tbl">
+                <tbody id="pag-tbl-dip"></tbody>
+              </table>
+            </div>
+            <div class="card">
+              <strong style="font-size:13.5px;display:block;margin-bottom:8px;">Lato Impresa (Oneri & Costo Totale)</strong>
+              <table class="tbl">
+                <tbody id="pag-tbl-az"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card row-between">
+            <div style="font-size:12.5px;">
+              <strong>Registra la Busta Paga in Contabilità & Genera gli F24</strong><br/>
+              <span style="color:var(--muted);">Crea automaticamente le scritture in Prima Nota (<span class="mono">ST</span>) e le scadenze F24 <strong>cod. 1001</strong> (IRPEF) e <strong>cod. DM10</strong> (INPS).</span>
+            </div>
+            <button class="btn btn-primary" onclick="registraBustaPagaInContabilita()">Registra Busta Paga & F24</button>
+          </div>
+          <div id="pag-feedback" class="hidden" style="padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
         </section>
 
         <!-- VISTA 4: PIANO DEI CONTI ITE -->
@@ -612,7 +756,8 @@
     <nav class="bottom-nav">
       <button class="mob-btn" data-nav="primanota" onclick="switchView('primanota')"><span>📒</span><span>Nota</span></button>
       <button class="mob-btn" data-nav="mastrini" onclick="switchView('mastrini')"><span>📊</span><span>Mastri</span></button>
-      <button class="mob-btn" data-nav="iva" onclick="switchView('iva')"><span>🧾</span><span>IVA</span></button>
+      <button class="mob-btn" data-nav="iva" onclick="switchView('iva')"><span>🧾</span><span>IVA/F24</span></button>
+      <button class="mob-btn" data-nav="personale" onclick="switchView('personale')"><span>👥</span><span>Paghe</span></button>
       <button class="mob-btn" data-nav="conti" onclick="switchView('conti')"><span>🗂️</span><span>Conti</span></button>
       <button class="mob-btn" data-nav="palestra" onclick="switchView('palestra')"><span>🎯</span><span>Palestra</span></button>
       <button class="mob-btn" data-nav="docente" onclick="switchView('docente')"><span>🏫</span><span>Docente</span></button>
