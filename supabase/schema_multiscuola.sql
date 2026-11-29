@@ -1,15 +1,20 @@
 -- ============================================================================
--- ContaScuola App v2 — Schema PostgreSQL Multi-Scuola (Privacy-by-Design)
+-- ContaScuola App v4 — Schema Completo Multi-Scuola & Multi-Azienda (GDPR)
 -- ============================================================================
--- 1) Esegui questo script in Supabase -> SQL Editor
--- 2) Aggiungi "contascuola_app" agli Exposed Schemas in:
---    Supabase -> Settings -> API -> Exposed schemas
--- 3) ZERO nominativi studenti e ZERO dati clinici DSA/BES su database!
--- ============================================================================
-
 create schema if not exists contascuola_app;
 
--- Piano dei Conti personalizzabile per istituto/classe
+create table if not exists contascuola_app.aziende (
+  id bigint primary key,
+  codice_classe text not null,
+  codice_studente text not null,
+  ragione_sociale text not null,
+  forma_giuridica text not null default 'S.r.l.',
+  periodicita_iva text not null default 'mensile'
+    check (periodicita_iva in ('mensile', 'trimestrale', 'annuale')),
+  credito_iva_iniziale numeric(12,2) not null default 0,
+  created_at timestamptz not null default now()
+);
+
 create table if not exists contascuola_app.conti (
   id uuid primary key default gen_random_uuid(),
   codice_classe text not null default 'STANDARD',
@@ -22,7 +27,6 @@ create table if not exists contascuola_app.conti (
   unique (codice_classe, nome)
 );
 
--- Classi & Codici Studente pseudonimizzati (ZERO nomi reali)
 create table if not exists contascuola_app.studenti_codici (
   id uuid primary key default gen_random_uuid(),
   codice_classe text not null,
@@ -33,11 +37,12 @@ create table if not exists contascuola_app.studenti_codici (
   unique (codice_classe, codice_studente)
 );
 
--- Operazioni Prima Nota (collegate a codice_classe + codice_studente)
 create table if not exists contascuola_app.operazioni (
   id bigint primary key,
   codice_classe text not null,
   codice_studente text not null,
+  azienda_id bigint,
+  causale text not null default 'VR',
   data_operazione date not null,
   descrizione text not null,
   documento text,
@@ -45,11 +50,11 @@ create table if not exists contascuola_app.operazioni (
   created_at timestamptz not null default now()
 );
 
--- Scadenze F24
 create table if not exists contascuola_app.scadenze_fiscali (
   id bigint primary key,
   codice_classe text not null,
   codice_studente text not null,
+  azienda_id bigint,
   codice_tributo text not null,
   descrizione text not null,
   scadenza text not null,
@@ -59,22 +64,21 @@ create table if not exists contascuola_app.scadenze_fiscali (
   created_at timestamptz not null default now()
 );
 
--- Indici per prestazioni rapide in classe
-create index if not exists idx_ops_classe_stud on contascuola_app.operazioni (codice_classe, codice_studente);
-create index if not exists idx_f24_classe_stud on contascuola_app.scadenze_fiscali (codice_classe, codice_studente);
+create index if not exists idx_aziende_classe_stud on contascuola_app.aziende (codice_classe, codice_studente);
+create index if not exists idx_ops_classe_stud on contascuola_app.operazioni (codice_classe, codice_studente, azienda_id);
+create index if not exists idx_f24_classe_stud on contascuola_app.scadenze_fiscali (codice_classe, codice_studente, azienda_id);
 create index if not exists idx_conti_classe on contascuola_app.conti (codice_classe);
 
--- Permessi di base per lo schema esposto (per prototipo/istanza singola scuola).
--- Per deployment multi-istituto condiviso, restringi le policy con auth.uid() / JWT custom.
 grant usage on schema contascuola_app to anon, authenticated;
 grant select, insert, update, delete on all tables in schema contascuola_app to anon, authenticated;
 
+alter table contascuola_app.aziende enable row level security;
 alter table contascuola_app.conti enable row level security;
 alter table contascuola_app.studenti_codici enable row level security;
 alter table contascuola_app.operazioni enable row level security;
 alter table contascuola_app.scadenze_fiscali enable row level security;
 
--- Policy aperte solo all'istanza scolastica dedicata (1 scuola = 1 progetto Supabase)
+create policy "scuola_aziende_all" on contascuola_app.aziende for all using (true) with check (true);
 create policy "scuola_conti_all" on contascuola_app.conti for all using (true) with check (true);
 create policy "scuola_studenti_all" on contascuola_app.studenti_codici for all using (true) with check (true);
 create policy "scuola_operazioni_all" on contascuola_app.operazioni for all using (true) with check (true);

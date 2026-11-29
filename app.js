@@ -1,17 +1,31 @@
 // ============================================================================
-// ContaScuola App v2 — Motore Applicativo PWA
+// ContaScuola App v4 — Motore Applicativo PWA
+// - Multi-Azienda personalizzabile per ogni studente (zero sovrapposizioni)
+// - Causali Contabili con pre-impostazione conti tipici
+// - Situazione Contabile per Totali ed Eccedenze + Stampa A4 / PDF
 // - Piano dei Conti ITE (~78 conti) con ricerca istantanea + navigazione tastiera
-// - Persistenza automatica localStorage + Connettore reale Supabase REST
-// - Tutor AI "Superman" collegato a /api/tutor (Google Gemini) + fallback offline
+// - Zero Chiavi nel Browser: proxy server /api/db (Supabase) e /api/tutor (Gemini)
 // ============================================================================
 
-const STORAGE_DATA_KEY = 'contascuola_pwa_v2_data';
-const STORAGE_SB_KEY   = 'contascuola_pwa_v2_supabase';
+const STORAGE_DATA_KEY = 'contascuola_pwa_v4_data';
 const STORAGE_UDL_KEY  = 'contascuola_pwa_v2_udl';
+
+const CAUSALI_TEMPLATES = {
+  VR: { label: 'Scrittura varia / libera', conti: [] },
+  FA: { label: 'Fattura di acquisto merci', conti: ['Merci c/acquisti', 'IVA ns/credito', 'Debiti v/fornitori'] },
+  FV: { label: 'Fattura di vendita merci',  conti: ['Crediti v/clienti', 'Merci c/vendite', 'IVA ns/debito'] },
+  PG: { label: 'Pagamento fornitore',       conti: ['Debiti v/fornitori', 'Banca X c/c'] },
+  IN: { label: 'Incasso da cliente',        conti: ['Banca X c/c', 'Crediti v/clienti'] },
+  AC: { label: 'Acquisto bene strumentale', conti: ['Macchine d\'ufficio', 'IVA ns/credito', 'Debiti v/fornitori'] },
+  SR: { label: 'Fattura servizi / utenze',  conti: ['Costi per servizi', 'IVA ns/credito', 'Debiti v/fornitori'] },
+  ST: { label: 'Salari e stipendi',         conti: ['Salari e stipendi', 'Personale c/retribuzioni'] },
+  AM: { label: 'Ammortamento cespiti',      conti: ['Ammortamento impianti e macchinari', 'Fondo amm.to impianti e macchinari'] },
+  IV: { label: 'Liquidazione / Versamento IVA', conti: ['Erario c/IVA (debito)', 'Banca X c/c'] }
+};
 
 const SCENARIOS = [
   {
-    data: '2026-03-10',
+    data: '2026-03-10', causale: 'FA',
     desc: 'Ricevuta fattura n. 14 per acquisto merci (+ IVA 22%)',
     doc: 'Fatt. n. 14',
     righe: [
@@ -21,7 +35,7 @@ const SCENARIOS = [
     ]
   },
   {
-    data: '2026-03-14',
+    data: '2026-03-14', causale: 'FV',
     desc: 'Emessa fattura n. 21 per vendita merci (+ IVA 22%)',
     doc: 'Fatt. n. 21',
     righe: [
@@ -31,7 +45,7 @@ const SCENARIOS = [
     ]
   },
   {
-    data: '2026-03-18',
+    data: '2026-03-18', causale: 'PG',
     desc: 'Pagata fattura n. 14 al fornitore con bonifico bancario',
     doc: 'Bonifico #402',
     righe: [
@@ -40,7 +54,7 @@ const SCENARIOS = [
     ]
   },
   {
-    data: '2026-03-20',
+    data: '2026-03-20', causale: 'AC',
     desc: 'Acquistate macchine d\'ufficio con fattura (+ IVA 22%)',
     doc: 'Fatt. n. 88',
     righe: [
@@ -106,16 +120,24 @@ const ESERCIZI_PALESTRA = [
   }
 ];
 
+const DEFAULT_AZIENDA = {
+  id: 1,
+  ragione_sociale: 'Salento Tech S.r.l.',
+  forma_giuridica: 'S.r.l.',
+  periodicita_iva: 'mensile',
+  credito_iva_iniziale: 80
+};
+
 const DEFAULT_OPS = [
   {
-    id: 1001, data: '2026-03-02', desc: 'Costituzione società e versamento iniziale', doc: 'Atto cost.',
+    id: 1001, azienda_id: 1, causale: 'VR', data: '2026-03-02', desc: 'Costituzione società e versamento iniziale', doc: 'Atto cost.',
     righe: [
       { conto: 'Banca X c/c', dare: 25000, avere: 0 },
       { conto: 'Capitale sociale', dare: 0, avere: 25000 }
     ]
   },
   {
-    id: 1002, data: '2026-03-05', desc: 'Vendita merci fatt. n. 10 (+ IVA 22%)', doc: 'Fatt. n. 10',
+    id: 1002, azienda_id: 1, causale: 'FV', data: '2026-03-05', desc: 'Vendita merci fatt. n. 10 (+ IVA 22%)', doc: 'Fatt. n. 10',
     righe: [
       { conto: 'Crediti v/clienti', dare: 2440, avere: 0 },
       { conto: 'Merci c/vendite', dare: 0, avere: 2000 },
@@ -123,7 +145,7 @@ const DEFAULT_OPS = [
     ]
   },
   {
-    id: 1003, data: '2026-03-08', desc: 'Acquisto merci fatt. n. 5 (+ IVA 22%)', doc: 'Fatt. n. 5',
+    id: 1003, azienda_id: 1, causale: 'FA', data: '2026-03-08', desc: 'Acquisto merci fatt. n. 5 (+ IVA 22%)', doc: 'Fatt. n. 5',
     righe: [
       { conto: 'Merci c/acquisti', dare: 1000, avere: 0 },
       { conto: 'IVA ns/credito', dare: 220, avere: 0 },
@@ -137,20 +159,21 @@ const state = {
   classCode: 'DEVITI-3A',
   studentCode: '3A-07',
   schoolName: 'I.T.E. "A. De Viti De Marco" — Casarano (LE)',
-  regimeIva: 'mensile',
-  creditoIvaPrec: 80,
+  aziende: [{ ...DEFAULT_AZIENDA }],
+  activeAziendaId: 1,
   xp: 40,
   completedExercises: [],
   conti: [...(window.PIANO_CONTI_ITE || [])],
-  operazioni: [...DEFAULT_OPS],
+  operazioni: DEFAULT_OPS.map(o => ({ ...o })),
   scadenzeF24: [],
   classCodes: ['3A-01','3A-02','3A-03','3A-04','3A-05','3A-06','3A-07','3A-08'],
   tutorStyle: 'semplice',
   tutorHistory: [],
   geminiCloudReady: false,
   geminiModel: 'gemini-2.5-flash',
-  supabase: { url: '', key: '', connected: false },
+  supabase: { connected: false, v4Ready: true },
   currentView: 'primanota',
+  mastroSub: 'taccount',
   palFilter: 'tutti',
   palIndex: 0
 };
@@ -158,7 +181,7 @@ const state = {
 let deferredInstallPrompt = null;
 
 // ============================================================================
-// UTILITY & PERSISTENZA LOCALE
+// UTILITY & HELPER MULTI-AZIENDA
 // ============================================================================
 function fmtEur(n) {
   return '€ ' + Number(n || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -183,11 +206,138 @@ function stopTTS() {
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 }
 
+function getActiveAzienda() {
+  let az = state.aziende.find(a => Number(a.id) === Number(state.activeAziendaId));
+  if (!az) {
+    if (!state.aziende.length) state.aziende.push({ ...DEFAULT_AZIENDA });
+    az = state.aziende[0];
+    state.activeAziendaId = az.id;
+  }
+  return az;
+}
+
+function getActiveOps() {
+  const activeId = Number(getActiveAzienda().id);
+  const firstId = Number(state.aziende[0]?.id || 1);
+  return state.operazioni.filter(o => {
+    const oid = o.azienda_id ? Number(o.azienda_id) : firstId;
+    return oid === activeId;
+  });
+}
+
+function getActiveF24() {
+  const activeId = Number(getActiveAzienda().id);
+  const firstId = Number(state.aziende[0]?.id || 1);
+  return state.scadenzeF24.filter(f => {
+    const fid = f.azienda_id ? Number(f.azienda_id) : firstId;
+    return fid === activeId;
+  });
+}
+
+function renderAziendaSelector() {
+  const sel = document.getElementById('hdr-azienda-select');
+  if (!sel) return;
+  const active = getActiveAzienda();
+  sel.innerHTML = state.aziende.map(a => {
+    const reg = a.periodicita_iva === 'mensile' ? 'M' : (a.periodicita_iva === 'trimestrale' ? 'T+1%' : 'A');
+    return `<option value="${a.id}" ${Number(a.id) === Number(active.id) ? 'selected' : ''}>${escapeHtml(a.ragione_sociale)} (${reg})</option>`;
+  }).join('');
+}
+
+function switchAzienda(id) {
+  state.activeAziendaId = Number(id);
+  saveLocalState();
+  renderAll();
+}
+
+function autoDeduciRegimeModal(forma) {
+  const f = String(forma || '').toLowerCase();
+  const sel = document.getElementById('az-iva');
+  if (!sel) return;
+  if (f.includes('s.n.c') || f.includes('s.a.s') || f.includes('individuale')) {
+    sel.value = 'trimestrale';
+  } else {
+    sel.value = 'mensile';
+  }
+}
+
+function openAziendaModal(mode) {
+  const modal = document.getElementById('modal-azienda');
+  const title = document.getElementById('modal-az-title');
+  const idEl  = document.getElementById('az-edit-id');
+  const nomEl = document.getElementById('az-nome');
+  const forEl = document.getElementById('az-forma');
+  const ivaEl = document.getElementById('az-iva');
+  const crEl  = document.getElementById('az-credito');
+
+  if (mode === 'edit') {
+    const az = getActiveAzienda();
+    title.textContent = 'Modifica Azienda Simulata';
+    idEl.value = az.id;
+    nomEl.value = az.ragione_sociale;
+    forEl.value = az.forma_giuridica || 'S.r.l.';
+    ivaEl.value = az.periodicita_iva || 'mensile';
+    crEl.value = Number(az.credito_iva_iniziale || 0);
+  } else {
+    title.textContent = 'Crea Nuova Azienda Simulata';
+    idEl.value = '';
+    nomEl.value = '';
+    forEl.value = 'S.r.l.';
+    ivaEl.value = 'mensile';
+    crEl.value = 0;
+  }
+  modal.classList.remove('hidden');
+  setTimeout(() => nomEl.focus(), 40);
+}
+
+function closeAziendaModal() {
+  document.getElementById('modal-azienda').classList.add('hidden');
+}
+
+async function saveAziendaModal() {
+  const editId = document.getElementById('az-edit-id').value;
+  const nome = (document.getElementById('az-nome').value || '').trim();
+  const forma = document.getElementById('az-forma').value || 'S.r.l.';
+  const iva = document.getElementById('az-iva').value || 'mensile';
+  const credito = Math.max(0, parseFloat(document.getElementById('az-credito').value) || 0);
+
+  if (!nome) return alert('Inserisci la ragione sociale della tua azienda.');
+
+  let az;
+  if (editId) {
+    az = state.aziende.find(a => Number(a.id) === Number(editId));
+    if (az) {
+      az.ragione_sociale = nome;
+      az.forma_giuridica = forma;
+      az.periodicita_iva = iva;
+      az.credito_iva_iniziale = credito;
+    }
+  } else {
+    az = {
+      id: Date.now(),
+      ragione_sociale: nome,
+      forma_giuridica: forma,
+      periodicita_iva: iva,
+      credito_iva_iniziale: credito
+    };
+    state.aziende.push(az);
+    state.activeAziendaId = az.id;
+  }
+
+  closeAziendaModal();
+  saveLocalState();
+  renderAll();
+  if (az) await sbUpsertAzienda(az);
+}
+
+// ============================================================================
+// PERSISTENZA LOCALE
+// ============================================================================
 function saveLocalState() {
   try {
     const payload = {
-      regimeIva: state.regimeIva,
-      creditoIvaPrec: state.creditoIvaPrec,
+      aziende: state.aziende,
+      activeAziendaId: state.activeAziendaId,
       xp: state.xp,
       completedExercises: state.completedExercises,
       operazioni: state.operazioni,
@@ -200,15 +350,22 @@ function saveLocalState() {
 }
 
 function loadLocalState() {
+  // Reset pulito prima di caricare lo studente selezionato
+  state.aziende = [{ ...DEFAULT_AZIENDA }];
+  state.activeAziendaId = 1;
+  state.operazioni = DEFAULT_OPS.map(o => ({ ...o }));
+  state.scadenzeF24 = [];
+  state.completedExercises = [];
+  state.xp = 40;
   try {
     const raw = localStorage.getItem(STORAGE_DATA_KEY + '_' + state.classCode + '_' + state.studentCode);
     if (!raw) return;
     const d = JSON.parse(raw);
-    if (d.regimeIva) state.regimeIva = d.regimeIva;
-    if (typeof d.creditoIvaPrec === 'number') state.creditoIvaPrec = d.creditoIvaPrec;
+    if (Array.isArray(d.aziende) && d.aziende.length) state.aziende = d.aziende;
+    if (d.activeAziendaId) state.activeAziendaId = Number(d.activeAziendaId);
     if (typeof d.xp === 'number') state.xp = d.xp;
     if (Array.isArray(d.completedExercises)) state.completedExercises = d.completedExercises;
-    if (Array.isArray(d.operazioni) && d.operazioni.length) state.operazioni = d.operazioni;
+    if (Array.isArray(d.operazioni)) state.operazioni = d.operazioni;
     if (Array.isArray(d.scadenzeF24)) state.scadenzeF24 = d.scadenzeF24;
     if (Array.isArray(d.classCodes) && d.classCodes.length) state.classCodes = d.classCodes;
     if (Array.isArray(d.customConti)) {
@@ -247,12 +404,16 @@ function updateCloudBadges(detailMsg) {
 
 async function checkCloudHealth() {
   try {
-    const res = await fetch('/api/db', { method: 'GET' });
+    const res = await fetch('/api/db?t=' + Date.now(), { method: 'GET' });
     if (res.ok) {
       const data = await res.json();
       if (data.connected) {
         state.supabase.connected = true;
-        updateCloudBadges('Connesso in sicurezza via server (/api/db → schema contascuola_app)');
+        state.supabase.v4Ready = data.v4_ready !== false;
+        const msg = state.supabase.v4Ready
+          ? 'Connesso via server (/api/db → contascuola_app v4 Multi-Azienda)'
+          : 'Connesso! Esegui migration_v4.sql su Supabase per salvare anche le nuove aziende in cloud';
+        updateCloudBadges(msg);
         return true;
       }
       if (data.configured && !data.connected) {
@@ -263,7 +424,7 @@ async function checkCloudHealth() {
     }
   } catch (_) {}
   state.supabase.connected = false;
-  updateCloudBadges('Salvataggio locale attivo (configura SUPABASE_URL e SUPABASE_KEY su Vercel per il Cloud)');
+  updateCloudBadges('Salvataggio locale attivo (configura SUPABASE_URL e SUPABASE_KEY su Vercel)');
   return false;
 }
 
@@ -280,15 +441,41 @@ async function syncFromSupabase() {
       codice_classe: state.classCode,
       codice_studente: state.studentCode
     });
+    if (Array.isArray(data.aziende) && data.aziende.length) {
+      state.aziende = data.aziende.map(a => ({
+        id: Number(a.id),
+        ragione_sociale: a.ragione_sociale,
+        forma_giuridica: a.forma_giuridica || 'S.r.l.',
+        periodicita_iva: a.periodicita_iva || 'mensile',
+        credito_iva_iniziale: Number(a.credito_iva_iniziale || 0)
+      }));
+      if (!state.aziende.some(a => Number(a.id) === Number(state.activeAziendaId))) {
+        state.activeAziendaId = state.aziende[0].id;
+      }
+    }
     if (Array.isArray(data.operazioni) && data.operazioni.length) {
+      const firstId = state.aziende[0]?.id || 1;
       state.operazioni = data.operazioni.map(o => ({
-        id: o.id, data: o.data_operazione, desc: o.descrizione, doc: o.documento || '', righe: o.righe || []
+        id: Number(o.id),
+        azienda_id: o.azienda_id ? Number(o.azienda_id) : firstId,
+        causale: o.causale || 'VR',
+        data: o.data_operazione,
+        desc: o.descrizione,
+        doc: o.documento || '',
+        righe: o.righe || []
       }));
     }
     if (Array.isArray(data.scadenze)) {
+      const firstId = state.aziende[0]?.id || 1;
       state.scadenzeF24 = data.scadenze.map(f => ({
-        id: f.id, codice: f.codice_tributo, descrizione: f.descrizione, scadenza: f.scadenza,
-        regime: f.regime, importo: Number(f.importo), versato: Boolean(f.versato)
+        id: Number(f.id),
+        azienda_id: f.azienda_id ? Number(f.azienda_id) : firstId,
+        codice: f.codice_tributo,
+        descrizione: f.descrizione,
+        scadenza: f.scadenza,
+        regime: f.regime,
+        importo: Number(f.importo),
+        versato: Boolean(f.versato)
       }));
     }
     if (Array.isArray(data.conti)) {
@@ -304,6 +491,18 @@ async function syncFromSupabase() {
   }
 }
 
+async function sbUpsertAzienda(az) {
+  if (!state.supabase.connected) return;
+  try {
+    await apiDbPost({
+      action: 'upsert_azienda',
+      codice_classe: state.classCode,
+      codice_studente: state.studentCode,
+      azienda: az
+    });
+  } catch (err) { console.warn('[ContaScuola] sbUpsertAzienda:', err.message); }
+}
+
 async function sbPushOperazione(op) {
   if (!state.supabase.connected) return;
   try {
@@ -313,6 +512,8 @@ async function sbPushOperazione(op) {
       codice_studente: state.studentCode,
       op: {
         id: op.id,
+        azienda_id: op.azienda_id,
+        causale: op.causale || 'VR',
         data_operazione: op.data,
         descrizione: op.desc,
         documento: op.doc || null,
@@ -331,6 +532,7 @@ async function sbPushScadenza(f) {
       codice_studente: state.studentCode,
       scadenza: {
         id: f.id,
+        azienda_id: f.azienda_id,
         codice_tributo: f.codice,
         descrizione: f.descrizione,
         scadenza: f.scadenza,
@@ -378,28 +580,30 @@ async function loadClassProgress() {
   if (!tbody) return;
 
   if (!state.supabase.connected) {
-    tbody.innerHTML = `<tr><td class="mono"><strong>${escapeHtml(state.studentCode)}</strong></td><td class="num">${state.operazioni.length}</td><td class="num">${state.scadenzeF24.length}</td><td class="num">${state.scadenzeF24.filter(f => f.versato).length}</td></tr>`;
+    const azNames = state.aziende.map(a => a.ragione_sociale).join(', ');
+    tbody.innerHTML = `<tr><td class="mono"><strong>${escapeHtml(state.studentCode)}</strong></td><td>${escapeHtml(azNames)}</td><td class="num">${state.operazioni.length}</td><td class="num">${state.scadenzeF24.length}</td><td class="num">${state.scadenzeF24.filter(f => f.versato).length}</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">Caricamento progressi dal Cloud Istituto...</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">Caricamento progressi dal Cloud Istituto...</td></tr>';
   try {
     const data = await apiDbPost({ action: 'list_class_progress', codice_classe: state.classCode });
     const list = data.studenti || [];
     if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">Nessuna scrittura salvata ancora per questa classe.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">Nessuna scrittura salvata ancora per questa classe.</td></tr>';
       return;
     }
     tbody.innerHTML = list.map(s => `
       <tr>
         <td class="mono"><strong>${escapeHtml(s.codice)}</strong></td>
+        <td style="color:var(--muted);">${escapeHtml((s.aziende || []).join(', ') || 'Azienda base')}</td>
         <td class="num">${s.scritture}</td>
         <td class="num">${s.f24_totali}</td>
         <td class="num">${s.f24_versati}</td>
       </tr>
     `).join('');
   } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="4" style="color:var(--error);">Errore lettura progressi: ${escapeHtml(err.message)}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="5" style="color:var(--error);">Errore lettura progressi: ${escapeHtml(err.message)}</td></tr>`;
   }
 }
 
@@ -411,7 +615,7 @@ async function checkGeminiHealth() {
   const docStatus = document.getElementById('doc-ai-status');
   const engineLbl = document.getElementById('tutor-engine-lbl');
   try {
-    const res = await fetch('/api/tutor', { method: 'GET' });
+    const res = await fetch('/api/tutor?t=' + Date.now(), { method: 'GET' });
     if (res.ok) {
       const data = await res.json();
       if (data.configured) {
@@ -425,7 +629,7 @@ async function checkGeminiHealth() {
     }
   } catch (_) {}
   state.geminiCloudReady = false;
-  if (loginPill) { loginPill.textContent = 'Tutor Offline (aggiungi GEMINI_API_KEY su Vercel)'; loginPill.className = 'pill'; }
+  if (loginPill) { loginPill.textContent = 'Tutor Offline'; loginPill.className = 'pill'; }
   if (docStatus) { docStatus.textContent = 'Motore Offline (GEMINI_API_KEY non attiva)'; docStatus.className = 'pill pill-warn'; }
   if (engineLbl) engineLbl.textContent = 'Motore didattico offline • Regole IT';
 }
@@ -455,7 +659,6 @@ async function doLogin(role) {
   loadLocalState();
   document.getElementById('screen-login').classList.add('hidden');
   document.getElementById('screen-app').classList.remove('hidden');
-  updateCompanyHeader();
   initPrimaNotaRows();
   renderAll();
   switchView(role === 'docente' ? 'docente' : 'primanota');
@@ -468,11 +671,7 @@ function logoutToLogin() {
   document.getElementById('screen-app').classList.add('hidden');
   document.getElementById('screen-login').classList.remove('hidden');
   document.getElementById('tutor-drawer').classList.add('hidden');
-}
-
-function updateCompanyHeader() {
-  const regLabel = state.regimeIva === 'mensile' ? 'Mensile' : (state.regimeIva === 'trimestrale' ? 'Trimestrale (+1%)' : 'Annuale');
-  document.getElementById('hdr-company').textContent = `Salento Tech S.r.l. • Classe ${state.classCode} • IVA ${regLabel}`;
+  closeAziendaModal();
 }
 
 function switchView(view) {
@@ -557,10 +756,29 @@ document.addEventListener('mousemove', (e) => {
     document.getElementById('reading-ruler').style.top = e.clientY + 'px';
   }
 });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeAziendaModal();
+    document.getElementById('tutor-drawer')?.classList.add('hidden');
+  }
+});
 
 // ============================================================================
-// PRIMA NOTA + AUTOCOMPLETE PIANO DEI CONTI + CALCOLATRICE IVA
+// PRIMA NOTA + CAUSALI CONTABILI + AUTOCOMPLETE + CALCOLATRICE IVA
 // ============================================================================
+function onCausaleChange(code) {
+  const tpl = CAUSALI_TEMPLATES[code];
+  if (!tpl || !tpl.conti.length) return;
+  const box = document.getElementById('pn-rows');
+  box.innerHTML = '';
+  tpl.conti.forEach(c => addPnRow({ conto: c }));
+  const descEl = document.getElementById('pn-desc');
+  if (descEl && !descEl.value.trim()) {
+    descEl.placeholder = 'es. ' + tpl.label;
+  }
+  showPnFeedback(`Causale ${code} (${tpl.label}): conti tipici pre-impostati, inserisci ora gli importi.`, 'info');
+}
+
 function toggleIvaCalc() {
   document.getElementById('iva-calc-panel').classList.toggle('hidden');
   runIvaCalc();
@@ -583,6 +801,8 @@ function runIvaCalc() {
 function initPrimaNotaRows() {
   const box = document.getElementById('pn-rows');
   box.innerHTML = '';
+  const cSel = document.getElementById('pn-causale');
+  if (cSel) cSel.value = 'VR';
   addPnRow({ conto: 'Merci c/acquisti' });
   addPnRow({ conto: 'Debiti v/fornitori' });
   updateBalance();
@@ -632,7 +852,7 @@ function wireAutocomplete(row) {
     ).slice(0, 12);
 
     if (!currentMatches.length) {
-      list.innerHTML = '<div class="ac-item" style="color:var(--muted);cursor:default;">Nessun conto trovato (puoi aggiungerlo in Piano dei Conti)</div>';
+      list.innerHTML = '<div class="ac-item" style="color:var(--muted);cursor:default;">Nessun conto trovato (aggiungilo in Piano dei Conti)</div>';
       list.classList.remove('hidden');
       activeIdx = -1;
       return;
@@ -668,16 +888,11 @@ function wireAutocomplete(row) {
   inp.addEventListener('keydown', (e) => {
     if (list.classList.contains('hidden')) return;
     if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      activeIdx = Math.min(currentMatches.length - 1, activeIdx + 1);
-      highlight();
+      e.preventDefault(); activeIdx = Math.min(currentMatches.length - 1, activeIdx + 1); highlight();
     } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      activeIdx = Math.max(0, activeIdx - 1);
-      highlight();
+      e.preventDefault(); activeIdx = Math.max(0, activeIdx - 1); highlight();
     } else if (e.key === 'Enter' && activeIdx >= 0) {
-      e.preventDefault();
-      pick(activeIdx);
+      e.preventDefault(); pick(activeIdx);
     } else if (e.key === 'Escape') {
       list.classList.add('hidden');
     }
@@ -734,12 +949,13 @@ function loadScenario(idx) {
   const sc = SCENARIOS[idx];
   if (!sc) return;
   document.getElementById('pn-data').value = sc.data;
+  document.getElementById('pn-causale').value = sc.causale || 'VR';
   document.getElementById('pn-desc').value = sc.desc;
   document.getElementById('pn-doc').value = sc.doc;
   const box = document.getElementById('pn-rows');
   box.innerHTML = '';
   sc.righe.forEach(r => addPnRow(r));
-  showPnFeedback('Scenario caricato! Verifica conti e bilancia, poi clicca "Registra in Prima Nota".', 'info');
+  showPnFeedback('Scenario caricato! Verifica causale, conti e bilancia, poi registra.', 'info');
 }
 
 function showPnFeedback(msg, kind) {
@@ -752,7 +968,9 @@ function showPnFeedback(msg, kind) {
 }
 
 async function savePrimaNota() {
+  const az = getActiveAzienda();
   const data = document.getElementById('pn-data').value || '2026-03-18';
+  const causale = document.getElementById('pn-causale').value || 'VR';
   const desc = (document.getElementById('pn-desc').value || '').trim();
   const doc = (document.getElementById('pn-doc').value || '').trim();
   const righe = readPnRows().filter(r => r.conto && (r.dare > 0 || r.avere > 0));
@@ -763,7 +981,7 @@ async function savePrimaNota() {
   if (righe.length < 2) return showPnFeedback('Servono almeno 2 righe con conto e importo.', 'err');
   if (Math.abs(totD - totA) >= 0.01) return showPnFeedback('La scrittura non quadra: Totale DARE deve uguagliare Totale AVERE.', 'err');
 
-  const op = { id: Date.now(), data, desc, doc, righe };
+  const op = { id: Date.now(), azienda_id: az.id, causale, data, desc, doc, righe };
   state.operazioni.push(op);
   state.xp += 20;
   saveLocalState();
@@ -773,7 +991,7 @@ async function savePrimaNota() {
   document.getElementById('pn-doc').value = '';
   initPrimaNotaRows();
   renderAll();
-  showPnFeedback(state.supabase.connected ? '✅ Registrata e salvata su Supabase (+20 XP).' : '✅ Scrittura registrata in locale (+20 XP).', 'ok');
+  showPnFeedback(state.supabase.connected ? `✅ Registrata in "${az.ragione_sociale}" e salvata sul Cloud (+20 XP).` : `✅ Registrata in "${az.ragione_sociale}" (+20 XP).`, 'ok');
 }
 
 // ============================================================================
@@ -814,84 +1032,190 @@ async function addCustomConto() {
 }
 
 // ============================================================================
-// MASTRINI T-ACCOUNT & GIORNALE
+// MASTRINI T-ACCOUNT, GIORNALE & SITUAZIONE CONTABILE (STAMPABILE A4)
 // ============================================================================
 function setMastroSub(sub) {
-  const isT = sub === 'taccount';
-  document.getElementById('mastro-taccount-grid').classList.toggle('hidden', !isT);
-  document.getElementById('mastro-giornale-box').classList.toggle('hidden', isT);
-  document.getElementById('sub-taccount').className = isT ? 'btn btn-primary btn-sm' : 'btn btn-sm';
-  document.getElementById('sub-giornale').className = !isT ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+  state.mastroSub = sub;
+  document.getElementById('mastro-taccount-grid').classList.toggle('hidden', sub !== 'taccount');
+  document.getElementById('mastro-giornale-box').classList.toggle('hidden', sub !== 'giornale');
+  document.getElementById('mastro-situazione-box').classList.toggle('hidden', sub !== 'situazione');
+  document.getElementById('sub-taccount').className   = sub === 'taccount'   ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+  document.getElementById('sub-giornale').className   = sub === 'giornale'   ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+  document.getElementById('sub-situazione').className = sub === 'situazione' ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+  if (sub === 'situazione') renderSituazioneContabile();
 }
 
 function computeMastrini() {
   const map = {};
-  state.operazioni.forEach(op => {
+  getActiveOps().forEach(op => {
     op.righe.forEach(r => {
       if (!map[r.conto]) map[r.conto] = { conto: r.conto, dare: [], avere: [], totD: 0, totA: 0 };
-      if (r.dare > 0) { map[r.conto].dare.push({ data: op.data, val: r.dare }); map[r.conto].totD += r.dare; }
-      if (r.avere > 0) { map[r.conto].avere.push({ data: op.data, val: r.avere }); map[r.conto].totA += r.avere; }
+      if (r.dare > 0) { map[r.conto].dare.push({ data: op.data, val: r.dare }); map[r.conto].totD = +(map[r.conto].totD + r.dare).toFixed(2); }
+      if (r.avere > 0) { map[r.conto].avere.push({ data: op.data, val: r.avere }); map[r.conto].totA = +(map[r.conto].totA + r.avere).toFixed(2); }
     });
   });
-  return Object.values(map);
+  return Object.values(map).sort((a, b) => getContoMeta(a.conto).codice.localeCompare(getContoMeta(b.conto).codice));
 }
 
 function renderMastriniAndGiornale() {
   const mastrini = computeMastrini();
-  document.getElementById('mastro-taccount-grid').innerHTML = mastrini.map(m => {
+  const grid = document.getElementById('mastro-taccount-grid');
+  if (!mastrini.length) {
+    grid.innerHTML = '<div class="card" style="grid-column:1/-1;color:var(--muted);">Nessun movimento registrato per questa azienda. Registra la prima scrittura in Prima Nota!</div>';
+  } else {
+    grid.innerHTML = mastrini.map(m => {
+      const meta = getContoMeta(m.conto);
+      const saldo = +(m.totD - m.totA).toFixed(2);
+      const saldoTxt = Math.abs(saldo) < 0.01 ? '€ 0,00 (Chiuso)' : (saldo > 0 ? `Saldo D ${fmtEur(saldo)}` : `Saldo A ${fmtEur(Math.abs(saldo))}`);
+      const dRows = m.dare.map(x => `<div class="row-between" style="font-size:12px;"><span style="color:var(--muted);">${x.data.slice(5)}</span><span class="tabular-nums">${fmtEur(x.val)}</span></div>`).join('') || '<div style="font-size:12px;color:var(--muted);">—</div>';
+      const aRows = m.avere.map(x => `<div class="row-between" style="font-size:12px;"><span style="color:var(--muted);">${x.data.slice(5)}</span><span class="tabular-nums">${fmtEur(x.val)}</span></div>`).join('') || '<div style="font-size:12px;color:var(--muted);">—</div>';
+      return `
+        <div class="card" style="padding:14px;">
+          <div class="row-between">
+            <strong style="font-size:13px;">${escapeHtml(m.conto)}</strong>
+            <span class="nat-badge nat-${meta.nat}">${meta.nat} · ${meta.sez}</span>
+          </div>
+          <div class="t-grid">
+            <div class="t-col-l"><div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;">DARE</div>${dRows}</div>
+            <div class="t-col-r"><div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;">AVERE</div>${aRows}</div>
+          </div>
+          <div class="row-between" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;">
+            <span style="color:var(--muted);">Cod. ${escapeHtml(meta.codice)} • Sez. ${meta.sez}</span>
+            <strong class="tabular-nums" style="color:var(--primary);">${saldoTxt}</strong>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  const ops = getActiveOps();
+  document.getElementById('giornale-tbody').innerHTML = ops.length
+    ? ops.flatMap(op => op.righe.map((r, i) => `
+      <tr>
+        <td>${i === 0 ? escapeHtml(op.data) : ''}</td>
+        <td>${i === 0 ? `<span class="pill mono">${escapeHtml(op.causale || 'VR')}</span>` : ''}</td>
+        <td><strong>${escapeHtml(r.conto)}</strong></td>
+        <td style="color:var(--muted);">${i === 0 ? escapeHtml(op.desc) : ''}</td>
+        <td class="num">${r.dare > 0 ? fmtEur(r.dare) : ''}</td>
+        <td class="num">${r.avere > 0 ? fmtEur(r.avere) : ''}</td>
+      </tr>
+    `)).join('')
+    : '<tr><td colspan="6" style="color:var(--muted);">Nessuna scrittura registrata per questa azienda.</td></tr>';
+
+  renderSituazioneContabile();
+}
+
+function renderSituazioneContabile() {
+  const az = getActiveAzienda();
+  const mastrini = computeMastrini();
+  const oggi = new Date().toLocaleDateString('it-IT');
+
+  document.getElementById('sit-title').textContent = `Situazione Contabile — ${az.ragione_sociale}`;
+  document.getElementById('sit-meta').textContent =
+    `${az.forma_giuridica} • Regime IVA ${az.periodicita_iva} • Classe ${state.classCode} (${state.studentCode}) • Elaborata il ${oggi}`;
+
+  let sumTotD = 0, sumTotA = 0, sumEccD = 0, sumEccA = 0;
+  let spAttivo = 0, spPassivo = 0, ceRicavi = 0, ceCosti = 0;
+
+  const rowsHtml = mastrini.map(m => {
     const meta = getContoMeta(m.conto);
-    const saldo = +(m.totD - m.totA).toFixed(2);
-    const saldoTxt = Math.abs(saldo) < 0.01 ? '€ 0,00 (Chiuso)' : (saldo > 0 ? `Saldo D ${fmtEur(saldo)}` : `Saldo A ${fmtEur(Math.abs(saldo))}`);
-    const dRows = m.dare.map(x => `<div class="row-between" style="font-size:12px;"><span style="color:var(--muted);">${x.data.slice(5)}</span><span class="tabular-nums">${fmtEur(x.val)}</span></div>`).join('') || '<div style="font-size:12px;color:var(--muted);">—</div>';
-    const aRows = m.avere.map(x => `<div class="row-between" style="font-size:12px;"><span style="color:var(--muted);">${x.data.slice(5)}</span><span class="tabular-nums">${fmtEur(x.val)}</span></div>`).join('') || '<div style="font-size:12px;color:var(--muted);">—</div>';
+    const diff = +(m.totD - m.totA).toFixed(2);
+    const eccD = diff > 0 ? diff : 0;
+    const eccA = diff < 0 ? Math.abs(diff) : 0;
+
+    sumTotD = +(sumTotD + m.totD).toFixed(2);
+    sumTotA = +(sumTotA + m.totA).toFixed(2);
+    sumEccD = +(sumEccD + eccD).toFixed(2);
+    sumEccA = +(sumEccA + eccA).toFixed(2);
+
+    if (meta.nat === 'COSTO') ceCosti = +(ceCosti + eccD - eccA).toFixed(2);
+    else if (meta.nat === 'RICAVO') ceRicavi = +(ceRicavi + eccA - eccD).toFixed(2);
+    else {
+      spAttivo = +(spAttivo + eccD).toFixed(2);
+      spPassivo = +(spPassivo + eccA).toFixed(2);
+    }
+
     return `
-      <div class="card" style="padding:14px;">
-        <div class="row-between">
-          <strong style="font-size:13px;">${escapeHtml(m.conto)}</strong>
-          <span class="nat-badge nat-${meta.nat}">${meta.nat} · ${meta.sez}</span>
-        </div>
-        <div class="t-grid">
-          <div class="t-col-l"><div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;">DARE</div>${dRows}</div>
-          <div class="t-col-r"><div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;">AVERE</div>${aRows}</div>
-        </div>
-        <div class="row-between" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;">
-          <span style="color:var(--muted);">Sez. normale: ${meta.sez}</span>
-          <strong class="tabular-nums" style="color:var(--primary);">${saldoTxt}</strong>
-        </div>
-      </div>
+      <tr>
+        <td class="mono">${escapeHtml(meta.codice)}</td>
+        <td><strong>${escapeHtml(m.conto)}</strong></td>
+        <td><span class="nat-badge nat-${meta.nat}">${meta.nat}</span></td>
+        <td class="num">${fmtEur(m.totD)}</td>
+        <td class="num">${fmtEur(m.totA)}</td>
+        <td class="num">${eccD > 0 ? fmtEur(eccD) : '—'}</td>
+        <td class="num">${eccA > 0 ? fmtEur(eccA) : '—'}</td>
+      </tr>
     `;
   }).join('');
 
-  document.getElementById('giornale-tbody').innerHTML = state.operazioni.flatMap(op => op.righe.map((r, i) => `
-    <tr>
-      <td>${i === 0 ? escapeHtml(op.data) : ''}</td>
-      <td><strong>${escapeHtml(r.conto)}</strong></td>
-      <td style="color:var(--muted);">${i === 0 ? escapeHtml(op.desc) : ''}</td>
-      <td class="num">${r.dare > 0 ? fmtEur(r.dare) : ''}</td>
-      <td class="num">${r.avere > 0 ? fmtEur(r.avere) : ''}</td>
+  document.getElementById('sit-tbody').innerHTML = rowsHtml ||
+    '<tr><td colspan="7" style="color:var(--muted);">Nessun conto movimentato per questa azienda.</td></tr>';
+
+  document.getElementById('sit-tfoot').innerHTML = `
+    <tr style="background:var(--surface-alt);font-weight:800;">
+      <td colspan="3">TOTALI GENERALI DI VERIFICA</td>
+      <td class="num">${fmtEur(sumTotD)}</td>
+      <td class="num">${fmtEur(sumTotA)}</td>
+      <td class="num">${fmtEur(sumEccD)}</td>
+      <td class="num">${fmtEur(sumEccA)}</td>
     </tr>
-  `)).join('');
+  `;
+
+  const quadra = Math.abs(sumTotD - sumTotA) < 0.01 && Math.abs(sumEccD - sumEccA) < 0.01;
+  const qPill = document.getElementById('sit-quadratura-pill');
+  if (qPill) {
+    qPill.className = quadra ? 'pill pill-ok' : 'pill pill-err';
+    qPill.textContent = quadra ? '⚖️ In quadratura' : '⚠️ Sbilancio rilevato';
+  }
+
+  document.getElementById('sit-sp-attivo').textContent = fmtEur(spAttivo);
+  document.getElementById('sit-sp-passivo').textContent = fmtEur(spPassivo);
+  document.getElementById('sit-ce-ricavi').textContent = fmtEur(ceRicavi);
+  document.getElementById('sit-ce-costi').textContent = fmtEur(ceCosti);
+
+  const ris = +(ceRicavi - ceCosti).toFixed(2);
+  const risEl = document.getElementById('sit-risultato');
+  const risLbl = document.getElementById('sit-risultato-lbl');
+  risEl.textContent = fmtEur(Math.abs(ris));
+  if (ris > 0.005) {
+    risEl.style.color = 'var(--success)';
+    risLbl.textContent = 'Utile provvisorio di periodo (Ricavi > Costi)';
+  } else if (ris < -0.005) {
+    risEl.style.color = 'var(--error)';
+    risLbl.textContent = 'Perdita provvisoria di periodo (Costi > Ricavi)';
+  } else {
+    risEl.style.color = 'var(--primary)';
+    risLbl.textContent = 'Pareggio economico';
+  }
+}
+
+function stampaSituazioneContabile() {
+  renderSituazioneContabile();
+  window.print();
 }
 
 // ============================================================================
-// LIQUIDAZIONE IVA & F24
+// LIQUIDAZIONE IVA & F24 (PER AZIENDA ATTIVA)
 // ============================================================================
-function changeRegimeIva(val) {
-  state.regimeIva = val;
+async function changeRegimeIva(val) {
+  const az = getActiveAzienda();
+  az.periodicita_iva = val;
   saveLocalState();
-  updateCompanyHeader();
+  renderAziendaSelector();
   renderIvaSection();
+  await sbUpsertAzienda(az);
 }
 
 function calcIvaSnapshot() {
+  const az = getActiveAzienda();
   const mastrini = computeMastrini();
   const mDeb = mastrini.find(m => m.conto === 'IVA ns/debito');
   const mCred = mastrini.find(m => m.conto === 'IVA ns/credito');
   const ivaDeb = mDeb ? Math.max(0, +(mDeb.totA - mDeb.totD).toFixed(2)) : 0;
   const ivaCred = mCred ? Math.max(0, +(mCred.totD - mCred.totA).toFixed(2)) : 0;
-  const credPrec = state.creditoIvaPrec;
+  const credPrec = Number(az.credito_iva_iniziale || 0);
   const netto = +(ivaDeb - ivaCred - credPrec).toFixed(2);
-  const interessi = (netto > 0 && state.regimeIva === 'trimestrale') ? +(netto * 0.01).toFixed(2) : 0;
+  const interessi = (netto > 0 && az.periodicita_iva === 'trimestrale') ? +(netto * 0.01).toFixed(2) : 0;
   return {
     ivaDeb, ivaCred, credPrec, netto, interessi,
     totaleVersare: netto > 0 ? +(netto + interessi).toFixed(2) : 0,
@@ -900,7 +1224,8 @@ function calcIvaSnapshot() {
 }
 
 function renderIvaSection() {
-  document.getElementById('iva-regime-select').value = state.regimeIva;
+  const az = getActiveAzienda();
+  document.getElementById('iva-regime-select').value = az.periodicita_iva || 'mensile';
   const s = calcIvaSnapshot();
   document.getElementById('iva-kpi-deb').textContent = fmtEur(s.ivaDeb);
   document.getElementById('iva-kpi-cred').textContent = fmtEur(s.ivaCred);
@@ -913,11 +1238,12 @@ function renderIvaSection() {
     document.getElementById('iva-kpi-saldo').textContent = fmtEur(s.creditoResiduo);
   }
 
+  const f24s = getActiveF24();
   const box = document.getElementById('f24-list');
-  if (!state.scadenzeF24.length) {
-    box.innerHTML = '<div style="font-size:12.5px;color:var(--muted);">Nessun F24 generato. Registra la liquidazione IVA sopra.</div>';
+  if (!f24s.length) {
+    box.innerHTML = '<div style="font-size:12.5px;color:var(--muted);">Nessun F24 generato per questa azienda. Registra la liquidazione IVA sopra.</div>';
   } else {
-    box.innerHTML = state.scadenzeF24.map(f => `
+    box.innerHTML = f24s.map(f => `
       <div class="row-between" style="padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
         <div style="font-size:12.5px;">
           <span class="pill mono" style="margin-right:6px;">Cod. ${escapeHtml(f.codice)}</span>
@@ -936,6 +1262,7 @@ function renderIvaSection() {
 }
 
 async function eseguiLiquidazioneIva() {
+  const az = getActiveAzienda();
   const s = calcIvaSnapshot();
   if (s.ivaDeb === 0 && s.ivaCred === 0) {
     return alert('I conti IVA sono già chiusi a zero. Registra nuove fatture in Prima Nota.');
@@ -956,18 +1283,22 @@ async function eseguiLiquidazioneIva() {
     else righe.push({ conto: 'Erario c/IVA (credito)', dare: Math.abs(d), avere: 0 });
   }
 
-  const op = { id: Date.now(), data: '2026-03-31', desc: `Liquidazione IVA (${state.regimeIva})`, doc: 'Liq. IVA', righe };
+  const op = {
+    id: Date.now(), azienda_id: az.id, causale: 'IV',
+    data: '2026-03-31', desc: `Liquidazione IVA (${az.periodicita_iva})`, doc: 'Liq. IVA', righe
+  };
   state.operazioni.push(op);
-  state.creditoIvaPrec = s.creditoResiduo;
+  az.credito_iva_iniziale = s.creditoResiduo;
   await sbPushOperazione(op);
+  await sbUpsertAzienda(az);
 
   if (s.totaleVersare > 0) {
     const f = {
-      id: Date.now() + 1,
-      codice: state.regimeIva === 'mensile' ? '6003' : (state.regimeIva === 'trimestrale' ? '6031' : '6099'),
-      descrizione: `Versamento IVA ${state.regimeIva}`,
-      scadenza: state.regimeIva === 'mensile' ? '16/04/2026' : (state.regimeIva === 'trimestrale' ? '16/05/2026' : '16/03/2027'),
-      regime: state.regimeIva,
+      id: Date.now() + 1, azienda_id: az.id,
+      codice: az.periodicita_iva === 'mensile' ? '6003' : (az.periodicita_iva === 'trimestrale' ? '6031' : '6099'),
+      descrizione: `Versamento IVA ${az.periodicita_iva}`,
+      scadenza: az.periodicita_iva === 'mensile' ? '16/04/2026' : (az.periodicita_iva === 'trimestrale' ? '16/05/2026' : '16/03/2027'),
+      regime: az.periodicita_iva,
       importo: s.totaleVersare,
       versato: false
     };
@@ -980,11 +1311,13 @@ async function eseguiLiquidazioneIva() {
 }
 
 async function versaF24(id) {
-  const f = state.scadenzeF24.find(x => x.id === id);
+  const az = getActiveAzienda();
+  const f = state.scadenzeF24.find(x => Number(x.id) === Number(id));
   if (!f || f.versato) return;
   f.versato = true;
   const op = {
-    id: Date.now(), data: '2026-04-16', desc: `Versamento Modello F24 cod. ${f.codice}`, doc: 'F24 ' + f.codice,
+    id: Date.now(), azienda_id: az.id, causale: 'IV',
+    data: '2026-04-16', desc: `Versamento Modello F24 cod. ${f.codice}`, doc: 'F24 ' + f.codice,
     righe: [
       { conto: 'Erario c/IVA (debito)', dare: f.importo, avere: 0 },
       { conto: 'Banca X c/c', dare: 0, avere: f.importo }
@@ -1081,7 +1414,6 @@ function generateClassCodes() {
   state.classCode = 'DEVITI-' + sigla;
   state.classCodes = Array.from({ length: n }, (_, i) => `${sigla}-${String(i + 1).padStart(2, '0')}`);
   saveLocalState();
-  updateCompanyHeader();
   renderDocente();
 }
 
@@ -1115,7 +1447,7 @@ function setTutorStyle(st) {
 function initTutorWelcome() {
   const box = document.getElementById('tutor-messages');
   if (box.children.length) return;
-  appendTutorBubble('bot', 'Ciao! Sono Superman, il tuo tutor di Partita Doppia. Chiedimi qualsiasi dubbio su Dare/Avere, IVA, F24 o sulla scrittura che stai compilando!');
+  appendTutorBubble('bot', 'Ciao! Sono Superman, il tuo tutor di Partita Doppia. Chiedimi qualsiasi dubbio su Causali, Dare/Avere, IVA, F24 o Situazione Contabile!');
 }
 function appendTutorBubble(who, text) {
   const box = document.getElementById('tutor-messages');
@@ -1138,8 +1470,13 @@ function appendTutorBubble(who, text) {
 }
 
 function buildLiveContext() {
+  const az = getActiveAzienda();
+  const causale = document.getElementById('pn-causale')?.value || 'VR';
   const righe = readPnRows().filter(r => r.conto || r.dare > 0 || r.avere > 0);
-  const lines = [`Vista attiva: ${state.currentView}`, `Regime IVA: ${state.regimeIva}`];
+  const lines = [
+    `Azienda simulata: ${az.ragione_sociale} (${az.forma_giuridica}, IVA ${az.periodicita_iva})`,
+    `Vista attiva: ${state.currentView} • Causale selezionata: ${causale}`
+  ];
   if (righe.length) {
     lines.push('Righe attualmente nel modulo Prima Nota:');
     righe.forEach(r => lines.push(`- ${r.conto || '(vuoto)'}: Dare ${r.dare}, Avere ${r.avere}`));
@@ -1158,7 +1495,7 @@ function offlineTutorReply(q) {
   if (low.includes('iva') || low.includes('f24')) {
     return 'Liquidazione IVA:\n1. Confronti IVA ns/debito (vendite) con IVA ns/credito (acquisti) e il credito precedente.\n2. Se resta debito → Erario c/IVA (debito) in AVERE (+1% se trimestrale) e generi F24.\n3. Al pagamento F24: Erario c/IVA (debito) in DARE, Banca X c/c in AVERE.';
   }
-  return 'Controlla sempre 3 cose:\n1. Denaro che entra = DARE, denaro che esce = AVERE.\n2. Costi = DARE, Ricavi = AVERE.\n3. Totale DARE deve sempre uguagliare Totale AVERE.\n(Attiva GEMINI_API_KEY su Vercel per risposte complete con Gemini 2.5 Flash!)';
+  return 'Controlla sempre 3 cose:\n1. Denaro che entra = DARE, denaro che esce = AVERE.\n2. Costi = DARE, Ricavi = AVERE.\n3. Totale DARE deve sempre uguagliare Totale AVERE.';
 }
 
 function quickTutor(q) { document.getElementById('tutor-input').value = q; sendTutorMsg(); }
@@ -1219,10 +1556,11 @@ async function sendTutorMsg() {
 function renderStats() {
   document.getElementById('sidebar-xp').textContent = `${state.xp} XP`;
   document.getElementById('sidebar-xp-bar').style.width = Math.min(100, Math.round(state.xp / 2)) + '%';
-  document.getElementById('sidebar-stats').textContent = `${state.operazioni.length} scritture • ${state.completedExercises.length}/5 esercizi`;
+  document.getElementById('sidebar-stats').textContent = `${getActiveOps().length} scritture • ${state.completedExercises.length}/5 esercizi`;
 }
 
 function renderAll() {
+  renderAziendaSelector();
   renderStats();
   renderMastriniAndGiornale();
   renderIvaSection();

@@ -1,8 +1,6 @@
 // ============================================================================
-// ContaScuola App v3 — Vercel Serverless Proxy: /api/db
-// Architettura "Zero Chiavi nel Browser":
-// Tutte le credenziali (SUPABASE_URL, SUPABASE_KEY) vivono SOLO su Vercel
-// come Environment Variables (Secret) gestite dall'amministratore dell'Istituto.
+// ContaScuola App v4 — Vercel Serverless Proxy: /api/db
+// Zero Chiavi nel Browser + Multi-Azienda + Causale Contabile
 // ============================================================================
 
 const SCHEMA = 'contascuola_app';
@@ -21,8 +19,6 @@ function buildHeaders(key) {
     'Content-Profile': SCHEMA,
     'Prefer': 'return=representation'
   };
-  // Le nuove chiavi sb_publishable_ / sb_secret_ non sono JWT:
-  // invia Authorization Bearer solo per chiavi JWT (eyJ...)
   if (key.startsWith('eyJ')) {
     headers['Authorization'] = 'Bearer ' + key;
   }
@@ -56,21 +52,22 @@ module.exports = async function handler(req, res) {
 
   const cfg = getSbConfig();
 
-  // Health check usato dall'app per sapere se il Cloud Istituto è attivo
   if (req.method === 'GET') {
     if (!cfg.configured) {
       return res.status(200).json({ ok: true, configured: false, schema: SCHEMA });
     }
     try {
       await sbFetch(cfg, 'operazioni', 'GET', 'select=id&limit=1');
-      return res.status(200).json({ ok: true, configured: true, connected: true, schema: SCHEMA });
+      let v4Ready = true;
+      try {
+        await sbFetch(cfg, 'aziende', 'GET', 'select=id&limit=1');
+      } catch (_) {
+        v4Ready = false;
+      }
+      return res.status(200).json({ ok: true, configured: true, connected: true, v4_ready: v4Ready, schema: SCHEMA });
     } catch (err) {
       return res.status(200).json({
-        ok: true,
-        configured: true,
-        connected: false,
-        schema: SCHEMA,
-        error: err.message
+        ok: true, configured: true, connected: false, schema: SCHEMA, error: err.message
       });
     }
   }
@@ -78,7 +75,6 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Metodo non consentito' });
   }
-
   if (!cfg.configured) {
     return res.status(503).json({ error: 'Database Istituto non configurato su Vercel.' });
   }
@@ -93,17 +89,40 @@ module.exports = async function handler(req, res) {
       if (!codiceClasse || !codiceStudente) {
         return res.status(400).json({ error: 'codice_classe e codice_studente obbligatori' });
       }
-      const qOps = `codice_classe=eq.${encodeURIComponent(codiceClasse)}&codice_studente=eq.${encodeURIComponent(codiceStudente)}&order=data_operazione.asc,id.asc`;
-      const qF24 = `codice_classe=eq.${encodeURIComponent(codiceClasse)}&codice_studente=eq.${encodeURIComponent(codiceStudente)}&order=id.desc`;
+      const qBase = `codice_classe=eq.${encodeURIComponent(codiceClasse)}&codice_studente=eq.${encodeURIComponent(codiceStudente)}`;
       const qConti = `or=(codice_classe.eq.STANDARD,codice_classe.eq.${encodeURIComponent(codiceClasse)})`;
 
-      const [operazioni, scadenze, conti] = await Promise.all([
-        sbFetch(cfg, 'operazioni', 'GET', qOps),
-        sbFetch(cfg, 'scadenze_fiscali', 'GET', qF24),
-        sbFetch(cfg, 'conti', 'GET', qConti)
+      const [operazioni, scadenze, conti, aziende] = await Promise.all([
+        sbFetch(cfg, 'operazioni', 'GET', `${qBase}&order=data_operazione.asc,id.asc`),
+        sbFetch(cfg, 'scadenze_fiscali', 'GET', `${qBase}&order=id.desc`),
+        sbFetch(cfg, 'conti', 'GET', qConti),
+        sbFetch(cfg, 'aziende', 'GET', `${qBase}&order=id.asc`).catch(() => [])
       ]);
 
-      return res.status(200).json({ ok: true, operazioni, scadenze, conti });
+      return res.status(200).json({ ok: true, aziende, operazioni, scadenze, conti });
+    }
+
+    if (action === 'upsert_azienda') {
+      const a = body.azienda || {};
+      if (!codiceClasse || !codiceStudente || !a.ragione_sociale) {
+        return res.status(400).json({ error: 'Dati azienda incompleti' });
+      }
+      const id = Number(a.id) || Date.now();
+      const payload = {
+        id,
+        codice_classe: codiceClasse,
+        codice_studente: codiceStudente,
+        ragione_sociale: String(a.ragione_sociale).trim().slice(0, 120),
+        forma_giuridica: String(a.forma_giuridica || 'S.r.l.').slice(0, 40),
+        periodicita_iva: ['mensile', 'trimestrale', 'annuale'].includes(a.periodicita_iva) ? a.periodicita_iva : 'mensile',
+        credito_iva_iniziale: Number(a.credito_iva_iniziale) || 0
+      };
+      // Prova update, se non esiste inserisce
+      const existing = await sbFetch(cfg, 'aziende', 'GET', `id=eq.${id}&codice_classe=eq.${encodeURIComponent(codiceClasse)}&codice_studente=eq.${encodeURIComponent(codiceStudente)}`);
+      const saved = existing.length
+        ? await sbFetch(cfg, 'aziende', 'PATCH', `id=eq.${id}&codice_classe=eq.${encodeURIComponent(codiceClasse)}&codice_studente=eq.${encodeURIComponent(codiceStudente)}`, payload)
+        : await sbFetch(cfg, 'aziende', 'POST', '', payload);
+      return res.status(200).json({ ok: true, saved });
     }
 
     if (action === 'add_operazione') {
@@ -111,15 +130,18 @@ module.exports = async function handler(req, res) {
       if (!codiceClasse || !codiceStudente || !op.descrizione || !Array.isArray(op.righe)) {
         return res.status(400).json({ error: 'Dati operazione incompleti' });
       }
-      const saved = await sbFetch(cfg, 'operazioni', 'POST', '', {
+      const record = {
         id: Number(op.id) || Date.now(),
         codice_classe: codiceClasse,
         codice_studente: codiceStudente,
+        azienda_id: op.azienda_id ? Number(op.azienda_id) : null,
+        causale: String(op.causale || 'VR').toUpperCase().slice(0, 10),
         data_operazione: String(op.data_operazione || '2026-03-18').slice(0, 10),
         descrizione: String(op.descrizione).slice(0, 300),
         documento: op.documento ? String(op.documento).slice(0, 80) : null,
         righe: op.righe
-      });
+      };
+      const saved = await sbFetch(cfg, 'operazioni', 'POST', '', record);
       return res.status(200).json({ ok: true, saved });
     }
 
@@ -132,6 +154,7 @@ module.exports = async function handler(req, res) {
         id: Number(s.id) || Date.now(),
         codice_classe: codiceClasse,
         codice_studente: codiceStudente,
+        azienda_id: s.azienda_id ? Number(s.azienda_id) : null,
         codice_tributo: String(s.codice_tributo).slice(0, 16),
         descrizione: String(s.descrizione || 'Versamento IVA').slice(0, 200),
         scadenza: String(s.scadenza || '').slice(0, 32),
@@ -170,21 +193,25 @@ module.exports = async function handler(req, res) {
 
     if (action === 'list_class_progress') {
       if (!codiceClasse) return res.status(400).json({ error: 'codice_classe obbligatorio' });
-      const [ops, f24s] = await Promise.all([
+      const [ops, f24s, azs] = await Promise.all([
         sbFetch(cfg, 'operazioni', 'GET', `select=codice_studente&codice_classe=eq.${encodeURIComponent(codiceClasse)}`),
-        sbFetch(cfg, 'scadenze_fiscali', 'GET', `select=codice_studente,versato&codice_classe=eq.${encodeURIComponent(codiceClasse)}`)
+        sbFetch(cfg, 'scadenze_fiscali', 'GET', `select=codice_studente,versato&codice_classe=eq.${encodeURIComponent(codiceClasse)}`),
+        sbFetch(cfg, 'aziende', 'GET', `select=codice_studente,ragione_sociale&codice_classe=eq.${encodeURIComponent(codiceClasse)}`).catch(() => [])
       ]);
       const summary = {};
-      (ops || []).forEach((r) => {
-        const k = r.codice_studente;
-        if (!summary[k]) summary[k] = { codice: k, scritture: 0, f24_totali: 0, f24_versati: 0 };
-        summary[k].scritture += 1;
+      const ensure = (k) => {
+        if (!summary[k]) summary[k] = { codice: k, aziende: [], scritture: 0, f24_totali: 0, f24_versati: 0 };
+        return summary[k];
+      };
+      (azs || []).forEach((r) => {
+        const s = ensure(r.codice_studente);
+        if (r.ragione_sociale && !s.aziende.includes(r.ragione_sociale)) s.aziende.push(r.ragione_sociale);
       });
+      (ops || []).forEach((r) => { ensure(r.codice_studente).scritture += 1; });
       (f24s || []).forEach((r) => {
-        const k = r.codice_studente;
-        if (!summary[k]) summary[k] = { codice: k, scritture: 0, f24_totali: 0, f24_versati: 0 };
-        summary[k].f24_totali += 1;
-        if (r.versato) summary[k].f24_versati += 1;
+        const s = ensure(r.codice_studente);
+        s.f24_totali += 1;
+        if (r.versato) s.f24_versati += 1;
       });
       return res.status(200).json({ ok: true, studenti: Object.values(summary) });
     }

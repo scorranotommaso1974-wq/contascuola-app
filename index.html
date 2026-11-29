@@ -116,9 +116,12 @@
               <span id="hdr-role-badge" class="pill mono">3A-07</span>
               <span id="hdr-sync-badge" class="pill">Locale</span>
             </div>
-            <div id="hdr-company" style="font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-              Salento Tech S.r.l. • IVA Mensile
+            <div class="row-wrap" style="gap:6px;margin-top:3px;">
+              <select id="hdr-azienda-select" class="select" style="width:auto;max-width:210px;padding:3px 7px;font-size:12px;font-weight:600;" onchange="switchAzienda(this.value)"></select>
+              <button class="btn btn-sm" style="padding:3px 7px;font-size:11.5px;" onclick="openAziendaModal('new')" title="Crea una nuova azienda simulata">+ Azienda</button>
+              <button class="btn btn-sm" style="padding:3px 7px;font-size:11.5px;" onclick="openAziendaModal('edit')" title="Modifica ragione sociale o regime IVA">✎</button>
             </div>
+            <div id="hdr-company" class="hidden"></div>
           </div>
         </div>
         <div class="row-wrap">
@@ -256,10 +259,25 @@
 
           <!-- Form Prima Nota -->
           <div class="card stack">
-            <div class="grid-3">
+            <div class="grid-4">
               <div>
                 <label class="label" for="pn-data">Data operazione</label>
                 <input id="pn-data" type="date" value="2026-03-18" class="input" />
+              </div>
+              <div>
+                <label class="label" for="pn-causale">Causale contabile</label>
+                <select id="pn-causale" class="select" onchange="onCausaleChange(this.value)">
+                  <option value="VR">VR — Scrittura varia / libera</option>
+                  <option value="FA">FA — Fattura di acquisto merci</option>
+                  <option value="FV">FV — Fattura di vendita merci</option>
+                  <option value="PG">PG — Pagamento fornitore</option>
+                  <option value="IN">IN — Incasso da cliente</option>
+                  <option value="AC">AC — Acquisto bene strumentale</option>
+                  <option value="SR">SR — Fattura servizi / utenze</option>
+                  <option value="ST">ST — Salari e stipendi</option>
+                  <option value="AM">AM — Ammortamento cespiti</option>
+                  <option value="IV">IV — Liquidazione / Versamento IVA</option>
+                </select>
               </div>
               <div>
                 <label class="label" for="pn-desc">Descrizione operazione</label>
@@ -304,26 +322,83 @@
           </div>
         </section>
 
-        <!-- VISTA 2: MASTRINI & GIORNALE -->
+        <!-- VISTA 2: MASTRINI, GIORNALE & SITUAZIONE CONTABILE -->
         <section id="view-mastrini" class="stack hidden">
-          <div class="row-between">
+          <div class="row-between no-print">
             <div>
-              <h2 style="margin:0;font-size:19px;">Libro Mastro (T-Account) & Libro Giornale</h2>
-              <div style="font-size:12.5px;color:var(--muted);">Aggiornamento istantaneo su ogni scrittura registrata.</div>
+              <h2 style="margin:0;font-size:19px;">Mastrini, Giornale & Situazione Contabile</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Prospetti contabili aggiornati in tempo reale e pronti per la stampa A4 / PDF.</div>
             </div>
             <div class="row-wrap">
               <button id="sub-taccount" class="btn btn-primary btn-sm" onclick="setMastroSub('taccount')">Mastrini a T</button>
               <button id="sub-giornale" class="btn btn-sm" onclick="setMastroSub('giornale')">Libro Giornale</button>
+              <button id="sub-situazione" class="btn btn-sm" onclick="setMastroSub('situazione')">📑 Situazione Contabile</button>
             </div>
           </div>
+
           <div id="mastro-taccount-grid" class="grid-3"></div>
+
           <div id="mastro-giornale-box" class="card table-wrap hidden">
             <table class="tbl">
               <thead>
-                <tr><th>Data</th><th>Conto</th><th>Descrizione</th><th class="num">DARE</th><th class="num">AVERE</th></tr>
+                <tr><th>Data</th><th>Causale</th><th>Conto</th><th>Descrizione</th><th class="num">DARE</th><th class="num">AVERE</th></tr>
               </thead>
               <tbody id="giornale-tbody"></tbody>
             </table>
+          </div>
+
+          <!-- Situazione Contabile per Totali ed Eccedenze (Stampabile A4) -->
+          <div id="mastro-situazione-box" class="stack hidden">
+            <div class="card">
+              <div class="row-between" style="margin-bottom:14px;">
+                <div>
+                  <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--primary);letter-spacing:0.05em;">Prospetto di Verifica</div>
+                  <h3 id="sit-title" style="margin:2px 0 2px;font-size:18px;">Situazione Contabile per Totali ed Eccedenze</h3>
+                  <div id="sit-meta" style="font-size:12.5px;color:var(--muted);">Azienda • Classe • Data elaborazione</div>
+                </div>
+                <div class="row-wrap no-print">
+                  <span id="sit-quadratura-pill" class="pill pill-ok">⚖️ In quadratura</span>
+                  <button class="btn btn-primary btn-sm" onclick="stampaSituazioneContabile()">🖨️ Stampa / Salva PDF</button>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="tbl">
+                  <thead>
+                    <tr>
+                      <th>Codice</th>
+                      <th>Conto</th>
+                      <th>Natura</th>
+                      <th class="num">Totale DARE</th>
+                      <th class="num">Totale AVERE</th>
+                      <th class="num">Eccedenza DARE</th>
+                      <th class="num">Eccedenza AVERE</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sit-tbody"></tbody>
+                  <tfoot id="sit-tfoot"></tfoot>
+                </table>
+              </div>
+            </div>
+
+            <!-- Sintesi Patrimoniale ed Economica -->
+            <div class="grid-3">
+              <div class="card">
+                <div class="label">Situazione Patrimoniale (Saldi)</div>
+                <div class="row-between" style="font-size:13px;margin-top:6px;"><span>Totale Attivo (D):</span><strong id="sit-sp-attivo" class="tabular-nums">€ 0,00</strong></div>
+                <div class="row-between" style="font-size:13px;margin-top:4px;"><span>Passivo & PN (A):</span><strong id="sit-sp-passivo" class="tabular-nums">€ 0,00</strong></div>
+              </div>
+              <div class="card">
+                <div class="label">Situazione Economica (Saldi)</div>
+                <div class="row-between" style="font-size:13px;margin-top:6px;"><span>Totale Ricavi (A):</span><strong id="sit-ce-ricavi" class="tabular-nums">€ 0,00</strong></div>
+                <div class="row-between" style="font-size:13px;margin-top:4px;"><span>Totale Costi (D):</span><strong id="sit-ce-costi" class="tabular-nums">€ 0,00</strong></div>
+              </div>
+              <div class="card">
+                <div class="label">Risultato Provvisorio di Periodo</div>
+                <strong id="sit-risultato" class="tabular-nums" style="font-size:20px;display:block;margin-top:6px;">€ 0,00</strong>
+                <div id="sit-risultato-lbl" style="font-size:12px;color:var(--muted);margin-top:2px;">Pareggio economico</div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -521,10 +596,10 @@
             <div class="table-wrap">
               <table class="tbl">
                 <thead>
-                  <tr><th>Codice Studente</th><th class="num">Scritture Prima Nota</th><th class="num">F24 Generati</th><th class="num">F24 Versati</th></tr>
+                  <tr><th>Codice Studente</th><th>Aziende create</th><th class="num">Scritture</th><th class="num">F24 Generati</th><th class="num">F24 Versati</th></tr>
                 </thead>
                 <tbody id="doc-progress-tbody">
-                  <tr><td colspan="4" style="color:var(--muted);">Clicca "Aggiorna progressi" per leggere l'attività salvata sul cloud della scuola.</td></tr>
+                  <tr><td colspan="5" style="color:var(--muted);">Clicca "Aggiorna progressi" per leggere l'attività salvata sul cloud della scuola.</td></tr>
                 </tbody>
               </table>
             </div>
@@ -542,6 +617,52 @@
       <button class="mob-btn" data-nav="palestra" onclick="switchView('palestra')"><span>🎯</span><span>Palestra</span></button>
       <button class="mob-btn" data-nav="docente" onclick="switchView('docente')"><span>🏫</span><span>Docente</span></button>
     </nav>
+  </div>
+
+  <!-- =========================================================
+       MODAL: CREA / MODIFICA AZIENDA SIMULATA
+       ========================================================= -->
+  <div id="modal-azienda" class="modal-backdrop hidden" onclick="if(event.target===this) closeAziendaModal()">
+    <div class="modal-box stack" role="dialog" aria-modal="true" aria-labelledby="modal-az-title">
+      <div class="row-between">
+        <h3 id="modal-az-title" style="margin:0;font-size:17px;">Nuova Azienda Simulata</h3>
+        <button class="btn btn-sm" onclick="closeAziendaModal()">Chiudi ✕</button>
+      </div>
+      <input type="hidden" id="az-edit-id" value="" />
+      <div>
+        <label class="label" for="az-nome">Ragione Sociale / Denominazione</label>
+        <input id="az-nome" class="input" placeholder="es. Pasticceria Salento S.n.c." />
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="label" for="az-forma">Forma Giuridica</label>
+          <select id="az-forma" class="select" onchange="autoDeduciRegimeModal(this.value)">
+            <option value="S.r.l.">S.r.l. (Società a resp. limitata)</option>
+            <option value="S.p.A.">S.p.A. (Società per azioni)</option>
+            <option value="S.n.c.">S.n.c. (Società in nome collettivo)</option>
+            <option value="S.a.s.">S.a.s. (Società in accomandita)</option>
+            <option value="Ditta individuale">Ditta individuale</option>
+            <option value="Società cooperativa">Società cooperativa</option>
+          </select>
+        </div>
+        <div>
+          <label class="label" for="az-iva">Regime / Periodicità IVA</label>
+          <select id="az-iva" class="select">
+            <option value="mensile">Mensile (16 mese succ.)</option>
+            <option value="trimestrale">Trimestrale (+1% interessi)</option>
+            <option value="annuale">Annuale</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="label" for="az-credito">Credito IVA periodo precedente (€)</label>
+        <input id="az-credito" type="number" step="0.01" min="0" value="0" class="input tabular-nums" />
+      </div>
+      <div class="row-between" style="padding-top:6px;">
+        <button class="btn" onclick="closeAziendaModal()">Annulla</button>
+        <button class="btn btn-primary" onclick="saveAziendaModal()">Salva Azienda</button>
+      </div>
+    </div>
   </div>
 
   <!-- =========================================================

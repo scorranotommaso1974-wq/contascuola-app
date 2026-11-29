@@ -514,3 +514,58 @@ table.tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
   .pn-row .ac-wrap { grid-column: 1 / -1; }
   .main { padding: 14px 12px 84px; }
 }
+
+/* Modal Azienda */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-box {
+  width: 100%;
+  max-width: 500px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.25);
+  padding: 20px;
+}
+
+/* Stampa Situazione Contabile A4 */
+.print-only { display: none; }
+@media print {
+  @page { size: A4 portrait; margin: 14mm; }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11pt !important;
+  }
+  .topbar, .sidebar, .bottom-nav, .tutor-drawer, .modal-backdrop,
+  #reading-ruler, .no-print, #screen-login {
+    display: none !important;
+  }
+  .print-only { display: block !important; }
+  .app-body { display: block !important; max-width: 100% !important; }
+  .main { padding: 0 !important; }
+  .card {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    break-inside: avoid;
+  }
+  table.tbl th, table.tbl td {
+    border-bottom: 1px solid #cbd5e1 !important;
+    padding: 6px 7px !important;
+    color: #000000 !important;
+  }
+  .nat-badge {
+    border: 1px solid #94a3b8 !important;
+    background: #f8fafc !important;
+    color: #0f172a !important;
+  }
+}
