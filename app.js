@@ -194,15 +194,148 @@ function getContoMeta(nome) {
   return state.conti.find(c => c.nome.toLowerCase() === low)
     || { codice: '—', nome: nome || '', nat: 'ATTIVO', sez: 'D', gruppo: 'Altro' };
 }
-function speakText(text) {
+let ttsVoice = 'Orus';
+let ttsRate = 1.0;
+let currentAudio = null;
+let ttsAbortCtrl = null;
+const ttsAudioCache = new Map();
+
+function setTtsVoice(v) {
+  ttsVoice = v || 'Orus';
+  ['sel-udl-voice', 'tutor-voice-select'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.value !== ttsVoice) el.value = ttsVoice;
+  });
+  saveUdlPrefs();
+}
+
+function setTtsRate(r) {
+  ttsRate = Math.max(0.75, Math.min(1.3, parseFloat(r) || 1.0));
+  const el = document.getElementById('sel-udl-rate');
+  if (el) el.value = String(ttsRate);
+  if (currentAudio) currentAudio.playbackRate = ttsRate;
+  saveUdlPrefs();
+}
+
+// Pulisce simboli markdown, emoji e abbreviazioni contabili per una lettura italiana naturale
+function cleanTextForSpeech(raw) {
+  return String(raw || '')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/[*_`#]/g, '')
+    .replace(/€\s*(\d[\d.]*),00\b/g, '$1 euro')
+    .replace(/€\s*(\d[\d.]*),(\d{2})\b/g, '$1 euro e $2')
+    .replace(/€/g, ' euro ')
+    .replace(/\bVF\+/g, 'variazione finanziaria attiva')
+    .replace(/\bVF-/g, 'variazione finanziaria passiva')
+    .replace(/\bVE-/g, 'variazione economica negativa')
+    .replace(/\bVE\+/g, 'variazione economica positiva')
+    .replace(/\bc\/acquisti\b/gi, 'conto acquisti')
+    .replace(/\bc\/vendite\b/gi, 'conto vendite')
+    .replace(/\bc\/rimanenze\b/gi, 'conto rimanenze')
+    .replace(/\bc\/retribuzioni\b/gi, 'conto retribuzioni')
+    .replace(/\bc\/IVA\b/gi, 'conto IVA')
+    .replace(/\bc\/c\b/gi, 'conto corrente')
+    .replace(/\bv\/fornitori\b/gi, 'verso fornitori')
+    .replace(/\bv\/clienti\b/gi, 'verso clienti')
+    .replace(/\bv\/erario\b/gi, 'verso erario')
+    .replace(/\bns\/credito\b/gi, 'a nostro credito')
+    .replace(/\bns\/debito\b/gi, 'a nostro debito')
+    .replace(/\bamm\.to\b/gi, 'ammortamento')
+    .replace(/→/g, ' va in ')
+    .replace(/−/g, ' meno ')
+    .replace(/[•·]/g, ', ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function pickBestItalianBrowserVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  const itVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith('it'));
+  if (!itVoices.length) return null;
+  const preferred = [
+    /diego.*natural/i, /elsa.*natural/i, /isabella.*natural/i,
+    /google italiano/i, /federica/i, /luca/i, /alice/i, /natural|neural|online/i
+  ];
+  for (const rx of preferred) {
+    const found = itVoices.find(v => rx.test(v.name));
+    if (found) return found;
+  }
+  return itVoices[0];
+}
+
+function speakWithBrowserFallback(cleaned) {
   if (!('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
+  const u = new SpeechSynthesisUtterance(cleaned);
   u.lang = 'it-IT';
-  u.rate = 0.95;
+  u.rate = ttsRate;
+  const best = pickBestItalianBrowserVoice();
+  if (best) u.voice = best;
   window.speechSynthesis.speak(u);
 }
+
+async function speakText(text, btnEl) {
+  stopTTS();
+  const cleaned = cleanTextForSpeech(text);
+  if (!cleaned) return;
+
+  if (ttsVoice === 'browser' || !state.geminiCloudReady) {
+    speakWithBrowserFallback(cleaned);
+    return;
+  }
+
+  const origLabel = btnEl ? btnEl.textContent : '';
+  if (btnEl) { btnEl.textContent = '⏳ Carico voce...'; btnEl.disabled = true; }
+
+  try {
+    const cacheKey = `${ttsVoice}::${cleaned.slice(0, 950)}`;
+    let audioUrl = ttsAudioCache.get(cacheKey);
+
+    if (!audioUrl) {
+      ttsAbortCtrl = new AbortController();
+      const res = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: ttsAbortCtrl.signal,
+        body: JSON.stringify({ text: cleaned.slice(0, 950), voice: ttsVoice })
+      });
+      if (!res.ok) throw new Error('TTS HTTP ' + res.status);
+      const blob = await res.blob();
+      audioUrl = URL.createObjectURL(blob);
+      if (ttsAudioCache.size > 25) {
+        const firstKey = ttsAudioCache.keys().next().value;
+        URL.revokeObjectURL(ttsAudioCache.get(firstKey));
+        ttsAudioCache.delete(firstKey);
+      }
+      ttsAudioCache.set(cacheKey, audioUrl);
+    }
+
+    currentAudio = new Audio(audioUrl);
+    currentAudio.playbackRate = ttsRate;
+    if (btnEl) { btnEl.textContent = '🔊 In ascolto...'; btnEl.disabled = false; }
+    currentAudio.onended = () => {
+      if (btnEl) btnEl.textContent = origLabel;
+      currentAudio = null;
+    };
+    currentAudio.onerror = () => {
+      if (btnEl) btnEl.textContent = origLabel;
+      currentAudio = null;
+      speakWithBrowserFallback(cleaned);
+    };
+    await currentAudio.play();
+  } catch (err) {
+    if (err?.name === 'AbortError') return;
+    console.warn('[ContaScuola TTS] Fallback voce locale:', err.message);
+    if (btnEl) { btnEl.textContent = origLabel; btnEl.disabled = false; }
+    speakWithBrowserFallback(cleaned);
+  }
+}
+
 function stopTTS() {
+  if (ttsAbortCtrl) { try { ttsAbortCtrl.abort(); } catch (_) {} ttsAbortCtrl = null; }
+  if (currentAudio) { try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (_) {} currentAudio = null; }
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 }
 
@@ -735,6 +868,8 @@ function saveUdlPrefs() {
     localStorage.setItem(STORAGE_UDL_KEY, JSON.stringify({
       font: document.getElementById('sel-udl-font')?.value || 'atkinson',
       theme: document.getElementById('sel-udl-theme')?.value || 'light',
+      voice: ttsVoice,
+      rate: ttsRate,
       spacing: document.body.classList.contains('udl-spacing'),
       ruler: document.body.classList.contains('udl-ruler'),
       focus: document.body.classList.contains('udl-focus')
@@ -748,6 +883,8 @@ function loadUdlPrefs() {
     const p = JSON.parse(raw);
     document.getElementById('sel-udl-font').value = p.font || 'atkinson';
     document.getElementById('sel-udl-theme').value = p.theme || 'light';
+    if (p.voice) setTtsVoice(p.voice);
+    if (p.rate) setTtsRate(p.rate);
     document.getElementById('chk-udl-spacing').checked = !!p.spacing;
     document.getElementById('chk-udl-ruler').checked = !!p.ruler;
     document.getElementById('chk-udl-focus').checked = !!p.focus;
@@ -1787,7 +1924,7 @@ function appendTutorBubble(who, text) {
     b.className = 'btn btn-sm';
     b.style.marginTop = '8px';
     b.textContent = '🔊 Ascolta';
-    b.onclick = () => speakText(text);
+    b.onclick = () => speakText(text, b);
     div.appendChild(b);
   }
   box.appendChild(div);

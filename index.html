@@ -153,6 +153,18 @@
             <option value="dark">Tema: Scuro</option>
             <option value="contrast">Tema: Alto contrasto</option>
           </select>
+          <select id="sel-udl-voice" class="select" style="width:auto;padding:5px 8px;font-size:12px;" onchange="setTtsVoice(this.value)">
+            <option value="Orus">Voce AI: Orus (Maschile calda)</option>
+            <option value="Puck">Voce AI: Puck (Maschile brillante)</option>
+            <option value="Kore">Voce AI: Kore (Femminile chiara)</option>
+            <option value="Aoede">Voce AI: Aoede (Femminile dolce)</option>
+            <option value="browser">Voce locale (Offline)</option>
+          </select>
+          <select id="sel-udl-rate" class="select" style="width:auto;padding:5px 8px;font-size:12px;" onchange="setTtsRate(this.value)">
+            <option value="0.85">Velocità: 0.85x (Lenta DSA)</option>
+            <option value="1" selected>Velocità: 1.0x (Normale)</option>
+            <option value="1.15">Velocità: 1.15x (Rapida)</option>
+          </select>
           <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-udl-spacing" onchange="toggleUdlClass('udl-spacing', this.checked)" /> Spaziatura</label>
           <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-udl-ruler" onchange="toggleUdlClass('udl-ruler', this.checked)" /> Riga</label>
           <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-udl-focus" onchange="toggleUdlClass('udl-focus', this.checked)" /> Focus</label>
@@ -1155,6 +1167,14 @@
       <button id="st-semplice" class="btn btn-primary btn-sm" onclick="setTutorStyle('semplice')">Passo-passo</button>
       <button id="st-esempio" class="btn btn-sm" onclick="setTutorStyle('esempio')">Esempio pratico</button>
       <button id="st-schema" class="btn btn-sm" onclick="setTutorStyle('schema')">Schema D/A</button>
+      <select id="tutor-voice-select" class="select" style="width:auto;padding:4px 7px;font-size:11.5px;margin-left:auto;" onchange="setTtsVoice(this.value)" title="Voce del Tutor">
+        <option value="Orus">🎙️ Orus</option>
+        <option value="Puck">🎙️ Puck</option>
+        <option value="Kore">🎙️ Kore</option>
+        <option value="Aoede">🎙️ Aoede</option>
+        <option value="browser">🔇 Locale</option>
+      </select>
+      <button class="btn btn-sm" style="padding:4px 7px;" onclick="stopTTS()" title="Ferma audio">⏹</button>
     </div>
 
     <div id="tutor-messages" class="tutor-msgs"></div>
