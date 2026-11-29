@@ -451,36 +451,42 @@
           </div>
         </section>
 
-        <!-- VISTA 6: CONSOLE DOCENTE & SUPABASE -->
+        <!-- VISTA 6: CONSOLE DOCENTE (ZERO CHIAVI NEL BROWSER) -->
         <section id="view-docente" class="stack hidden">
           <div class="row-between">
             <div>
-              <h2 style="margin:0;font-size:19px;">Console Docente — Cloud Supabase & Codici Anonimi</h2>
-              <div style="font-size:12.5px;color:var(--muted);">Privacy-by-Design: zero nominativi studenti su database, connettore Supabase opzionale per la tua scuola.</div>
+              <h2 style="margin:0;font-size:19px;">Console Docente — Gestione Classe & Stato Istituto</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Privacy-by-Design e Zero Chiavi nel Browser: le credenziali cloud sono custodite sul server dall'amministratore dell'Istituto.</div>
             </div>
-            <span id="doc-cloud-status" class="pill">Modalità Demo Locale</span>
+            <span id="doc-cloud-status" class="pill">Verifica Cloud...</span>
           </div>
 
           <div class="grid-2">
-            <!-- Connessione Supabase -->
+            <!-- Stato Infrastruttura Istituto (Zero Chiavi nel Browser) -->
             <div class="card stack">
-              <strong style="font-size:14.5px;">1. Connettore Cloud Supabase della Scuola</strong>
+              <strong style="font-size:14.5px;">1. Infrastruttura Cloud Istituto (gestita dall'amministratore)</strong>
               <p style="margin:0;font-size:12.5px;color:var(--muted);">
-                Incolla URL e Anon Key del tuo progetto Supabase dopo aver eseguito <span class="mono">supabase/schema_multiscuola.sql</span> ed esposto lo schema <span class="mono">contascuola_app</span>. Le credenziali restano salvate solo nel browser (mai su GitHub).
+                Nessuna API key circola mai sul PC o sullo smartphone di docenti e studenti. Tutto passa dalle funzioni server protette su Vercel.
               </p>
-              <div>
-                <label class="label" for="sb-url">Supabase Project URL</label>
-                <input id="sb-url" class="input mono" placeholder="https://xxxx.supabase.co" />
-              </div>
-              <div>
-                <label class="label" for="sb-key">Supabase Anon Key (pubblica)</label>
-                <input id="sb-key" type="password" class="input mono" placeholder="eyJhbGciOiJIUzI1NiIs..." />
+              <div class="stack" style="gap:8px;">
+                <div class="row-between" style="padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
+                  <div>
+                    <strong style="font-size:13px;">Database Scuola (<span class="mono">/api/db</span>)</strong>
+                    <div id="doc-db-detail" style="font-size:11.5px;color:var(--muted);">Schema contascuola_app su Supabase UE</div>
+                  </div>
+                  <span id="doc-db-pill" class="pill">Verifica...</span>
+                </div>
+                <div class="row-between" style="padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
+                  <div>
+                    <strong style="font-size:13px;">Tutor AI Superman (<span class="mono">/api/tutor</span>)</strong>
+                    <div style="font-size:11.5px;color:var(--muted);">Google Gemini API gestita lato server</div>
+                  </div>
+                  <span id="doc-ai-status" class="pill">Verifica...</span>
+                </div>
               </div>
               <div class="row-wrap">
-                <button class="btn btn-primary" onclick="connectSupabase()">Testa e Attiva Cloud</button>
-                <button class="btn" onclick="disconnectSupabase()">Torna a Demo Locale</button>
+                <button class="btn btn-sm" onclick="refreshInfrastructureStatus()">🔄 Ricontrolla Stato Server</button>
               </div>
-              <div id="sb-feedback" class="hidden" style="padding:9px 11px;border-radius:10px;font-size:12px;font-weight:600;"></div>
             </div>
 
             <!-- Generatore Codici Classe -->
@@ -509,12 +515,19 @@
 
           <div class="card stack">
             <div class="row-between">
-              <strong style="font-size:14px;">3. Stato Tutor AI Gemini (<span class="mono">/api/tutor</span>)</strong>
-              <span id="doc-ai-status" class="pill">Verifica in corso...</span>
+              <strong style="font-size:14px;">3. Attività Anonima Classe <span id="doc-class-label" class="mono" style="color:var(--primary);">DEVITI-3A</span></strong>
+              <button class="btn btn-sm" onclick="loadClassProgress()">🔄 Aggiorna progressi</button>
             </div>
-            <p style="margin:0;font-size:12.5px;color:var(--muted);">
-              Quando pubblichi su <strong>Vercel</strong> con la variabile <span class="mono">GEMINI_API_KEY</span>, il Tutor Superman usa automaticamente <strong>Gemini 2.5 Flash</strong>. In locale senza chiave usa il motore didattico offline integrato.
-            </p>
+            <div class="table-wrap">
+              <table class="tbl">
+                <thead>
+                  <tr><th>Codice Studente</th><th class="num">Scritture Prima Nota</th><th class="num">F24 Generati</th><th class="num">F24 Versati</th></tr>
+                </thead>
+                <tbody id="doc-progress-tbody">
+                  <tr><td colspan="4" style="color:var(--muted);">Clicca "Aggiorna progressi" per leggere l'attività salvata sul cloud della scuola.</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
       </main>

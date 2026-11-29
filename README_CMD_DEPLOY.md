@@ -1,65 +1,33 @@
-# ContaScuola App v2 — Guida Deploy da Windows CMD (GitHub + Vercel + Supabase + Gemini)
+# ContaScuola App v3 — Deploy da Windows CMD (Zero Chiavi nel Browser)
 
-Questa guida usa **solo il Prompt dei Comandi (CMD)** di Windows, una **sola chiave AI (`GEMINI_API_KEY`)** su Vercel e il tuo **Supabase** (in uno schema separato `contascuola_app`, così non tocca il ContaScuola attuale).
+In questa versione **v3** tutte le chiavi (`GEMINI_API_KEY`, `SUPABASE_URL`, `SUPABASE_KEY`) vivono **esclusivamente sul server Vercel** (gestite una sola volta dall'amministratore dell'Istituto).  
+Docenti e studenti aprono semplicemente l'URL dell'app da PC, LIM o smartphone senza mai vedere né inserire alcuna API key.
 
 ---
 
-## Passo 1 — Estrai lo zip sul tuo PC
-Estrai `contascuola_app_pwa_v2.zip` ad esempio in `C:\Users\Windows\contascuola-app` e apri il **CMD** in quella cartella:
+## Aggiornamento rapido della tua cartella esistente (dal CMD)
 
+1. Estrai `contascuola_app_pwa_v3.zip` sovrascrivendo i file nella tua cartella `C:\Users\Windows\Desktop\contascuola_app`.
+2. Apri il CMD nella cartella:
 ```cmd
-cd C:\Users\Windows\contascuola-app
+cd C:\Users\Windows\Desktop\contascuola_app
 ```
-
----
-
-## Passo 2 — Carica il codice su GitHub
-1. Crea un nuovo repository vuoto su [github.com/new](https://github.com/new) chiamato `contascuola-app` (può essere anche **Privato**).
-2. Nel CMD esegui:
-
+3. Imposta le 3 variabili segrete su Vercel (una alla volta, se non già inserite):
 ```cmd
-git init
+npx -y vercel env add GEMINI_API_KEY --environment production
+npx -y vercel env add SUPABASE_URL --environment production
+npx -y vercel env add SUPABASE_KEY --environment production
+```
+4. Salva su GitHub e pubblica su Vercel:
+```cmd
 git add .
-git commit -m "Prima versione ContaScuola App PWA (Gemini + Supabase)"
-git branch -M main
-git remote add origin https://github.com/TUO_UTENTE/contascuola-app.git
-git push -u origin main
+git commit -m "ContaScuola App v3: zero chiavi nel browser (proxy /api/db + Gemini)"
+git push
+npx -y vercel --prod
 ```
 
 ---
 
-## Passo 3 — Pubblica su Vercel + imposta `GEMINI_API_KEY`
-Se hai già Vercel CLI (altrimenti puoi importare il repo direttamente da [vercel.com/new](https://vercel.com/new)):
-
-```cmd
-npx vercel login
-npx vercel
-```
-
-Poi aggiungi la chiave Gemini (presa gratis da [aistudio.google.com/apikey](https://aistudio.google.com/apikey)) direttamente da CMD:
-
-```cmd
-npx vercel env add GEMINI_API_KEY production
-npx vercel --prod
-```
-
-Fatto! Vercel ti restituirà l'indirizzo HTTPS (es. `https://contascuola-app.vercel.app`) già installabile come app PWA su Android, iPhone, PC e Chromebook, con il Tutor **Superman** alimentato da **Gemini 2.5 Flash**.
-
-*(Per aggiornamenti futuri ti basterà fare `git add . && git commit -m "aggiornamento" && git push` — Vercel aggiornerà l'app da solo in 15 secondi!)*
-
----
-
-## Passo 4 — Collega il database Supabase della scuola
-1. Apri il tuo progetto su [supabase.com](https://supabase.com) → **SQL Editor** → incolla ed esegui `supabase/schema_multiscuola.sql`.
-2. Vai su **Project Settings → API → Exposed schemas** e aggiungi `contascuola_app` (poi salva).
-3. Apri la tua app su Vercel → entra come **Docente** → incolla **Supabase URL** e **Anon Key** nella scheda *Cloud Supabase* e clicca **Testa e Attiva Cloud**.
-
----
-
-## Test locale rapido prima di pubblicare (opzionale)
-Se vuoi testare tutto in locale dal CMD (incluso `/api/tutor` con Gemini):
-1. Copia `.env.example` in `.env.local` e inserisci la tua `GEMINI_API_KEY`.
-2. Lancia:
-```cmd
-npx vercel dev
-```
+## Verifica immediata (2 link)
+- Database Istituto: `https://contascuola-app.vercel.app/api/db` → deve rispondere `"connected": true`
+- Tutor AI Gemini: `https://contascuola-app.vercel.app/api/tutor` → deve rispondere `"configured": true`

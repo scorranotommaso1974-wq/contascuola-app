@@ -220,125 +220,79 @@ function loadLocalState() {
 }
 
 // ============================================================================
-// CONNETTORE REALE SUPABASE (REST API — SCHEMA contascuola_app)
+// CONNETTORE CLOUD ISTITUTO VIA PROXY SERVER /api/db (ZERO CHIAVI NEL BROWSER)
 // ============================================================================
-function sbHeaders(extra = {}) {
-  return Object.assign({
-    'Content-Type': 'application/json',
-    'apikey': state.supabase.key,
-    'Authorization': 'Bearer ' + state.supabase.key,
-    'Accept-Profile': 'contascuola_app',
-    'Content-Profile': 'contascuola_app',
-    'Prefer': 'return=representation'
-  }, extra);
-}
-
-async function sbRequest(table, method = 'GET', query = '', body = null) {
-  const base = state.supabase.url.replace(/\/+$/, '');
-  const url = `${base}/rest/v1/${table}${query ? '?' + query : ''}`;
-  const res = await fetch(url, {
-    method,
-    headers: sbHeaders(),
-    body: body ? JSON.stringify(body) : undefined
+async function apiDbPost(payload) {
+  const res = await fetch('/api/db', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
   });
-  if (!res.ok) {
-    const txt = await res.text();
-    throw new Error(`Supabase ${res.status}: ${txt.slice(0, 180)}`);
-  }
-  const text = await res.text();
-  return text ? JSON.parse(text) : [];
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+  return data;
 }
 
-function loadSavedSupabaseConfig() {
-  try {
-    const raw = localStorage.getItem(STORAGE_SB_KEY);
-    if (!raw) return;
-    const cfg = JSON.parse(raw);
-    if (cfg.url && cfg.key) {
-      state.supabase = { url: cfg.url, key: cfg.key, connected: true };
-      const uEl = document.getElementById('sb-url');
-      const kEl = document.getElementById('sb-key');
-      if (uEl) uEl.value = cfg.url;
-      if (kEl) kEl.value = cfg.key;
-    }
-  } catch (_) {}
-  updateCloudBadges();
-}
-
-function updateCloudBadges() {
+function updateCloudBadges(detailMsg) {
   const ok = state.supabase.connected;
-  const txt = ok ? 'Cloud Supabase ✓' : 'Demo Locale';
+  const txt = ok ? 'Cloud Istituto ✓' : 'Demo Locale';
   const cls = ok ? 'pill pill-ok' : 'pill';
-  ['login-cloud-pill', 'hdr-sync-badge', 'doc-cloud-status'].forEach(id => {
+  ['login-cloud-pill', 'hdr-sync-badge', 'doc-cloud-status', 'doc-db-pill'].forEach(id => {
     const el = document.getElementById(id);
     if (el) { el.textContent = txt; el.className = cls; }
   });
+  const det = document.getElementById('doc-db-detail');
+  if (det && detailMsg) det.textContent = detailMsg;
 }
 
-async function connectSupabase() {
-  const url = (document.getElementById('sb-url').value || '').trim().replace(/\/+$/, '');
-  const key = (document.getElementById('sb-key').value || '').trim();
-  const fb = document.getElementById('sb-feedback');
-  fb.classList.remove('hidden');
-
-  if (!url || !key) {
-    fb.style.background = 'var(--error-soft)'; fb.style.color = 'var(--error)';
-    fb.textContent = 'Inserisci sia Supabase URL sia la Anon Key pubblica.';
-    return;
-  }
-
-  state.supabase = { url, key, connected: false };
-  fb.style.background = 'var(--primary-soft)'; fb.style.color = 'var(--primary)';
-  fb.textContent = 'Verifica connessione allo schema contascuola_app...';
-
+async function checkCloudHealth() {
   try {
-    await sbRequest('operazioni', 'GET', 'select=id&limit=1');
-    state.supabase.connected = true;
-    localStorage.setItem(STORAGE_SB_KEY, JSON.stringify({ url, key }));
-    updateCloudBadges();
-    await syncFromSupabase();
-    fb.style.background = 'var(--success-soft)'; fb.style.color = 'var(--success)';
-    fb.textContent = '✅ Connesso a Supabase (schema contascuola_app)! Dati sincronizzati.';
-  } catch (err) {
-    state.supabase.connected = false;
-    updateCloudBadges();
-    fb.style.background = 'var(--error-soft)'; fb.style.color = 'var(--error)';
-    fb.textContent = '❌ Connessione fallita: ' + err.message + ' — Controlla Exposed Schemas = contascuola_app.';
-  }
+    const res = await fetch('/api/db', { method: 'GET' });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.connected) {
+        state.supabase.connected = true;
+        updateCloudBadges('Connesso in sicurezza via server (/api/db → schema contascuola_app)');
+        return true;
+      }
+      if (data.configured && !data.connected) {
+        state.supabase.connected = false;
+        updateCloudBadges('Variabili presenti ma errore schema: ' + (data.error || 'controlla Exposed schemas'));
+        return false;
+      }
+    }
+  } catch (_) {}
+  state.supabase.connected = false;
+  updateCloudBadges('Salvataggio locale attivo (configura SUPABASE_URL e SUPABASE_KEY su Vercel per il Cloud)');
+  return false;
 }
 
-function disconnectSupabase() {
-  state.supabase = { url: '', key: '', connected: false };
-  localStorage.removeItem(STORAGE_SB_KEY);
-  updateCloudBadges();
-  const fb = document.getElementById('sb-feedback');
-  fb.classList.remove('hidden');
-  fb.style.background = 'var(--surface-alt)'; fb.style.color = 'var(--muted)';
-  fb.textContent = 'Modalità Demo Locale ripristinata.';
+async function refreshInfrastructureStatus() {
+  await Promise.all([checkCloudHealth(), checkGeminiHealth()]);
+  if (state.supabase.connected) await loadClassProgress();
 }
 
 async function syncFromSupabase() {
   if (!state.supabase.connected) return;
   try {
-    const q = `codice_classe=eq.${encodeURIComponent(state.classCode)}&codice_studente=eq.${encodeURIComponent(state.studentCode)}&order=data_operazione.asc,id.asc`;
-    const [ops, f24s, contiDb] = await Promise.all([
-      sbRequest('operazioni', 'GET', q),
-      sbRequest('scadenze_fiscali', 'GET', `codice_classe=eq.${encodeURIComponent(state.classCode)}&codice_studente=eq.${encodeURIComponent(state.studentCode)}&order=id.desc`),
-      sbRequest('conti', 'GET', `or=(codice_classe.eq.STANDARD,codice_classe.eq.${encodeURIComponent(state.classCode)})`)
-    ]);
-    if (Array.isArray(ops) && ops.length) {
-      state.operazioni = ops.map(o => ({
+    const data = await apiDbPost({
+      action: 'sync',
+      codice_classe: state.classCode,
+      codice_studente: state.studentCode
+    });
+    if (Array.isArray(data.operazioni) && data.operazioni.length) {
+      state.operazioni = data.operazioni.map(o => ({
         id: o.id, data: o.data_operazione, desc: o.descrizione, doc: o.documento || '', righe: o.righe || []
       }));
     }
-    if (Array.isArray(f24s)) {
-      state.scadenzeF24 = f24s.map(f => ({
+    if (Array.isArray(data.scadenze)) {
+      state.scadenzeF24 = data.scadenze.map(f => ({
         id: f.id, codice: f.codice_tributo, descrizione: f.descrizione, scadenza: f.scadenza,
         regime: f.regime, importo: Number(f.importo), versato: Boolean(f.versato)
       }));
     }
-    if (Array.isArray(contiDb)) {
-      contiDb.forEach(c => {
+    if (Array.isArray(data.conti)) {
+      data.conti.forEach(c => {
         if (!state.conti.some(x => x.nome.toLowerCase() === c.nome.toLowerCase())) {
           state.conti.push({ codice: c.codice, nome: c.nome, nat: c.nat, sez: c.sez, gruppo: c.gruppo || 'Scuola', custom: true });
         }
@@ -353,14 +307,17 @@ async function syncFromSupabase() {
 async function sbPushOperazione(op) {
   if (!state.supabase.connected) return;
   try {
-    await sbRequest('operazioni', 'POST', '', {
-      id: op.id,
+    await apiDbPost({
+      action: 'add_operazione',
       codice_classe: state.classCode,
       codice_studente: state.studentCode,
-      data_operazione: op.data,
-      descrizione: op.desc,
-      documento: op.doc || null,
-      righe: op.righe
+      op: {
+        id: op.id,
+        data_operazione: op.data,
+        descrizione: op.desc,
+        documento: op.doc || null,
+        righe: op.righe
+      }
     });
   } catch (err) { console.warn('[ContaScuola] sbPushOperazione:', err.message); }
 }
@@ -368,16 +325,19 @@ async function sbPushOperazione(op) {
 async function sbPushScadenza(f) {
   if (!state.supabase.connected) return;
   try {
-    await sbRequest('scadenze_fiscali', 'POST', '', {
-      id: f.id,
+    await apiDbPost({
+      action: 'add_scadenza',
       codice_classe: state.classCode,
       codice_studente: state.studentCode,
-      codice_tributo: f.codice,
-      descrizione: f.descrizione,
-      scadenza: f.scadenza,
-      regime: f.regime,
-      importo: f.importo,
-      versato: f.versato
+      scadenza: {
+        id: f.id,
+        codice_tributo: f.codice,
+        descrizione: f.descrizione,
+        scadenza: f.scadenza,
+        regime: f.regime,
+        importo: f.importo,
+        versato: f.versato
+      }
     });
   } catch (err) { console.warn('[ContaScuola] sbPushScadenza:', err.message); }
 }
@@ -385,22 +345,62 @@ async function sbPushScadenza(f) {
 async function sbMarkScadenzaVersata(id) {
   if (!state.supabase.connected) return;
   try {
-    await sbRequest('scadenze_fiscali', 'PATCH', `id=eq.${id}`, { versato: true });
+    await apiDbPost({
+      action: 'mark_scadenza_versata',
+      codice_classe: state.classCode,
+      codice_studente: state.studentCode,
+      id
+    });
   } catch (err) { console.warn('[ContaScuola] sbMarkScadenzaVersata:', err.message); }
 }
 
 async function sbPushConto(c) {
   if (!state.supabase.connected) return;
   try {
-    await sbRequest('conti', 'POST', '', {
+    await apiDbPost({
+      action: 'add_conto',
       codice_classe: state.classCode,
-      codice: c.codice,
-      nome: c.nome,
-      nat: c.nat,
-      sez: c.sez,
-      gruppo: c.gruppo || 'Personalizzato'
+      conto: {
+        codice: c.codice,
+        nome: c.nome,
+        nat: c.nat,
+        sez: c.sez,
+        gruppo: c.gruppo || 'Personalizzato'
+      }
     });
   } catch (err) { console.warn('[ContaScuola] sbPushConto:', err.message); }
+}
+
+async function loadClassProgress() {
+  const tbody = document.getElementById('doc-progress-tbody');
+  const lbl = document.getElementById('doc-class-label');
+  if (lbl) lbl.textContent = state.classCode;
+  if (!tbody) return;
+
+  if (!state.supabase.connected) {
+    tbody.innerHTML = `<tr><td class="mono"><strong>${escapeHtml(state.studentCode)}</strong></td><td class="num">${state.operazioni.length}</td><td class="num">${state.scadenzeF24.length}</td><td class="num">${state.scadenzeF24.filter(f => f.versato).length}</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">Caricamento progressi dal Cloud Istituto...</td></tr>';
+  try {
+    const data = await apiDbPost({ action: 'list_class_progress', codice_classe: state.classCode });
+    const list = data.studenti || [];
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">Nessuna scrittura salvata ancora per questa classe.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map(s => `
+      <tr>
+        <td class="mono"><strong>${escapeHtml(s.codice)}</strong></td>
+        <td class="num">${s.scritture}</td>
+        <td class="num">${s.f24_totali}</td>
+        <td class="num">${s.f24_versati}</td>
+      </tr>
+    `).join('');
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="4" style="color:var(--error);">Errore lettura progressi: ${escapeHtml(err.message)}</td></tr>`;
+  }
 }
 
 // ============================================================================
@@ -1099,6 +1099,7 @@ function renderDocente() {
   document.getElementById('doc-codes-preview').innerHTML = state.classCodes
     .map(c => `<span class="pill mono">${escapeHtml(c)}</span>`).join('');
   updateCloudBadges();
+  if (state.currentView === 'docente') loadClassProgress();
 }
 
 // ============================================================================
@@ -1252,6 +1253,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 
 window.addEventListener('DOMContentLoaded', () => {
   loadUdlPrefs();
-  loadSavedSupabaseConfig();
+  checkCloudHealth();
   checkGeminiHealth();
 });
