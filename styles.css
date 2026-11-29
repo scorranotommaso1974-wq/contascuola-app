@@ -531,6 +531,8 @@ table.tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
   vertical-align: middle;
 }
 
+.pn-mob-lbl { display: none; }
+
 /* Responsive */
 @media (max-width: 900px) {
   .login-grid, .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
@@ -542,12 +544,27 @@ table.tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
   .pn-header { display: none; }
   .pn-row {
     grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "conto conto"
+      "nat   del"
+      "dare  avere";
     padding: 10px;
     border: 1px solid var(--border);
     border-radius: 10px;
     background: var(--surface-alt);
   }
-  .pn-row .ac-wrap { grid-column: 1 / -1; }
+  .pn-row .ac-wrap        { grid-area: conto; }
+  .pn-row .pn-nat-cell    { grid-area: nat; }
+  .pn-row .pn-del-cell    { grid-area: del; text-align: right; }
+  .pn-row .pn-field-dare  { grid-area: dare; }
+  .pn-row .pn-field-avere { grid-area: avere; }
+  .pn-mob-lbl {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
   .main { padding: 14px 12px 84px; }
 }
 
@@ -604,4 +621,43 @@ table.tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
     background: #f8fafc !important;
     color: #0f172a !important;
   }
+}
+
+/* Split-Screen Spazio 3D Delightex (anti-overflow su laptop 1366px e mobile) */
+body.split-3d-open .sidebar { display: none !important; }
+.pn-split-wrap { display: block; min-width: 0; }
+body.split-3d-open .pn-split-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+  gap: 14px;
+  align-items: start;
+}
+.pn-split-left, .panel-3d { min-width: 0; }
+.panel-3d {
+  position: sticky;
+  top: 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.iframe-3d-box {
+  width: 100%;
+  height: 460px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #0f172a;
+}
+.iframe-3d-box iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+@media (max-width: 1024px) {
+  body.split-3d-open .pn-split-wrap {
+    grid-template-columns: 1fr;
+  }
+  .panel-3d { position: static; }
+  .iframe-3d-box { height: 340px; }
 }

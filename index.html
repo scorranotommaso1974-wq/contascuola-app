@@ -189,7 +189,7 @@
       </aside>
 
       <main class="main">
-        <!-- VISTA 1: PRIMA NOTA -->
+        <!-- VISTA 1: PRIMA NOTA (+ SPLIT-SCREEN SPAZIO 3D DELIGHTEX) -->
         <section id="view-primanota" class="stack">
           <div class="row-between">
             <div>
@@ -197,132 +197,169 @@
               <div style="font-size:12.5px;color:var(--muted);">Cerca i conti digitando codice (es. <span class="mono">20.01</span>) o parola chiave (es. <span class="mono">merci</span>, <span class="mono">iva</span>, <span class="mono">banca</span>).</div>
             </div>
             <div class="row-wrap">
+              <button id="btn-toggle-3d" class="btn btn-sm" onclick="toggleSplit3D()">🧊 Spazio 3D</button>
               <button class="btn btn-sm" onclick="toggleIvaCalc()">🧮 Calcolatrice IVA</button>
               <button class="btn btn-sm" onclick="speakText('Inserisci data, descrizione e cerca i conti in Dare e Avere. Totale Dare deve essere sempre uguale a Totale Avere.')">🔊 Ascolta</button>
             </div>
           </div>
 
-          <div class="card non-essential">
-            <div class="row-between" style="margin-bottom:10px;">
-              <strong style="font-size:12px;text-transform:uppercase;color:var(--muted);">Carte Evento — Operazioni Guidate</strong>
-              <span style="font-size:11.5px;color:var(--muted);">Clicca per caricare subito</span>
-            </div>
-            <div class="grid-4">
-              <button class="btn" style="flex-direction:column;align-items:flex-start;padding:10px;" onclick="loadScenario(0)">
-                <span>📦 Acquisto merci</span>
-                <span style="font-size:11.5px;color:var(--muted);font-weight:400;">€ 1.000 + IVA 22%</span>
-              </button>
-              <button class="btn" style="flex-direction:column;align-items:flex-start;padding:10px;" onclick="loadScenario(1)">
-                <span>🛍️ Vendita merci</span>
-                <span style="font-size:11.5px;color:var(--muted);font-weight:400;">€ 2.500 + IVA 22%</span>
-              </button>
-              <button class="btn" style="flex-direction:column;align-items:flex-start;padding:10px;" onclick="loadScenario(2)">
-                <span>🏦 Pagamento fornitore</span>
-                <span style="font-size:11.5px;color:var(--muted);font-weight:400;">Bonifico € 1.220</span>
-              </button>
-              <button class="btn" style="flex-direction:column;align-items:flex-start;padding:10px;" onclick="loadScenario(3)">
-                <span>💻 Macchine d'ufficio</span>
-                <span style="font-size:11.5px;color:var(--muted);font-weight:400;">€ 1.500 + IVA 22%</span>
-              </button>
-            </div>
-          </div>
+          <div id="banner-3d-mission" class="hidden" style="padding:10px 13px;border-radius:11px;background:var(--primary-soft);color:var(--primary);font-size:12.5px;font-weight:700;"></div>
 
-          <!-- Calcolatrice IVA -->
-          <div id="iva-calc-panel" class="card hidden">
-            <div class="row-between" style="margin-bottom:10px;">
-              <strong style="font-size:12.5px;color:var(--primary);">Mini-Calcolatrice IVA & Scorporo</strong>
-              <button class="btn btn-sm" onclick="toggleIvaCalc()">Chiudi ✕</button>
-            </div>
-            <div class="grid-4" style="align-items:end;">
-              <div>
-                <label class="label">Importo (€)</label>
-                <input id="calc-importo" type="number" step="0.01" value="1000" class="input tabular-nums" oninput="runIvaCalc()" />
-              </div>
-              <div>
-                <label class="label">Aliquota</label>
-                <select id="calc-aliquota" class="select" onchange="runIvaCalc()">
-                  <option value="22">22% (Ordinaria)</option>
-                  <option value="10">10% (Ridotta)</option>
-                  <option value="4">4% (Minima)</option>
-                </select>
-              </div>
-              <div>
-                <label class="label">Operazione</label>
-                <select id="calc-modo" class="select" onchange="runIvaCalc()">
-                  <option value="aggiungi">Calcola + IVA</option>
-                  <option value="scorpora">Scorpora IVA</option>
-                </select>
-              </div>
-              <div style="padding:9px 11px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12px;" class="tabular-nums">
-                <div class="row-between"><span>Imponibile:</span><strong id="calc-res-imp">€ 1.000,00</strong></div>
-                <div class="row-between"><span>IVA:</span><strong id="calc-res-iva">€ 220,00</strong></div>
-                <div class="row-between" style="border-top:1px solid var(--border);margin-top:4px;padding-top:4px;"><span>Totale:</span><strong id="calc-res-tot" style="color:var(--primary);">€ 1.220,00</strong></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Form Prima Nota -->
-          <div class="card stack">
-            <div class="grid-4">
-              <div>
-                <label class="label" for="pn-data">Data operazione</label>
-                <input id="pn-data" type="date" value="2026-03-18" class="input" />
-              </div>
-              <div>
-                <label class="label" for="pn-causale">Causale contabile</label>
-                <select id="pn-causale" class="select" onchange="onCausaleChange(this.value)">
-                  <option value="VR">VR — Scrittura varia / libera</option>
-                  <option value="FA">FA — Fattura di acquisto merci</option>
-                  <option value="FV">FV — Fattura di vendita merci</option>
-                  <option value="PG">PG — Pagamento fornitore</option>
-                  <option value="IN">IN — Incasso da cliente</option>
-                  <option value="AC">AC — Acquisto bene strumentale</option>
-                  <option value="SR">SR — Fattura servizi / utenze</option>
-                  <option value="ST">ST — Salari e stipendi</option>
-                  <option value="AM">AM — Ammortamento cespiti</option>
-                  <option value="IV">IV — Liquidazione / Versamento IVA</option>
-                </select>
-              </div>
-              <div>
-                <label class="label" for="pn-desc">Descrizione operazione</label>
-                <input id="pn-desc" type="text" placeholder="es. Ricevuta fatt. n. 14 acquisto merci" class="input" />
-              </div>
-              <div class="non-essential">
-                <label class="label" for="pn-doc">Documento (opz.)</label>
-                <input id="pn-doc" type="text" placeholder="es. Fatt. n. 14" class="input" />
-              </div>
-            </div>
-
-            <div>
-              <div class="pn-header">
-                <div>Conto (digita codice o nome)</div>
-                <div>Natura</div>
-                <div style="text-align:right;">DARE (€)</div>
-                <div style="text-align:right;">AVERE (€)</div>
-                <div></div>
-              </div>
-              <div id="pn-rows" class="stack" style="gap:8px;"></div>
-              <button class="btn btn-sm" style="margin-top:10px;" onclick="addPnRow()">+ Aggiungi riga conto</button>
-            </div>
-
-            <div style="padding:12px 14px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);" class="row-between">
-              <div class="row-wrap tabular-nums" style="gap:18px;">
-                <div>
-                  <div style="font-size:11px;color:var(--muted);">Totale DARE</div>
-                  <strong id="tot-dare" style="font-size:16px;">€ 0,00</strong>
+          <div class="pn-split-wrap">
+            <div class="pn-split-left stack">
+              <div class="card non-essential">
+                <div class="row-between" style="margin-bottom:10px;">
+                  <strong style="font-size:12px;text-transform:uppercase;color:var(--muted);">Carte Evento — Operazioni Guidate</strong>
+                  <span style="font-size:11.5px;color:var(--muted);">Clicca per caricare subito</span>
                 </div>
-                <div>
-                  <div style="font-size:11px;color:var(--muted);">Totale AVERE</div>
-                  <strong id="tot-avere" style="font-size:16px;">€ 0,00</strong>
+                <div class="grid-4">
+                  <button class="btn" style="flex-direction:column;align-items:flex-start;padding:10px;" onclick="loadScenario(0)">
+                    <span>📦 Acquisto merci</span>
+                    <span style="font-size:11.5px;color:var(--muted);font-weight:400;">€ 1.000 + IVA 22%</span>
+                  </button>
+                  <button class="btn" style="flex-direction:column;align-items:flex-start;padding:10px;" onclick="loadScenario(1)">
+                    <span>🛍️ Vendita merci</span>
+                    <span style="font-size:11.5px;color:var(--muted);font-weight:400;">€ 2.500 + IVA 22%</span>
+                  </button>
+                  <button class="btn" style="flex-direction:column;align-items:flex-start;padding:10px;" onclick="loadScenario(2)">
+                    <span>🏦 Pagamento fornitore</span>
+                    <span style="font-size:11.5px;color:var(--muted);font-weight:400;">Bonifico € 1.220</span>
+                  </button>
+                  <button class="btn" style="flex-direction:column;align-items:flex-start;padding:10px;" onclick="loadScenario(3)">
+                    <span>💻 Macchine d'ufficio</span>
+                    <span style="font-size:11.5px;color:var(--muted);font-weight:400;">€ 1.500 + IVA 22%</span>
+                  </button>
                 </div>
-                <span id="balance-status" class="pill">Inserisci gli importi</span>
               </div>
-              <div class="row-wrap">
-                <button id="btn-ask-unbalanced" class="btn btn-sm hidden" onclick="askSupermanUnbalanced()">🦸 Chiedi a Superman perché non quadra</button>
-                <button class="btn btn-primary" onclick="savePrimaNota()">Registra in Prima Nota</button>
+
+              <!-- Calcolatrice IVA -->
+              <div id="iva-calc-panel" class="card hidden">
+                <div class="row-between" style="margin-bottom:10px;">
+                  <strong style="font-size:12.5px;color:var(--primary);">Mini-Calcolatrice IVA & Scorporo</strong>
+                  <button class="btn btn-sm" onclick="toggleIvaCalc()">Chiudi ✕</button>
+                </div>
+                <div class="grid-4" style="align-items:end;">
+                  <div>
+                    <label class="label">Importo (€)</label>
+                    <input id="calc-importo" type="number" step="0.01" value="1000" class="input tabular-nums" oninput="runIvaCalc()" />
+                  </div>
+                  <div>
+                    <label class="label">Aliquota</label>
+                    <select id="calc-aliquota" class="select" onchange="runIvaCalc()">
+                      <option value="22">22% (Ordinaria)</option>
+                      <option value="10">10% (Ridotta)</option>
+                      <option value="4">4% (Minima)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="label">Operazione</label>
+                    <select id="calc-modo" class="select" onchange="runIvaCalc()">
+                      <option value="aggiungi">Calcola + IVA</option>
+                      <option value="scorpora">Scorpora IVA</option>
+                    </select>
+                  </div>
+                  <div style="padding:9px 11px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12px;" class="tabular-nums">
+                    <div class="row-between"><span>Imponibile:</span><strong id="calc-res-imp">€ 1.000,00</strong></div>
+                    <div class="row-between"><span>IVA:</span><strong id="calc-res-iva">€ 220,00</strong></div>
+                    <div class="row-between" style="border-top:1px solid var(--border);margin-top:4px;padding-top:4px;"><span>Totale:</span><strong id="calc-res-tot" style="color:var(--primary);">€ 1.220,00</strong></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Form Prima Nota -->
+              <div class="card stack">
+                <div class="grid-4">
+                  <div>
+                    <label class="label" for="pn-data">Data operazione</label>
+                    <input id="pn-data" type="date" value="2026-03-18" class="input" />
+                  </div>
+                  <div>
+                    <label class="label" for="pn-causale">Causale contabile</label>
+                    <select id="pn-causale" class="select" onchange="onCausaleChange(this.value)">
+                      <option value="VR">VR — Scrittura varia / libera</option>
+                      <option value="FA">FA — Fattura di acquisto merci</option>
+                      <option value="FV">FV — Fattura di vendita merci</option>
+                      <option value="PG">PG — Pagamento fornitore</option>
+                      <option value="IN">IN — Incasso da cliente</option>
+                      <option value="AC">AC — Acquisto bene strumentale</option>
+                      <option value="SR">SR — Fattura servizi / utenze</option>
+                      <option value="ST">ST — Salari e stipendi</option>
+                      <option value="AM">AM — Ammortamento cespiti</option>
+                      <option value="IV">IV — Liquidazione / Versamento IVA</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="label" for="pn-desc">Descrizione operazione</label>
+                    <input id="pn-desc" type="text" placeholder="es. Ricevuta fatt. n. 14 acquisto merci" class="input" />
+                  </div>
+                  <div class="non-essential">
+                    <label class="label" for="pn-doc">Documento (opz.)</label>
+                    <input id="pn-doc" type="text" placeholder="es. Fatt. n. 14" class="input" />
+                  </div>
+                </div>
+
+                <div>
+                  <div class="pn-header">
+                    <div>Conto (digita codice o nome)</div>
+                    <div>Natura</div>
+                    <div style="text-align:right;">DARE (€)</div>
+                    <div style="text-align:right;">AVERE (€)</div>
+                    <div></div>
+                  </div>
+                  <div id="pn-rows" class="stack" style="gap:8px;"></div>
+                  <button class="btn btn-sm" style="margin-top:10px;" onclick="addPnRow()">+ Aggiungi riga conto</button>
+                </div>
+
+                <div style="padding:12px 14px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);" class="row-between">
+                  <div class="row-wrap tabular-nums" style="gap:18px;">
+                    <div>
+                      <div style="font-size:11px;color:var(--muted);">Totale DARE</div>
+                      <strong id="tot-dare" style="font-size:16px;">€ 0,00</strong>
+                    </div>
+                    <div>
+                      <div style="font-size:11px;color:var(--muted);">Totale AVERE</div>
+                      <strong id="tot-avere" style="font-size:16px;">€ 0,00</strong>
+                    </div>
+                    <span id="balance-status" class="pill">Inserisci gli importi</span>
+                  </div>
+                  <div class="row-wrap">
+                    <button id="btn-ask-unbalanced" class="btn btn-sm hidden" onclick="askSupermanUnbalanced()">🦸 Chiedi a Superman perché non quadra</button>
+                    <button class="btn btn-primary" onclick="savePrimaNota()">Registra in Prima Nota</button>
+                  </div>
+                </div>
+                <div id="pn-feedback" class="hidden" style="padding:9px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
               </div>
             </div>
-            <div id="pn-feedback" class="hidden" style="padding:9px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
+
+            <!-- Pannello Split-Screen Delightex 3D -->
+            <aside id="panel-delightex-3d" class="panel-3d card hidden">
+              <div class="row-between">
+                <div style="min-width:0;">
+                  <strong style="font-size:14px;display:block;">🧊 Ambiente 3D — Delightex Edu</strong>
+                  <span id="delightex-url-label" class="mono" style="font-size:11px;color:var(--muted);">edu.delightex.com/MAX-KGR</span>
+                </div>
+                <div class="row-wrap">
+                  <button class="btn btn-sm" onclick="editDelightexUrl()" title="Cambia link scena Delightex">✎ Link</button>
+                  <button class="btn btn-sm" onclick="toggleSplit3D(false)">Chiudi ✕</button>
+                </div>
+              </div>
+
+              <div class="row-wrap" style="gap:6px;">
+                <span style="font-size:11.5px;font-weight:700;color:var(--muted);">Oggetti 3D:</span>
+                <button class="btn btn-sm" onclick="triggerMissione3D('cassa')">🏪 Cassa</button>
+                <button class="btn btn-sm" onclick="triggerMissione3D('magazzino')">📦 Magazzino</button>
+                <button class="btn btn-sm" onclick="triggerMissione3D('pc')">🖥️ Ufficio PC</button>
+                <button class="btn btn-sm" onclick="triggerMissione3D('banca')">🏦 Banca</button>
+              </div>
+
+              <div class="iframe-3d-box">
+                <iframe id="delightex-iframe" title="Spazio 3D Delightex ContaScuola" allow="fullscreen; xr-spatial-tracking; accelerometer; gyroscope" allowfullscreen loading="lazy"></iframe>
+              </div>
+
+              <div style="font-size:11.5px;color:var(--muted);">
+                Esplora l'azienda virtuale, tocca un oggetto 3D qui sopra (oppure attiva un link da CoBlocks) e registra subito l'operazione in Prima Nota!
+              </div>
+            </aside>
           </div>
         </section>
 

@@ -61,7 +61,7 @@ module.exports = async function handler(req, res) {
   }
 
   const apiKey = process.env.GEMINI_API_KEY || '';
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
   // Health check usato dal frontend per mostrare il badge "Gemini Cloud attivo"
   if (req.method === 'GET') {
@@ -100,10 +100,20 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: 'Nessun messaggio fornito.' });
     }
 
-    const contents = rawMessages.map((m) => ({
-      role: m.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: String(m.content || '').slice(0, 1200) }]
-    }));
+    const contents = rawMessages
+      .filter((m) => String(m.content || '').trim().length > 0)
+      .map((m) => ({
+        role: m.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: String(m.content || '').slice(0, 1200) }]
+      }));
+
+    // Gemini 3.5+ vieta che l'ultimo turno sia "model"
+    while (contents.length && contents[contents.length - 1].role === 'model') {
+      contents.pop();
+    }
+    if (!contents.length) {
+      return res.status(400).json({ error: 'Nessun messaggio utente valido.' });
+    }
 
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
@@ -116,8 +126,7 @@ module.exports = async function handler(req, res) {
         },
         contents,
         generationConfig: {
-          temperature: 0.35,
-          maxOutputTokens: 550
+          maxOutputTokens: 600
         }
       })
     });

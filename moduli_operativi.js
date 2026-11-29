@@ -696,3 +696,122 @@ function renderAllModuliOperativi() {
   renderMagazzinoView();
   renderFattureView();
 }
+
+// ============================================================================
+// 4. INTEGRAZIONE SPAZIO 3D DELIGHTEX (SPLIT-SCREEN + DEEP-LINK COBLOCKS)
+// ============================================================================
+const STORAGE_3D_URL_KEY = 'contascuola_pwa_delightex_url';
+const DEFAULT_DELIGHTEX_URL = 'https://edu.delightex.com/MAX-KGR';
+
+const MISSIONI_3D = {
+  cassa:     { obj: 'Registratore di cassa (Negozio 3D)', causale: 'FV', desc: 'Vendita merci rilevata in negozio 3D (+ IVA 22%)', scenario: 1 },
+  magazzino: { obj: 'Scaffale Magazzino (3D)',            causale: 'FA', desc: 'Arrivo merci in magazzino 3D — fattura acquisto (+ IVA 22%)', scenario: 0 },
+  pc:        { obj: 'Postazione Ufficio / PC (3D)',       causale: 'AC', desc: 'Acquisto macchine d\'ufficio viste nello spazio 3D (+ IVA 22%)', scenario: 3 },
+  banca:     { obj: 'Sportello / Home Banking (3D)',      causale: 'PG', desc: 'Pagamento fornitore tramite bonifico bancario (3D)', scenario: 2 }
+};
+
+function getDelightexUrl() {
+  try {
+    return localStorage.getItem(STORAGE_3D_URL_KEY) || DEFAULT_DELIGHTEX_URL;
+  } catch (_) {
+    return DEFAULT_DELIGHTEX_URL;
+  }
+}
+
+function toggleSplit3D(forceOpen) {
+  const panel = document.getElementById('panel-delightex-3d');
+  const btn = document.getElementById('btn-toggle-3d');
+  if (!panel) return;
+  const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : panel.classList.contains('hidden');
+
+  panel.classList.toggle('hidden', !shouldOpen);
+  document.body.classList.toggle('split-3d-open', shouldOpen);
+  if (btn) btn.className = shouldOpen ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+
+  if (shouldOpen) {
+    const iframe = document.getElementById('delightex-iframe');
+    const url = getDelightexUrl();
+    if (iframe && iframe.getAttribute('src') !== url) {
+      iframe.setAttribute('src', url);
+    }
+    const lbl = document.getElementById('delightex-url-label');
+    if (lbl) lbl.textContent = url.replace(/^https?:\/\//, '');
+  }
+}
+
+function editDelightexUrl() {
+  const current = getDelightexUrl();
+  const next = prompt('Incolla il link dello spazio 3D Delightex (es. https://edu.delightex.com/MAX-KGR):', current);
+  if (next === null) return;
+  const cleaned = next.trim();
+  if (!cleaned) {
+    localStorage.removeItem(STORAGE_3D_URL_KEY);
+  } else if (!/^https?:\/\//i.test(cleaned)) {
+    return alert('Inserisci un indirizzo valido che inizi con https://');
+  } else {
+    localStorage.setItem(STORAGE_3D_URL_KEY, cleaned);
+  }
+  const url = getDelightexUrl();
+  const iframe = document.getElementById('delightex-iframe');
+  if (iframe) iframe.setAttribute('src', url);
+  const lbl = document.getElementById('delightex-url-label');
+  if (lbl) lbl.textContent = url.replace(/^https?:\/\//, '');
+}
+
+function triggerMissione3D(key) {
+  const m = MISSIONI_3D[key];
+  if (!m) return;
+  state.active3dObject = m.obj;
+  if (typeof loadScenario === 'function' && typeof m.scenario === 'number') {
+    loadScenario(m.scenario);
+  }
+  const descEl = document.getElementById('pn-desc');
+  if (descEl) descEl.value = m.desc;
+  const badge = document.getElementById('banner-3d-mission');
+  if (badge) {
+    badge.classList.remove('hidden');
+    badge.textContent = `🧊 Missione 3D attiva: ${m.obj} — Completa o verifica la registrazione in Prima Nota (anche Superman vede questo contesto!).`;
+  }
+}
+
+// Lettura Deep-Link da Delightex CoBlocks: ?obj=...&causale=...&desc=...&scene=...
+function handleDelightexDeepLink() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const obj = params.get('obj');
+    const causale = params.get('causale');
+    const desc = params.get('desc');
+    const scene = params.get('scene');
+
+    if (scene && /^https?:\/\//i.test(scene)) {
+      localStorage.setItem(STORAGE_3D_URL_KEY, scene);
+    }
+    if (!obj && !causale && !desc) return;
+
+    state.active3dObject = obj || 'Oggetto 3D Delightex';
+    // Applica dopo il login (o subito se già loggato)
+    window._pending3DDeepLink = { obj: state.active3dObject, causale: (causale || 'VR').toUpperCase(), desc: desc || '' };
+  } catch (_) {}
+}
+
+function applyPending3DDeepLink() {
+  const p = window._pending3DDeepLink;
+  if (!p) return;
+  window._pending3DDeepLink = null;
+  if (typeof switchView === 'function') switchView('primanota');
+  toggleSplit3D(true);
+  const cSel = document.getElementById('pn-causale');
+  if (cSel && p.causale && typeof onCausaleChange === 'function') {
+    cSel.value = p.causale;
+    onCausaleChange(p.causale);
+  }
+  const dEl = document.getElementById('pn-desc');
+  if (dEl && p.desc) dEl.value = p.desc;
+  const badge = document.getElementById('banner-3d-mission');
+  if (badge) {
+    badge.classList.remove('hidden');
+    badge.textContent = `🧊 Oggetto 3D collegato da Delightex: ${p.obj}. Registra l'operazione in Prima Nota!`;
+  }
+}
+
+window.addEventListener('DOMContentLoaded', handleDelightexDeepLink);

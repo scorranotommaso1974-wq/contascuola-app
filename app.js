@@ -170,7 +170,7 @@ const state = {
   tutorStyle: 'semplice',
   tutorHistory: [],
   geminiCloudReady: false,
-  geminiModel: 'gemini-2.5-flash',
+  geminiModel: 'gemini-3.5-flash-lite',
   supabase: { connected: false, v4Ready: true },
   currentView: 'primanota',
   mastroSub: 'taccount',
@@ -620,7 +620,7 @@ async function checkGeminiHealth() {
       const data = await res.json();
       if (data.configured) {
         state.geminiCloudReady = true;
-        state.geminiModel = data.model || 'gemini-2.5-flash';
+        state.geminiModel = data.model || 'gemini-3.5-flash-lite';
         if (loginPill) { loginPill.textContent = 'Gemini Cloud ✓'; loginPill.className = 'pill pill-ok'; }
         if (docStatus) { docStatus.textContent = `Attivo (${state.geminiModel})`; docStatus.className = 'pill pill-ok'; }
         if (engineLbl) engineLbl.textContent = `Gemini (${state.geminiModel}) • Regole IT`;
@@ -663,11 +663,13 @@ async function doLogin(role) {
   renderAll();
   switchView(role === 'docente' ? 'docente' : 'primanota');
   initTutorWelcome();
+  if (typeof applyPending3DDeepLink === 'function') applyPending3DDeepLink();
   if (state.supabase.connected) await syncFromSupabase();
 }
 
 function logoutToLogin() {
   stopTTS();
+  if (typeof toggleSplit3D === 'function') toggleSplit3D(false);
   document.getElementById('screen-app').classList.add('hidden');
   document.getElementById('screen-login').classList.remove('hidden');
   document.getElementById('tutor-drawer').classList.add('hidden');
@@ -676,6 +678,7 @@ function logoutToLogin() {
 
 function switchView(view) {
   state.currentView = view;
+  if (view !== 'primanota' && typeof toggleSplit3D === 'function') toggleSplit3D(false);
   ['primanota','mastrini','iva','personale','cespiti','magazzino','fatture','conti','palestra','docente'].forEach(v => {
     const el = document.getElementById('view-' + v);
     if (el) el.classList.toggle('hidden', v !== view);
@@ -813,6 +816,28 @@ function initPrimaNotaRows() {
   updateBalance();
 }
 
+function parseImportoIt(val) {
+  if (val === undefined || val === null) return 0;
+  let s = String(val).trim().replace(/\s+/g, '');
+  if (!s) return 0;
+  if (s.includes(',') && s.includes('.')) {
+    s = s.replace(/\./g, '').replace(',', '.');
+  } else if (s.includes(',')) {
+    s = s.replace(',', '.');
+  }
+  const n = parseFloat(s);
+  return isNaN(n) || n < 0 ? 0 : n;
+}
+
+function onPnAmountInput(el, side) {
+  const row = el.closest('.pn-row');
+  if (row && parseImportoIt(el.value) > 0) {
+    const other = row.querySelector(side === 'dare' ? '.pn-avere' : '.pn-dare');
+    if (other && other.value) other.value = '';
+  }
+  updateBalance();
+}
+
 function addPnRow(prefill = {}) {
   const box = document.getElementById('pn-rows');
   const row = document.createElement('div');
@@ -825,12 +850,20 @@ function addPnRow(prefill = {}) {
       <input type="text" class="input pn-conto" value="${escapeHtml(nomeInit)}" placeholder="Cerca codice o conto (es. 20.01 o merci)..." autocomplete="off" />
       <div class="ac-list hidden"></div>
     </div>
-    <div>
+    <div class="pn-nat-cell">
       <span class="pn-badge nat-badge nat-${meta.nat}">${meta.nat} · ${meta.sez}</span>
     </div>
-    <input type="number" step="0.01" min="0" placeholder="Dare" value="${prefill.dare || ''}" class="input pn-dare tabular-nums" style="text-align:right;" oninput="updateBalance()" />
-    <input type="number" step="0.01" min="0" placeholder="Avere" value="${prefill.avere || ''}" class="input pn-avere tabular-nums" style="text-align:right;" oninput="updateBalance()" />
-    <button type="button" class="btn btn-sm" style="padding:6px;" onclick="removePnRow(this)" title="Rimuovi riga">✕</button>
+    <div class="pn-field-dare">
+      <span class="pn-mob-lbl">DARE (€)</span>
+      <input type="text" inputmode="decimal" placeholder="Dare" value="${prefill.dare || ''}" class="input pn-dare tabular-nums" style="text-align:right;" oninput="onPnAmountInput(this, 'dare')" onchange="onPnAmountInput(this, 'dare')" />
+    </div>
+    <div class="pn-field-avere">
+      <span class="pn-mob-lbl">AVERE (€)</span>
+      <input type="text" inputmode="decimal" placeholder="Avere" value="${prefill.avere || ''}" class="input pn-avere tabular-nums" style="text-align:right;" oninput="onPnAmountInput(this, 'avere')" onchange="onPnAmountInput(this, 'avere')" />
+    </div>
+    <div class="pn-del-cell">
+      <button type="button" class="btn btn-sm" style="padding:6px;" onclick="removePnRow(this)" title="Rimuovi riga">✕</button>
+    </div>
   `;
   box.appendChild(row);
   wireAutocomplete(row);
@@ -872,10 +905,12 @@ function wireAutocomplete(row) {
     list.classList.remove('hidden');
 
     list.querySelectorAll('.ac-item[data-idx]').forEach(el => {
-      el.addEventListener('mousedown', (e) => {
+      const handler = (e) => {
         e.preventDefault();
         pick(Number(el.dataset.idx));
-      });
+      };
+      el.addEventListener('pointerdown', handler);
+      el.addEventListener('mousedown', handler);
     });
   }
 
@@ -889,7 +924,7 @@ function wireAutocomplete(row) {
 
   inp.addEventListener('focus', () => renderList(inp.value));
   inp.addEventListener('input', () => { refreshBadge(inp.value); renderList(inp.value); });
-  inp.addEventListener('blur', () => setTimeout(() => list.classList.add('hidden'), 140));
+  inp.addEventListener('blur', () => setTimeout(() => list.classList.add('hidden'), 180));
   inp.addEventListener('keydown', (e) => {
     if (list.classList.contains('hidden')) return;
     if (e.key === 'ArrowDown') {
@@ -920,8 +955,8 @@ function removePnRow(btn) {
 function readPnRows() {
   return Array.from(document.querySelectorAll('.pn-row')).map(r => ({
     conto: (r.querySelector('.pn-conto').value || '').trim(),
-    dare: parseFloat(r.querySelector('.pn-dare').value) || 0,
-    avere: parseFloat(r.querySelector('.pn-avere').value) || 0
+    dare: parseImportoIt(r.querySelector('.pn-dare').value),
+    avere: parseImportoIt(r.querySelector('.pn-avere').value)
   }));
 }
 
@@ -1768,6 +1803,9 @@ function buildLiveContext() {
     `Azienda simulata: ${az.ragione_sociale} (${az.forma_giuridica}, IVA ${az.periodicita_iva})`,
     `Vista attiva: ${state.currentView} • Causale selezionata: ${causale}`
   ];
+  if (state.active3dObject) {
+    lines.push(`Oggetto 3D Delightex attivo: ${state.active3dObject}`);
+  }
   if (righe.length) {
     lines.push('Righe attualmente nel modulo Prima Nota:');
     righe.forEach(r => lines.push(`- ${r.conto || '(vuoto)'}: Dare ${r.dare}, Avere ${r.avere}`));
