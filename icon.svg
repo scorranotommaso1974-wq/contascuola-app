@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#1d4ed8"/>
+  <rect x="44" y="44" width="424" height="424" rx="84" fill="none" stroke="#93c5fd" stroke-width="10" stroke-opacity="0.35"/>
+  <text x="256" y="295" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="196" font-weight="800" fill="#ffffff">CS</text>
+  <text x="256" y="385" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="42" font-weight="600" fill="#dbeafe">CONTASCUOLA</text>
+</svg>

@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="description" content="ContaScuola App: gestionale contabile didattico gratuito, inclusivo (UDL/DSA) e privacy-by-design per le scuole italiane." />
+  <title>ContaScuola App — Contabilità Inclusiva per le Scuole</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/opendyslexic" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="reading-ruler" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       SCHERMATA 1: ACCESSO PRIVACY-BY-DESIGN
+       ========================================================= -->
+  <div id="screen-login" class="login-wrap">
+    <header class="login-header">
+      <div class="brand">
+        <div class="brand-logo">CS</div>
+        <div>
+          <h1 style="margin:0;font-size:21px;">ContaScuola App</h1>
+          <div style="font-size:12.5px;color:var(--muted);">PWA didattica gratuita per le scuole • GitHub + Vercel + Supabase + Gemini</div>
+        </div>
+      </div>
+      <div class="row-wrap">
+        <span id="login-cloud-pill" class="pill">Modalità Locale</span>
+        <span id="login-ai-pill" class="pill pill-primary">Tutor Gemini Ready</span>
+      </div>
+    </header>
+
+    <div class="login-grid">
+      <div class="card">
+        <div class="seg-tabs">
+          <button id="login-tab-studente" class="btn btn-primary" onclick="switchLoginRole('studente')">Accesso Studente</button>
+          <button id="login-tab-docente" class="btn" onclick="switchLoginRole('docente')">Console Docente</button>
+        </div>
+
+        <div id="form-studente" class="stack">
+          <div>
+            <h2 style="margin:0 0 4px;font-size:16px;">Entra con il tuo codice anonimo</h2>
+            <p style="margin:0;font-size:12.5px;color:var(--muted);">
+              Zero email personali richieste. Funziona su PC, LIM, Chromebook e smartphone (scuole Google Workspace e Microsoft Teams).
+            </p>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="label" for="inp-class-code">Codice Classe</label>
+              <input id="inp-class-code" class="input mono" value="DEVITI-3A" placeholder="es. DEVITI-3A" />
+            </div>
+            <div>
+              <label class="label" for="inp-student-code">Codice Studente</label>
+              <input id="inp-student-code" class="input mono" value="3A-07" placeholder="es. 3A-07" />
+            </div>
+          </div>
+          <div style="padding:11px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12px;color:var(--muted);">
+            🔒 <strong>Privacy-by-Design (GDPR):</strong> sul database finisce solo il codice <span class="mono" style="color:var(--text);font-weight:700;">3A-07</span>. Nessun nome, cognome o dato clinico (DSA/BES).
+          </div>
+          <button class="btn btn-primary btn-full" onclick="doLogin('studente')">Entra nell'azienda simulata →</button>
+        </div>
+
+        <div id="form-docente" class="stack hidden">
+          <div>
+            <h2 style="margin:0 0 4px;font-size:16px;">Console Docente & Configurazione Scuola</h2>
+            <p style="margin:0;font-size:12.5px;color:var(--muted);">
+              Genera codici anonimi per la classe, gestisci il Piano dei Conti ITE e collega il database Supabase della tua scuola.
+            </p>
+          </div>
+          <div>
+            <label class="label" for="inp-school-name">Istituto Scolastico</label>
+            <input id="inp-school-name" class="input" value='I.T.E. "A. De Viti De Marco" — Casarano (LE)' />
+          </div>
+          <div>
+            <label class="label" for="inp-teacher-class">Codice Classe da gestire</label>
+            <input id="inp-teacher-class" class="input mono" value="DEVITI-3A" />
+          </div>
+          <button class="btn btn-primary btn-full" onclick="doLogin('docente')">Apri Console Docente →</button>
+        </div>
+      </div>
+
+      <div class="card stack" style="justify-content:space-between;">
+        <div class="stack" style="gap:10px;">
+          <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--primary);letter-spacing:0.05em;">Novità v2 (PWA Reale)</div>
+          <ul style="margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:8px;">
+            <li><strong>Piano dei Conti ITE (~78 conti)</strong> con ricerca istantanea per codice o parola chiave (frecce + Invio) e aggiunta nuovi conti.</li>
+            <li><strong>Tutor Superman via Gemini</strong> (<span class="mono">/api/tutor</span> su Vercel con una sola chiave <span class="mono">GEMINI_API_KEY</span> + fallback offline).</li>
+            <li><strong>Connettore reale Supabase</strong>: salva e sincronizza operazioni, conti e F24 sullo schema <span class="mono">contascuola_app</span>.</li>
+            <li><strong>UDL completo</strong>: font <em>Atkinson</em>, <em>Lexend</em>, <em>OpenDyslexic</em>, temi Crema/Scuro/Contrasto, Reading Ruler e Voce.</li>
+          </ul>
+        </div>
+        <div class="row-between" style="padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);">
+          <span>Installabile su mobile (PWA)</span>
+          <button id="btn-install-pwa" class="btn btn-sm hidden" onclick="installPwa()">📲 Installa App</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SCHERMATA 2: APP PRINCIPALE
+       ========================================================= -->
+  <div id="screen-app" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" style="min-width:0;">
+          <div class="brand-logo" style="width:34px;height:34px;font-size:13px;border-radius:9px;">CS</div>
+          <div style="min-width:0;">
+            <div class="row-wrap" style="gap:6px;">
+              <strong style="font-size:14.5px;">ContaScuola</strong>
+              <span id="hdr-role-badge" class="pill mono">3A-07</span>
+              <span id="hdr-sync-badge" class="pill">Locale</span>
+            </div>
+            <div id="hdr-company" style="font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              Salento Tech S.r.l. • IVA Mensile
+            </div>
+          </div>
+        </div>
+        <div class="row-wrap">
+          <button class="btn btn-sm" onclick="toggleUdlBar()">👁️ Accessibilità UDL</button>
+          <button class="btn btn-primary btn-sm" onclick="toggleTutorDrawer()">🦸 Superman</button>
+          <button class="btn btn-sm" onclick="logoutToLogin()">Esci</button>
+        </div>
+      </div>
+
+      <!-- Barra Profilo Sensoriale UDL -->
+      <div id="udl-bar" class="udl-bar hidden">
+        <div class="row-wrap">
+          <span style="font-weight:700;color:var(--muted);">Preset:</span>
+          <button class="btn btn-sm" onclick="applyUdlPreset('dsa')">Lettura DSA</button>
+          <button class="btn btn-sm" onclick="applyUdlPreset('focus')">Focus</button>
+          <button class="btn btn-sm" onclick="applyUdlPreset('dark')">Calma scura</button>
+          <button class="btn btn-sm" onclick="applyUdlPreset('contrast')">Alto contrasto</button>
+          <button class="btn btn-sm" onclick="applyUdlPreset('reset')">Standard</button>
+        </div>
+        <div class="row-wrap">
+          <select id="sel-udl-font" class="select" style="width:auto;padding:5px 8px;font-size:12px;" onchange="setUdlFont(this.value)">
+            <option value="atkinson">Font: Atkinson</option>
+            <option value="lexend">Font: Lexend</option>
+            <option value="dyslexic">Font: OpenDyslexic</option>
+          </select>
+          <select id="sel-udl-theme" class="select" style="width:auto;padding:5px 8px;font-size:12px;" onchange="setUdlTheme(this.value)">
+            <option value="light">Tema: Chiaro</option>
+            <option value="crema">Tema: Crema DSA</option>
+            <option value="dark">Tema: Scuro</option>
+            <option value="contrast">Tema: Alto contrasto</option>
+          </select>
+          <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-udl-spacing" onchange="toggleUdlClass('udl-spacing', this.checked)" /> Spaziatura</label>
+          <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-udl-ruler" onchange="toggleUdlClass('udl-ruler', this.checked)" /> Riga</label>
+          <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-udl-focus" onchange="toggleUdlClass('udl-focus', this.checked)" /> Focus</label>
+          <button class="btn btn-sm" onclick="stopTTS()">🔇 Stop</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <aside class="sidebar">
+        <div class="nav-section">Contabilità</div>
+        <button class="nav-btn" data-nav="primanota" onclick="switchView('primanota')">📒 Prima Nota</button>
+        <button class="nav-btn" data-nav="mastrini" onclick="switchView('mastrini')">📊 Mastrini & Giornale</button>
+        <button class="nav-btn" data-nav="iva" onclick="switchView('iva')">🧾 IVA & Modello F24</button>
+        <button class="nav-btn" data-nav="conti" onclick="switchView('conti')">🗂️ Piano dei Conti</button>
+        <div class="nav-section">Didattica & Scuola</div>
+        <button class="nav-btn" data-nav="palestra" onclick="switchView('palestra')">🎯 Fatti di Gestione</button>
+        <button class="nav-btn" data-nav="docente" onclick="switchView('docente')">🏫 Console Docente</button>
+
+        <div class="card non-essential" style="margin-top:auto;padding:12px;">
+          <div class="row-between" style="font-size:12px;margin-bottom:6px;">
+            <strong>Progressi</strong>
+            <span id="sidebar-xp" class="mono" style="color:var(--primary);font-weight:700;">0 XP</span>
+          </div>
+          <div style="height:7px;border-radius:99px;background:var(--surface-alt);overflow:hidden;border:1px solid var(--border);">
+            <div id="sidebar-xp-bar" style="height:100%;width:20%;background:var(--primary);transition:width 0.3s;"></div>
+          </div>
+          <div id="sidebar-stats" style="font-size:11.5px;color:var(--muted);margin-top:6px;">0 scritture</div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <!-- VISTA 1: PRIMA NOTA -->
+        <section id="view-primanota" class="stack">
+          <div class="row-between">
+            <div>
+              <h2 style="margin:0;font-size:19px;">Prima Nota in Partita Doppia</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Cerca i conti digitando codice (es. <span class="mono">20.01</span>) o parola chiave (es. <span class="mono">merci</span>, <span class="mono">iva</span>, <span class="mono">banca</span>).</div>
+            </div>
+            <div class="row-wrap">
+              <button class="btn btn-sm" onclick="toggleIvaCalc()">🧮 Calcolatrice IVA</button>
+              <button class="btn btn-sm" onclick="speakText('Inserisci data, descrizione e cerca i conti in Dare e Avere. Totale Dare deve essere sempre uguale a Totale Avere.')">🔊 Ascolta</button>
+            </div>
+          </div>
+
+          <div class="card non-essential">
+            <div class="row-between" style="margin-bottom:10px;">
+              <strong style="font-size:12px;text-transform:uppercase;color:var(--muted);">Carte Evento — Operazioni Guidate</strong>
+              <span style="font-size:11.5px;color:var(--muted);">Clicca per caricare subito</span>
+            </div>
+            <div class="grid-4">
+              <button class="btn" style="flex-direction:column;align-items:flex-start;padding:10px;" onclick="loadScenario(0)">
+                <span>📦 Acquisto merci</span>
+                <span style="font-size:11.5px;color:var(--muted);font-weight:400;">€ 1.000 + IVA 22%</span>
+              </button>
+              <button class="btn" style="flex-direction:column;align-items:flex-start;padding:10px;" onclick="loadScenario(1)">
+                <span>🛍️ Vendita merci</span>
+                <span style="font-size:11.5px;color:var(--muted);font-weight:400;">€ 2.500 + IVA 22%</span>
+              </button>
+              <button class="btn" style="flex-direction:column;align-items:flex-start;padding:10px;" onclick="loadScenario(2)">
+                <span>🏦 Pagamento fornitore</span>
+                <span style="font-size:11.5px;color:var(--muted);font-weight:400;">Bonifico € 1.220</span>
+              </button>
+              <button class="btn" style="flex-direction:column;align-items:flex-start;padding:10px;" onclick="loadScenario(3)">
+                <span>💻 Macchine d'ufficio</span>
+                <span style="font-size:11.5px;color:var(--muted);font-weight:400;">€ 1.500 + IVA 22%</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Calcolatrice IVA -->
+          <div id="iva-calc-panel" class="card hidden">
+            <div class="row-between" style="margin-bottom:10px;">
+              <strong style="font-size:12.5px;color:var(--primary);">Mini-Calcolatrice IVA & Scorporo</strong>
+              <button class="btn btn-sm" onclick="toggleIvaCalc()">Chiudi ✕</button>
+            </div>
+            <div class="grid-4" style="align-items:end;">
+              <div>
+                <label class="label">Importo (€)</label>
+                <input id="calc-importo" type="number" step="0.01" value="1000" class="input tabular-nums" oninput="runIvaCalc()" />
+              </div>
+              <div>
+                <label class="label">Aliquota</label>
+                <select id="calc-aliquota" class="select" onchange="runIvaCalc()">
+                  <option value="22">22% (Ordinaria)</option>
+                  <option value="10">10% (Ridotta)</option>
+                  <option value="4">4% (Minima)</option>
+                </select>
+              </div>
+              <div>
+                <label class="label">Operazione</label>
+                <select id="calc-modo" class="select" onchange="runIvaCalc()">
+                  <option value="aggiungi">Calcola + IVA</option>
+                  <option value="scorpora">Scorpora IVA</option>
+                </select>
+              </div>
+              <div style="padding:9px 11px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12px;" class="tabular-nums">
+                <div class="row-between"><span>Imponibile:</span><strong id="calc-res-imp">€ 1.000,00</strong></div>
+                <div class="row-between"><span>IVA:</span><strong id="calc-res-iva">€ 220,00</strong></div>
+                <div class="row-between" style="border-top:1px solid var(--border);margin-top:4px;padding-top:4px;"><span>Totale:</span><strong id="calc-res-tot" style="color:var(--primary);">€ 1.220,00</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Prima Nota -->
+          <div class="card stack">
+            <div class="grid-3">
+              <div>
+                <label class="label" for="pn-data">Data operazione</label>
+                <input id="pn-data" type="date" value="2026-03-18" class="input" />
+              </div>
+              <div>
+                <label class="label" for="pn-desc">Descrizione operazione</label>
+                <input id="pn-desc" type="text" placeholder="es. Ricevuta fatt. n. 14 acquisto merci" class="input" />
+              </div>
+              <div class="non-essential">
+                <label class="label" for="pn-doc">Documento (opz.)</label>
+                <input id="pn-doc" type="text" placeholder="es. Fatt. n. 14" class="input" />
+              </div>
+            </div>
+
+            <div>
+              <div class="pn-header">
+                <div>Conto (digita codice o nome)</div>
+                <div>Natura</div>
+                <div style="text-align:right;">DARE (€)</div>
+                <div style="text-align:right;">AVERE (€)</div>
+                <div></div>
+              </div>
+              <div id="pn-rows" class="stack" style="gap:8px;"></div>
+              <button class="btn btn-sm" style="margin-top:10px;" onclick="addPnRow()">+ Aggiungi riga conto</button>
+            </div>
+
+            <div style="padding:12px 14px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);" class="row-between">
+              <div class="row-wrap tabular-nums" style="gap:18px;">
+                <div>
+                  <div style="font-size:11px;color:var(--muted);">Totale DARE</div>
+                  <strong id="tot-dare" style="font-size:16px;">€ 0,00</strong>
+                </div>
+                <div>
+                  <div style="font-size:11px;color:var(--muted);">Totale AVERE</div>
+                  <strong id="tot-avere" style="font-size:16px;">€ 0,00</strong>
+                </div>
+                <span id="balance-status" class="pill">Inserisci gli importi</span>
+              </div>
+              <div class="row-wrap">
+                <button id="btn-ask-unbalanced" class="btn btn-sm hidden" onclick="askSupermanUnbalanced()">🦸 Chiedi a Superman perché non quadra</button>
+                <button class="btn btn-primary" onclick="savePrimaNota()">Registra in Prima Nota</button>
+              </div>
+            </div>
+            <div id="pn-feedback" class="hidden" style="padding:9px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
+          </div>
+        </section>
+
+        <!-- VISTA 2: MASTRINI & GIORNALE -->
+        <section id="view-mastrini" class="stack hidden">
+          <div class="row-between">
+            <div>
+              <h2 style="margin:0;font-size:19px;">Libro Mastro (T-Account) & Libro Giornale</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Aggiornamento istantaneo su ogni scrittura registrata.</div>
+            </div>
+            <div class="row-wrap">
+              <button id="sub-taccount" class="btn btn-primary btn-sm" onclick="setMastroSub('taccount')">Mastrini a T</button>
+              <button id="sub-giornale" class="btn btn-sm" onclick="setMastroSub('giornale')">Libro Giornale</button>
+            </div>
+          </div>
+          <div id="mastro-taccount-grid" class="grid-3"></div>
+          <div id="mastro-giornale-box" class="card table-wrap hidden">
+            <table class="tbl">
+              <thead>
+                <tr><th>Data</th><th>Conto</th><th>Descrizione</th><th class="num">DARE</th><th class="num">AVERE</th></tr>
+              </thead>
+              <tbody id="giornale-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VISTA 3: IVA & F24 -->
+        <section id="view-iva" class="stack hidden">
+          <div class="row-between">
+            <div>
+              <h2 style="margin:0;font-size:19px;">Liquidazione IVA & Scadenzario F24</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Mensile, trimestrale (+1% interessi) o annuale, con riporto credito precedente.</div>
+            </div>
+            <div class="row-wrap">
+              <label class="label" style="margin:0;" for="iva-regime-select">Regime:</label>
+              <select id="iva-regime-select" class="select" style="width:auto;" onchange="changeRegimeIva(this.value)">
+                <option value="mensile">Mensile (S.r.l. / S.p.A.)</option>
+                <option value="trimestrale">Trimestrale +1% (S.n.c. / Ditta ind.)</option>
+                <option value="annuale">Annuale</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-4">
+            <div class="card"><div class="label">IVA ns/debito</div><strong id="iva-kpi-deb" class="tabular-nums" style="font-size:19px;">€ 0,00</strong></div>
+            <div class="card"><div class="label">IVA ns/credito</div><strong id="iva-kpi-cred" class="tabular-nums" style="font-size:19px;">€ 0,00</strong></div>
+            <div class="card"><div class="label">Credito prec.</div><strong id="iva-kpi-prec" class="tabular-nums" style="font-size:19px;">€ 0,00</strong></div>
+            <div class="card"><div id="iva-kpi-saldo-lbl" class="label">Saldo IVA</div><strong id="iva-kpi-saldo" class="tabular-nums" style="font-size:19px;color:var(--primary);">€ 0,00</strong></div>
+          </div>
+          <div class="card row-between">
+            <div style="font-size:13px;">
+              <strong>Giroconto Liquidazione IVA</strong><br/>
+              <span style="color:var(--muted);font-size:12.5px;">Chiude i conti IVA in Erario c/IVA e genera la scadenza F24.</span>
+            </div>
+            <button class="btn btn-primary" onclick="eseguiLiquidazioneIva()">Registra Liquidazione & Genera F24</button>
+          </div>
+          <div class="card stack">
+            <div class="row-between">
+              <strong style="font-size:14px;">Modelli F24</strong>
+              <span style="font-size:12px;color:var(--muted);">Il versamento chiude Erario c/IVA (debito)</span>
+            </div>
+            <div id="f24-list" class="stack" style="gap:9px;"></div>
+          </div>
+        </section>
+
+        <!-- VISTA 4: PIANO DEI CONTI ITE -->
+        <section id="view-conti" class="stack hidden">
+          <div class="row-between">
+            <div>
+              <h2 style="margin:0;font-size:19px;">Piano dei Conti ITE / AFM</h2>
+              <div id="conti-count-subtitle" style="font-size:12.5px;color:var(--muted);">~78 conti codificati pronti per la ricerca istantanea.</div>
+            </div>
+            <div class="row-wrap">
+              <input id="conti-search" class="input" style="width:230px;" placeholder="Filtra per codice o nome..." oninput="renderPianoContiView()" />
+            </div>
+          </div>
+
+          <div class="card stack">
+            <strong style="font-size:13px;">Aggiungi un nuovo conto personalizzato (salvato anche su Supabase se attivo)</strong>
+            <div class="grid-4" style="align-items:end;">
+              <div>
+                <label class="label">Codice</label>
+                <input id="new-conto-codice" class="input mono" placeholder="es. 20.50" />
+              </div>
+              <div>
+                <label class="label">Nome Conto</label>
+                <input id="new-conto-nome" class="input" placeholder="es. Spese di pubblicità" />
+              </div>
+              <div>
+                <label class="label">Natura & Sezione</label>
+                <select id="new-conto-nat" class="select">
+                  <option value="COSTO|D">COSTO · Dare</option>
+                  <option value="RICAVO|A">RICAVO · Avere</option>
+                  <option value="ATTIVO|D">ATTIVO · Dare</option>
+                  <option value="PASSIVO|A">PASSIVO · Avere</option>
+                  <option value="IVA|D">IVA · Dare</option>
+                  <option value="IVA|A">IVA · Avere</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" onclick="addCustomConto()">+ Aggiungi Conto</button>
+            </div>
+          </div>
+
+          <div class="card table-wrap">
+            <table class="tbl">
+              <thead>
+                <tr><th>Codice</th><th>Nome Conto</th><th>Gruppo</th><th>Natura</th></tr>
+              </thead>
+              <tbody id="conti-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VISTA 5: PALESTRA FATTI DI GESTIONE -->
+        <section id="view-palestra" class="stack hidden">
+          <div class="row-between">
+            <div>
+              <h2 style="margin:0;font-size:19px;">Palestra — Analisi dei Fatti di Gestione</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Classifica VF+/VF- e VE-/VE+ con verifica deterministica.</div>
+            </div>
+            <div class="row-wrap">
+              <button id="pal-f-tutti" class="btn btn-primary btn-sm" onclick="filterPalestra('tutti')">Tutti</button>
+              <button id="pal-f-base" class="btn btn-sm" onclick="filterPalestra('base')">Base</button>
+              <button id="pal-f-avanzato" class="btn btn-sm" onclick="filterPalestra('avanzato')">Avanzato</button>
+            </div>
+          </div>
+          <div class="card stack">
+            <div class="row-between">
+              <div class="row-wrap">
+                <span id="pal-badge-lvl" class="pill pill-primary">BASE</span>
+                <span id="pal-counter" style="font-size:12.5px;color:var(--muted);">Esercizio 1 di 5</span>
+              </div>
+              <div class="row-wrap">
+                <button class="btn btn-sm" onclick="speakCurrentExercise()">🔊 Ascolta</button>
+                <button class="btn btn-sm" onclick="togglePalHint()">💡 Suggerimento</button>
+              </div>
+            </div>
+            <div id="pal-text" style="padding:14px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);font-weight:700;font-size:15px;"></div>
+            <div id="pal-hint-box" class="hidden" style="padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12.5px;color:var(--muted);"></div>
+            <div id="pal-choices" class="stack" style="gap:10px;"></div>
+            <div class="row-between" style="padding-top:10px;border-top:1px solid var(--border);">
+              <div class="row-wrap">
+                <button class="btn btn-sm" onclick="prevExercise()">← Precedente</button>
+                <button class="btn btn-sm" onclick="nextExercise()">Successivo →</button>
+              </div>
+              <button class="btn btn-primary" onclick="verifyExercise()">Verifica risposta</button>
+            </div>
+            <div id="pal-result" class="hidden" style="padding:12px;border-radius:10px;font-size:13px;"></div>
+          </div>
+        </section>
+
+        <!-- VISTA 6: CONSOLE DOCENTE & SUPABASE -->
+        <section id="view-docente" class="stack hidden">
+          <div class="row-between">
+            <div>
+              <h2 style="margin:0;font-size:19px;">Console Docente — Cloud Supabase & Codici Anonimi</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Privacy-by-Design: zero nominativi studenti su database, connettore Supabase opzionale per la tua scuola.</div>
+            </div>
+            <span id="doc-cloud-status" class="pill">Modalità Demo Locale</span>
+          </div>
+
+          <div class="grid-2">
+            <!-- Connessione Supabase -->
+            <div class="card stack">
+              <strong style="font-size:14.5px;">1. Connettore Cloud Supabase della Scuola</strong>
+              <p style="margin:0;font-size:12.5px;color:var(--muted);">
+                Incolla URL e Anon Key del tuo progetto Supabase dopo aver eseguito <span class="mono">supabase/schema_multiscuola.sql</span> ed esposto lo schema <span class="mono">contascuola_app</span>. Le credenziali restano salvate solo nel browser (mai su GitHub).
+              </p>
+              <div>
+                <label class="label" for="sb-url">Supabase Project URL</label>
+                <input id="sb-url" class="input mono" placeholder="https://xxxx.supabase.co" />
+              </div>
+              <div>
+                <label class="label" for="sb-key">Supabase Anon Key (pubblica)</label>
+                <input id="sb-key" type="password" class="input mono" placeholder="eyJhbGciOiJIUzI1NiIs..." />
+              </div>
+              <div class="row-wrap">
+                <button class="btn btn-primary" onclick="connectSupabase()">Testa e Attiva Cloud</button>
+                <button class="btn" onclick="disconnectSupabase()">Torna a Demo Locale</button>
+              </div>
+              <div id="sb-feedback" class="hidden" style="padding:9px 11px;border-radius:10px;font-size:12px;font-weight:600;"></div>
+            </div>
+
+            <!-- Generatore Codici Classe -->
+            <div class="card stack">
+              <strong style="font-size:14.5px;">2. Genera Codici Studente Pseudonimizzati</strong>
+              <p style="margin:0;font-size:12.5px;color:var(--muted);">
+                Scarica la legenda CSV solo sul tuo computer per associare i cognomi sul registro privato.
+              </p>
+              <div class="grid-2">
+                <div>
+                  <label class="label">Sigla Classe</label>
+                  <input id="doc-sigla" class="input mono" value="3A" />
+                </div>
+                <div>
+                  <label class="label">N. Studenti</label>
+                  <input id="doc-num" type="number" min="2" max="35" value="8" class="input tabular-nums" />
+                </div>
+              </div>
+              <div class="row-wrap">
+                <button class="btn btn-primary" onclick="generateClassCodes()">Genera Codici</button>
+                <button class="btn" onclick="downloadCsvLegenda()">⬇ Esporta CSV Legenda</button>
+              </div>
+              <div id="doc-codes-preview" class="row-wrap"></div>
+            </div>
+          </div>
+
+          <div class="card stack">
+            <div class="row-between">
+              <strong style="font-size:14px;">3. Stato Tutor AI Gemini (<span class="mono">/api/tutor</span>)</strong>
+              <span id="doc-ai-status" class="pill">Verifica in corso...</span>
+            </div>
+            <p style="margin:0;font-size:12.5px;color:var(--muted);">
+              Quando pubblichi su <strong>Vercel</strong> con la variabile <span class="mono">GEMINI_API_KEY</span>, il Tutor Superman usa automaticamente <strong>Gemini 2.5 Flash</strong>. In locale senza chiave usa il motore didattico offline integrato.
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Bottom Nav Mobile -->
+    <nav class="bottom-nav">
+      <button class="mob-btn" data-nav="primanota" onclick="switchView('primanota')"><span>📒</span><span>Nota</span></button>
+      <button class="mob-btn" data-nav="mastrini" onclick="switchView('mastrini')"><span>📊</span><span>Mastri</span></button>
+      <button class="mob-btn" data-nav="iva" onclick="switchView('iva')"><span>🧾</span><span>IVA</span></button>
+      <button class="mob-btn" data-nav="conti" onclick="switchView('conti')"><span>🗂️</span><span>Conti</span></button>
+      <button class="mob-btn" data-nav="palestra" onclick="switchView('palestra')"><span>🎯</span><span>Palestra</span></button>
+      <button class="mob-btn" data-nav="docente" onclick="switchView('docente')"><span>🏫</span><span>Docente</span></button>
+    </nav>
+  </div>
+
+  <!-- =========================================================
+       DRAWER TUTOR SUPERMAN (GEMINI + OFFLINE FALLBACK)
+       ========================================================= -->
+  <div id="tutor-drawer" class="tutor-drawer hidden">
+    <div class="tutor-head">
+      <div class="row-wrap" style="gap:9px;">
+        <span style="font-size:22px;">🦸</span>
+        <div>
+          <strong style="font-size:14px;display:block;">Tutor Superman</strong>
+          <span id="tutor-engine-lbl" style="font-size:11.5px;color:var(--muted);">Motore didattico pronto</span>
+        </div>
+      </div>
+      <button class="btn btn-sm" onclick="toggleTutorDrawer()">Chiudi ✕</button>
+    </div>
+
+    <div class="row-wrap" style="padding:8px 14px;border-bottom:1px solid var(--border);font-size:12px;">
+      <span style="color:var(--muted);">Stile:</span>
+      <button id="st-semplice" class="btn btn-primary btn-sm" onclick="setTutorStyle('semplice')">Passo-passo</button>
+      <button id="st-esempio" class="btn btn-sm" onclick="setTutorStyle('esempio')">Esempio pratico</button>
+      <button id="st-schema" class="btn btn-sm" onclick="setTutorStyle('schema')">Schema D/A</button>
+    </div>
+
+    <div id="tutor-messages" class="tutor-msgs"></div>
+
+    <div class="tutor-foot">
+      <div class="row-wrap">
+        <button class="btn btn-sm" onclick="quickTutor('Come funziona Dare e Avere per Banca e Cassa?')">Banca/Cassa?</button>
+        <button class="btn btn-sm" onclick="quickTutor('Come registro un acquisto merci con IVA 22%?')">Acquisto + IVA?</button>
+        <button class="btn btn-sm" onclick="quickTutor('Come funziona liquidazione IVA e F24?')">IVA e F24?</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <input id="tutor-input" class="input" placeholder="Chiedi aiuto a Superman..." onkeydown="if(event.key==='Enter') sendTutorMsg()" />
+        <button id="tutor-send-btn" class="btn btn-primary" onclick="sendTutorMsg()">Invia</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./piano_conti_ite.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
