@@ -61,6 +61,7 @@ window.PIANO_CONTI_ITE = [
   { codice: '14.09', nome: 'Debiti per ritenute da versare',    nat: 'PASSIVO', sez: 'A', gruppo: 'Fisco' },
   { codice: '14.10', nome: 'Ratei passivi',                     nat: 'PASSIVO', sez: 'A', gruppo: 'Ratei e Risconti' },
   { codice: '14.11', nome: 'Risconti passivi',                  nat: 'PASSIVO', sez: 'A', gruppo: 'Ratei e Risconti' },
+  { codice: '14.12', nome: 'Debiti v/INAIL',                    nat: 'PASSIVO', sez: 'A', gruppo: 'Personale' },
 
   // 16. CONTI IVA ED ERARIO
   { codice: '16.01', nome: 'IVA ns/credito',                    nat: 'IVA',     sez: 'D', gruppo: 'IVA & Erario' },

@@ -674,6 +674,7 @@ function renderFattureView() {
   loadModData();
   if (!document.querySelectorAll('.fe-row').length) initFatturaRows();
   updateFatturaTotals();
+  updateParcellaCalc();
 
   if (!modData.fatture.length) {
     tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Nessuna fattura elettronica ancora contabilizzata per questa azienda.</td></tr>';
@@ -688,6 +689,219 @@ function renderFattureView() {
         <td><span class="pill pill-ok">✓ ${escapeHtml(f.stato)}</span></td>
       </tr>
     `).join('');
+  }
+}
+
+// ============================================================================
+// 3B. PARCELLA PROFESSIONISTA & RITENUTA D'ACCONTO 20% (F24 COD. 1040)
+// ============================================================================
+function setFattureSub(sub) {
+  const isParc = sub === 'parcella';
+  document.getElementById('fe-sub-sdi')?.classList.toggle('hidden', isParc);
+  document.getElementById('fe-sub-parcella')?.classList.toggle('hidden', !isParc);
+  const bSdi = document.getElementById('fe-tab-sdi');
+  const bParc = document.getElementById('fe-tab-parcella');
+  if (bSdi)  bSdi.className  = !isParc ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+  if (bParc) bParc.className =  isParc ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+  if (isParc) updateParcellaCalc();
+}
+
+function calcScadenza16MeseSuccessivo(dataIso) {
+  const m = String(dataIso || '2026-03-18').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  let anno = m ? parseInt(m[1], 10) : 2026;
+  let mese = m ? parseInt(m[2], 10) : 3;
+  mese += 1;
+  if (mese > 12) { mese = 1; anno += 1; }
+  return `16/${String(mese).padStart(2, '0')}/${anno}`;
+}
+
+function calcolaParcellaProfessionista(onorario, aliqCassa, speseArt15, regime) {
+  const onor = Math.max(0, +(Number(onorario) || 0).toFixed(2));
+  const cassaPct = Math.max(0, Number(aliqCassa) || 0);
+  const cassa = +(onor * cassaPct / 100).toFixed(2);
+  const art15 = Math.max(0, +(Number(speseArt15) || 0).toFixed(2));
+  const imponibile = +(onor + cassa).toFixed(2);
+  const isForf = regime === 'forfettario';
+
+  const iva = isForf ? 0 : +(imponibile * 0.22).toFixed(2);
+  const bollo = (isForf && (imponibile + art15) > 77.47) ? 2.00 : 0;
+  const ritenuta = isForf ? 0 : +(onor * 0.20).toFixed(2);
+
+  // Costo rilevato in "Consulenze professionali" (Onorario + Cassa + eventuali spese art. 15 / bollo)
+  const costoServizio = +(onor + cassa + art15 + bollo).toFixed(2);
+  const totParcella = +(costoServizio + iva).toFixed(2);
+  const nettoPagare = +(totParcella - ritenuta).toFixed(2);
+
+  return {
+    regime: isForf ? 'forfettario' : 'ordinario',
+    onorario: onor,
+    cassaPct,
+    cassa,
+    art15,
+    imponibile,
+    iva,
+    bollo,
+    ritenuta,
+    costoServizio,
+    totParcella,
+    nettoPagare
+  };
+}
+
+function readParcellaForm() {
+  const nome = (document.getElementById('parc-nome')?.value || 'Professionista').trim();
+  const num = (document.getElementById('parc-num')?.value || '1/2026').trim();
+  const data = document.getElementById('parc-data')?.value || '2026-03-18';
+  const regime = document.getElementById('parc-regime')?.value || 'ordinario';
+  const onorario = parseFloat(document.getElementById('parc-onorario')?.value) || 0;
+  const aliqCassa = parseFloat(document.getElementById('parc-cassa')?.value) || 0;
+  const art15 = parseFloat(document.getElementById('parc-art15')?.value) || 0;
+  const pagaSubito = document.getElementById('parc-paga-subito')?.checked ?? true;
+  const calc = calcolaParcellaProfessionista(onorario, aliqCassa, art15, regime);
+  return { nome, num, data, pagaSubito, ...calc };
+}
+
+function updateParcellaCalc() {
+  if (!document.getElementById('parc-onorario')) return;
+  const p = readParcellaForm();
+  const scad1040 = calcScadenza16MeseSuccessivo(p.data);
+
+  document.getElementById('parc-kpi-imp').textContent   = fmtEur(p.imponibile);
+  document.getElementById('parc-kpi-tot').textContent   = fmtEur(p.totParcella);
+  document.getElementById('parc-kpi-rit').textContent   = fmtEur(p.ritenuta);
+  document.getElementById('parc-kpi-netto').textContent = fmtEur(p.nettoPagare);
+
+  const tbl = document.getElementById('parc-tbl-body');
+  if (tbl) {
+    tbl.innerHTML = `
+      <tr><td>Onorario / Compenso professionale</td><td class="num"><strong>${fmtEur(p.onorario)}</strong></td></tr>
+      <tr><td>+ Contributo Cassa Previdenziale (${p.cassaPct}%) <span style="font-size:11px;color:var(--muted);">(entra in base IVA, NO ritenuta)</span></td><td class="num">${fmtEur(p.cassa)}</td></tr>
+      <tr style="background:var(--surface-alt);"><td><strong>= Base Imponibile IVA</strong></td><td class="num"><strong>${fmtEur(p.imponibile)}</strong></td></tr>
+      <tr><td>+ IVA ${p.regime === 'forfettario' ? '0% (Regime Forfettario)' : '22%'}</td><td class="num">${fmtEur(p.iva)}</td></tr>
+      ${p.art15 > 0 ? `<tr><td>+ Spese anticipate in nome/conto ex art. 15 DPR 633/72 (esenti)</td><td class="num">${fmtEur(p.art15)}</td></tr>` : ''}
+      ${p.bollo > 0 ? `<tr><td>+ Imposta di bollo su fattura forfettaria (&gt; € 77,47)</td><td class="num">${fmtEur(p.bollo)}</td></tr>` : ''}
+      <tr style="background:var(--surface-alt);"><td><strong>= TOTALE PARCELLA (Debito v/fornitore)</strong></td><td class="num"><strong>${fmtEur(p.totParcella)}</strong></td></tr>
+      <tr><td>− Ritenuta d'acconto 20% ${p.regime === 'forfettario' ? '(esonerato in forfettario)' : '(solo su Onorario · F24 cod. 1040)'}</td><td class="num" style="color:var(--error);">− ${fmtEur(p.ritenuta)}</td></tr>
+      <tr style="background:var(--surface-alt);"><td><strong>= NETTO DA BONIFICARE AL PROFESSIONISTA</strong></td><td class="num"><strong style="color:var(--success);font-size:14px;">${fmtEur(p.nettoPagare)}</strong></td></tr>
+    `;
+  }
+
+  const prev = document.getElementById('parc-scritture-preview');
+  if (prev) {
+    let html = `
+      <div style="margin-bottom:8px;">
+        <strong>1. Ricevimento Parcella (Causale <span class="mono">SR</span>):</strong><br/>
+        • <span class="mono">DARE</span> Consulenze professionali: <strong>${fmtEur(p.costoServizio)}</strong><br/>
+        ${p.iva > 0 ? `• <span class="mono">DARE</span> IVA ns/credito: <strong>${fmtEur(p.iva)}</strong><br/>` : ''}
+        • <span class="mono">AVERE</span> Debiti v/fornitori: <strong>${fmtEur(p.totParcella)}</strong>
+      </div>
+    `;
+    if (p.pagaSubito) {
+      html += `
+        <div style="margin-bottom:8px;">
+          <strong>2. Pagamento Parcella — Principio di Cassa (Causale <span class="mono">PG</span>):</strong><br/>
+          • <span class="mono">DARE</span> Debiti v/fornitori: <strong>${fmtEur(p.totParcella)}</strong><br/>
+          ${p.ritenuta > 0 ? `• <span class="mono">AVERE</span> Debiti per ritenute da versare: <strong>${fmtEur(p.ritenuta)}</strong><br/>` : ''}
+          • <span class="mono">AVERE</span> Banca X c/c: <strong>${fmtEur(p.nettoPagare)}</strong>
+        </div>
+      `;
+      if (p.ritenuta > 0) {
+        html += `<div style="padding:7px 9px;border-radius:8px;background:var(--primary-soft);color:var(--primary);font-size:12px;">📅 Genera automaticamente <strong>Modello F24 cod. 1040</strong> di <strong>${fmtEur(p.ritenuta)}</strong> con scadenza <strong>${scad1040}</strong>.</div>`;
+      } else {
+        html += `<div style="padding:7px 9px;border-radius:8px;background:var(--surface-alt);color:var(--muted);font-size:12px;">ℹ️ Regime forfettario: nessuna ritenuta d'acconto da versare in F24.</div>`;
+      }
+    } else {
+      html += `<div style="padding:7px 9px;border-radius:8px;background:var(--surface-alt);color:var(--muted);font-size:12px;">ℹ️ Senza pagamento immediato viene registrato solo il ricevimento parcella: per il principio di cassa la ritenuta 1040 nasce solo quando si paga il professionista.</div>`;
+    }
+    prev.innerHTML = html;
+  }
+}
+
+function askSupermanParcella() {
+  const p = readParcellaForm();
+  document.getElementById('tutor-drawer').classList.remove('hidden');
+  quickTutor(
+    `Spiegami in modo semplice questa parcella di un professionista (${p.regime}): onorario ${fmtEur(p.onorario)}, cassa ${p.cassaPct}% (${fmtEur(p.cassa)}), IVA ${fmtEur(p.iva)}, spese art. 15 ${fmtEur(p.art15)}, ritenuta 20% ${fmtEur(p.ritenuta)} (cod. 1040), netto ${fmtEur(p.nettoPagare)}. Perché la ritenuta non si calcola sulla cassa previdenziale?`
+  );
+}
+
+async function registraParcellaProfessionista() {
+  const p = readParcellaForm();
+  if (p.onorario <= 0 || p.totParcella <= 0) {
+    return alert('Inserisci un onorario maggiore di zero.');
+  }
+
+  const az = getActiveAzienda();
+  const baseId = Date.now();
+  const opsToSave = [];
+
+  // 1. Ricevimento parcella (SR)
+  const righeRic = [{ conto: 'Consulenze professionali', dare: p.costoServizio, avere: 0 }];
+  if (p.iva > 0) righeRic.push({ conto: 'IVA ns/credito', dare: p.iva, avere: 0 });
+  righeRic.push({ conto: 'Debiti v/fornitori', dare: 0, avere: p.totParcella });
+
+  opsToSave.push({
+    id: baseId,
+    azienda_id: az.id,
+    causale: 'SR',
+    data: p.data,
+    desc: `Ricevuta parcella n. ${p.num} — ${p.nome}${p.regime === 'forfettario' ? ' (Forfettario)' : ''}`,
+    doc: `PARC ${p.num}`,
+    righe: righeRic
+  });
+
+  // 2. Eventuale pagamento immediato con trattenuta 20% (PG)
+  let f24Created = null;
+  if (p.pagaSubito) {
+    const righePag = [{ conto: 'Debiti v/fornitori', dare: p.totParcella, avere: 0 }];
+    if (p.ritenuta > 0) righePag.push({ conto: 'Debiti per ritenute da versare', dare: 0, avere: p.ritenuta });
+    righePag.push({ conto: 'Banca X c/c', dare: 0, avere: p.nettoPagare });
+
+    opsToSave.push({
+      id: baseId + 1,
+      azienda_id: az.id,
+      causale: 'PG',
+      data: p.data,
+      desc: `Pagamento parcella n. ${p.num} — ${p.nome}${p.ritenuta > 0 ? ' (al netto rit. 20%)' : ''}`,
+      doc: `BON PARC ${p.num}`,
+      righe: righePag
+    });
+
+    if (p.ritenuta > 0) {
+      f24Created = {
+        id: baseId + 10,
+        azienda_id: az.id,
+        codice: '1040',
+        descrizione: `Ritenuta d'acconto 20% lavoro autonomo (${p.nome} — Parc. ${p.num})`,
+        scadenza: calcScadenza16MeseSuccessivo(p.data),
+        regime: 'mensile',
+        importo: p.ritenuta,
+        versato: false
+      };
+    }
+  }
+
+  for (const op of opsToSave) {
+    state.operazioni.push(op);
+    await sbPushOperazione(op);
+  }
+  if (f24Created) {
+    state.scadenzeF24.unshift(f24Created);
+    await sbPushScadenza(f24Created);
+  }
+
+  state.xp += 30;
+  saveLocalState();
+  renderAll();
+
+  const fb = document.getElementById('parc-feedback');
+  if (fb) {
+    fb.classList.remove('hidden');
+    fb.style.background = 'var(--success-soft)';
+    fb.style.color = 'var(--success)';
+    fb.textContent = f24Created
+      ? `✅ Parcella n. ${p.num} registrata e pagata! Generato F24 cod. 1040 di ${fmtEur(p.ritenuta)} (scad. ${f24Created.scadenza}) in "IVA & Modello F24" (+30 XP).`
+      : `✅ Parcella n. ${p.num} contabilizzata in Prima Nota (${opsToSave.length} ${opsToSave.length > 1 ? 'scritture' : 'scrittura'}, +30 XP).`;
   }
 }
 

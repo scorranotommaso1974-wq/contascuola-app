@@ -1400,6 +1400,32 @@ function calcIvaSnapshot() {
   };
 }
 
+function getF24Sezione(codice) {
+  const c = String(codice || '').toUpperCase().trim();
+  if (c === 'DM10')  return { ordine: 2, nome: 'Sezione INPS' };
+  if (c === '3802')  return { ordine: 3, nome: 'Sezione Regioni' };
+  if (c === '3848')  return { ordine: 4, nome: 'Sezione IMU e Altri Tributi Locali' };
+  if (c === 'INAIL') return { ordine: 5, nome: 'Sezione Altri Enti (INAIL)' };
+  return { ordine: 1, nome: 'Sezione Erario' };
+}
+
+function getF24ContoMapping(codice) {
+  const c = String(codice || '').toUpperCase().trim();
+  if (c === '1040') {
+    return { conto: 'Debiti per ritenute da versare', causale: 'PG' };
+  }
+  if (c === '1001' || c === '3802' || c === '3848') {
+    return { conto: 'Debiti per ritenute da versare', causale: 'ST' };
+  }
+  if (c === 'DM10') {
+    return { conto: 'Istituti previdenziali (INPS)', causale: 'ST' };
+  }
+  if (c === 'INAIL') {
+    return { conto: 'Debiti v/INAIL', causale: 'ST' };
+  }
+  return { conto: 'Erario c/IVA (debito)', causale: 'IV' };
+}
+
 function renderIvaSection() {
   const az = getActiveAzienda();
   document.getElementById('iva-regime-select').value = az.periodicita_iva || 'mensile';
@@ -1418,14 +1444,16 @@ function renderIvaSection() {
   const f24s = getActiveF24();
   const box = document.getElementById('f24-list');
   if (!f24s.length) {
-    box.innerHTML = '<div style="font-size:12.5px;color:var(--muted);">Nessun F24 generato per questa azienda. Registra la liquidazione IVA sopra.</div>';
+    box.innerHTML = '<div style="font-size:12.5px;color:var(--muted);">Nessun F24 generato per questa azienda. Registra una Liquidazione IVA, una Busta Paga o una Parcella Professionista.</div>';
   } else {
-    box.innerHTML = f24s.map(f => `
+    box.innerHTML = f24s.map(f => {
+      const sez = getF24Sezione(f.codice);
+      return `
       <div class="row-between" style="padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
         <div style="font-size:12.5px;">
           <span class="pill mono" style="margin-right:6px;">Cod. ${escapeHtml(f.codice)}</span>
           <strong>${escapeHtml(f.descrizione)}</strong>
-          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Scadenza: ${escapeHtml(f.scadenza)} • Regime ${escapeHtml(f.regime)}</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${escapeHtml(sez.nome)} • Scadenza: ${escapeHtml(f.scadenza)}</div>
         </div>
         <div class="row-wrap">
           <strong class="tabular-nums">${fmtEur(f.importo)}</strong>
@@ -1434,8 +1462,121 @@ function renderIvaSection() {
             : `<button class="btn btn-primary btn-sm" onclick="versaF24(${f.id})">Versa via Banca</button>`}
         </div>
       </div>
-    `).join('');
+    `;
+    }).join('');
   }
+  renderF24Unificato();
+}
+
+function renderF24Unificato() {
+  const tbody = document.getElementById('f24-uni-tbody');
+  const tfoot = document.getElementById('f24-uni-tfoot');
+  if (!tbody || !tfoot) return;
+
+  const az = getActiveAzienda();
+  const oggi = new Date().toLocaleDateString('it-IT');
+  const pendenti = getActiveF24()
+    .filter(f => !f.versato)
+    .sort((a, b) => getF24Sezione(a.codice).ordine - getF24Sezione(b.codice).ordine || String(a.codice).localeCompare(String(b.codice)));
+
+  const titleEl = document.getElementById('f24-uni-title');
+  const metaEl = document.getElementById('f24-uni-meta');
+  if (titleEl) titleEl.textContent = `Delega di Pagamento F24 — ${az.ragione_sociale}`;
+  if (metaEl) metaEl.textContent = `${az.forma_giuridica} • Classe ${state.classCode} (${state.studentCode}) • Tributi da versare: ${pendenti.length} • Elaborato il ${oggi}`;
+
+  if (!pendenti.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">Nessun tributo F24 pendente da versare. Tutti gli F24 risultano saldati oppure non ancora generati.</td></tr>';
+    tfoot.innerHTML = `
+      <tr style="background:var(--surface-alt);font-weight:800;">
+        <td colspan="4">SALDO FINALE DELEGA F24</td>
+        <td class="num">${fmtEur(0)}</td>
+      </tr>
+    `;
+    return;
+  }
+
+  let tot = 0;
+  tbody.innerHTML = pendenti.map(f => {
+    const sez = getF24Sezione(f.codice);
+    const imp = +(Number(f.importo) || 0).toFixed(2);
+    tot = +(tot + imp).toFixed(2);
+    return `
+      <tr>
+        <td><strong>${escapeHtml(sez.nome)}</strong></td>
+        <td class="mono"><span class="pill mono">${escapeHtml(f.codice)}</span></td>
+        <td>${escapeHtml(f.descrizione)}</td>
+        <td class="mono">${escapeHtml(f.scadenza)}</td>
+        <td class="num"><strong>${fmtEur(imp)}</strong></td>
+      </tr>
+    `;
+  }).join('');
+
+  tfoot.innerHTML = `
+    <tr style="background:var(--surface-alt);font-weight:800;">
+      <td colspan="4">TOTALE DELEGA F24 DA ADDEBITARE IN BANCA</td>
+      <td class="num" style="color:var(--primary);font-size:14px;">${fmtEur(tot)}</td>
+    </tr>
+  `;
+}
+
+function toggleF24Unificato() {
+  const box = document.getElementById('f24-unificato-box');
+  if (!box) return;
+  box.classList.toggle('hidden');
+  if (!box.classList.contains('hidden')) renderF24Unificato();
+}
+
+function stampaF24Unificato() {
+  const box = document.getElementById('f24-unificato-box');
+  if (box) box.classList.remove('hidden');
+  renderF24Unificato();
+  window.print();
+}
+
+async function versaTuttiF24Pendenti() {
+  const az = getActiveAzienda();
+  const pendenti = getActiveF24().filter(f => !f.versato);
+  if (!pendenti.length) {
+    return alert('Non ci sono tributi F24 pendenti da versare per questa azienda.');
+  }
+
+  const byConto = {};
+  let totale = 0;
+  const codici = [];
+
+  for (const f of pendenti) {
+    const map = getF24ContoMapping(f.codice);
+    const imp = +(Number(f.importo) || 0).toFixed(2);
+    if (imp <= 0) continue;
+    byConto[map.conto] = +((byConto[map.conto] || 0) + imp).toFixed(2);
+    totale = +(totale + imp).toFixed(2);
+    if (!codici.includes(f.codice)) codici.push(f.codice);
+  }
+  if (totale <= 0) return;
+
+  const righe = Object.entries(byConto).map(([conto, val]) => ({ conto, dare: val, avere: 0 }));
+  righe.push({ conto: 'Banca X c/c', dare: 0, avere: totale });
+
+  const op = {
+    id: Date.now(),
+    azienda_id: az.id,
+    causale: 'PG',
+    data: '2026-04-16',
+    desc: `Versamento delega Modello F24 Unificato (cod. ${codici.join(', ')})`,
+    doc: 'F24 UNIF.',
+    righe
+  };
+  state.operazioni.push(op);
+
+  for (const f of pendenti) {
+    f.versato = true;
+    await sbMarkScadenzaVersata(f.id);
+  }
+
+  state.xp += 25;
+  saveLocalState();
+  await sbPushOperazione(op);
+  renderAll();
 }
 
 async function eseguiLiquidazioneIva() {
@@ -1493,21 +1634,12 @@ async function versaF24(id) {
   if (!f || f.versato) return;
   f.versato = true;
 
-  let contoDebito = 'Erario c/IVA (debito)';
-  let causale = 'IV';
-  if (f.codice === '1001') {
-    contoDebito = 'Debiti per ritenute da versare';
-    causale = 'ST';
-  } else if (f.codice === 'DM10') {
-    contoDebito = 'Istituti previdenziali (INPS)';
-    causale = 'ST';
-  }
-
+  const map = getF24ContoMapping(f.codice);
   const op = {
-    id: Date.now(), azienda_id: az.id, causale,
+    id: Date.now(), azienda_id: az.id, causale: map.causale,
     data: '2026-04-16', desc: `Versamento Modello F24 cod. ${f.codice} (${f.descrizione})`, doc: 'F24 ' + f.codice,
     righe: [
-      { conto: contoDebito, dare: f.importo, avere: 0 },
+      { conto: map.conto, dare: f.importo, avere: 0 },
       { conto: 'Banca X c/c', dare: 0, avere: f.importo }
     ]
   };
@@ -1520,7 +1652,7 @@ async function versaF24(id) {
 }
 
 // ============================================================================
-// GESTIONE PERSONALE & LABORATORIO CUNEO FISCALE
+// GESTIONE PERSONALE & LABORATORIO CUNEO FISCALE (CON ADDIZIONALI & INAIL)
 // ============================================================================
 const CCNL_PRESETS = {
   commercio:      { nome: 'Commercio / Terziario',      mensilita: 14, inpsDip: 0.0919, inpsDat: 0.2898, tfr: 0.0691 },
@@ -1529,7 +1661,7 @@ const CCNL_PRESETS = {
   studi:          { nome: 'Studi Professionali',        mensilita: 14, inpsDip: 0.0919, inpsDat: 0.2781, tfr: 0.0691 }
 };
 
-function calcolaBustaPaga(lordo, ccnlKey, includeRatei) {
+function calcolaBustaPaga(lordo, ccnlKey, includeRatei, includeAddizionali = true, includeInail = true) {
   const ccnl = CCNL_PRESETS[ccnlKey] || CCNL_PRESETS.commercio;
   const lordoArr = Math.max(500, +(Number(lordo || 2000)).toFixed(2));
 
@@ -1564,26 +1696,36 @@ function calcolaBustaPaga(lordo, ccnlKey, includeRatei) {
   const detrazioni = +(detrazioniAnnue / ccnl.mensilita).toFixed(2);
   const irpefNetta = Math.max(0, +(irpefLorda - detrazioni).toFixed(2));
 
-  // 4. Netto in busta (per differenza esatta così DARE = AVERE)
-  const netto = +(lordoArr - inpsDip - irpefNetta).toFixed(2);
+  // 3b. Addizionali IRPEF (Regionale 1,33% cod. 3802 + Comunale 0,80% cod. 3848)
+  const addReg = includeAddizionali ? +(imponibile * 0.0133).toFixed(2) : 0;
+  const addCom = includeAddizionali ? +(imponibile * 0.0080).toFixed(2) : 0;
+  const totRitenuteFiscali = +(irpefNetta + addReg + addCom).toFixed(2);
 
-  // 5. Oneri a carico del datore di lavoro
+  // 4. Netto in busta (per differenza esatta così DARE = AVERE)
+  const netto = +(lordoArr - inpsDip - totRitenuteFiscali).toFixed(2);
+
+  // 5. Oneri a carico del datore di lavoro (INPS + Premio INAIL 0,8%)
   const inpsDat = +(lordoArr * ccnl.inpsDat).toFixed(2);
+  const inailDat = includeInail ? +(lordoArr * 0.008).toFixed(2) : 0;
+  const totOneriDat = +(inpsDat + inailDat).toFixed(2);
+
   const rateo13 = includeRatei ? +(lordoArr / 12).toFixed(2) : 0;
   const rateo14 = (includeRatei && ccnl.mensilita >= 14) ? +(lordoArr / 12).toFixed(2) : 0;
   const quotaTfr = includeRatei ? +(lordoArr * ccnl.tfr).toFixed(2) : 0;
   const totaleDifferito = +(rateo13 + rateo14 + quotaTfr).toFixed(2);
 
   // 6. Costo totale azienda e Cuneo Fiscale
-  const costoTotale = +(lordoArr + inpsDat + totaleDifferito).toFixed(2);
-  const cuneoFiscalePuro = +(inpsDip + irpefNetta + inpsDat).toFixed(2); // tasse + contributi
-  const divarioTotale = +(costoTotale - netto).toFixed(2);               // incluso TFR/ratei
-  const percCuneoPuro = costoTotale > 0 ? +((cuneoFiscalePuro / (lordoArr + inpsDat)) * 100).toFixed(1) : 0;
+  const costoTotale = +(lordoArr + totOneriDat + totaleDifferito).toFixed(2);
+  const cuneoFiscalePuro = +(inpsDip + totRitenuteFiscali + totOneriDat).toFixed(2);
+  const divarioTotale = +(costoTotale - netto).toFixed(2);
+  const baseCuneoPuro = lordoArr + totOneriDat;
+  const percCuneoPuro = baseCuneoPuro > 0 ? +((cuneoFiscalePuro / baseCuneoPuro) * 100).toFixed(1) : 0;
   const percDivario = costoTotale > 0 ? +((divarioTotale / costoTotale) * 100).toFixed(1) : 0;
 
   return {
     ccnl, lordo: lordoArr, ral, inpsDip, imponibile, irpefLorda, detrazioni, irpefNetta,
-    netto, inpsDat, rateo13, rateo14, quotaTfr, totaleDifferito,
+    addReg, addCom, totRitenuteFiscali,
+    netto, inpsDat, inailDat, totOneriDat, rateo13, rateo14, quotaTfr, totaleDifferito,
     costoTotale, cuneoFiscalePuro, divarioTotale, percCuneoPuro, percDivario
   };
 }
@@ -1606,20 +1748,23 @@ function updatePersonaleCalc() {
   const lordo = parseFloat(lordoEl.value) || 2000;
   const ccnlKey = document.getElementById('pag-ccnl').value || 'commercio';
   const includeRatei = document.getElementById('pag-chk-ratei').checked;
-  const c = calcolaBustaPaga(lordo, ccnlKey, includeRatei);
+  const includeAddizionali = document.getElementById('pag-chk-addizionali')?.checked ?? true;
+  const includeInail = document.getElementById('pag-chk-inail')?.checked ?? true;
+  const c = calcolaBustaPaga(lordo, ccnlKey, includeRatei, includeAddizionali, includeInail);
 
   document.getElementById('pag-ral-badge').textContent = `RAL (${c.ccnl.mensilita} mens.): ${fmtEur(c.ral)}`;
   document.getElementById('pag-kpi-costo').textContent = fmtEur(c.costoTotale);
   document.getElementById('pag-kpi-lordo').textContent = fmtEur(c.lordo);
   document.getElementById('pag-kpi-netto').textContent = fmtEur(c.netto);
   document.getElementById('pag-kpi-cuneo').textContent = fmtEur(c.cuneoFiscalePuro);
-  document.getElementById('pag-kpi-cuneo-perc').textContent = `${c.percCuneoPuro}% cuneo fiscale puro (fisco+INPS)`;
+  document.getElementById('pag-kpi-cuneo-perc').textContent = `${c.percCuneoPuro}% cuneo fiscale puro (fisco+INPS+INAIL)`;
 
   // Barra proporzionale sul costo totale azienda
   const tot = c.costoTotale || 1;
+  const trattDip = +(c.inpsDip + c.totRitenuteFiscali).toFixed(2);
   const pNetto = +(c.netto / tot * 100).toFixed(1);
-  const pDip   = +((c.inpsDip + c.irpefNetta) / tot * 100).toFixed(1);
-  const pDat   = +(c.inpsDat / tot * 100).toFixed(1);
+  const pDip   = +(trattDip / tot * 100).toFixed(1);
+  const pDat   = +(c.totOneriDat / tot * 100).toFixed(1);
   const pTfr   = Math.max(0, +(100 - pNetto - pDip - pDat).toFixed(1));
 
   const setSeg = (id, pct, label) => {
@@ -1630,23 +1775,23 @@ function updatePersonaleCalc() {
   };
   setSeg('seg-netto', pNetto, 'Netto');
   setSeg('seg-dip',   pDip,   'Dip.');
-  setSeg('seg-dat',   pDat,   'INPS');
+  setSeg('seg-dat',   pDat,   'Oneri');
   setSeg('seg-tfr',   pTfr,   'TFR');
 
   document.getElementById('leg-netto').textContent = fmtEur(c.netto);
-  document.getElementById('leg-dip').textContent   = fmtEur(+(c.inpsDip + c.irpefNetta).toFixed(2));
-  document.getElementById('leg-dat').textContent   = fmtEur(c.inpsDat);
+  document.getElementById('leg-dip').textContent   = fmtEur(trattDip);
+  document.getElementById('leg-dat').textContent   = fmtEur(c.totOneriDat);
   document.getElementById('leg-tfr').textContent   = fmtEur(c.totaleDifferito);
 
   const su100Netto = Math.round(pNetto);
   const su100Fisco = Math.round(pDip + pDat);
   const su100Tfr   = Math.max(0, 100 - su100Netto - su100Fisco);
-  document.getElementById('pag-100-badge').textContent = `Su € 100 spesi: € ${su100Netto} netti • € ${su100Fisco} fisco/INPS`;
+  document.getElementById('pag-100-badge').textContent = `Su € 100 spesi: € ${su100Netto} netti • € ${su100Fisco} fisco/INPS/INAIL`;
 
   document.getElementById('pag-didattica-box').innerHTML =
     `<strong>Cos'è il Cuneo Fiscale?</strong> È la differenza tra quanto costa il lavoratore all'impresa e quanto il lavoratore riceve davvero in tasca. ` +
     `Qui, per far arrivare <strong>${fmtEur(c.netto)}</strong> netti al dipendente, l'azienda sostiene un costo complessivo di <strong>${fmtEur(c.costoTotale)}</strong>: ` +
-    `di questi, <strong>${fmtEur(c.cuneoFiscalePuro)}</strong> (${c.percCuneoPuro}% su lordo+INPS) vanno subito a Stato e INPS tra IRPEF e contributi` +
+    `di questi, <strong>${fmtEur(c.cuneoFiscalePuro)}</strong> (${c.percCuneoPuro}% su lordo+oneri) vanno subito a Stato, Enti locali, INPS e INAIL` +
     (includeRatei ? `, mentre <strong>${fmtEur(c.totaleDifferito)}</strong> (€ ${su100Tfr} su € 100) sono retribuzione differita (13ª/14ª e TFR).` : `.`);
 
   document.getElementById('pag-tbl-dip').innerHTML = `
@@ -1656,17 +1801,21 @@ function updatePersonaleCalc() {
     <tr><td>− IRPEF lorda (scaglioni 23%/35%/43%)</td><td class="num">− ${fmtEur(c.irpefLorda)}</td></tr>
     <tr><td>+ Detrazioni lavoro dipendente</td><td class="num" style="color:var(--success);">+ ${fmtEur(c.detrazioni)}</td></tr>
     <tr><td>= IRPEF netta trattenuta (F24 cod. 1001)</td><td class="num" style="color:var(--error);">− ${fmtEur(c.irpefNetta)}</td></tr>
+    ${c.addReg > 0 ? `<tr><td>− Addizionale Regionale IRPEF ~1,33% (F24 cod. 3802)</td><td class="num" style="color:var(--error);">− ${fmtEur(c.addReg)}</td></tr>` : ''}
+    ${c.addCom > 0 ? `<tr><td>− Addizionale Comunale IRPEF ~0,80% (F24 cod. 3848)</td><td class="num" style="color:var(--error);">− ${fmtEur(c.addCom)}</td></tr>` : ''}
     <tr style="background:var(--surface-alt);"><td><strong>NETTO IN BUSTA PAGA</strong></td><td class="num"><strong style="color:var(--success);font-size:14px;">${fmtEur(c.netto)}</strong></td></tr>
   `;
 
   document.getElementById('pag-tbl-az').innerHTML = `
     <tr><td>Retribuzione Lorda (Salari e stipendi)</td><td class="num">${fmtEur(c.lordo)}</td></tr>
     <tr><td>+ Oneri sociali INPS datore (${(c.ccnl.inpsDat * 100).toFixed(2)}%)</td><td class="num">${fmtEur(c.inpsDat)}</td></tr>
+    ${c.inailDat > 0 ? `<tr><td>+ Premio INAIL assicurazione infortuni (0,80%)</td><td class="num">${fmtEur(c.inailDat)}</td></tr>` : ''}
     <tr><td>+ Rateo 13ª mensilità</td><td class="num">${fmtEur(c.rateo13)}</td></tr>
     <tr><td>+ Rateo 14ª mensilità</td><td class="num">${fmtEur(c.rateo14)}</td></tr>
     <tr><td>+ Quota TFR maturata (6,91%)</td><td class="num">${fmtEur(c.quotaTfr)}</td></tr>
     <tr style="background:var(--surface-alt);"><td><strong>COSTO MENSILE TOTALE AZIENDA</strong></td><td class="num"><strong style="font-size:14px;">${fmtEur(c.costoTotale)}</strong></td></tr>
     <tr><td>Totale F24 INPS (dip. + datore, cod. DM10)</td><td class="num"><strong style="color:var(--primary);">${fmtEur(+(c.inpsDip + c.inpsDat).toFixed(2))}</strong></td></tr>
+    <tr><td>Totale F24 Ritenute fiscali (1001${c.addReg > 0 ? ' + 3802 + 3848' : ''})</td><td class="num"><strong style="color:var(--primary);">${fmtEur(c.totRitenuteFiscali)}</strong></td></tr>
   `;
 }
 
@@ -1678,9 +1827,15 @@ function speakCuneoExplanation() {
 function askSupermanCuneo() {
   const lordo = parseFloat(document.getElementById('pag-lordo')?.value) || 2000;
   const ccnlKey = document.getElementById('pag-ccnl')?.value || 'commercio';
-  const c = calcolaBustaPaga(lordo, ccnlKey, document.getElementById('pag-chk-ratei')?.checked);
+  const c = calcolaBustaPaga(
+    lordo,
+    ccnlKey,
+    document.getElementById('pag-chk-ratei')?.checked,
+    document.getElementById('pag-chk-addizionali')?.checked ?? true,
+    document.getElementById('pag-chk-inail')?.checked ?? true
+  );
   document.getElementById('tutor-drawer').classList.remove('hidden');
-  quickTutor(`Spiegami in modo semplice il cuneo fiscale su questa busta paga: lordo ${fmtEur(c.lordo)}, netto ${fmtEur(c.netto)}, costo azienda ${fmtEur(c.costoTotale)}, e come si registra in Partita Doppia.`);
+  quickTutor(`Spiegami in modo semplice il cuneo fiscale e i tributi di questa busta paga: lordo ${fmtEur(c.lordo)}, netto ${fmtEur(c.netto)}, ritenute IRPEF+addizionali ${fmtEur(c.totRitenuteFiscali)}, INAIL ${fmtEur(c.inailDat)}, costo azienda ${fmtEur(c.costoTotale)}, e come si registra in Partita Doppia e F24.`);
 }
 
 async function registraBustaPagaInContabilita() {
@@ -1690,19 +1845,21 @@ async function registraBustaPagaInContabilita() {
   const lordo = parseFloat(document.getElementById('pag-lordo').value) || 2000;
   const ccnlKey = document.getElementById('pag-ccnl').value || 'commercio';
   const includeRatei = document.getElementById('pag-chk-ratei').checked;
+  const includeAddizionali = document.getElementById('pag-chk-addizionali')?.checked ?? true;
+  const includeInail = document.getElementById('pag-chk-inail')?.checked ?? true;
   const pagaSubito = document.getElementById('pag-chk-paga-subito').checked;
 
-  const c = calcolaBustaPaga(lordo, ccnlKey, includeRatei);
+  const c = calcolaBustaPaga(lordo, ccnlKey, includeRatei, includeAddizionali, includeInail);
   const dataReg = `2026-${mese}-28`;
   const nextMeseNum = (parseInt(mese, 10) % 12) + 1;
   const nextAnno = mese === '12' ? 2027 : 2026;
   const scadF24 = `16/${String(nextMeseNum).padStart(2, '0')}/${nextAnno}`;
   const baseId = Date.now();
 
-  // 1. Liquidazione retribuzione
+  // 1. Liquidazione retribuzione (IRPEF 1001 + Addizionali 3802/3848 confluiscono in Debiti per ritenute da versare)
   const righeLiq = [{ conto: 'Salari e stipendi', dare: c.lordo, avere: 0 }];
-  if (c.irpefNetta > 0) righeLiq.push({ conto: 'Debiti per ritenute da versare', dare: 0, avere: c.irpefNetta });
-  if (c.inpsDip > 0)    righeLiq.push({ conto: 'Istituti previdenziali (INPS)', dare: 0, avere: c.inpsDip });
+  if (c.totRitenuteFiscali > 0) righeLiq.push({ conto: 'Debiti per ritenute da versare', dare: 0, avere: c.totRitenuteFiscali });
+  if (c.inpsDip > 0)            righeLiq.push({ conto: 'Istituti previdenziali (INPS)', dare: 0, avere: c.inpsDip });
   righeLiq.push({ conto: 'Personale c/retribuzioni', dare: 0, avere: c.netto });
 
   const opsToSave = [
@@ -1721,10 +1878,22 @@ async function registraBustaPagaInContabilita() {
     }
   ];
 
+  // 1b. Premio INAIL a carico azienda
+  if (c.inailDat > 0) {
+    opsToSave.push({
+      id: baseId + 2, azienda_id: az.id, causale: 'ST', data: dataReg,
+      desc: `Premio INAIL a carico azienda (0,80%) — ${dip} (${mese}/2026)`, doc: `INAIL-${mese}`,
+      righe: [
+        { conto: 'Oneri sociali', dare: c.inailDat, avere: 0 },
+        { conto: 'Debiti v/INAIL', dare: 0, avere: c.inailDat }
+      ]
+    });
+  }
+
   // 2. Eventuale pagamento immediato stipendio netto
   if (pagaSubito) {
     opsToSave.push({
-      id: baseId + 2, azienda_id: az.id, causale: 'PG', data: dataReg,
+      id: baseId + 3, azienda_id: az.id, causale: 'PG', data: dataReg,
       desc: `Bonifico stipendio netto ${dip} (${mese}/2026)`, doc: `BON-${mese}`,
       righe: [
         { conto: 'Personale c/retribuzioni', dare: c.netto, avere: 0 },
@@ -1737,7 +1906,7 @@ async function registraBustaPagaInContabilita() {
   const totRatei = +(c.rateo13 + c.rateo14).toFixed(2);
   if (includeRatei && totRatei > 0) {
     opsToSave.push({
-      id: baseId + 3, azienda_id: az.id, causale: 'ST', data: dataReg,
+      id: baseId + 4, azienda_id: az.id, causale: 'ST', data: dataReg,
       desc: `Rateo 13ª/14ª mensilità — ${dip} (${mese}/2026)`, doc: `RAT-${mese}`,
       righe: [
         { conto: 'Salari e stipendi', dare: totRatei, avere: 0 },
@@ -1747,7 +1916,7 @@ async function registraBustaPagaInContabilita() {
   }
   if (includeRatei && c.quotaTfr > 0) {
     opsToSave.push({
-      id: baseId + 4, azienda_id: az.id, causale: 'ST', data: dataReg,
+      id: baseId + 5, azienda_id: az.id, causale: 'ST', data: dataReg,
       desc: `Accantonamento TFR mensile — ${dip} (${mese}/2026)`, doc: `TFR-${mese}`,
       righe: [
         { conto: 'Trattamento di fine rapporto (TFR)', dare: c.quotaTfr, avere: 0 },
@@ -1756,7 +1925,7 @@ async function registraBustaPagaInContabilita() {
     });
   }
 
-  // 4. Scadenze F24 automatiche: 1001 (IRPEF) + DM10 (INPS totale)
+  // 4. Scadenze F24 automatiche: 1001, 3802, 3848, DM10, INAIL
   const f24ToSave = [];
   if (c.irpefNetta > 0) {
     f24ToSave.push({
@@ -1765,12 +1934,33 @@ async function registraBustaPagaInContabilita() {
       scadenza: scadF24, regime: 'mensile', importo: c.irpefNetta, versato: false
     });
   }
+  if (c.addReg > 0) {
+    f24ToSave.push({
+      id: baseId + 11, azienda_id: az.id, codice: '3802',
+      descrizione: `Addizionale Regionale IRPEF (${dip} — ${mese}/2026)`,
+      scadenza: scadF24, regime: 'mensile', importo: c.addReg, versato: false
+    });
+  }
+  if (c.addCom > 0) {
+    f24ToSave.push({
+      id: baseId + 12, azienda_id: az.id, codice: '3848',
+      descrizione: `Addizionale Comunale IRPEF (${dip} — ${mese}/2026)`,
+      scadenza: scadF24, regime: 'mensile', importo: c.addCom, versato: false
+    });
+  }
   const totInps = +(c.inpsDip + c.inpsDat).toFixed(2);
   if (totInps > 0) {
     f24ToSave.push({
-      id: baseId + 11, azienda_id: az.id, codice: 'DM10',
+      id: baseId + 13, azienda_id: az.id, codice: 'DM10',
       descrizione: `Contributi INPS dip. + azienda (${dip} — ${mese}/2026)`,
       scadenza: scadF24, regime: 'mensile', importo: totInps, versato: false
+    });
+  }
+  if (c.inailDat > 0) {
+    f24ToSave.push({
+      id: baseId + 14, azienda_id: az.id, codice: 'INAIL',
+      descrizione: `Premio INAIL azienda (${dip} — ${mese}/2026)`,
+      scadenza: scadF24, regime: 'mensile', importo: c.inailDat, versato: false
     });
   }
 
@@ -1787,11 +1977,12 @@ async function registraBustaPagaInContabilita() {
   saveLocalState();
   renderAll();
 
+  const codList = f24ToSave.map(x => x.codice).join(', ');
   const fb = document.getElementById('pag-feedback');
   fb.classList.remove('hidden');
   fb.style.background = 'var(--success-soft)';
   fb.style.color = 'var(--success)';
-  fb.textContent = `✅ Registrate ${opsToSave.length} scritture contabili e generati ${f24ToSave.length} F24 (1001 + DM10) in "IVA & Modello F24" (+35 XP)! Controlla i Mastrini e la Situazione Contabile.`;
+  fb.textContent = `✅ Registrate ${opsToSave.length} scritture contabili e generati ${f24ToSave.length} tributi F24 (${codList}) in "IVA & Modello F24" (+35 XP)!`;
 }
 
 // ============================================================================
@@ -1952,17 +2143,20 @@ function buildLiveContext() {
 
 function offlineTutorReply(q) {
   const low = q.toLowerCase();
+  if (low.includes('ritenut') || low.includes('parcell') || low.includes('1040') || low.includes('professionist')) {
+    return 'Parcella Professionista & Ritenuta 20% (F24 cod. 1040):\n1. La Cassa previdenziale (4%) entra nella base imponibile IVA 22%, ma NON nella base della ritenuta.\n2. La ritenuta d\'acconto 20% si calcola SOLO sull\'onorario (mai su cassa o spese art. 15) e nasce al momento del pagamento (principio di cassa).\n\nAl pagamento:\nDARE: Debiti v/fornitori (totale parcella)\nAVERE: Debiti per ritenute da versare (20% onorario, F24 1040)\nAVERE: Banca X c/c (netto bonificato)';
+  }
   if (low.includes('banca') || low.includes('cassa') || low.includes('denaro')) {
     return 'Regola Cassa e Banca:\n1. Denaro che ENTRA → DARE (VF+).\n2. Denaro che ESCE → AVERE (VF-).\nEsempio: paghi un fornitore € 500 con bonifico → Banca X c/c in AVERE € 500, Debiti v/fornitori in DARE € 500.';
   }
   if (low.includes('acquisto') || low.includes('fattura')) {
     return 'Schema Acquisto Merci € 1.000 + IVA 22%:\n\nDARE:\n- Merci c/acquisti: € 1.000,00\n- IVA ns/credito: € 220,00\nAVERE:\n- Debiti v/fornitori: € 1.220,00';
   }
-  if (low.includes('cuneo') || low.includes('busta') || low.includes('stipend') || low.includes('personale')) {
-    return 'Il Cuneo Fiscale è la differenza tra il costo sostenuto dall\'azienda e lo stipendio netto che arriva al lavoratore (cioè somma di IRPEF + contributi INPS dipendente + contributi INPS datore).\n\nIn Partita Doppia:\nDARE:\n- Salari e stipendi (lordo)\n- Oneri sociali (INPS azienda)\nAVERE:\n- Personale c/retribuzioni (netto)\n- Debiti per ritenute da versare (IRPEF F24 1001)\n- Istituti previdenziali INPS (dip. + azienda, F24 DM10)';
+  if (low.includes('cuneo') || low.includes('busta') || low.includes('stipend') || low.includes('personale') || low.includes('inail') || low.includes('addizional')) {
+    return 'Il Cuneo Fiscale è la differenza tra il costo sostenuto dall\'azienda e lo stipendio netto che arriva al lavoratore (IRPEF 1001 + Addizionali 3802/3848 + INPS DM10 + INAIL).\n\nIn Partita Doppia:\nDARE: Salari e stipendi (lordo) + Oneri sociali (INPS + INAIL azienda)\nAVERE: Personale c/retribuzioni (netto), Debiti per ritenute da versare (1001+3802+3848), Istituti previdenziali INPS (DM10), Debiti v/INAIL.';
   }
   if (low.includes('iva') || low.includes('f24')) {
-    return 'Liquidazione IVA:\n1. Confronti IVA ns/debito (vendite) con IVA ns/credito (acquisti) e il credito precedente.\n2. Se resta debito → Erario c/IVA (debito) in AVERE (+1% se trimestrale) e generi F24.\n3. Al pagamento F24: Erario c/IVA (debito) in DARE, Banca X c/c in AVERE.';
+    return 'Liquidazione IVA & F24 Unificato:\n1. Confronti IVA ns/debito (vendite) con IVA ns/credito (acquisti) e il credito precedente.\n2. Se resta debito → Erario c/IVA (debito) in AVERE (+1% se trimestrale) e generi F24.\n3. Puoi versare singolarmente ogni tributo o tutta la delega F24 Unificata in un solo click!';
   }
   return 'Controlla sempre 3 cose:\n1. Denaro che entra = DARE, denaro che esce = AVERE.\n2. Costi = DARE, Ricavi = AVERE.\n3. Totale DARE deve sempre uguagliare Totale AVERE.';
 }

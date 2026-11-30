@@ -180,7 +180,7 @@
         <button class="nav-btn" data-nav="mastrini" onclick="switchView('mastrini')">📊 Mastrini & Giornale</button>
         <button class="nav-btn" data-nav="iva" onclick="switchView('iva')">🧾 IVA & Modello F24</button>
         <button class="nav-btn" data-nav="personale" onclick="switchView('personale')">👥 Personale & Cuneo</button>
-        <button class="nav-btn" data-nav="fatture" onclick="switchView('fatture')">📄 Fattura Elettronica</button>
+        <button class="nav-btn" data-nav="fatture" onclick="switchView('fatture')">📄 Fatture & Parcelle</button>
         <button class="nav-btn" data-nav="cespiti" onclick="switchView('cespiti')">🏭 Cespiti & Amm.</button>
         <button class="nav-btn" data-nav="magazzino" onclick="switchView('magazzino')">📦 Magazzino</button>
         <button class="nav-btn" data-nav="conti" onclick="switchView('conti')">🗂️ Piano dei Conti</button>
@@ -457,7 +457,7 @@
 
         <!-- VISTA 3: IVA & F24 -->
         <section id="view-iva" class="stack hidden">
-          <div class="row-between">
+          <div class="row-between no-print">
             <div>
               <h2 style="margin:0;font-size:19px;">Liquidazione IVA & Scadenzario F24</h2>
               <div style="font-size:12.5px;color:var(--muted);">Mensile, trimestrale (+1% interessi) o annuale, con riporto credito precedente.</div>
@@ -471,13 +471,13 @@
               </select>
             </div>
           </div>
-          <div class="grid-4">
+          <div class="grid-4 no-print">
             <div class="card"><div class="label">IVA ns/debito</div><strong id="iva-kpi-deb" class="tabular-nums" style="font-size:19px;">€ 0,00</strong></div>
             <div class="card"><div class="label">IVA ns/credito</div><strong id="iva-kpi-cred" class="tabular-nums" style="font-size:19px;">€ 0,00</strong></div>
             <div class="card"><div class="label">Credito prec.</div><strong id="iva-kpi-prec" class="tabular-nums" style="font-size:19px;">€ 0,00</strong></div>
             <div class="card"><div id="iva-kpi-saldo-lbl" class="label">Saldo IVA</div><strong id="iva-kpi-saldo" class="tabular-nums" style="font-size:19px;color:var(--primary);">€ 0,00</strong></div>
           </div>
-          <div class="card row-between">
+          <div class="card row-between no-print">
             <div style="font-size:13px;">
               <strong>Giroconto Liquidazione IVA</strong><br/>
               <span style="color:var(--muted);font-size:12.5px;">Chiude i conti IVA in Erario c/IVA e genera la scadenza F24.</span>
@@ -485,11 +485,41 @@
             <button class="btn btn-primary" onclick="eseguiLiquidazioneIva()">Registra Liquidazione & Genera F24</button>
           </div>
           <div class="card stack">
-            <div class="row-between">
-              <strong style="font-size:14px;">Modelli F24 (IVA, Ritenute IRPEF 1001, Contributi INPS DM10)</strong>
-              <span style="font-size:12px;color:var(--muted);">Il versamento chiude automaticamente il mastrino corrispondente</span>
+            <div class="row-between no-print">
+              <div>
+                <strong style="font-size:14px;">Scadenzario Tributi F24 (IVA, IRPEF 1001, Ritenute 1040, INPS DM10, Addizionali, INAIL)</strong>
+                <div style="font-size:12px;color:var(--muted);">Il versamento chiude automaticamente il mastrino di debito corrispondente</div>
+              </div>
+              <div class="row-wrap">
+                <button class="btn btn-sm" onclick="toggleF24Unificato()">📋 Modello F24 Unificato</button>
+                <button class="btn btn-primary btn-sm" onclick="stampaF24Unificato()">🖨️ Stampa F24 (PDF)</button>
+              </div>
             </div>
-            <div id="f24-list" class="stack" style="gap:9px;"></div>
+            <div id="f24-list" class="stack no-print" style="gap:9px;"></div>
+
+            <!-- Delega F24 Unificata per Sezioni (Stampabile A4) -->
+            <div id="f24-unificato-box" class="hidden" style="padding:14px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);">
+              <div class="row-between" style="margin-bottom:10px;">
+                <div>
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--primary);letter-spacing:0.05em;">Modello F24 Unificato — Simulazione Didattica</div>
+                  <strong id="f24-uni-title" style="font-size:15px;">Delega di Pagamento F24</strong>
+                  <div id="f24-uni-meta" style="font-size:12px;color:var(--muted);">Contribuente • Scadenza giorno 16</div>
+                </div>
+                <div class="row-wrap no-print">
+                  <button class="btn btn-primary btn-sm" onclick="versaTuttiF24Pendenti()">Versa tutto l'F24 in Banca</button>
+                  <button class="btn btn-sm" onclick="stampaF24Unificato()">🖨️ Stampa</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="tbl">
+                  <thead>
+                    <tr><th>Sezione F24</th><th>Codice Tributo</th><th>Descrizione / Periodo</th><th>Scadenza</th><th class="num">Importo a Debito</th></tr>
+                  </thead>
+                  <tbody id="f24-uni-tbody"></tbody>
+                  <tfoot id="f24-uni-tfoot"></tfoot>
+                </table>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -553,14 +583,22 @@
               <input id="pag-lordo-slider" type="range" min="1000" max="5500" step="50" value="2000" style="width:100%;accent-color:var(--primary);" oninput="syncLordoFromSlider(this.value)" />
             </div>
 
-            <div class="row-wrap" style="font-size:12.5px;">
+            <div class="row-wrap" style="font-size:12.5px;gap:14px;">
               <label class="row-wrap" style="gap:5px;cursor:pointer;">
                 <input type="checkbox" id="pag-chk-ratei" checked onchange="updatePersonaleCalc()" />
-                <span>Includi ratei 13ª/14ª e accantonamento TFR nel costo aziendale</span>
+                <span>Ratei 13ª/14ª e TFR</span>
+              </label>
+              <label class="row-wrap" style="gap:5px;cursor:pointer;">
+                <input type="checkbox" id="pag-chk-addizionali" checked onchange="updatePersonaleCalc()" />
+                <span>Addizionali IRPEF (3802 Reg. + 3848 Com.)</span>
+              </label>
+              <label class="row-wrap" style="gap:5px;cursor:pointer;">
+                <input type="checkbox" id="pag-chk-inail" checked onchange="updatePersonaleCalc()" />
+                <span>Premio INAIL azienda (0,8%)</span>
               </label>
               <label class="row-wrap" style="gap:5px;cursor:pointer;">
                 <input type="checkbox" id="pag-chk-paga-subito" checked />
-                <span>Registra subito anche il bonifico dello stipendio netto</span>
+                <span>Bonifico netto immediato</span>
               </label>
             </div>
           </div>
@@ -603,8 +641,8 @@
             </div>
             <div class="row-wrap" style="font-size:12px;gap:14px;">
               <span><span class="cuneo-dot cuneo-netto"></span>Netto in tasca: <strong id="leg-netto" class="tabular-nums">€ 0</strong></span>
-              <span><span class="cuneo-dot cuneo-dip"></span>IRPEF + INPS dipendente: <strong id="leg-dip" class="tabular-nums">€ 0</strong></span>
-              <span><span class="cuneo-dot cuneo-dat"></span>INPS a carico azienda: <strong id="leg-dat" class="tabular-nums">€ 0</strong></span>
+              <span><span class="cuneo-dot cuneo-dip"></span>IRPEF + Addiz. + INPS dip.: <strong id="leg-dip" class="tabular-nums">€ 0</strong></span>
+              <span><span class="cuneo-dot cuneo-dat"></span>INPS + INAIL azienda: <strong id="leg-dat" class="tabular-nums">€ 0</strong></span>
               <span><span class="cuneo-dot cuneo-tfr"></span>Ratei 13ª/14ª + TFR (retrib. differita): <strong id="leg-tfr" class="tabular-nums">€ 0</strong></span>
             </div>
             <div id="pag-didattica-box" style="padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12.5px;color:var(--text);"></div>
@@ -629,115 +667,206 @@
           <div class="card row-between">
             <div style="font-size:12.5px;">
               <strong>Registra la Busta Paga in Contabilità & Genera gli F24</strong><br/>
-              <span style="color:var(--muted);">Crea automaticamente le scritture in Prima Nota (<span class="mono">ST</span>) e le scadenze F24 <strong>cod. 1001</strong> (IRPEF) e <strong>cod. DM10</strong> (INPS).</span>
+              <span style="color:var(--muted);">Crea automaticamente le scritture in Prima Nota (<span class="mono">ST</span>) e le scadenze F24 <strong>1001</strong> (IRPEF), <strong>3802/3848</strong> (Addizionali), <strong>DM10</strong> (INPS) e <strong>INAIL</strong>.</span>
             </div>
             <button class="btn btn-primary" onclick="registraBustaPagaInContabilita()">Registra Busta Paga & F24</button>
           </div>
           <div id="pag-feedback" class="hidden" style="padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
         </section>
 
-        <!-- VISTA 3C: PROTOTIPO FATTURAZIONE ELETTRONICA (SDI XML FatturaPA) -->
+        <!-- VISTA 3C: FATTURE ELETTRONICHE SDI & PARCELLE PROFESSIONISTI (RIT. 20%) -->
         <section id="view-fatture" class="stack hidden">
           <div class="row-between">
             <div>
-              <h2 style="margin:0;font-size:19px;">Prototipo Fatturazione Elettronica (SDI — XML FatturaPA)</h2>
-              <div style="font-size:12.5px;color:var(--muted);">Simula l'emissione o la ricezione di una fattura elettronica (TD01 / TD04), ispeziona e scarica il vero file XML FatturaPA v1.2 e contabilizzala con 1 clic.</div>
+              <h2 style="margin:0;font-size:19px;">Fatturazione Elettronica (SDI) & Parcelle Professionisti</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Simula fatture elettroniche XML FatturaPA oppure parcelle di professionisti con Cassa 4%, IVA 22% e Ritenuta d'acconto 20% (F24 cod. 1040).</div>
             </div>
-            <span class="pill pill-warn">Simulazione Didattica SDI</span>
-          </div>
-
-          <div class="card stack">
-            <div class="grid-4">
-              <div>
-                <label class="label" for="fe-dir">Ciclo</label>
-                <select id="fe-dir" class="select" onchange="updateFatturaTotals()">
-                  <option value="vendita">Fattura Emessa (Vendita)</option>
-                  <option value="acquisto">Fattura Ricevuta (Acquisto)</option>
-                </select>
-              </div>
-              <div>
-                <label class="label" for="fe-td">Tipo Documento SDI</label>
-                <select id="fe-td" class="select" onchange="updateFatturaTotals()">
-                  <option value="TD01">TD01 — Fattura</option>
-                  <option value="TD04">TD04 — Nota di credito</option>
-                </select>
-              </div>
-              <div>
-                <label class="label" for="fe-num">Numero Fattura</label>
-                <input id="fe-num" class="input mono" value="1/2026" oninput="updateFatturaTotals()" />
-              </div>
-              <div>
-                <label class="label" for="fe-data">Data Documento</label>
-                <input id="fe-data" type="date" class="input" value="2026-03-18" onchange="updateFatturaTotals()" />
-              </div>
-            </div>
-
-            <div class="grid-4">
-              <div>
-                <label class="label" for="fe-controparte">Cliente / Fornitore</label>
-                <input id="fe-controparte" class="input" value="Beta Distribuzione S.r.l." oninput="updateFatturaTotals()" />
-              </div>
-              <div>
-                <label class="label" for="fe-piva">Partita IVA (simulata)</label>
-                <input id="fe-piva" class="input mono" value="01234567890" oninput="updateFatturaTotals()" />
-              </div>
-              <div>
-                <label class="label" for="fe-sdi">Codice Destinatario SDI</label>
-                <input id="fe-sdi" class="input mono" maxlength="7" value="M5UXCR1" placeholder="7 car. o 0000000" oninput="updateFatturaTotals()" />
-              </div>
-              <div>
-                <label class="label" for="fe-pag">Modalità Pagamento</label>
-                <select id="fe-pag" class="select" onchange="updateFatturaTotals()">
-                  <option value="MP05">MP05 — Bonifico bancario</option>
-                  <option value="MP12">MP12 — Ri.Ba.</option>
-                  <option value="MP08">MP08 — Carta di pagamento</option>
-                  <option value="MP01">MP01 — Contanti</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="stack" style="gap:8px;">
-              <strong style="font-size:12.5px;color:var(--muted);">Righe Beni / Servizi</strong>
-              <div id="fe-rows" class="stack" style="gap:8px;"></div>
-              <div>
-                <button class="btn btn-sm" onclick="addFatturaRow()">+ Aggiungi riga articolo</button>
-              </div>
-            </div>
-
-            <div class="row-between" style="padding:12px 14px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);">
-              <div class="row-wrap tabular-nums" style="gap:18px;">
-                <div><div style="font-size:11px;color:var(--muted);">Imponibile</div><strong id="fe-tot-imp">€ 0,00</strong></div>
-                <div><div style="font-size:11px;color:var(--muted);">IVA</div><strong id="fe-tot-iva">€ 0,00</strong></div>
-                <div><div style="font-size:11px;color:var(--muted);">Totale Documento</div><strong id="fe-tot-doc" style="font-size:16px;color:var(--primary);">€ 0,00</strong></div>
-              </div>
-              <div class="row-wrap">
-                <button class="btn btn-sm" onclick="toggleXmlPreview()">👁️ Anteprima XML</button>
-                <button class="btn btn-sm" onclick="scaricaFatturaXml()">⬇ Scarica XML FatturaPA</button>
-                <button class="btn btn-primary" onclick="contabilizzaFatturaElettronica()">Contabilizza in Prima Nota</button>
-              </div>
-            </div>
-
-            <div id="fe-feedback" class="hidden" style="padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
-
-            <div id="fe-xml-preview" class="hidden">
-              <div class="row-between" style="margin-bottom:6px;">
-                <strong style="font-size:12px;color:var(--primary);">Struttura Reale XML FatturaPA v1.2 (Sistema di Interscambio SDI)</strong>
-                <button class="btn btn-sm" onclick="toggleXmlPreview()">Nascondi XML</button>
-              </div>
-              <pre id="fe-xml-code" class="mono" style="margin:0;padding:12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:11.5px;overflow-x:auto;max-height:300px;"></pre>
+            <div class="row-wrap">
+              <button id="fe-tab-sdi" class="btn btn-primary btn-sm" onclick="setFattureSub('sdi')">📄 Fattura SDI (XML)</button>
+              <button id="fe-tab-parcella" class="btn btn-sm" onclick="setFattureSub('parcella')">⚖️ Parcella Professionista (1040)</button>
             </div>
           </div>
 
-          <div class="card stack">
-            <strong style="font-size:14px;">Archivio Fatture Elettroniche Contabilizzate</strong>
-            <div class="table-wrap">
-              <table class="tbl">
-                <thead>
-                  <tr><th>Data</th><th>Documento</th><th>Ciclo</th><th>Controparte (SDI)</th><th class="num">Totale</th><th>Stato SDI</th></tr>
-                </thead>
-                <tbody id="fe-archivio-tbody"></tbody>
-              </table>
+          <!-- SUB-TAB 1: FATTURA ELETTRONICA SDI -->
+          <div id="fe-sub-sdi" class="stack">
+            <div class="card stack">
+              <div class="grid-4">
+                <div>
+                  <label class="label" for="fe-dir">Ciclo</label>
+                  <select id="fe-dir" class="select" onchange="updateFatturaTotals()">
+                    <option value="vendita">Fattura Emessa (Vendita)</option>
+                    <option value="acquisto">Fattura Ricevuta (Acquisto)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label" for="fe-td">Tipo Documento SDI</label>
+                  <select id="fe-td" class="select" onchange="updateFatturaTotals()">
+                    <option value="TD01">TD01 — Fattura</option>
+                    <option value="TD04">TD04 — Nota di credito</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label" for="fe-num">Numero Fattura</label>
+                  <input id="fe-num" class="input mono" value="1/2026" oninput="updateFatturaTotals()" />
+                </div>
+                <div>
+                  <label class="label" for="fe-data">Data Documento</label>
+                  <input id="fe-data" type="date" class="input" value="2026-03-18" onchange="updateFatturaTotals()" />
+                </div>
+              </div>
+
+              <div class="grid-4">
+                <div>
+                  <label class="label" for="fe-controparte">Cliente / Fornitore</label>
+                  <input id="fe-controparte" class="input" value="Beta Distribuzione S.r.l." oninput="updateFatturaTotals()" />
+                </div>
+                <div>
+                  <label class="label" for="fe-piva">Partita IVA (simulata)</label>
+                  <input id="fe-piva" class="input mono" value="01234567890" oninput="updateFatturaTotals()" />
+                </div>
+                <div>
+                  <label class="label" for="fe-sdi">Codice Destinatario SDI</label>
+                  <input id="fe-sdi" class="input mono" maxlength="7" value="M5UXCR1" placeholder="7 car. o 0000000" oninput="updateFatturaTotals()" />
+                </div>
+                <div>
+                  <label class="label" for="fe-pag">Modalità Pagamento</label>
+                  <select id="fe-pag" class="select" onchange="updateFatturaTotals()">
+                    <option value="MP05">MP05 — Bonifico bancario</option>
+                    <option value="MP12">MP12 — Ri.Ba.</option>
+                    <option value="MP08">MP08 — Carta di pagamento</option>
+                    <option value="MP01">MP01 — Contanti</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="stack" style="gap:8px;">
+                <strong style="font-size:12.5px;color:var(--muted);">Righe Beni / Servizi</strong>
+                <div id="fe-rows" class="stack" style="gap:8px;"></div>
+                <div>
+                  <button class="btn btn-sm" onclick="addFatturaRow()">+ Aggiungi riga articolo</button>
+                </div>
+              </div>
+
+              <div class="row-between" style="padding:12px 14px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);">
+                <div class="row-wrap tabular-nums" style="gap:18px;">
+                  <div><div style="font-size:11px;color:var(--muted);">Imponibile</div><strong id="fe-tot-imp">€ 0,00</strong></div>
+                  <div><div style="font-size:11px;color:var(--muted);">IVA</div><strong id="fe-tot-iva">€ 0,00</strong></div>
+                  <div><div style="font-size:11px;color:var(--muted);">Totale Documento</div><strong id="fe-tot-doc" style="font-size:16px;color:var(--primary);">€ 0,00</strong></div>
+                </div>
+                <div class="row-wrap">
+                  <button class="btn btn-sm" onclick="toggleXmlPreview()">👁️ Anteprima XML</button>
+                  <button class="btn btn-sm" onclick="scaricaFatturaXml()">⬇ Scarica XML FatturaPA</button>
+                  <button class="btn btn-primary" onclick="contabilizzaFatturaElettronica()">Contabilizza in Prima Nota</button>
+                </div>
+              </div>
+
+              <div id="fe-feedback" class="hidden" style="padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
+
+              <div id="fe-xml-preview" class="hidden">
+                <div class="row-between" style="margin-bottom:6px;">
+                  <strong style="font-size:12px;color:var(--primary);">Struttura Reale XML FatturaPA v1.2 (Sistema di Interscambio SDI)</strong>
+                  <button class="btn btn-sm" onclick="toggleXmlPreview()">Nascondi XML</button>
+                </div>
+                <pre id="fe-xml-code" class="mono" style="margin:0;padding:12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:11.5px;overflow-x:auto;max-height:300px;"></pre>
+              </div>
             </div>
+
+            <div class="card stack">
+              <strong style="font-size:14px;">Archivio Fatture Elettroniche Contabilizzate</strong>
+              <div class="table-wrap">
+                <table class="tbl">
+                  <thead>
+                    <tr><th>Data</th><th>Documento</th><th>Ciclo</th><th>Controparte (SDI)</th><th class="num">Totale</th><th>Stato SDI</th></tr>
+                  </thead>
+                  <tbody id="fe-archivio-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-TAB 2: PARCELLA PROFESSIONISTA & RITENUTA D'ACCONTO 20% (F24 1040) -->
+          <div id="fe-sub-parcella" class="stack hidden">
+            <div class="card stack">
+              <div class="row-between">
+                <strong style="font-size:14px;">⚖️ Calcolo Parcella Professionista & Sostituto d'Imposta (Art. 25 DPR 600/73)</strong>
+                <button class="btn btn-sm" onclick="askSupermanParcella()">🦸 Spiegami la ritenuta 20%</button>
+              </div>
+
+              <div class="grid-4">
+                <div>
+                  <label class="label" for="parc-nome">Professionista (Commercialista / Avvocato / Notaio)</label>
+                  <input id="parc-nome" class="input" value="Dott. Marco Rossi — Commercialista" oninput="updateParcellaCalc()" />
+                </div>
+                <div>
+                  <label class="label" for="parc-num">Numero Parcella</label>
+                  <input id="parc-num" class="input mono" value="12/2026" oninput="updateParcellaCalc()" />
+                </div>
+                <div>
+                  <label class="label" for="parc-data">Data Parcella / Pagamento</label>
+                  <input id="parc-data" type="date" class="input" value="2026-03-18" onchange="updateParcellaCalc()" />
+                </div>
+                <div>
+                  <label class="label" for="parc-regime">Regime Fiscale Professionista</label>
+                  <select id="parc-regime" class="select" onchange="updateParcellaCalc()">
+                    <option value="ordinario">Ordinario (IVA 22% + Ritenuta 20%)</option>
+                    <option value="forfettario">Forfettario (No IVA, No Ritenuta, Bollo € 2)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-3">
+                <div>
+                  <label class="label" for="parc-onorario">Onorario / Compenso (€)</label>
+                  <input id="parc-onorario" type="number" step="50" min="1" value="1000" class="input tabular-nums" oninput="updateParcellaCalc()" />
+                </div>
+                <div>
+                  <label class="label" for="parc-cassa">Contributo Cassa Previdenziale</label>
+                  <select id="parc-cassa" class="select" onchange="updateParcellaCalc()">
+                    <option value="4" selected>4% (Commercialisti, Avvocati, Ingegneri)</option>
+                    <option value="2">2% (Geometri / Altre casse)</option>
+                    <option value="0">0% (Nessuna rivalsa cassa)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label" for="parc-art15">Spese anticipate art. 15 (€ — esenti)</label>
+                  <input id="parc-art15" type="number" step="10" min="0" value="0" class="input tabular-nums" oninput="updateParcellaCalc()" />
+                </div>
+              </div>
+
+              <div class="row-wrap" style="font-size:12.5px;">
+                <label class="row-wrap" style="gap:5px;cursor:pointer;">
+                  <input type="checkbox" id="parc-paga-subito" checked onchange="updateParcellaCalc()" />
+                  <span>Registra subito anche il pagamento con trattenuta 20% e genera F24 <strong>cod. 1040</strong> (principio di cassa)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 4 KPI Parcella -->
+            <div class="grid-4">
+              <div class="card"><div class="label">Imponibile IVA (Onor. + Cassa)</div><strong id="parc-kpi-imp" class="tabular-nums" style="font-size:18px;">€ 0,00</strong></div>
+              <div class="card"><div class="label">Totale Parcella (Fattura)</div><strong id="parc-kpi-tot" class="tabular-nums" style="font-size:18px;">€ 0,00</strong></div>
+              <div class="card"><div class="label">Ritenuta d'Acconto 20% (1040)</div><strong id="parc-kpi-rit" class="tabular-nums" style="font-size:18px;color:var(--error);">€ 0,00</strong><div style="font-size:11px;color:var(--muted);">Solo sull'onorario!</div></div>
+              <div class="card"><div class="label">Netto da Bonificare</div><strong id="parc-kpi-netto" class="tabular-nums" style="font-size:18px;color:var(--success);">€ 0,00</strong></div>
+            </div>
+
+            <!-- Prospetto Parcella + Anteprima Scritture -->
+            <div class="grid-2">
+              <div class="card">
+                <strong style="font-size:13.5px;display:block;margin-bottom:8px;">Prospetto Analitico Parcella</strong>
+                <table class="tbl">
+                  <tbody id="parc-tbl-body"></tbody>
+                </table>
+              </div>
+              <div class="card stack" style="justify-content:space-between;">
+                <div>
+                  <strong style="font-size:13.5px;display:block;margin-bottom:8px;">Scritture in Partita Doppia che verranno generate</strong>
+                  <div id="parc-scritture-preview" style="font-size:12.5px;line-height:1.65;color:var(--text);"></div>
+                </div>
+                <button class="btn btn-primary btn-full" onclick="registraParcellaProfessionista()">Registra Parcella & Genera F24 (1040)</button>
+              </div>
+            </div>
+
+            <div id="parc-feedback" class="hidden" style="padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
           </div>
         </section>
 
