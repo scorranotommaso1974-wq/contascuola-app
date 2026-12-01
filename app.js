@@ -1236,11 +1236,13 @@ function renderPmsInbox() {
       ? 'background:var(--success-soft);color:var(--success);'
       : 'background:var(--error-soft);color:var(--error);';
     const art15 = Number(d.escluso_art15) > 0 ? ` • Art.15: <strong>${fmtEur(d.escluso_art15)}</strong>` : '';
+    const resortPill = d.nome_resort ? `<span class="pill pill-primary">🏨 ${escapeHtml(d.nome_resort)}</span>` : '';
     return `
       <div style="padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
         <div style="min-width:220px;flex:1;">
           <div class="row-wrap" style="gap:6px;margin-bottom:3px;">
             <span class="pill" style="${tagStyle}font-weight:700;">${isAttivo ? '⬆️ VENDITA (ATTIVO)' : '⬇️ ACQUISTO (PASSIVO)'}</span>
+            ${resortPill}
             <span class="pill">${escapeHtml(d.reparto)}</span>
             <span class="mono" style="font-weight:700;color:var(--text);">${escapeHtml(d.numero_documento)}</span>
             <span style="font-size:11.5px;color:var(--muted);">${escapeHtml(d.data_documento)}</span>
@@ -1264,9 +1266,59 @@ function renderPmsInbox() {
   listEl.innerHTML = (htmlPendenti || '<div style="color:var(--success);font-weight:600;">✓ Tutti i documenti ricevuti dal PMS risultano contabilizzati!</div>') + htmlChiusi;
 }
 
-function caricaPmsDocInPrimaNota(docId) {
+async function ensureAziendaForPmsDoc(d) {
+  const nomeResort = String(d.nome_resort || '').trim();
+  if (!nomeResort) return { az: getActiveAzienda(), nota: '' };
+
+  const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const targetNorm = norm(nomeResort);
+  const trovata = state.aziende.find(a => {
+    const an = norm(a.ragione_sociale);
+    return an === targetNorm || (targetNorm.length >= 3 && (an.includes(targetNorm) || targetNorm.includes(an)));
+  });
+
+  if (trovata) {
+    if (Number(state.activeAziendaId) !== Number(trovata.id)) {
+      switchAzienda(trovata.id);
+      return { az: trovata, nota: `Selezionata automaticamente l'azienda "${trovata.ragione_sociale}".` };
+    }
+    return { az: trovata, nota: '' };
+  }
+
+  const azAttiva = getActiveAzienda();
+  const nomeProposto = nomeResort.toLowerCase().includes('resort') || nomeResort.toLowerCase().includes('hotel')
+    ? `${nomeResort} S.r.l.`
+    : `Resort ${nomeResort} S.r.l.`;
+
+  const crea = confirm(
+    `Questo documento arriva dal Resort "${nomeResort}", ma in ContaScuola è selezionata "${azAttiva.ragione_sociale}".\n\n` +
+    `Vuoi creare e selezionare automaticamente l'azienda "${nomeProposto}" così da tenere separata la contabilità del Resort?\n\n` +
+    `[OK] = Crea e seleziona "${nomeProposto}"\n[Annulla] = Registra comunque in "${azAttiva.ragione_sociale}"`
+  );
+
+  if (crea) {
+    const nuovaAz = {
+      id: Date.now(),
+      ragione_sociale: nomeProposto,
+      forma_giuridica: 'S.r.l.',
+      periodicita_iva: 'mensile',
+      credito_iva_iniziale: 0
+    };
+    state.aziende.push(nuovaAz);
+    state.activeAziendaId = nuovaAz.id;
+    saveLocalState();
+    await sbUpsertAzienda(nuovaAz);
+    renderAll();
+    return { az: nuovaAz, nota: `Creata e selezionata automaticamente l'azienda "${nuovaAz.ragione_sociale}".` };
+  }
+  return { az: azAttiva, nota: '' };
+}
+
+async function caricaPmsDocInPrimaNota(docId) {
   const d = (state.pmsDocumenti || []).find(x => Number(x.id) === Number(docId));
   if (!d) return;
+
+  const { az, nota } = await ensureAziendaForPmsDoc(d);
 
   state.activePmsDocId = Number(d.id);
   const isAttivo = d.direzione === 'ATTIVO';
@@ -1307,14 +1359,14 @@ function caricaPmsDocInPrimaNota(docId) {
   banner.innerHTML = `
     <div class="row-between" style="gap:8px;">
       <div>
-        <strong>📌 Stai contabilizzando dal PMS:</strong> <span class="mono">${escapeHtml(d.numero_documento)}</span> (${escapeHtml(d.reparto)} — ${escapeHtml(d.controparte)})<br>
+        <strong>📌 Stai contabilizzando dal PMS:</strong> <span class="mono">${escapeHtml(d.numero_documento)}</span> (${escapeHtml(d.reparto)} — ${escapeHtml(d.controparte)}) • <strong>Azienda:</strong> ${escapeHtml(az.ragione_sociale)}<br>
         <span class="tabular-nums"><strong>Imponibile:</strong> ${fmtEur(d.imponibile)} | <strong>IVA ${Number(d.aliquota_iva)}%:</strong> ${fmtEur(d.iva)}${art15Txt} | <strong>Totale documento:</strong> ${fmtEur(d.totale_documento)}</span>
       </div>
       <button class="btn btn-sm" onclick="annullaPmsDocAttivo()">✕ Scollega</button>
     </div>
   `;
   banner.classList.remove('hidden');
-  showPnFeedback('Documento PMS caricato! Inserisci correttamente gli importi in DARE e AVERE, poi clicca "Registra in Prima Nota".', 'info');
+  showPnFeedback((nota ? nota + ' ' : '') + 'Inserisci correttamente gli importi in DARE e AVERE, poi clicca "Registra in Prima Nota".', 'info');
 }
 
 function annullaPmsDocAttivo() {
