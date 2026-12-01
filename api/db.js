@@ -192,6 +192,38 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true, saved });
     }
 
+    if (action === 'update_conto') {
+      const c = body.conto || {};
+      const oldNome = String(body.old_nome || c.nome || '').trim();
+      if (!codiceClasse || !oldNome || !c.nome) {
+        return res.status(400).json({ error: 'Parametri aggiornamento conto mancanti' });
+      }
+      const payload = {
+        codice_classe: codiceClasse,
+        codice: String(c.codice || '99.01').slice(0, 16),
+        nome: String(c.nome).slice(0, 120),
+        nat: ['ATTIVO', 'PASSIVO', 'COSTO', 'RICAVO', 'IVA'].includes(c.nat) ? c.nat : 'COSTO',
+        sez: c.sez === 'A' ? 'A' : 'D',
+        gruppo: String(c.gruppo || 'Personalizzato').slice(0, 60)
+      };
+      const q = `codice_classe=eq.${encodeURIComponent(codiceClasse)}&nome=eq.${encodeURIComponent(oldNome)}`;
+      const existing = await sbFetch(cfg, 'conti', 'GET', q);
+      const saved = existing.length
+        ? await sbFetch(cfg, 'conti', 'PATCH', q, payload)
+        : await sbFetch(cfg, 'conti', 'POST', '', payload);
+      return res.status(200).json({ ok: true, saved });
+    }
+
+    if (action === 'delete_conto') {
+      const nome = String(body.nome || '').trim();
+      if (!codiceClasse || !nome) {
+        return res.status(400).json({ error: 'Nome conto mancante' });
+      }
+      const q = `codice_classe=eq.${encodeURIComponent(codiceClasse)}&nome=eq.${encodeURIComponent(nome)}`;
+      await sbFetch(cfg, 'conti', 'DELETE', q);
+      return res.status(200).json({ ok: true });
+    }
+
     if (action === 'list_class_progress') {
       if (!codiceClasse) return res.status(400).json({ error: 'codice_classe obbligatorio' });
       const [ops, f24s, azs] = await Promise.all([

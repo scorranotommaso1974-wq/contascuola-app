@@ -12,6 +12,9 @@ const STORAGE_UDL_KEY  = 'contascuola_pwa_v2_udl';
 
 const CAUSALI_TEMPLATES = {
   VR: { label: 'Scrittura varia / libera', conti: [] },
+  CS: { label: 'Costituzione società', conti: ['Soci c/sottoscrizione', 'Capitale sociale'] },
+  RU: { label: 'Riparto utile d\'esercizio', conti: ['Utile d\'esercizio', 'Riserva legale', 'Soci c/utili da distribuire'] },
+  OB: { label: 'Emissione prestito obbligazionario (S.p.A.)', conti: ['Obbligazionisti c/sottoscrizione', 'Prestiti obbligazionari'] },
   HV: { label: 'Vendita soggiorno / ristorazione (PMS)', conti: ['Crediti v/clienti', 'Ricavi prestazioni alberghiere (Alloggio)', 'IVA ns/debito', 'Debiti v/Comune per imposta di soggiorno'] },
   HA: { label: 'Acquisto derrate / forniture hotel (PMS)', conti: ['Derrate alimentari e bevande c/acquisti', 'IVA ns/credito', 'Debiti v/fornitori'] },
   FA: { label: 'Fattura di acquisto merci', conti: ['Merci c/acquisti', 'IVA ns/credito', 'Debiti v/fornitori'] },
@@ -165,7 +168,8 @@ const state = {
   activeAziendaId: 1,
   xp: 40,
   completedExercises: [],
-  conti: [...(window.PIANO_CONTI_ITE || [])],
+  conti: (window.PIANO_CONTI_ITE || []).map(c => ({ ...c, origNome: c.nome })),
+  contiFormaFilter: 'ATTIVA',
   operazioni: DEFAULT_OPS.map(o => ({ ...o })),
   scadenzeF24: [],
   pmsDocumenti: [],
@@ -470,6 +474,14 @@ async function saveAziendaModal() {
 // ============================================================================
 // PERSISTENZA LOCALE
 // ============================================================================
+function getActiveConti() {
+  const forma = getActiveAzienda().forma_giuridica || 'S.r.l.';
+  const matcher = typeof window.contoMatchesForma === 'function'
+    ? window.contoMatchesForma
+    : () => true;
+  return state.conti.filter(c => matcher(c, forma));
+}
+
 function saveLocalState() {
   try {
     const payload = {
@@ -480,6 +492,15 @@ function saveLocalState() {
       operazioni: state.operazioni,
       scadenzeF24: state.scadenzeF24,
       customConti: state.conti.filter(c => c.custom),
+      modifiedConti: state.conti.filter(c => !c.custom && c.modified).map(c => ({
+        origNome: c.origNome,
+        codice: c.codice,
+        nome: c.nome,
+        nat: c.nat,
+        sez: c.sez,
+        gruppo: c.gruppo,
+        forme: c.forme
+      })),
       classCodes: state.classCodes
     };
     localStorage.setItem(STORAGE_DATA_KEY + '_' + state.classCode + '_' + state.studentCode, JSON.stringify(payload));
@@ -494,6 +515,7 @@ function loadLocalState() {
   state.scadenzeF24 = [];
   state.completedExercises = [];
   state.xp = 40;
+  state.conti = (window.PIANO_CONTI_ITE || []).map(c => ({ ...c, origNome: c.nome }));
   try {
     const raw = localStorage.getItem(STORAGE_DATA_KEY + '_' + state.classCode + '_' + state.studentCode);
     if (!raw) return;
@@ -505,11 +527,28 @@ function loadLocalState() {
     if (Array.isArray(d.operazioni)) state.operazioni = d.operazioni;
     if (Array.isArray(d.scadenzeF24)) state.scadenzeF24 = d.scadenzeF24;
     if (Array.isArray(d.classCodes) && d.classCodes.length) state.classCodes = d.classCodes;
-    if (Array.isArray(d.customConti)) {
-      d.customConti.forEach(cc => {
-        if (!state.conti.some(x => x.nome.toLowerCase() === cc.nome.toLowerCase())) state.conti.push(cc);
+    if (Array.isArray(d.modifiedConti)) {
+      d.modifiedConti.forEach(mc => {
+        const target = state.conti.find(x => x.origNome === mc.origNome);
+        if (target) {
+          target.codice = mc.codice || target.codice;
+          target.nome = mc.nome || target.nome;
+          target.nat = mc.nat || target.nat;
+          target.sez = mc.sez || target.sez;
+          target.gruppo = mc.gruppo || target.gruppo;
+          if (mc.forme) target.forme = mc.forme;
+          target.modified = true;
+        }
       });
     }
+    if (Array.isArray(d.customConti)) {
+      d.customConti.forEach(cc => {
+        if (!state.conti.some(x => x.nome.toLowerCase() === cc.nome.toLowerCase())) {
+          state.conti.push({ ...cc, custom: true });
+        }
+      });
+    }
+    state.conti.sort((a, b) => String(a.codice).localeCompare(String(b.codice)));
   } catch (_) {}
 }
 
@@ -711,6 +750,35 @@ async function sbPushConto(c) {
       }
     });
   } catch (err) { console.warn('[ContaScuola] sbPushConto:', err.message); }
+}
+
+async function sbUpdateConto(oldNome, c) {
+  if (!state.supabase.connected) return;
+  try {
+    await apiDbPost({
+      action: 'update_conto',
+      codice_classe: state.classCode,
+      old_nome: oldNome,
+      conto: {
+        codice: c.codice,
+        nome: c.nome,
+        nat: c.nat,
+        sez: c.sez,
+        gruppo: c.gruppo || 'Personalizzato'
+      }
+    });
+  } catch (err) { console.warn('[ContaScuola] sbUpdateConto:', err.message); }
+}
+
+async function sbDeleteConto(nome) {
+  if (!state.supabase.connected) return;
+  try {
+    await apiDbPost({
+      action: 'delete_conto',
+      codice_classe: state.classCode,
+      nome: nome
+    });
+  } catch (err) { console.warn('[ContaScuola] sbDeleteConto:', err.message); }
 }
 
 async function loadClassProgress() {
@@ -921,14 +989,43 @@ document.addEventListener('keydown', (e) => {
 function onCausaleChange(code) {
   const tpl = CAUSALI_TEMPLATES[code];
   if (!tpl || !tpl.conti.length) return;
+  const forma = getActiveAzienda().forma_giuridica || 'S.r.l.';
+  let contiList = [...tpl.conti];
+
+  if (code === 'CS') {
+    if (forma === 'S.n.c.' || forma === 'S.a.s.') {
+      const sA = state.conti.find(c => c.codice === '05.10')?.nome || 'Socio A c/conferimenti';
+      const sB = state.conti.find(c => c.codice === '05.11')?.nome || 'Socio B c/conferimenti';
+      contiList = [sA, sB, 'Capitale sociale'];
+    } else if (forma === 'S.p.A.') {
+      contiList = ['Azionisti c/sottoscrizione', 'Capitale sociale'];
+    } else if (forma === 'Ditta individuale') {
+      contiList = ['Banca X c/c', 'Patrimonio netto'];
+    } else {
+      contiList = ['Soci c/sottoscrizione', 'Capitale sociale'];
+    }
+  } else if (code === 'RU') {
+    if (forma === 'S.n.c.' || forma === 'S.a.s.') {
+      const uA = state.conti.find(c => c.codice === '14.20')?.nome || 'Socio A c/utili';
+      const uB = state.conti.find(c => c.codice === '14.21')?.nome || 'Socio B c/utili';
+      contiList = ['Utile d\'esercizio', 'Riserva volontaria', uA, uB];
+    } else if (forma === 'S.p.A.') {
+      contiList = ['Utile d\'esercizio', 'Riserva legale', 'Riserva statutaria', 'Azionisti c/dividendi'];
+    } else if (forma === 'Ditta individuale') {
+      contiList = ['Utile d\'esercizio', 'Patrimonio netto'];
+    } else {
+      contiList = ['Utile d\'esercizio', 'Riserva legale', 'Soci c/utili da distribuire'];
+    }
+  }
+
   const box = document.getElementById('pn-rows');
   box.innerHTML = '';
-  tpl.conti.forEach(c => addPnRow({ conto: c }));
+  contiList.forEach(c => addPnRow({ conto: c }));
   const descEl = document.getElementById('pn-desc');
   if (descEl && !descEl.value.trim()) {
-    descEl.placeholder = 'es. ' + tpl.label;
+    descEl.placeholder = 'es. ' + tpl.label + ' (' + forma + ')';
   }
-  showPnFeedback(`Causale ${code} (${tpl.label}): conti tipici pre-impostati, inserisci ora gli importi.`, 'info');
+  showPnFeedback(`Causale ${code} (${tpl.label} — ${forma}): conti tipici pre-impostati, inserisci ora gli importi.`, 'info');
 }
 
 function toggleIvaCalc() {
@@ -1029,9 +1126,10 @@ function wireAutocomplete(row) {
 
   function renderList(query) {
     const q = String(query || '').trim().toLowerCase();
-    currentMatches = state.conti.filter(c =>
+    const pool = getActiveConti();
+    currentMatches = pool.filter(c =>
       !q || c.nome.toLowerCase().includes(q) || c.codice.toLowerCase().includes(q) || (c.gruppo || '').toLowerCase().includes(q)
-    ).slice(0, 12);
+    ).slice(0, 14);
 
     if (!currentMatches.length) {
       list.innerHTML = '<div class="ac-item" style="color:var(--muted);cursor:default;">Nessun conto trovato (aggiungilo in Piano dei Conti)</div>';
@@ -1379,40 +1477,241 @@ function annullaPmsDocAttivo() {
 }
 
 // ============================================================================
-// PIANO DEI CONTI VIEW & CUSTOM ACCOUNTS
+// PIANO DEI CONTI MULTI-FORMA GIURIDICA (S.N.C. · S.R.L. · S.P.A.) & PERSONALIZZAZIONE
 // ============================================================================
+function setContiFormaFilter(filtro) {
+  state.contiFormaFilter = filtro || 'ATTIVA';
+  renderPianoContiView();
+}
+
+function formatFormaBadge(c) {
+  if (!Array.isArray(c.forme) || !c.forme.length || c.forme.includes('TUTTE')) {
+    return '<span class="pill">Comune</span>';
+  }
+  return c.forme.map(f => `<span class="pill pill-primary">${escapeHtml(f)}</span>`).join(' ');
+}
+
 function renderPianoContiView() {
+  const az = getActiveAzienda();
+  const activeForma = az.forma_giuridica || 'S.r.l.';
+  const filtro = state.contiFormaFilter || 'ATTIVA';
   const q = (document.getElementById('conti-search')?.value || '').trim().toLowerCase();
-  const filtered = state.conti.filter(c =>
-    !q || c.codice.toLowerCase().includes(q) || c.nome.toLowerCase().includes(q) || (c.gruppo || '').toLowerCase().includes(q)
-  );
-  document.getElementById('conti-count-subtitle').textContent = `${filtered.length} di ${state.conti.length} conti disponibili per la ricerca istantanea in Prima Nota.`;
-  document.getElementById('conti-tbody').innerHTML = filtered.map(c => `
-    <tr>
-      <td class="mono">${escapeHtml(c.codice)}</td>
-      <td><strong>${escapeHtml(c.nome)}</strong></td>
-      <td style="color:var(--muted);">${escapeHtml(c.gruppo || 'Personalizzato')}</td>
-      <td><span class="nat-badge nat-${c.nat}">${c.nat} · ${c.sez}</span></td>
-    </tr>
-  `).join('');
+
+  // Aggiorna label pulsante "Azienda attiva" e stile pillole filtro
+  const btnAttiva = document.getElementById('cf-ATTIVA');
+  if (btnAttiva) btnAttiva.textContent = `🏢 Attiva: ${activeForma}`;
+
+  ['ATTIVA', 'TUTTE', 'S.n.c.', 'S.r.l.', 'S.p.A.', 'Ditta individuale', 'TURISMO', 'CUSTOM'].forEach(key => {
+    const b = document.getElementById('cf-' + key);
+    if (b) b.className = (filtro === key) ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+  });
+
+  // Mostra box personalizzazione rapida Soci S.n.c. quando utile
+  const sncBox = document.getElementById('conti-snc-soci-box');
+  if (sncBox) {
+    const showSnc = filtro === 'S.n.c.' || (filtro === 'ATTIVA' && (activeForma === 'S.n.c.' || activeForma === 'S.a.s.'));
+    sncBox.classList.toggle('hidden', !showSnc);
+  }
+
+  const matcher = typeof window.contoMatchesForma === 'function' ? window.contoMatchesForma : () => true;
+
+  const filtered = state.conti.filter(c => {
+    let okForma = true;
+    if (filtro === 'ATTIVA') {
+      okForma = matcher(c, activeForma);
+    } else if (filtro === 'TURISMO') {
+      okForma = (c.gruppo || '').toLowerCase().includes('turismo') || (c.gruppo || '').toLowerCase().includes('hotel');
+    } else if (filtro === 'CUSTOM') {
+      okForma = Boolean(c.custom || c.modified);
+    } else if (filtro !== 'TUTTE') {
+      okForma = Array.isArray(c.forme) && c.forme.includes(filtro);
+    }
+    if (!okForma) return false;
+    return !q || c.codice.toLowerCase().includes(q) || c.nome.toLowerCase().includes(q) || (c.gruppo || '').toLowerCase().includes(q);
+  });
+
+  const sub = document.getElementById('conti-count-subtitle');
+  if (sub) {
+    sub.textContent = `${filtered.length} conti mostrati (su ${state.conti.length} totali) • Azienda attiva: ${az.ragione_sociale} (${activeForma}). Puoi rinominare o aggiungere qualsiasi conto.`;
+  }
+
+  document.getElementById('conti-tbody').innerHTML = filtered.map(c => {
+    const idx = state.conti.indexOf(c);
+    const modTag = c.custom ? ' <span class="pill" style="font-size:10px;">Nuovo</span>' : (c.modified ? ' <span class="pill" style="font-size:10px;">Modificato</span>' : '');
+    return `
+      <tr>
+        <td class="mono">${escapeHtml(c.codice)}</td>
+        <td><strong>${escapeHtml(c.nome)}</strong>${modTag}</td>
+        <td>${formatFormaBadge(c)}</td>
+        <td style="color:var(--muted);">${escapeHtml(c.gruppo || 'Personalizzato')}</td>
+        <td><span class="nat-badge nat-${c.nat}">${c.nat} · ${c.sez}</span></td>
+        <td style="text-align:right;white-space:nowrap;">
+          <button class="btn btn-sm" style="padding:3px 7px;font-size:11px;" onclick="iniziaModificaConto(${idx})" title="Modifica codice, nome o forma">✏️</button>
+          ${c.custom ? `<button class="btn btn-sm" style="padding:3px 7px;font-size:11px;margin-left:4px;" onclick="eliminaCustomConto(${idx})" title="Elimina conto personalizzato">🗑️</button>` : ''}
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function iniziaModificaConto(idx) {
+  const c = state.conti[idx];
+  if (!c) return;
+  document.getElementById('edit-conto-orig-nome').value = c.nome;
+  document.getElementById('new-conto-codice').value = c.codice;
+  document.getElementById('new-conto-nome').value = c.nome;
+  document.getElementById('new-conto-nat').value = `${c.nat}|${c.sez}`;
+  document.getElementById('new-conto-gruppo').value = c.gruppo || '';
+  const selForma = document.getElementById('new-conto-forma');
+  if (selForma) {
+    if (!Array.isArray(c.forme) || !c.forme.length || c.forme.includes('TUTTE')) selForma.value = 'TUTTE';
+    else if (c.forme.includes('S.n.c.')) selForma.value = 'S.n.c.';
+    else if (c.forme.includes('S.r.l.')) selForma.value = 'S.r.l.';
+    else if (c.forme.includes('S.p.A.')) selForma.value = 'S.p.A.';
+    else if (c.forme.includes('Ditta individuale')) selForma.value = 'Ditta individuale';
+    else selForma.value = 'TUTTE';
+  }
+  document.getElementById('conto-form-title').textContent = `✏️ Modifica conto: "${c.nome}"`;
+  document.getElementById('btn-save-conto').textContent = '💾 Salva Modifica';
+  document.getElementById('btn-cancel-edit-conto').classList.remove('hidden');
+  document.getElementById('new-conto-nome').focus();
+}
+
+function annullaModificaConto() {
+  document.getElementById('edit-conto-orig-nome').value = '';
+  document.getElementById('new-conto-codice').value = '';
+  document.getElementById('new-conto-nome').value = '';
+  document.getElementById('new-conto-gruppo').value = '';
+  const selForma = document.getElementById('new-conto-forma');
+  if (selForma) selForma.value = 'TUTTE';
+  document.getElementById('conto-form-title').textContent = '➕ Aggiungi o personalizza un conto (salvato in locale e su Supabase)';
+  document.getElementById('btn-save-conto').textContent = '+ Aggiungi Conto';
+  document.getElementById('btn-cancel-edit-conto').classList.add('hidden');
 }
 
 async function addCustomConto() {
+  const editOrig = (document.getElementById('edit-conto-orig-nome')?.value || '').trim();
   const codice = (document.getElementById('new-conto-codice').value || '').trim() || '99.01';
   const nome = (document.getElementById('new-conto-nome').value || '').trim();
   const [nat, sez] = (document.getElementById('new-conto-nat').value || 'COSTO|D').split('|');
-  if (!nome) return alert('Inserisci il nome del nuovo conto.');
+  const formaSel = document.getElementById('new-conto-forma')?.value || 'TUTTE';
+  const gruppoIn = (document.getElementById('new-conto-gruppo')?.value || '').trim();
+
+  if (!nome) return alert('Inserisci il nome del conto.');
+
+  let formeArr;
+  if (formaSel === 'S.n.c.') formeArr = ['S.n.c.', 'S.a.s.'];
+  else if (formaSel !== 'TUTTE') formeArr = [formaSel];
+
+  if (editOrig) {
+    const target = state.conti.find(c => c.nome === editOrig);
+    if (!target) return annullaModificaConto();
+    const dup = state.conti.find(c => c !== target && c.nome.toLowerCase() === nome.toLowerCase());
+    if (dup) return alert('Esiste già un altro conto con questo nome.');
+    target.codice = codice;
+    target.nome = nome;
+    target.nat = nat;
+    target.sez = sez;
+    target.gruppo = gruppoIn || target.gruppo || (formaSel !== 'TUTTE' ? `${formaSel} · Personalizzato` : 'Personalizzato');
+    target.forme = formeArr;
+    if (!target.custom) target.modified = true;
+    state.conti.sort((a, b) => String(a.codice).localeCompare(String(b.codice)));
+    saveLocalState();
+    await sbUpdateConto(editOrig, target);
+    annullaModificaConto();
+    renderPianoContiView();
+    return;
+  }
+
   if (state.conti.some(c => c.nome.toLowerCase() === nome.toLowerCase())) {
     return alert('Questo conto esiste già nel Piano dei Conti.');
   }
-  const c = { codice, nome, nat, sez, gruppo: 'Personalizzato', custom: true };
+  const c = {
+    codice,
+    nome,
+    nat,
+    sez,
+    gruppo: gruppoIn || (formaSel !== 'TUTTE' ? `${formaSel} · Personalizzato` : 'Personalizzato'),
+    forme: formeArr,
+    custom: true
+  };
   state.conti.push(c);
-  state.conti.sort((a, b) => a.codice.localeCompare(b.codice));
+  state.conti.sort((a, b) => String(a.codice).localeCompare(String(b.codice)));
   saveLocalState();
   await sbPushConto(c);
-  document.getElementById('new-conto-codice').value = '';
-  document.getElementById('new-conto-nome').value = '';
+  annullaModificaConto();
   renderPianoContiView();
+}
+
+async function eliminaCustomConto(idx) {
+  const c = state.conti[idx];
+  if (!c || !c.custom) return;
+  if (!confirm(`Eliminare il conto personalizzato "${c.nome}"?`)) return;
+  state.conti.splice(idx, 1);
+  saveLocalState();
+  await sbDeleteConto(c.nome);
+  renderPianoContiView();
+}
+
+function ripristinaPianoContiDefault() {
+  if (!confirm('Vuoi ripristinare i nomi originali dei conti standard? I tuoi conti personalizzati aggiunti resteranno intatti.')) return;
+  const customOnly = state.conti.filter(c => c.custom);
+  state.conti = [
+    ...(window.PIANO_CONTI_ITE || []).map(c => ({ ...c, origNome: c.nome })),
+    ...customOnly
+  ];
+  state.conti.sort((a, b) => String(a.codice).localeCompare(String(b.codice)));
+  saveLocalState();
+  annullaModificaConto();
+  renderPianoContiView();
+}
+
+async function applicaNomiSociSnc() {
+  const sA = (document.getElementById('snc-socio-a')?.value || '').trim();
+  const sB = (document.getElementById('snc-socio-b')?.value || '').trim();
+  const sC = (document.getElementById('snc-socio-c')?.value || '').trim();
+  if (!sA && !sB && !sC) {
+    return alert('Inserisci almeno il cognome/nome di un socio (es. Rossi, Bianchi, Verdi).');
+  }
+
+  const rinominaByCodice = async (codice, nuovoNome) => {
+    const target = state.conti.find(c => c.codice === codice);
+    if (!target) return;
+    const oldNome = target.nome;
+    target.nome = nuovoNome;
+    target.modified = true;
+    await sbUpdateConto(oldNome, target);
+  };
+
+  if (sA) {
+    await rinominaByCodice('05.10', `Socio ${sA} c/conferimenti`);
+    await rinominaByCodice('14.20', `Socio ${sA} c/utili`);
+  }
+  if (sB) {
+    await rinominaByCodice('05.11', `Socio ${sB} c/conferimenti`);
+    await rinominaByCodice('14.21', `Socio ${sB} c/utili`);
+  }
+  if (sC) {
+    const nuovi = [
+      { codice: '05.13', nome: `Socio ${sC} c/conferimenti`, nat: 'ATTIVO', sez: 'D', gruppo: 'S.n.c. · Costituzione', forme: ['S.n.c.', 'S.a.s.'], custom: true },
+      { codice: '14.24', nome: `Socio ${sC} c/utili`, nat: 'PASSIVO', sez: 'A', gruppo: 'S.n.c. · Riparto Utili', forme: ['S.n.c.', 'S.a.s.'], custom: true }
+    ];
+    for (const nc of nuovi) {
+      if (!state.conti.some(x => x.nome.toLowerCase() === nc.nome.toLowerCase())) {
+        state.conti.push(nc);
+        await sbPushConto(nc);
+      }
+    }
+  }
+
+  state.conti.sort((a, b) => String(a.codice).localeCompare(String(b.codice)));
+  saveLocalState();
+  ['snc-socio-a', 'snc-socio-b', 'snc-socio-c'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  renderPianoContiView();
+  alert('✓ Conti dei soci S.n.c. personalizzati e pronti in Prima Nota!');
 }
 
 // ============================================================================

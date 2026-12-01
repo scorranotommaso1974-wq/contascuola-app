@@ -309,6 +309,9 @@
                     <label class="label" for="pn-causale">Causale contabile</label>
                     <select id="pn-causale" class="select" onchange="onCausaleChange(this.value)">
                       <option value="VR">VR — Scrittura varia / libera</option>
+                      <option value="CS">CS — Costituzione società (S.n.c. / S.r.l. / S.p.A.)</option>
+                      <option value="RU">RU — Riparto utile d'esercizio (Soci / Azionisti)</option>
+                      <option value="OB">OB — Prestito obbligazionario (S.p.A.)</option>
                       <option value="HV">HV — Vendita soggiorno / ristorazione (PMS)</option>
                       <option value="HA">HA — Acquisto derrate / forniture hotel (PMS)</option>
                       <option value="FA">FA — Fattura di acquisto merci</option>
@@ -1069,31 +1072,72 @@
           </div>
         </section>
 
-        <!-- VISTA 4: PIANO DEI CONTI ITE -->
+        <!-- VISTA 4: PIANO DEI CONTI ITE (S.N.C. · S.R.L. · S.P.A. · PERSONALIZZABILE) -->
         <section id="view-conti" class="stack hidden">
           <div class="row-between">
             <div>
-              <h2 style="margin:0;font-size:19px;">Piano dei Conti ITE / AFM</h2>
-              <div id="conti-count-subtitle" style="font-size:12.5px;color:var(--muted);">~78 conti codificati pronti per la ricerca istantanea.</div>
+              <h2 style="margin:0;font-size:19px;">Piano dei Conti ITE / AFM — S.n.c. · S.r.l. · S.p.A.</h2>
+              <div id="conti-count-subtitle" style="font-size:12.5px;color:var(--muted);">Conti codificati per forma giuridica, tutti personalizzabili.</div>
             </div>
-            <div class="row-wrap">
-              <input id="conti-search" class="input" style="width:230px;" placeholder="Filtra per codice o nome..." oninput="renderPianoContiView()" />
+            <div class="row-wrap" style="gap:6px;">
+              <input id="conti-search" class="input" style="width:220px;" placeholder="Filtra per codice o nome..." oninput="renderPianoContiView()" />
+              <button class="btn btn-sm" onclick="ripristinaPianoContiDefault()" title="Ripristina i nomi originali dei conti standard">↺ Ripristina standard</button>
             </div>
           </div>
 
-          <div class="card stack">
-            <strong style="font-size:13px;">Aggiungi un nuovo conto personalizzato (salvato anche su Supabase se attivo)</strong>
+          <!-- Filtri rapidi per Forma Giuridica -->
+          <div class="row-wrap" style="gap:6px;">
+            <button id="cf-ATTIVA" class="btn btn-primary btn-sm" onclick="setContiFormaFilter('ATTIVA')">🏢 Azienda attiva</button>
+            <button id="cf-TUTTE" class="btn btn-sm" onclick="setContiFormaFilter('TUTTE')">Tutti i conti</button>
+            <button id="cf-S.n.c." class="btn btn-sm" onclick="setContiFormaFilter('S.n.c.')">S.n.c.</button>
+            <button id="cf-S.r.l." class="btn btn-sm" onclick="setContiFormaFilter('S.r.l.')">S.r.l.</button>
+            <button id="cf-S.p.A." class="btn btn-sm" onclick="setContiFormaFilter('S.p.A.')">S.p.A.</button>
+            <button id="cf-Ditta individuale" class="btn btn-sm" onclick="setContiFormaFilter('Ditta individuale')">Ditta ind.</button>
+            <button id="cf-TURISMO" class="btn btn-sm" onclick="setContiFormaFilter('TURISMO')">🏨 Turismo/Hotel</button>
+            <button id="cf-CUSTOM" class="btn btn-sm" onclick="setContiFormaFilter('CUSTOM')">✏️ Personalizzati</button>
+          </div>
+
+          <!-- Personalizzazione rapida nomi Soci (S.n.c. / S.a.s.) -->
+          <div id="conti-snc-soci-box" class="card stack hidden" style="gap:8px;border-left:4px solid var(--primary);">
+            <div class="row-between">
+              <strong style="font-size:13px;">👥 Personalizza nomi Soci S.n.c. (Conferimenti &amp; Utili)</strong>
+              <span style="font-size:11.5px;color:var(--muted);">Rinomina subito Socio A / Socio B oppure aggiungi un 3° socio</span>
+            </div>
+            <div class="grid-4" style="align-items:end;">
+              <div>
+                <label class="label">Nome Socio A</label>
+                <input id="snc-socio-a" class="input" placeholder="es. Rossi" />
+              </div>
+              <div>
+                <label class="label">Nome Socio B</label>
+                <input id="snc-socio-b" class="input" placeholder="es. Bianchi" />
+              </div>
+              <div>
+                <label class="label">Aggiungi Socio C (opz.)</label>
+                <input id="snc-socio-c" class="input" placeholder="es. Verdi" />
+              </div>
+              <button class="btn btn-primary" onclick="applicaNomiSociSnc()">Applica nomi soci</button>
+            </div>
+          </div>
+
+          <!-- Aggiungi o Modifica Conto Personalizzato -->
+          <div class="card stack" style="gap:10px;">
+            <div class="row-between">
+              <strong id="conto-form-title" style="font-size:13px;">➕ Aggiungi o personalizza un conto (salvato in locale e su Supabase)</strong>
+              <button id="btn-cancel-edit-conto" class="btn btn-sm hidden" onclick="annullaModificaConto()">Annulla modifica ✕</button>
+            </div>
+            <input type="hidden" id="edit-conto-orig-nome" value="" />
             <div class="grid-4" style="align-items:end;">
               <div>
                 <label class="label">Codice</label>
-                <input id="new-conto-codice" class="input mono" placeholder="es. 20.50" />
+                <input id="new-conto-codice" class="input mono" placeholder="es. 20.55" />
               </div>
               <div>
                 <label class="label">Nome Conto</label>
-                <input id="new-conto-nome" class="input" placeholder="es. Spese di pubblicità" />
+                <input id="new-conto-nome" class="input" placeholder="es. Socio Verdi c/conferimenti" />
               </div>
               <div>
-                <label class="label">Natura & Sezione</label>
+                <label class="label">Natura &amp; Sezione</label>
                 <select id="new-conto-nat" class="select">
                   <option value="COSTO|D">COSTO · Dare</option>
                   <option value="RICAVO|A">RICAVO · Avere</option>
@@ -1103,14 +1147,27 @@
                   <option value="IVA|A">IVA · Avere</option>
                 </select>
               </div>
-              <button class="btn btn-primary" onclick="addCustomConto()">+ Aggiungi Conto</button>
+              <div>
+                <label class="label">Forma Giuridica</label>
+                <select id="new-conto-forma" class="select">
+                  <option value="TUTTE">Tutte le forme (Comune)</option>
+                  <option value="S.n.c.">Solo S.n.c. / S.a.s.</option>
+                  <option value="S.r.l.">Solo S.r.l.</option>
+                  <option value="S.p.A.">Solo S.p.A.</option>
+                  <option value="Ditta individuale">Solo Ditta individuale</option>
+                </select>
+              </div>
+            </div>
+            <div class="row-between" style="gap:10px;">
+              <input id="new-conto-gruppo" class="input" style="max-width:300px;" placeholder="Gruppo (opz., es. S.n.c. · Gestione Soci)" />
+              <button id="btn-save-conto" class="btn btn-primary" onclick="addCustomConto()">+ Aggiungi Conto</button>
             </div>
           </div>
 
           <div class="card table-wrap">
             <table class="tbl">
               <thead>
-                <tr><th>Codice</th><th>Nome Conto</th><th>Gruppo</th><th>Natura</th></tr>
+                <tr><th>Codice</th><th>Nome Conto</th><th>Forma</th><th>Gruppo</th><th>Natura</th><th style="text-align:right;">Azioni</th></tr>
               </thead>
               <tbody id="conti-tbody"></tbody>
             </table>
