@@ -92,14 +92,15 @@ module.exports = async function handler(req, res) {
       const qBase = `codice_classe=eq.${encodeURIComponent(codiceClasse)}&codice_studente=eq.${encodeURIComponent(codiceStudente)}`;
       const qConti = `or=(codice_classe.eq.STANDARD,codice_classe.eq.${encodeURIComponent(codiceClasse)})`;
 
-      const [operazioni, scadenze, conti, aziende] = await Promise.all([
+      const [operazioni, scadenze, conti, aziende, pms_documenti] = await Promise.all([
         sbFetch(cfg, 'operazioni', 'GET', `${qBase}&order=data_operazione.asc,id.asc`),
         sbFetch(cfg, 'scadenze_fiscali', 'GET', `${qBase}&order=id.desc`),
         sbFetch(cfg, 'conti', 'GET', qConti),
-        sbFetch(cfg, 'aziende', 'GET', `${qBase}&order=id.asc`).catch(() => [])
+        sbFetch(cfg, 'aziende', 'GET', `${qBase}&order=id.asc`).catch(() => []),
+        sbFetch(cfg, 'pms_documenti', 'GET', `${qBase}&order=contabilizzato.asc,id.desc`).catch(() => [])
       ]);
 
-      return res.status(200).json({ ok: true, aziende, operazioni, scadenze, conti });
+      return res.status(200).json({ ok: true, aziende, operazioni, scadenze, conti, pms_documenti });
     }
 
     if (action === 'upsert_azienda') {
@@ -214,6 +215,47 @@ module.exports = async function handler(req, res) {
         if (r.versato) s.f24_versati += 1;
       });
       return res.status(200).json({ ok: true, studenti: Object.values(summary) });
+    }
+
+    if (action === 'pms_push_documento') {
+      const d = body.documento || {};
+      if (!codiceClasse || !codiceStudente || !d.numero_documento || !d.controparte) {
+        return res.status(400).json({ error: 'Dati documento PMS incompleti (codice_classe, codice_studente, numero_documento, controparte obbligatori)' });
+      }
+      const record = {
+        id: Number(d.id) || Date.now(),
+        codice_classe: codiceClasse,
+        codice_studente: codiceStudente,
+        nome_resort: d.nome_resort ? String(d.nome_resort).slice(0, 120) : null,
+        direzione: d.direzione === 'PASSIVO' ? 'PASSIVO' : 'ATTIVO',
+        reparto: String(d.reparto || 'Front Desk').slice(0, 60),
+        tipo_documento: String(d.tipo_documento || 'Fattura').slice(0, 60),
+        numero_documento: String(d.numero_documento).slice(0, 60),
+        data_documento: String(d.data_documento || new Date().toISOString().slice(0, 10)).slice(0, 10),
+        controparte: String(d.controparte).slice(0, 140),
+        descrizione: String(d.descrizione || '').slice(0, 300),
+        aliquota_iva: Number(d.aliquota_iva) || 10,
+        imponibile: Number(d.imponibile) || 0,
+        iva: Number(d.iva) || 0,
+        escluso_art15: Number(d.escluso_art15) || 0,
+        totale_documento: Number(d.totale_documento) || 0,
+        contabilizzato: false
+      };
+      const saved = await sbFetch(cfg, 'pms_documenti', 'POST', '', record);
+      return res.status(200).json({ ok: true, saved });
+    }
+
+    if (action === 'pms_mark_contabilizzato') {
+      const id = Number(body.id);
+      if (!codiceClasse || !codiceStudente || !id) {
+        return res.status(400).json({ error: 'Parametri mancanti per marcare il documento PMS' });
+      }
+      const q = `id=eq.${id}&codice_classe=eq.${encodeURIComponent(codiceClasse)}&codice_studente=eq.${encodeURIComponent(codiceStudente)}`;
+      const saved = await sbFetch(cfg, 'pms_documenti', 'PATCH', q, {
+        contabilizzato: true,
+        operazione_id: body.operazione_id ? Number(body.operazione_id) : null
+      });
+      return res.status(200).json({ ok: true, saved });
     }
 
     return res.status(400).json({ error: 'Azione non supportata: ' + action });

@@ -186,6 +186,7 @@
         <button class="nav-btn" data-nav="conti" onclick="switchView('conti')">🗂️ Piano dei Conti</button>
         <div class="nav-section">Didattica & Scuola</div>
         <button class="nav-btn" data-nav="palestra" onclick="switchView('palestra')">🎯 Fatti di Gestione</button>
+        <a class="nav-btn" href="./discovery3d.html" style="text-decoration:none;">🎮 Scoperta 3D (5 lingue)</a>
         <button class="nav-btn" data-nav="docente" onclick="switchView('docente')">🏫 Console Docente</button>
 
         <div class="card non-essential" style="margin-top:auto;padding:12px;">
@@ -278,6 +279,25 @@
                 </div>
               </div>
 
+              <!-- Ponte PMS Alberghiero: Documenti Attivi e Passivi da Contabilizzare -->
+              <div id="pms-inbox-card" class="card stack" style="gap:10px;border-left:4px solid var(--primary);">
+                <div class="row-between">
+                  <div class="row-wrap" style="gap:8px;align-items:center;">
+                    <strong style="font-size:13px;">🏨 Documenti dal PMS da Contabilizzare</strong>
+                    <span id="pms-inbox-badge" class="pill pill-primary">0 in attesa</span>
+                  </div>
+                  <div class="row-wrap" style="gap:6px;">
+                    <button class="btn btn-sm" onclick="refreshPmsInbox()">🔄 Aggiorna dal PMS</button>
+                  </div>
+                </div>
+                <div id="pms-inbox-list" class="stack" style="gap:8px;font-size:12.5px;color:var(--muted);">
+                  Nessun documento in attesa dal PMS. Quando il Front Desk emette una fattura o i reparti inviano una richiesta di acquisto, apparirà qui.
+                </div>
+              </div>
+
+              <!-- Banner Promemoria Documento PMS caricato in Prima Nota -->
+              <div id="pms-active-doc-banner" class="hidden" style="padding:11px 14px;border-radius:11px;background:var(--primary-soft);border:1px solid var(--primary);font-size:12.5px;"></div>
+
               <!-- Form Prima Nota -->
               <div class="card stack">
                 <div class="grid-4">
@@ -289,6 +309,8 @@
                     <label class="label" for="pn-causale">Causale contabile</label>
                     <select id="pn-causale" class="select" onchange="onCausaleChange(this.value)">
                       <option value="VR">VR — Scrittura varia / libera</option>
+                      <option value="HV">HV — Vendita soggiorno / ristorazione (PMS)</option>
+                      <option value="HA">HA — Acquisto derrate / forniture hotel (PMS)</option>
                       <option value="FA">FA — Fattura di acquisto merci</option>
                       <option value="FV">FV — Fattura di vendita merci</option>
                       <option value="PG">PG — Pagamento fornitore</option>
@@ -1108,6 +1130,13 @@
               <button id="pal-f-avanzato" class="btn btn-sm" onclick="filterPalestra('avanzato')">Avanzato</button>
             </div>
           </div>
+          <div class="card row-between" style="padding:12px 15px;background:var(--primary-soft);border-color:var(--primary);">
+            <div style="font-size:12.5px;">
+              <strong style="color:var(--primary);">🎮 Nuovo! Laboratorio Scoperta 3D (Modello OLS Erasmus+ · IT/EN/ES/FR/DE + CLIL)</strong><br/>
+              <span style="color:var(--text);">Esplora l'azienda virtuale 3D, scopri i conti sugli oggetti e bilancia la Partita Doppia in 5 lingue europee.</span>
+            </div>
+            <a href="./discovery3d.html" class="btn btn-primary btn-sm" style="text-decoration:none;white-space:nowrap;">Apri Gioco 3D →</a>
+          </div>
           <div class="card stack">
             <div class="row-between">
               <div class="row-wrap">
@@ -1226,6 +1255,7 @@
       <button class="mob-btn" data-nav="magazzino" onclick="switchView('magazzino')"><span>📦</span><span>Mag.</span></button>
       <button class="mob-btn" data-nav="conti" onclick="switchView('conti')"><span>🗂️</span><span>Conti</span></button>
       <button class="mob-btn" data-nav="palestra" onclick="switchView('palestra')"><span>🎯</span><span>Palestra</span></button>
+      <a class="mob-btn" href="./discovery3d.html" style="text-decoration:none;"><span>🎮</span><span>3D EU</span></a>
       <button class="mob-btn" data-nav="docente" onclick="switchView('docente')"><span>🏫</span><span>Docente</span></button>
     </nav>
   </div>

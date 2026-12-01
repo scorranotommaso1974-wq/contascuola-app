@@ -106,5 +106,15 @@ window.PIANO_CONTI_ITE = [
   { codice: '40.02', nome: 'Interessi passivi su mutui',        nat: 'COSTO',   sez: 'D', gruppo: 'Finanziaria' },
   { codice: '40.03', nome: 'Interessi passivi bancari',         nat: 'COSTO',   sez: 'D', gruppo: 'Finanziaria' },
   { codice: '40.04', nome: 'Interessi passivi IVA',             nat: 'COSTO',   sez: 'D', gruppo: 'Finanziaria' },
-  { codice: '40.05', nome: 'Commissioni bancarie',              nat: 'COSTO',   sez: 'D', gruppo: 'Finanziaria' }
+  { codice: '40.05', nome: 'Commissioni bancarie',              nat: 'COSTO',   sez: 'D', gruppo: 'Finanziaria' },
+
+  // 50. CONTI SPECIFICI STRUTTURE RICETTIVE & TURISMO (PMS)
+  { codice: '14.13', nome: 'Debiti v/Comune per imposta di soggiorno', nat: 'PASSIVO', sez: 'A', gruppo: 'Turismo & Hotel' },
+  { codice: '20.05', nome: 'Derrate alimentari e bevande c/acquisti',  nat: 'COSTO',   sez: 'D', gruppo: 'Turismo & Hotel' },
+  { codice: '20.16', nome: 'Costi lavanderia e noleggio biancheria',   nat: 'COSTO',   sez: 'D', gruppo: 'Turismo & Hotel' },
+  { codice: '20.17', nome: 'Provvigioni passive OTA (Booking/Expedia)',nat: 'COSTO',   sez: 'D', gruppo: 'Turismo & Hotel' },
+  { codice: '20.18', nome: 'Materiali di consumo alberghiero e Spa',   nat: 'COSTO',   sez: 'D', gruppo: 'Turismo & Hotel' },
+  { codice: '30.09', nome: 'Ricavi prestazioni alberghiere (Alloggio)',nat: 'RICAVO',  sez: 'A', gruppo: 'Turismo & Hotel' },
+  { codice: '30.10', nome: 'Ricavi ristorazione e bar',                nat: 'RICAVO',  sez: 'A', gruppo: 'Turismo & Hotel' },
+  { codice: '30.11', nome: 'Ricavi centro benessere e Spa',            nat: 'RICAVO',  sez: 'A', gruppo: 'Turismo & Hotel' }
 ];

@@ -988,7 +988,7 @@ function triggerMissione3D(key) {
   }
 }
 
-// Lettura Deep-Link da Delightex CoBlocks: ?obj=...&causale=...&desc=...&scene=...
+// Lettura Deep-Link da Delightex CoBlocks o da ContaScuola 3D Discovery: ?obj=...&causale=...&desc=...&scene=...&from=...
 function handleDelightexDeepLink() {
   try {
     const params = new URLSearchParams(window.location.search);
@@ -996,15 +996,21 @@ function handleDelightexDeepLink() {
     const causale = params.get('causale');
     const desc = params.get('desc');
     const scene = params.get('scene');
+    const from = params.get('from') || '';
 
     if (scene && /^https?:\/\//i.test(scene)) {
       localStorage.setItem(STORAGE_3D_URL_KEY, scene);
     }
     if (!obj && !causale && !desc) return;
 
-    state.active3dObject = obj || 'Oggetto 3D Delightex';
+    state.active3dObject = obj || 'Oggetto 3D';
     // Applica dopo il login (o subito se già loggato)
-    window._pending3DDeepLink = { obj: state.active3dObject, causale: (causale || 'VR').toUpperCase(), desc: desc || '' };
+    window._pending3DDeepLink = {
+      from,
+      obj: state.active3dObject,
+      causale: (causale || 'VR').toUpperCase(),
+      desc: desc || ''
+    };
   } catch (_) {}
 }
 
@@ -1013,7 +1019,7 @@ function applyPending3DDeepLink() {
   if (!p) return;
   window._pending3DDeepLink = null;
   if (typeof switchView === 'function') switchView('primanota');
-  toggleSplit3D(true);
+  if (p.from !== 'discovery3d') toggleSplit3D(true);
   const cSel = document.getElementById('pn-causale');
   if (cSel && p.causale && typeof onCausaleChange === 'function') {
     cSel.value = p.causale;
@@ -1024,7 +1030,9 @@ function applyPending3DDeepLink() {
   const badge = document.getElementById('banner-3d-mission');
   if (badge) {
     badge.classList.remove('hidden');
-    badge.textContent = `🧊 Oggetto 3D collegato da Delightex: ${p.obj}. Registra l'operazione in Prima Nota!`;
+    badge.textContent = p.from === 'discovery3d'
+      ? `🎮 Missione da Scoperta 3D (${p.obj}): conti pre-impostati dalla causale ${p.causale}, inserisci gli importi e registra!`
+      : `🧊 Oggetto 3D collegato da Delightex: ${p.obj}. Registra l'operazione in Prima Nota!`;
   }
 }
 

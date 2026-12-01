@@ -12,6 +12,8 @@ const STORAGE_UDL_KEY  = 'contascuola_pwa_v2_udl';
 
 const CAUSALI_TEMPLATES = {
   VR: { label: 'Scrittura varia / libera', conti: [] },
+  HV: { label: 'Vendita soggiorno / ristorazione (PMS)', conti: ['Crediti v/clienti', 'Ricavi prestazioni alberghiere (Alloggio)', 'IVA ns/debito', 'Debiti v/Comune per imposta di soggiorno'] },
+  HA: { label: 'Acquisto derrate / forniture hotel (PMS)', conti: ['Derrate alimentari e bevande c/acquisti', 'IVA ns/credito', 'Debiti v/fornitori'] },
   FA: { label: 'Fattura di acquisto merci', conti: ['Merci c/acquisti', 'IVA ns/credito', 'Debiti v/fornitori'] },
   FV: { label: 'Fattura di vendita merci',  conti: ['Crediti v/clienti', 'Merci c/vendite', 'IVA ns/debito'] },
   PG: { label: 'Pagamento fornitore',       conti: ['Debiti v/fornitori', 'Banca X c/c'] },
@@ -166,6 +168,8 @@ const state = {
   conti: [...(window.PIANO_CONTI_ITE || [])],
   operazioni: DEFAULT_OPS.map(o => ({ ...o })),
   scadenzeF24: [],
+  pmsDocumenti: [],
+  activePmsDocId: null,
   classCodes: ['3A-01','3A-02','3A-03','3A-04','3A-05','3A-06','3A-07','3A-08'],
   tutorStyle: 'semplice',
   tutorHistory: [],
@@ -617,6 +621,9 @@ async function syncFromSupabase() {
           state.conti.push({ codice: c.codice, nome: c.nome, nat: c.nat, sez: c.sez, gruppo: c.gruppo || 'Scuola', custom: true });
         }
       });
+    }
+    if (Array.isArray(data.pms_documenti)) {
+      state.pmsDocumenti = data.pms_documenti;
     }
     renderAll();
   } catch (err) {
@@ -1160,15 +1167,163 @@ async function savePrimaNota() {
 
   const op = { id: Date.now(), azienda_id: az.id, causale, data, desc, doc, righe };
   state.operazioni.push(op);
-  state.xp += 20;
+  const pmsDocId = state.activePmsDocId;
+  state.xp += pmsDocId ? 30 : 20;
   saveLocalState();
   await sbPushOperazione(op);
+
+  if (pmsDocId) {
+    const pmsDoc = state.pmsDocumenti.find(d => Number(d.id) === Number(pmsDocId));
+    if (pmsDoc) {
+      pmsDoc.contabilizzato = true;
+      pmsDoc.operazione_id = op.id;
+    }
+    if (state.supabase.connected) {
+      try {
+        await apiDbPost({
+          action: 'pms_mark_contabilizzato',
+          codice_classe: state.classCode,
+          codice_studente: state.studentCode,
+          id: pmsDocId,
+          operazione_id: op.id
+        });
+      } catch (err) {
+        console.warn('[ContaScuola] pms_mark_contabilizzato:', err.message);
+      }
+    }
+    annullaPmsDocAttivo();
+  }
 
   document.getElementById('pn-desc').value = '';
   document.getElementById('pn-doc').value = '';
   initPrimaNotaRows();
   renderAll();
-  showPnFeedback(state.supabase.connected ? `✅ Registrata in "${az.ragione_sociale}" e salvata sul Cloud (+20 XP).` : `✅ Registrata in "${az.ragione_sociale}" (+20 XP).`, 'ok');
+  const xpMsg = pmsDocId ? '+30 XP — Documento PMS contabilizzato!' : '+20 XP';
+  showPnFeedback(state.supabase.connected ? `✅ Registrata in "${az.ragione_sociale}" e salvata sul Cloud (${xpMsg}).` : `✅ Registrata in "${az.ragione_sociale}" (${xpMsg}).`, 'ok');
+}
+
+// ============================================================================
+// PONTE PMS ALBERGHIERO — CODA DOCUMENTI ATTIVI & PASSIVI
+// ============================================================================
+async function refreshPmsInbox() {
+  if (!state.supabase.connected) {
+    showPnFeedback('Connessione Cloud Supabase non attiva: verifica /api/db su Vercel.', 'err');
+    return;
+  }
+  await syncFromSupabase();
+  showPnFeedback('🔄 Coda documenti dal PMS aggiornata.', 'info');
+}
+
+function renderPmsInbox() {
+  const listEl = document.getElementById('pms-inbox-list');
+  const badgeEl = document.getElementById('pms-inbox-badge');
+  if (!listEl || !badgeEl) return;
+
+  const pendenti = (state.pmsDocumenti || []).filter(d => !d.contabilizzato);
+  const chiusi = (state.pmsDocumenti || []).filter(d => d.contabilizzato).slice(0, 3);
+
+  badgeEl.textContent = pendenti.length === 1 ? '1 in attesa' : `${pendenti.length} in attesa`;
+  badgeEl.className = pendenti.length > 0 ? 'pill pill-primary' : 'pill';
+
+  if (pendenti.length === 0 && chiusi.length === 0) {
+    listEl.innerHTML = `<div style="color:var(--muted);">Nessun documento in attesa dal PMS per <strong class="mono">${escapeHtml(state.classCode)} / ${escapeHtml(state.studentCode)}</strong>. Quando il Front Desk emette una fattura o Economato/Cucina inviano una richiesta di acquisto, apparirà qui.</div>`;
+    return;
+  }
+
+  const htmlPendenti = pendenti.map(d => {
+    const isAttivo = d.direzione === 'ATTIVO';
+    const tagStyle = isAttivo
+      ? 'background:var(--success-soft);color:var(--success);'
+      : 'background:var(--error-soft);color:var(--error);';
+    const art15 = Number(d.escluso_art15) > 0 ? ` • Art.15: <strong>${fmtEur(d.escluso_art15)}</strong>` : '';
+    return `
+      <div style="padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+        <div style="min-width:220px;flex:1;">
+          <div class="row-wrap" style="gap:6px;margin-bottom:3px;">
+            <span class="pill" style="${tagStyle}font-weight:700;">${isAttivo ? '⬆️ VENDITA (ATTIVO)' : '⬇️ ACQUISTO (PASSIVO)'}</span>
+            <span class="pill">${escapeHtml(d.reparto)}</span>
+            <span class="mono" style="font-weight:700;color:var(--text);">${escapeHtml(d.numero_documento)}</span>
+            <span style="font-size:11.5px;color:var(--muted);">${escapeHtml(d.data_documento)}</span>
+          </div>
+          <div style="color:var(--text);font-weight:600;">${escapeHtml(d.controparte)} — ${escapeHtml(d.descrizione)}</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;" class="tabular-nums">
+            Imponibile: <strong>${fmtEur(d.imponibile)}</strong> • IVA ${Number(d.aliquota_iva)}%: <strong>${fmtEur(d.iva)}</strong>${art15} • Totale: <strong style="color:var(--primary);">${fmtEur(d.totale_documento)}</strong>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="caricaPmsDocInPrimaNota(${Number(d.id)})">📥 Contabilizza</button>
+      </div>
+    `;
+  }).join('');
+
+  const htmlChiusi = chiusi.length ? `
+    <div style="font-size:11.5px;color:var(--muted);padding-top:4px;border-top:1px dashed var(--border);">
+      Ultimi contabilizzati: ${chiusi.map(c => `<span class="mono">${escapeHtml(c.numero_documento)} ✓</span>`).join(' · ')}
+    </div>
+  ` : '';
+
+  listEl.innerHTML = (htmlPendenti || '<div style="color:var(--success);font-weight:600;">✓ Tutti i documenti ricevuti dal PMS risultano contabilizzati!</div>') + htmlChiusi;
+}
+
+function caricaPmsDocInPrimaNota(docId) {
+  const d = (state.pmsDocumenti || []).find(x => Number(x.id) === Number(docId));
+  if (!d) return;
+
+  state.activePmsDocId = Number(d.id);
+  const isAttivo = d.direzione === 'ATTIVO';
+
+  document.getElementById('pn-data').value = (d.data_documento || '').slice(0, 10) || new Date().toISOString().slice(0, 10);
+  const causale = isAttivo ? 'HV' : (String(d.reparto || '').toLowerCase().includes('cucina') ? 'HA' : 'SR');
+  document.getElementById('pn-causale').value = causale;
+  document.getElementById('pn-desc').value = isAttivo
+    ? `Emessa ${d.tipo_documento} ${d.numero_documento} a ${d.controparte} (${d.descrizione})`
+    : `Ricevuta ${d.tipo_documento} ${d.numero_documento} da ${d.controparte} (${d.reparto}: ${d.descrizione})`;
+  document.getElementById('pn-doc').value = d.numero_documento;
+
+  // Pre-imposta i conti tipici SENZA importi (così lo studente compone lui Dare/Avere!)
+  const box = document.getElementById('pn-rows');
+  box.innerHTML = '';
+  if (isAttivo) {
+    addPnRow({ conto: 'Crediti v/clienti' });
+    addPnRow({ conto: 'Ricavi prestazioni alberghiere (Alloggio)' });
+    addPnRow({ conto: 'IVA ns/debito' });
+    if (Number(d.escluso_art15) > 0) {
+      addPnRow({ conto: 'Debiti v/Comune per imposta di soggiorno' });
+    }
+  } else {
+    const rep = String(d.reparto || '').toLowerCase();
+    let contoCosto = 'Costi per servizi';
+    if (rep.includes('cucina') || rep.includes('f&b') || rep.includes('bar')) contoCosto = 'Derrate alimentari e bevande c/acquisti';
+    else if (rep.includes('house')) contoCosto = 'Costi lavanderia e noleggio biancheria';
+    else if (rep.includes('spa')) contoCosto = 'Materiali di consumo alberghiero e Spa';
+    else if (rep.includes('ota') || String(d.descrizione || '').toLowerCase().includes('booking')) contoCosto = 'Provvigioni passive OTA (Booking/Expedia)';
+    addPnRow({ conto: contoCosto });
+    addPnRow({ conto: 'IVA ns/credito' });
+    addPnRow({ conto: 'Debiti v/fornitori' });
+  }
+  updateBalance();
+
+  const banner = document.getElementById('pms-active-doc-banner');
+  const art15Txt = Number(d.escluso_art15) > 0 ? ` | <strong>Imposta di Soggiorno (Art. 15):</strong> ${fmtEur(d.escluso_art15)}` : '';
+  banner.innerHTML = `
+    <div class="row-between" style="gap:8px;">
+      <div>
+        <strong>📌 Stai contabilizzando dal PMS:</strong> <span class="mono">${escapeHtml(d.numero_documento)}</span> (${escapeHtml(d.reparto)} — ${escapeHtml(d.controparte)})<br>
+        <span class="tabular-nums"><strong>Imponibile:</strong> ${fmtEur(d.imponibile)} | <strong>IVA ${Number(d.aliquota_iva)}%:</strong> ${fmtEur(d.iva)}${art15Txt} | <strong>Totale documento:</strong> ${fmtEur(d.totale_documento)}</span>
+      </div>
+      <button class="btn btn-sm" onclick="annullaPmsDocAttivo()">✕ Scollega</button>
+    </div>
+  `;
+  banner.classList.remove('hidden');
+  showPnFeedback('Documento PMS caricato! Inserisci correttamente gli importi in DARE e AVERE, poi clicca "Registra in Prima Nota".', 'info');
+}
+
+function annullaPmsDocAttivo() {
+  state.activePmsDocId = null;
+  const banner = document.getElementById('pms-active-doc-banner');
+  if (banner) {
+    banner.classList.add('hidden');
+    banner.innerHTML = '';
+  }
 }
 
 // ============================================================================
@@ -2225,6 +2380,7 @@ function renderStats() {
 function renderAll() {
   renderAziendaSelector();
   renderStats();
+  renderPmsInbox();
   renderMastriniAndGiornale();
   renderIvaSection();
   updatePersonaleCalc();

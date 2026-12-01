@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>ContaScuola 3D Discovery — Erasmus+ Multilingual Accounting (OLS)</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .d3-wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .d3-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .d3-layout { grid-template-columns: 1fr; }
+    }
+    .d3-canvas-box {
+      position: relative;
+      width: 100%;
+      height: 460px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      user-select: none;
+    }
+    @media (max-width: 640px) {
+      .d3-canvas-box { height: 350px; }
+    }
+    canvas#scene3d {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    canvas#scene3d:active { cursor: grabbing; }
+    .d3-legend-bar {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .d3-legend-pill {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 600;
+      opacity: 0.94;
+    }
+    .d3-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 99px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .d3-lang-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .d3-lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .d3-lang-btn.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+    .d3-opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .d3-opt-btn:hover { border-color: var(--primary); }
+    .d3-opt-btn.solved {
+      border-color: var(--success);
+      background: var(--success-soft);
+      font-weight: 700;
+    }
+    .d3-clil-sub {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .balance-beam {
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: center center;
+    }
+    .d3-progress-track {
+      width: 110px;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .d3-progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+    .d3-quick-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .d3-quick-btn.done {
+      border-color: var(--success);
+      background: var(--success-soft);
+      color: var(--success);
+    }
+    .d3-quick-btn.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+  </style>
+</head>
+<body>
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="row-wrap" style="gap:10px;">
+        <a href="./index.html" class="btn btn-sm" id="btn-back-app" style="text-decoration:none;">← ContaScuola</a>
+        <div class="brand-badge">3D</div>
+        <div style="min-width:0;">
+          <strong id="hdr-title" style="font-size:15px;display:block;line-height:1.15;">ContaScuola 3D Discovery</strong>
+          <span id="hdr-sub" style="font-size:11.5px;color:var(--muted);">Modello OLS Erasmus+ · Partita Doppia in 5 lingue UE</span>
+        </div>
+      </div>
+
+      <div class="row-wrap" style="gap:8px;">
+        <!-- Selettore 5 Lingue Europee -->
+        <div class="d3-lang-group" role="group" aria-label="Lingua">
+          <button class="d3-lang-btn" data-lang="it" onclick="setLang('it')">🇮🇹 IT</button>
+          <button class="d3-lang-btn" data-lang="en" onclick="setLang('en')">🇬🇧 EN</button>
+          <button class="d3-lang-btn" data-lang="es" onclick="setLang('es')">🇪🇸 ES</button>
+          <button class="d3-lang-btn" data-lang="fr" onclick="setLang('fr')">🇫🇷 FR</button>
+          <button class="d3-lang-btn" data-lang="de" onclick="setLang('de')">🇩🇪 DE</button>
+        </div>
+
+        <button id="btn-clil" class="btn btn-sm" onclick="toggleClil()" title="Mostra traduzione comparata CLIL">
+          🌍 CLIL: OFF
+        </button>
+
+        <select id="sel-d3-theme" class="select" style="width:auto;padding:5px 8px;font-size:12px;" onchange="setD3Theme(this.value)" title="Tema visivo UDL">
+          <option value="light">☀️ Chiaro</option>
+          <option value="crema">📖 Crema DSA</option>
+          <option value="dark">🌙 Scuro</option>
+          <option value="contrast">⬛ Contrasto</option>
+        </select>
+
+        <button id="btn-udl" class="btn btn-sm" onclick="toggleUdl()">♿ UDL</button>
+        <span class="pill pill-primary mono">⭐ <span id="xp-counter">0</span> XP</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="d3-wrap">
+    <!-- BARRA LIVELLI & PROGRESSI -->
+    <div class="row-between">
+      <div class="row-wrap">
+        <button id="tab-ols" class="btn btn-primary btn-sm" onclick="setMode('ols')">🎯 Livello 1: Caccia al Conto (OLS)</button>
+        <button id="tab-pd" class="btn btn-sm" onclick="setMode('pd')">⚖️ Livello 2: Accendi la Partita Doppia</button>
+      </div>
+      <div class="row-wrap" style="gap:8px;font-size:12px;color:var(--muted);">
+        <span id="progress-label" class="mono" style="font-weight:700;">0/8</span>
+        <div class="d3-progress-track">
+          <div id="progress-bar" class="d3-progress-fill" style="width:0%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CORPO PRINCIPALE: SCENA 3D + PANNELLO DIDATTICO -->
+    <div class="d3-layout">
+
+      <!-- SINISTRA: AZIENDA VIRTUALE 3D -->
+      <div class="card stack" style="padding:14px;gap:10px;">
+        <div class="row-between">
+          <div style="font-size:12.5px;">
+            <strong id="cam-title">🏢 Azienda Virtuale 3D</strong>
+            <span id="cam-hint" style="color:var(--muted);"> • Trascina per ruotare, clicca un oggetto</span>
+          </div>
+          <div class="row-wrap" style="gap:5px;">
+            <button class="btn btn-sm" onclick="nudgeCam(-0.42)" title="Ruota sinistra">⟲</button>
+            <button class="btn btn-sm" onclick="nudgeCam(0.42)" title="Ruota destra">⟳</button>
+            <button class="btn btn-sm" onclick="zoomCam(0.12)" title="Zoom +">＋</button>
+            <button class="btn btn-sm" onclick="zoomCam(-0.12)" title="Zoom -">－</button>
+            <button class="btn btn-sm" id="btn-reset-cam" onclick="resetCam()">Reset</button>
+          </div>
+        </div>
+
+        <div class="d3-canvas-box">
+          <canvas id="scene3d"></canvas>
+          <div class="d3-legend-bar">
+            <div class="d3-legend-pill">
+              <span><span class="d3-dot" style="background:#2563eb;"></span><span id="leg-att">ATTIVO</span></span>
+              <span><span class="d3-dot" style="background:#9333ea;"></span><span id="leg-pas">PASSIVO</span></span>
+              <span><span class="d3-dot" style="background:#ea580c;"></span><span id="leg-cos">COSTO</span></span>
+              <span><span class="d3-dot" style="background:#0891b2;"></span><span id="leg-iva">IVA/FISCO</span></span>
+            </div>
+            <span id="hover-pill" class="pill pill-primary hidden"></span>
+          </div>
+        </div>
+
+        <div style="padding-top:4px;">
+          <div id="quick-list-lbl" style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:6px;">
+            Accesso rapido oggetti nella stanza (UDL / tastiera):
+          </div>
+          <div id="quick-objects" class="row-wrap" style="gap:6px;"></div>
+        </div>
+      </div>
+
+      <!-- DESTRA: PANNELLI GIOCO -->
+      <div class="stack">
+
+        <!-- LIVELLO 1: CACCIA AL CONTO (STILE OLS) -->
+        <section id="panel-ols" class="card stack">
+          <div class="row-between">
+            <div>
+              <strong id="ols-title" style="font-size:15px;display:block;">🎯 Caccia al Conto (Stile OLS)</strong>
+              <span id="ols-desc" style="font-size:12px;color:var(--muted);">Tocca un oggetto 3D con ? e associalo al conto contabile corretto.</span>
+            </div>
+            <button id="btn-ols-reset" class="btn btn-sm" onclick="resetOlsGame()">Ricomincia</button>
+          </div>
+
+          <div id="ols-empty" style="padding:20px 14px;border-radius:12px;border:1px dashed var(--border);background:var(--surface-alt);text-align:center;">
+            <div style="font-size:26px;margin-bottom:4px;">🧭</div>
+            <strong id="ols-empty-txt" style="font-size:14px;display:block;">Tocca un oggetto nell'azienda 3D!</strong>
+            <div id="ols-empty-sub" style="font-size:12px;color:var(--muted);margin-top:4px;">
+              Prova con il Furgone, lo Scaffale Merci, la Cassa o il PC in ufficio.
+            </div>
+          </div>
+
+          <div id="ols-card" class="stack hidden" style="gap:10px;">
+            <div style="padding:12px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);">
+              <div class="row-between" style="margin-bottom:6px;">
+                <strong id="ols-obj-badge" style="font-size:14px;"></strong>
+                <button id="btn-ols-speak" class="btn btn-sm" onclick="speakCurrentOls()">🔊 Ascolta</button>
+              </div>
+              <div id="ols-obj-clue" style="font-size:13px;color:var(--muted);line-height:1.5;"></div>
+            </div>
+
+            <div id="ols-question-lbl" class="label" style="margin:0;">Quale conto contabile rappresenta questo oggetto?</div>
+            <div id="ols-options" class="stack" style="gap:8px;"></div>
+            <div id="ols-feedback" class="hidden" style="padding:11px 12px;border-radius:11px;font-size:12.5px;line-height:1.5;"></div>
+          </div>
+
+          <div id="ols-complete" class="hidden" style="padding:16px;border-radius:12px;background:var(--success-soft);border:1px solid var(--success);text-align:center;">
+            <div style="font-size:26px;">🏆</div>
+            <strong id="ols-complete-title" style="color:var(--success);font-size:14.5px;display:block;margin-top:4px;">Fantastico! Hai mappato l'intera azienda 3D!</strong>
+            <div id="ols-complete-sub" style="font-size:12.5px;color:var(--text);margin:6px 0 12px;">Passa al Livello 2 per accendere la Partita Doppia!</div>
+            <button id="btn-go-pd" class="btn btn-primary btn-sm" onclick="setMode('pd')">Vai al Livello 2: Partita Doppia ⚖️</button>
+          </div>
+        </section>
+
+        <!-- LIVELLO 2: ACCENDI LA PARTITA DOPPIA -->
+        <section id="panel-pd" class="card stack hidden">
+          <div class="row-between">
+            <div>
+              <strong id="pd-title" style="font-size:15px;display:block;">⚖️ Accendi la Partita Doppia</strong>
+              <span id="pd-sub" style="font-size:12px;color:var(--muted);">Seleziona gli oggetti 3D coinvolti e mettili in DARE o AVERE.</span>
+            </div>
+            <span id="pd-step-pill" class="pill mono">1 / 4</span>
+          </div>
+
+          <div id="pd-mission-tabs" class="row-wrap" style="gap:6px;"></div>
+
+          <div style="padding:12px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);" class="stack">
+            <div class="row-between">
+              <strong id="pd-m-title" style="font-size:13.5px;color:var(--primary);"></strong>
+              <button id="btn-pd-speak" class="btn btn-sm" onclick="speakCurrentMission()">🔊 Ascolta</button>
+            </div>
+            <div id="pd-m-story" style="font-size:13px;line-height:1.5;"></div>
+            <div id="pd-m-hint" style="font-size:12px;color:var(--muted);padding-top:8px;border-top:1px solid var(--border);"></div>
+          </div>
+
+          <!-- Bilancia Animata -->
+          <div style="padding:11px 12px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);">
+            <div class="row-between tabular-nums" style="font-size:12px;font-weight:700;margin-bottom:4px;">
+              <span><span id="lbl-dare-tot">DARE</span>: <strong id="pd-tot-dare" style="color:var(--primary);">€ 0,00</strong></span>
+              <span id="pd-balance-pill" class="pill">—</span>
+              <span><span id="lbl-avere-tot">AVERE</span>: <strong id="pd-tot-avere" style="color:var(--primary);">€ 0,00</strong></span>
+            </div>
+            <svg viewBox="0 0 260 66" style="width:100%;height:62px;overflow:visible;" aria-hidden="true">
+              <line x1="130" y1="58" x2="130" y2="18" stroke="currentColor" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round"/>
+              <rect x="98" y="56" width="64" height="6" rx="3" fill="currentColor" fill-opacity="0.25"/>
+              <g id="pd-beam" class="balance-beam">
+                <line x1="36" y1="20" x2="224" y2="20" stroke="var(--primary)" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="130" cy="20" r="5" fill="var(--primary)"/>
+                <line x1="48" y1="20" x2="36" y2="42" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5"/>
+                <line x1="48" y1="20" x2="60" y2="42" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5"/>
+                <path d="M 28 42 Q 48 52 68 42 Z" fill="#2563eb" fill-opacity="0.88"/>
+                <text id="svg-d-lbl" x="48" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">D</text>
+                <line x1="212" y1="20" x2="200" y2="42" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5"/>
+                <line x1="212" y1="20" x2="224" y2="42" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5"/>
+                <path d="M 192 42 Q 212 52 232 42 Z" fill="#9333ea" fill-opacity="0.88"/>
+                <text id="svg-a-lbl" x="212" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">A</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="stack" style="gap:8px;">
+            <div id="pd-rows-lbl" class="label" style="margin:0;">Oggetti agganciati alla scrittura (cliccali in 3D):</div>
+            <div id="pd-rows" class="stack" style="gap:8px;"></div>
+          </div>
+
+          <div class="row-wrap">
+            <button id="btn-pd-verify" class="btn btn-primary" style="flex:1;" onclick="verifyPdMission()">⚖️ Verifica Partita Doppia</button>
+            <button id="btn-pd-clear" class="btn" onclick="clearPdSelection()">Svuota</button>
+          </div>
+
+          <div id="pd-feedback" class="hidden" style="padding:11px 12px;border-radius:11px;font-size:12.5px;line-height:1.5;"></div>
+          <a id="btn-open-primanota" href="./index.html" class="btn btn-primary btn-full hidden" style="text-decoration:none;text-align:center;">
+            📝 Registra questa operazione in Prima Nota →
+          </a>
+        </section>
+
+        <!-- SCHEDA PEDAGOGICA ERASMUS+ & CLIL -->
+        <div class="card" style="padding:13px;font-size:12px;color:var(--muted);line-height:1.55;">
+          <strong id="ped-title" style="color:var(--text);display:block;margin-bottom:4px;">🌍 Erasmus+ OLS · CLIL · Inclusione UDL</strong>
+          <span id="ped-body">Attiva il pulsante <strong>CLIL</strong> in alto per visualizzare insieme il termine contabile europeo e quello italiano: un ponte immediato per la mobilità VET/School e la didattica inclusiva.</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 5 LINGUE EUROPEE ERASMUS+ (IT / EN / ES / FR / DE)
+    // =========================================================================
+    const LANG_TTS = { it: 'it-IT', en: 'en-GB', es: 'es-ES', fr: 'fr-FR', de: 'de-DE' };
+    const STORAGE_UDL_KEY = 'contascuola_pwa_v2_udl';
+    const STORAGE_D3_KEY  = 'contascuola_pwa_v12_discovery3d';
+
+    const NATURA_COLORS = {
+      ATTIVO:  { fill: '#2563eb', soft: 'rgba(37,99,235,0.15)',  it: 'ATTIVO · D',    en: 'ASSET · Dr',      es: 'ACTIVO · D',    fr: 'ACTIF · D',    de: 'AKTIVA · S' },
+      PASSIVO: { fill: '#9333ea', soft: 'rgba(147,51,234,0.15)', it: 'PASSIVO · A',   en: 'LIABILITY · Cr',  es: 'PASIVO · H',    fr: 'PASSIF · C',   de: 'PASSIVA · H' },
+      COSTO:   { fill: '#ea580c', soft: 'rgba(234,88,12,0.15)',  it: 'COSTO · D',     en: 'EXPENSE · Dr',    es: 'GASTO · D',     fr: 'CHARGE · D',   de: 'AUFWAND · S' },
+      IVA:     { fill: '#0891b2', soft: 'rgba(8,145,178,0.15)',  it: 'IVA/FISCO · A', en: 'VAT/TAX · Cr',    es: 'IVA/FISCO · H', fr: 'TVA/IMPÔTS · C', de: 'UST/STEUER · H' }
+    };
+
+    const OBJECTS = [
+      {
+        id: 'pc', icon: '🖥️', pos: [-2.4, 0, -2.1], size: [1.5, 1.05, 0.9],
+        natura: 'ATTIVO', codice: '01.13', colorMain: '#3b82f6', colorAccent: '#1e293b',
+        it: { objName: 'Postazione PC & Server', conto: "Macchine d'ufficio", clue: 'Computer e server restano in azienda per più anni (beni strumentali durevoli).', explain: "Esatto! Sono immobilizzazioni materiali → ATTIVO 'Macchine d'ufficio' (ammortizzabili)." },
+        en: { objName: 'Office PC & Server', conto: 'Office Equipment', clue: 'Computers and servers remain in the company for several years as fixed assets.', explain: "Spot on! Computers are tangible fixed assets → ASSET 'Office Equipment'." },
+        es: { objName: 'Ordenador y Servidor', conto: 'Equipos informáticos', clue: 'Ordenadores y servidores permanecen en la empresa varios años como activo fijo.', explain: "¡Exacto! Son inmovilizado material → ACTIVO 'Equipos informáticos'." },
+        fr: { objName: 'Poste PC & Serveur', conto: 'Matériel informatique', clue: 'Les ordinateurs restent dans l\'entreprise plusieurs années comme immobilisations.', explain: "Exact ! Ce sont des immobilisations corporelles → ACTIF 'Matériel informatique'." },
+        de: { objName: 'Büro-PC & Server', conto: 'Büro- & IT-Ausstattung', clue: 'Computer und Server bleiben mehrere Jahre im Unternehmen (Anlagevermögen).', explain: "Richtig! Computer gehören zum Sachanlagevermögen → AKTIVA 'Büro- & IT-Ausstattung'." }
+      },
+      {
+        id: 'van', icon: '🚚', pos: [2.7, 0, -2.2], size: [1.9, 1.35, 1.05],
+        natura: 'ATTIVO', codice: '01.15', colorMain: '#0ea5e9', colorAccent: '#334155',
+        it: { objName: 'Furgone Consegne', conto: 'Automezzi', clue: 'Veicolo aziendale utilizzato per consegnare le merci ai clienti per più esercizi.', explain: "Perfetto! Il furgone è un bene strumentale pluriennale → ATTIVO 'Automezzi'." },
+        en: { objName: 'Delivery Van', conto: 'Delivery Vehicles', clue: 'Company-owned vehicle used over multiple years to deliver goods to customers.', explain: "Correct! The van is a long-term fixed asset → ASSET 'Delivery Vehicles'." },
+        es: { objName: 'Furgoneta de Reparto', conto: 'Elementos de transporte', clue: 'Vehículo propiedad de la empresa usado durante varios años para repartos.', explain: "¡Perfecto! Es un bien duradero → ACTIVO 'Elementos de transporte'." },
+        fr: { objName: 'Camionnette de Livraison', conto: 'Matériel de transport', clue: 'Véhicule appartenant à l\'entreprise pour livrer les clients sur plusieurs années.', explain: "Parfait ! C'est une immobilisation → ACTIF 'Matériel de transport'." },
+        de: { objName: 'Lieferwagen', conto: 'Fuhrpark / Fahrzeuge', clue: 'Unternehmensfahrzeug, das über mehrere Jahre für Lieferungen genutzt wird.', explain: "Perfekt! Der Lieferwagen zählt zum Anlagevermögen → AKTIVA 'Fuhrpark'." }
+      },
+      {
+        id: 'shelf', icon: '📦', pos: [-2.5, 0, 1.8], size: [1.8, 1.9, 0.95],
+        natura: 'COSTO', codice: '20.01', colorMain: '#f59e0b', colorAccent: '#92400e',
+        it: { objName: 'Scaffale Merci (Magazzino)', conto: 'Merci c/acquisti', clue: 'Scatole di prodotti acquistati dai fornitori per essere rivenduti ai clienti.', explain: "Bravissimo! L'acquisto di merci da rivendere è un costo d'esercizio → 'Merci c/acquisti' (DARE)." },
+        en: { objName: 'Warehouse Shelf', conto: 'Merchandise Purchases', clue: 'Boxes of goods bought from suppliers to be resold during business operations.', explain: "Great! Buying goods for resale is an operating expense → 'Merchandise Purchases' (Debit)." },
+        es: { objName: 'Estantería de Mercancías', conto: 'Compras de mercaderías', clue: 'Cajas de productos comprados a proveedores para revender a los clientes.', explain: "¡Muy bien! Comprar mercaderías es un gasto de explotación → 'Compras de mercaderías' (Debe)." },
+        fr: { objName: 'Rayonnage Marchandises', conto: 'Achats de marchandises', clue: 'Colis de produits achetés aux fournisseurs pour être revendus aux clients.', explain: "Bravo ! L'achat de marchandises est une charge → 'Achats de marchandises' (Débit)." },
+        de: { objName: 'Warenregal (Lager)', conto: 'Wareneinkauf', clue: 'Warenkartons, die von Lieferanten zum Weiterverkauf eingekauft werden.', explain: "Sehr gut! Wareneinkäufe sind betriebliche Aufwendungen → 'Wareneinkauf' (Soll)." }
+      },
+      {
+        id: 'cash', icon: '🏪', pos: [0.0, 0, 2.2], size: [1.25, 0.95, 0.9],
+        natura: 'ATTIVO', codice: '06.03', colorMain: '#10b981', colorAccent: '#065f46',
+        it: { objName: 'Registratore di Cassa', conto: 'Denaro in cassa', clue: 'Qui entrano contanti dai clienti ed escono banconote per piccoli pagamenti immediati.', explain: "Esatto! Liquidità immediata → 'Denaro in cassa' (DARE quando entra, AVERE quando esce)." },
+        en: { objName: 'Cash Register', conto: 'Cash on Hand', clue: 'Physical banknotes and coins entering from cash sales or leaving for cash payments.', explain: "Exactly! Liquid asset → 'Cash on Hand' (Debit in, Credit out)." },
+        es: { objName: 'Caja Registradora', conto: 'Caja, euros', clue: 'Aquí entra el efectivo de ventas al contado y sale para pagos inmediatos.', explain: "¡Exacto! Liquidez inmediata → 'Caja, euros' (Debe al entrar, Haber al salir)." },
+        fr: { objName: 'Caisse Enregistreuse', conto: 'Caisse', clue: 'Les espèces entrent lors des ventes comptant et sortent pour les petits paiements.', explain: "Exact ! Liquidité immédiate → 'Caisse' (Débit en entrée, Crédit en sortie)." },
+        de: { objName: 'Registrierkasse', conto: 'Kasse (Bargeld)', clue: 'Hier gehen Bargeldeinnahmen ein und Barausgaben für kleine Zahlungen ab.', explain: "Genau! Liquide Mittel → 'Kasse' (Soll bei Zugang, Haben bei Abgang)." }
+      },
+      {
+        id: 'bank', icon: '🏦', pos: [2.7, 0, 1.9], size: [1.25, 1.35, 0.9],
+        natura: 'ATTIVO', codice: '06.01', colorMain: '#0284c7', colorAccent: '#0c4a6e',
+        it: { objName: 'Terminale Home Banking', conto: 'Banca X c/c', clue: 'Gestisce bonifici ai fornitori/dipendenti, versamenti F24 e incassi elettronici.', explain: "Perfetto! 'Banca X c/c' è liquidità bancaria: DARE quando incassi, AVERE quando paghi." },
+        en: { objName: 'Home Banking Terminal', conto: 'Bank Account', clue: 'Handles wire transfers to suppliers and staff, tax payments, and customer receipts.', explain: "Spot on! 'Bank Account' is a liquid asset: Debit for inflows, Credit for outflows." },
+        es: { objName: 'Terminal Banca Online', conto: 'Bancos c/c', clue: 'Gestiona transferencias a proveedores/empleados, impuestos y cobros bancarios.', explain: "¡Perfecto! 'Bancos c/c' es tesorería: Debe al cobrar, Haber al pagar." },
+        fr: { objName: 'Terminal Banque en Ligne', conto: 'Banque', clue: 'Gère les virements fournisseurs/salaires, les impôts et les encaissements clients.', explain: "Parfait ! 'Banque' est un compte de trésorerie : Débit en entrée, Crédit en sortie." },
+        de: { objName: 'Online-Banking-Terminal', conto: 'Bankkonto', clue: 'Verwaltet Überweisungen an Lieferanten/Mitarbeiter, Steuern und Kundenzahlungen.', explain: "Perfekt! 'Bankkonto' ist ein Aktivkonto: Soll bei Eingang, Haben bei Ausgang." }
+      },
+      {
+        id: 'suppliers', icon: '📄', pos: [-0.2, 0, -2.3], size: [1.3, 1.0, 0.9],
+        natura: 'PASSIVO', codice: '14.01', colorMain: '#a855f7', colorAccent: '#581c87',
+        it: { objName: 'Archivio Fatture Fornitori', conto: 'Debiti v/fornitori', clue: 'Raccoglie le fatture ricevute non ancora pagate: ciò che l\'azienda deve ai fornitori.', explain: "Ottimo! Le fatture da pagare sono un debito → 'Debiti v/fornitori' (AVERE quando sorge, DARE al pagamento)." },
+        en: { objName: 'Supplier Invoices Desk', conto: 'Accounts Payable', clue: 'Holds unpaid supplier invoices: what the business owes for goods or services.', explain: "Correct! Unpaid supplier bills are liabilities → 'Accounts Payable' (Credit incurred, Debit paid)." },
+        es: { objName: 'Archivo Facturas Proveedores', conto: 'Proveedores', clue: 'Guarda las facturas recibidas pendientes de pago: deudas comerciales de la empresa.', explain: "¡Muy bien! Las facturas pendientes son pasivo → 'Proveedores' (Haber al nacer, Debe al pagar)." },
+        fr: { objName: 'Dossier Factures Fournisseurs', conto: 'Fournisseurs', clue: 'Regroupe les factures reçues non encore payées : les dettes envers les fournisseurs.', explain: "Très bien ! Ce sont des dettes → 'Fournisseurs' (Crédit à la réception, Débit au règlement)." },
+        de: { objName: 'Lieferantenrechnungen', conto: 'Verbindlichkeiten a. L. u. L.', clue: 'Sammelt offene Eingangsrechnungen: Beträge, die das Unternehmen Lieferanten schuldet.', explain: "Richtig! Offene Lieferantenrechnungen sind Schulden → 'Verbindlichkeiten' (Haben bei Entstehung, Soll bei Zahlung)." }
+      },
+      {
+        id: 'tax', icon: '🏛️', pos: [0.0, 0, 0.0], size: [1.15, 1.15, 0.9],
+        natura: 'IVA', codice: '16.01 / 14.09', colorMain: '#06b6d4', colorAccent: '#155e75',
+        it: { objName: 'Sportello Erario, IVA & F24', conto: 'IVA / Debiti tributari (F24)', clue: 'Gestisce IVA su acquisti/vendite, ritenute fiscali (1001/1040) e deleghe F24.', explain: "Esatto! Qui confluiscono IVA ns/credito, IVA ns/debito e i debiti per ritenute F24." },
+        en: { objName: 'Tax, VAT & Fiscal Desk', conto: 'VAT / Tax Payables', clue: 'Tracks input/output VAT on invoices and payroll/professional withholding taxes.', explain: "Right! Input VAT (Dr), Output VAT (Cr), and tax payables flow through the Tax & VAT desk." },
+        es: { objName: 'Mesa Hacienda e IVA', conto: 'Hacienda Pública / IVA', clue: 'Controla el IVA soportado/repercutido y las retenciones fiscales a ingresar.', explain: "¡Correcto! Aquí se registran el IVA soportado (Debe), repercutido (Haber) y retenciones." },
+        fr: { objName: 'Guichet TVA & Impôts', conto: 'État — TVA & Impôts', clue: 'Suit la TVA déductible/collectée sur les factures et les retenues fiscales.', explain: "Exact ! La TVA déductible (Débit), collectée (Crédit) et les dettes fiscales y sont suivies." },
+        de: { objName: 'Steuer- & USt-Schalter', conto: 'Vorsteuer / USt & Steuern', clue: 'Verwaltet Vorsteuer/Umsatzsteuer aus Rechnungen sowie Lohn- und Quellensteuern.', explain: "Genau! Vorsteuer (Soll), Umsatzsteuer (Haben) und Steuerverbindlichkeiten laufen hier zusammen." }
+      },
+      {
+        id: 'hr', icon: '👤', pos: [2.7, 0, -0.1], size: [1.3, 1.15, 0.9],
+        natura: 'COSTO', codice: '20.20', colorMain: '#f97316', colorAccent: '#7c2d12',
+        it: { objName: 'Ufficio Personale & Paghe', conto: 'Salari e stipendi', clue: 'Elabora le buste paga lorde mensili dei dipendenti: un costo operativo centrale.', explain: "Bravissimo! Le retribuzioni lorde sono un costo del lavoro → 'Salari e stipendi' (DARE)." },
+        en: { objName: 'HR & Payroll Desk', conto: 'Wages & Salaries', clue: 'Processes employees\' monthly gross payroll, a core operating expense.', explain: "Well done! Gross employee pay is an expense → 'Wages & Salaries' (Debit)." },
+        es: { objName: 'Recursos Humanos y Nóminas', conto: 'Sueldos y salarios', clue: 'Calcula las nóminas brutas mensuales de los empleados (gasto de personal).', explain: "¡Excelente! El salario bruto es un gasto de personal → 'Sueldos y salarios' (Debe)." },
+        fr: { objName: 'Bureau RH & Paie', conto: 'Rémunérations du personnel', clue: 'Calcule les salaires bruts mensuels des salariés, une charge essentielle.', explain: "Bravo ! Les salaires bruts sont une charge de personnel → 'Rémunérations' (Débit)." },
+        de: { objName: 'Personal- & Lohnbüro', conto: 'Löhne und Gehälter', clue: 'Berechnet die monatlichen Bruttolöhne der Mitarbeiter (Personalaufwand).', explain: "Sehr gut! Bruttolöhne sind Personalaufwand → 'Löhne und Gehälter' (Soll)." }
+      }
+    ];
+
+    const MISSIONS = [
+      {
+        id: 'm1', causale: 'FA',
+        it: { short: '1. Acquisto Merci', title: 'Arrivo Merci + Fattura Fornitore', story: 'Ricevi merce in magazzino per € 1.000 + IVA 22% (€ 220), pagamento a 30 giorni (totale € 1.220).', hint: 'Seleziona in 3D i 3 oggetti (Magazzino, IVA/Erario, Fornitori) e metti ciascuno in DARE o AVERE.', success: 'Perfetto! Merci c/acquisti (DARE € 1.000) + IVA ns/credito (DARE € 220) = Debiti v/fornitori (AVERE € 1.220).', pnDesc: 'Acquisto merci con fattura (+ IVA 22%) — da Scoperta 3D' },
+        en: { short: '1. Buy Goods', title: 'Merchandise Purchase on Credit', story: 'You receive goods for € 1,000 + 22% VAT (€ 220), payable in 30 days (total € 1,220).', hint: 'Select the 3 objects in 3D (Warehouse, Tax/VAT, Suppliers) and assign DEBIT or CREDIT.', success: 'Perfect! Merchandise Purchases (Dr € 1,000) + Input VAT (Dr € 220) = Accounts Payable (Cr € 1,220).', pnDesc: 'Merchandise purchase invoice (+22% VAT) — from 3D Discovery' },
+        es: { short: '1. Compra Mercanc.', title: 'Compra de Mercaderías a Crédito', story: 'Recibes mercancía por € 1.000 + 22% IVA (€ 220), a pagar en 30 días (total € 1.220).', hint: 'Toca los 3 objetos en 3D (Almacén, IVA, Proveedores) y asigna DEBE o HABER.', success: '¡Perfecto! Compras (Debe € 1.000) + IVA soportado (Debe € 220) = Proveedores (Haber € 1.220).', pnDesc: 'Compra de mercaderías (+ IVA 22%) — desde 3D Discovery' },
+        fr: { short: '1. Achat March.', title: 'Achat de Marchandises à Crédit', story: 'Vous recevez des marchandises pour 1 000 € + TVA 22% (220 €), payables à 30 jours (total 1 220 €).', hint: 'Cliquez les 3 objets 3D (Stock, TVA, Fournisseurs) et choisissez DÉBIT ou CRÉDIT.', success: 'Parfait ! Achats (Débit 1 000 €) + TVA déductible (Débit 220 €) = Fournisseurs (Crédit 1 220 €).', pnDesc: 'Achat marchandises (+ TVA 22%) — depuis 3D Discovery' },
+        de: { short: '1. Wareneinkauf', title: 'Wareneinkauf auf Ziel (+ USt)', story: 'Sie erhalten Waren für 1.000 € + 22 % USt (220 €), zahlbar in 30 Tagen (Gesamt 1.220 €).', hint: 'Wählen Sie die 3 Objekte in 3D (Lager, Steuer/USt, Lieferanten) und ordnen Sie SOLL oder HABEN zu.', success: 'Perfekt! Wareneinkauf (Soll 1.000 €) + Vorsteuer (Soll 220 €) = Verbindlichkeiten (Haben 1.220 €).', pnDesc: 'Wareneinkauf auf Ziel (+ USt) — aus 3D Discovery' },
+        required: [
+          { objId: 'shelf',     side: 'dare',  amount: 1000, labels: { it:'Merci c/acquisti',  en:'Merchandise Purchases', es:'Compras de mercaderías', fr:'Achats de marchandises', de:'Wareneinkauf' } },
+          { objId: 'tax',       side: 'dare',  amount: 220,  labels: { it:'IVA ns/credito',    en:'Input VAT',             es:'IVA soportado',          fr:'TVA déductible',         de:'Vorsteuer' } },
+          { objId: 'suppliers', side: 'avere', amount: 1220, labels: { it:'Debiti v/fornitori',en:'Accounts Payable',      es:'Proveedores',            fr:'Fournisseurs',           de:'Verbindlichkeiten' } }
+        ]
+      },
+      {
+        id: 'm2', causale: 'PG',
+        it: { short: '2. Bonifico Fornit.', title: 'Pagamento Fattura Fornitore via Banca', story: 'Alla scadenza paghi la fattura del fornitore di € 1.220 con bonifico bancario.', hint: 'Quale debito si estingue (DARE) e da dove esce il denaro (AVERE)? Tocca i 2 oggetti in 3D!', success: 'Eccellente! Debiti v/fornitori in DARE (€ 1.220) e uscita da Banca X c/c in AVERE (€ 1.220).', pnDesc: 'Pagamento fornitore tramite bonifico — da Scoperta 3D' },
+        en: { short: '2. Wire Payment', title: 'Paying Supplier via Bank Transfer', story: 'On the due date you settle the € 1,220 supplier invoice by bank wire transfer.', hint: 'Which liability decreases (DEBIT) and where does cash leave from (CREDIT)? Pick 2 objects in 3D!', success: 'Excellent! Accounts Payable Dr € 1,220 and Bank Account Cr € 1,220.', pnDesc: 'Supplier payment by bank transfer — from 3D Discovery' },
+        es: { short: '2. Pago Banco', title: 'Pago a Proveedor por Transferencia', story: 'Al vencimiento pagas la factura del proveedor de € 1.220 por transferencia bancaria.', hint: '¿Qué deuda disminuye (DEBE) y de dónde sale el dinero (HABER)? ¡Toca 2 objetos en 3D!', success: '¡Excelente! Proveedores en DEBE (€ 1.220) y Bancos c/c en HABER (€ 1.220).', pnDesc: 'Pago a proveedor por banco — desde 3D Discovery' },
+        fr: { short: '2. Virement', title: 'Règlement Fournisseur par Banque', story: 'À l\'échéance vous réglez la facture fournisseur de 1 220 € par virement bancaire.', hint: 'Quelle dette diminue (DÉBIT) et d\'où sort l\'argent (CRÉDIT) ? Cliquez 2 objets 3D !', success: 'Excellent ! Fournisseurs au DÉBIT (1 220 €) et Banque au CRÉDIT (1 220 €).', pnDesc: 'Règlement fournisseur par virement — depuis 3D Discovery' },
+        de: { short: '2. Überweisung', title: 'Bezahlung Lieferant per Bank', story: 'Bei Fälligkeit zahlen Sie die Lieferantenrechnung über 1.220 € per Banküberweisung.', hint: 'Welche Schuld sinkt (SOLL) und wo fließt Geld ab (HABEN)? Wählen Sie 2 Objekte in 3D!', success: 'Ausgezeichnet! Verbindlichkeiten SOLL 1.220 € an Bankkonto HABEN 1.220 €.', pnDesc: 'Lieferantenzahlung per Bank — aus 3D Discovery' },
+        required: [
+          { objId: 'suppliers', side: 'dare',  amount: 1220, labels: { it:'Debiti v/fornitori', en:'Accounts Payable', es:'Proveedores', fr:'Fournisseurs', de:'Verbindlichkeiten' } },
+          { objId: 'bank',      side: 'avere', amount: 1220, labels: { it:'Banca X c/c',        en:'Bank Account',     es:'Bancos c/c',  fr:'Banque',       de:'Bankkonto' } }
+        ]
+      },
+      {
+        id: 'm3', causale: 'AC',
+        it: { short: '3. PC Contanti', title: 'Acquisto PC Ufficio pagato in Contanti', story: 'Acquisti un computer per l\'ufficio di € 800 pagando subito in contanti dalla cassa.', hint: 'Quale bene pluriennale entra (DARE) e da quale oggetto esce il contante (AVERE)?', success: 'Esatto! Macchine d\'ufficio DARE € 800 e Denaro in cassa AVERE € 800.', pnDesc: 'Acquisto PC ufficio pagato in contanti — da Scoperta 3D' },
+        en: { short: '3. Cash PC Buy', title: 'Buying an Office PC for Cash', story: 'You purchase an office computer worth € 800 and pay immediately in cash.', hint: 'Which fixed asset increases (DEBIT) and where does cash leave (CREDIT)?', success: 'Correct! Office Equipment Dr € 800 and Cash on Hand Cr € 800.', pnDesc: 'Office PC cash purchase — from 3D Discovery' },
+        es: { short: '3. PC Contado', title: 'Compra de PC de Oficina al Contado', story: 'Compras un ordenador de oficina de € 800 pagando en efectivo desde la caja.', hint: '¿Qué activo fijo entra (DEBE) y de dónde sale el efectivo (HABER)?', success: '¡Correcto! Equipos informáticos DEBE € 800 y Caja HABER € 800.', pnDesc: 'Compra PC oficina al contado — desde 3D Discovery' },
+        fr: { short: '3. PC Espèces', title: 'Achat d\'un PC de Bureau en Espèces', story: 'Vous achetez un ordinateur de bureau de 800 € réglé comptant par la caisse.', hint: 'Quelle immobilisation augmente (DÉBIT) et d\'où sortent les espèces (CRÉDIT) ?', success: 'Exact ! Matériel informatique DÉBIT 800 € et Caisse CRÉDIT 800 €.', pnDesc: 'Achat PC bureau en espèces — depuis 3D Discovery' },
+        de: { short: '3. PC Barzahlung', title: 'Kauf eines Büro-PCs gegen Barzahlung', story: 'Sie kaufen einen Bürocomputer für 800 € und zahlen sofort bar aus der Kasse.', hint: 'Welches Anlagegut steigt (SOLL) und wo fließt Bargeld ab (HABEN)?', success: 'Richtig! Büroausstattung SOLL 800 € an Kasse HABEN 800 €.', pnDesc: 'Büro-PC Barkauf — aus 3D Discovery' },
+        required: [
+          { objId: 'pc',   side: 'dare',  amount: 800, labels: { it:"Macchine d'ufficio", en:'Office Equipment', es:'Equipos informáticos', fr:'Matériel informatique', de:'Büro- & IT-Ausstattung' } },
+          { objId: 'cash', side: 'avere', amount: 800, labels: { it:'Denaro in cassa',    en:'Cash on Hand',     es:'Caja, euros',          fr:'Caisse',                de:'Kasse (Bargeld)' } }
+        ]
+      },
+      {
+        id: 'm4', causale: 'ST',
+        it: { short: '4. Stipendio & F24', title: 'Stipendio Dipendente & Ritenute F24', story: 'Stipendio lordo € 2.000: il lavoratore riceve € 1.450 via bonifico e € 550 sono ritenute fiscali/INPS da versare in F24.', hint: '3 oggetti 3D: Costo del lavoro (DARE), uscita Banca netta (AVERE) e debito F24 (AVERE).', success: 'Capolavoro! Salari e stipendi DARE € 2.000 = Banca AVERE € 1.450 + Ritenute F24 AVERE € 550!', pnDesc: 'Stipendio lordo con ritenute F24 — da Scoperta 3D' },
+        en: { short: '4. Payroll & Tax', title: 'Employee Payroll & Withholding Tax', story: 'Gross salary is € 2,000: € 1,450 is wired to the employee and € 550 is withheld for income/social taxes.', hint: '3 objects in 3D: Payroll expense (DEBIT), net Bank outflow (CREDIT), and Tax Payable (CREDIT).', success: 'Masterpiece! Wages & Salaries Dr € 2,000 = Bank Cr € 1,450 + Tax Payables Cr € 550!', pnDesc: 'Monthly payroll & tax withholdings — from 3D Discovery' },
+        es: { short: '4. Nómina e IRPF', title: 'Nómina de Empleado y Retenciones', story: 'Salario bruto € 2.000: € 1.450 se transfieren al empleado y € 550 son retenciones fiscales.', hint: '3 objetos 3D: Gasto de personal (DEBE), Banco neto (HABER) y Hacienda/Retenciones (HABER).', success: '¡Excelente! Sueldos DEBE € 2.000 = Bancos HABER € 1.450 + Hacienda HABER € 550.', pnDesc: 'Nómina mensual con retenciones — desde 3D Discovery' },
+        fr: { short: '4. Paie & Impôts', title: 'Salaire Mensuel & Retenues Fiscales', story: 'Salaire brut 2 000 € : 1 450 € virés au salarié et 550 € de retenues fiscales/sociales.', hint: '3 objets 3D : Charge de personnel (DÉBIT), Banque nette (CRÉDIT) et Dettes fiscales (CRÉDIT).', success: 'Bravo ! Rémunérations DÉBIT 2 000 € = Banque CRÉDIT 1 450 € + État/Impôts CRÉDIT 550 €.', pnDesc: 'Paie mensuelle et retenues — depuis 3D Discovery' },
+        de: { short: '4. Lohn & Steuer', title: 'Gehaltsabrechnung & Lohnsteuer', story: 'Bruttogehalt 2.000 €: 1.450 € werden überwiesen und 550 € als Steuern/Abgaben einbehalten.', hint: '3 Objekte in 3D: Personalaufwand (SOLL), Netto-Bank (HABEN) und Steuerverbindlichkeit (HABEN).', success: 'Meisterhaft! Löhne SOLL 2.000 € = Bank HABEN 1.450 € + Steuern HABEN 550 €.', pnDesc: 'Gehaltsabrechnung mit Lohnsteuer — aus 3D Discovery' },
+        required: [
+          { objId: 'hr',   side: 'dare',  amount: 2000, labels: { it:'Salari e stipendi',   en:'Wages & Salaries',   es:'Sueldos y salarios',   fr:'Rémunérations',       de:'Löhne und Gehälter' } },
+          { objId: 'bank', side: 'avere', amount: 1450, labels: { it:'Banca X c/c (netto)', en:'Bank Account (net)', es:'Bancos c/c (neto)',    fr:'Banque (net)',        de:'Bankkonto (netto)' } },
+          { objId: 'tax',  side: 'avere', amount: 550,  labels: { it:'Ritenute F24 (1001)', en:'Tax Payables (F24)', es:'Hacienda / Retenc.',   fr:'État / Retenues',     de:'Lohnsteuer / Abgaben' } }
+        ]
+      }
+    ];
+
+    const UI = {
+      it: {
+        back: '← ContaScuola', sub: 'Modello OLS Erasmus+ · Partita Doppia in 5 lingue UE',
+        tabOls: '🎯 Livello 1: Caccia al Conto (OLS)', tabPd: '⚖️ Livello 2: Accendi la Partita Doppia',
+        camTitle: '🏢 Azienda Virtuale 3D', camHint: ' • Trascina per ruotare, clicca un oggetto', resetCam: 'Reset',
+        legAtt: 'ATTIVO', legPas: 'PASSIVO', legCos: 'COSTO', legIva: 'IVA/FISCO',
+        quickLbl: 'Accesso rapido oggetti nella stanza (UDL / tastiera):',
+        olsTitle: '🎯 Caccia al Conto (Stile OLS)', olsDesc: 'Tocca un oggetto 3D con ? e associalo al conto contabile corretto.', olsReset: 'Ricomincia',
+        olsEmptyTxt: "Tocca un oggetto nell'azienda 3D!", olsEmptySub: 'Prova con il Furgone, lo Scaffale Merci, la Cassa o il PC in ufficio.',
+        olsQ: 'Quale conto contabile rappresenta questo oggetto?', speak: '🔊 Ascolta',
+        olsCompTitle: "Fantastico! Hai mappato l'intera azienda 3D!", olsCompSub: 'Passa al Livello 2 per accendere la Partita Doppia!', goPd: 'Vai al Livello 2: Partita Doppia ⚖️',
+        pdTitle: '⚖️ Accendi la Partita Doppia', pdSub: 'Seleziona gli oggetti 3D coinvolti e mettili in DARE o AVERE.',
+        pdRowsLbl: 'Oggetti agganciati alla scrittura (cliccali in 3D):', pdVerify: '⚖️ Verifica Partita Doppia', pdClear: 'Svuota',
+        pdEmptyRows: 'Nessun oggetto selezionato. Tocca gli oggetti giusti nella stanza 3D!',
+        dare: 'DARE', avere: 'AVERE', dShort: 'D', aShort: 'A',
+        balOk: '⚖️ In pareggio!', balUnbal: '⚠️ Sbilancio', balZero: 'Seleziona oggetti 3D',
+        wrongOls: 'Quasi! Rileggi l\'indizio: è un bene durevole (ATTIVO), un costo, un debito o un tributo? Riprova!',
+        pdMissing: 'Per questa scrittura servono esattamente', pdMissingEnd: 'oggetti specifici nella stanza 3D.',
+        pdWrongSide: 'Oggetti giusti, ma controlla DARE e AVERE! Costi/Attività in aumento = DARE; Debiti che sorgono e Denaro in uscita = AVERE.',
+        openPn: '📝 Apri e registra in Prima Nota →',
+        pedTitle: '🌍 Erasmus+ OLS · CLIL · Inclusione UDL',
+        pedBody: 'Attiva <strong>CLIL</strong> in alto per mostrare insieme il termine contabile europeo e quello italiano (o inglese): ideale per mobilità VET/School e didattica inclusiva.'
+      },
+      en: {
+        back: '← ContaScuola', sub: 'Erasmus+ OLS Model · Double-Entry in 5 EU Languages',
+        tabOls: '🎯 Level 1: Account Hunt (OLS)', tabPd: '⚖️ Level 2: Light Up Double-Entry',
+        camTitle: '🏢 Virtual 3D Company', camHint: ' • Drag to orbit, click an object', resetCam: 'Reset',
+        legAtt: 'ASSET', legPas: 'LIABILITY', legCos: 'EXPENSE', legIva: 'VAT/TAX',
+        quickLbl: 'Quick object selector (UDL / keyboard friendly):',
+        olsTitle: '🎯 Account Hunt (OLS Style)', olsDesc: 'Click a 3D object marked with ? and match it to its ledger account.', olsReset: 'Restart',
+        olsEmptyTxt: 'Tap an object in the 3D company!', olsEmptySub: 'Try the Delivery Van, Warehouse Shelf, Cash Register or Office PC.',
+        olsQ: 'Which accounting ledger does this object represent?', speak: '🔊 Listen',
+        olsCompTitle: 'Awesome! You mapped the entire 3D company!', olsCompSub: 'Switch to Level 2 to balance Double-Entry transactions!', goPd: 'Go to Level 2: Double-Entry ⚖️',
+        pdTitle: '⚖️ Light Up Double-Entry', pdSub: 'Select the involved 3D objects and place them on DEBIT or CREDIT.',
+        pdRowsLbl: 'Objects linked to the entry (click them in 3D):', pdVerify: '⚖️ Check Double-Entry', pdClear: 'Clear',
+        pdEmptyRows: 'No objects selected yet. Click the relevant 3D objects on the left!',
+        dare: 'DEBIT', avere: 'CREDIT', dShort: 'Dr', aShort: 'Cr',
+        balOk: '⚖️ Balanced!', balUnbal: '⚠️ Unbalanced', balZero: 'Select 3D objects',
+        wrongOls: 'Almost! Re-read the clue: is it a multi-year asset, expense, liability, or tax account? Try again!',
+        pdMissing: 'This transaction involves exactly', pdMissingEnd: 'specific 3D objects.',
+        pdWrongSide: 'Right objects, now check DEBIT vs CREDIT! Increasing Assets/Expenses = DEBIT; Rising Liabilities or Cash Outflows = CREDIT.',
+        openPn: '📝 Open & Record in General Journal →',
+        pedTitle: '🌍 Erasmus+ OLS · CLIL · UDL Inclusion',
+        pedBody: 'Turn on <strong>CLIL</strong> at the top to display both English and Italian accounting terms side-by-side — ideal for Erasmus+ VET/School mobility.'
+      },
+      es: {
+        back: '← ContaScuola', sub: 'Modelo OLS Erasmus+ · Partida Doble en 5 idiomas UE',
+        tabOls: '🎯 Nivel 1: Caza la Cuenta (OLS)', tabPd: '⚖️ Nivel 2: Activa la Partida Doble',
+        camTitle: '🏢 Empresa Virtual 3D', camHint: ' • Arrastra para rotar, haz clic en un objeto', resetCam: 'Reset',
+        legAtt: 'ACTIVO', legPas: 'PASIVO', legCos: 'GASTO', legIva: 'IVA/FISCO',
+        quickLbl: 'Acceso rápido a los objetos (UDL / teclado):',
+        olsTitle: '🎯 Caza la Cuenta (Estilo OLS)', olsDesc: 'Haz clic en un objeto 3D con ? y relaciónalo con su cuenta contable.', olsReset: 'Reiniciar',
+        olsEmptyTxt: '¡Toca un objeto en la empresa 3D!', olsEmptySub: 'Prueba con la Furgoneta, la Estantería, la Caja o el Ordenador.',
+        olsQ: '¿Qué cuenta contable representa este objeto?', speak: '🔊 Escuchar',
+        olsCompTitle: '¡Genial! ¡Has mapeado toda la empresa 3D!', olsCompSub: 'Pasa al Nivel 2 para equilibrar asientos en Partida Doble.', goPd: 'Ir al Nivel 2: Partida Doble ⚖️',
+        pdTitle: '⚖️ Activa la Partida Doble', pdSub: 'Selecciona los objetos 3D implicados y colócalos en DEBE o HABER.',
+        pdRowsLbl: 'Objetos en el asiento (haz clic en 3D):', pdVerify: '⚖️ Comprobar Partida Doble', pdClear: 'Vaciar',
+        pdEmptyRows: 'Ningún objeto seleccionado. ¡Toca los objetos correctos en la sala 3D!',
+        dare: 'DEBE', avere: 'HABER', dShort: 'D', aShort: 'H',
+        balOk: '⚖️ ¡Cuadrado!', balUnbal: '⚠️ Descuadre', balZero: 'Elige objetos 3D',
+        wrongOls: '¡Casi! Relee la pista: ¿es un activo duradero, un gasto, una deuda o un impuesto? ¡Inténtalo de nuevo!',
+        pdMissing: 'Este asiento requiere exactamente', pdMissingEnd: 'objetos concretos en la sala 3D.',
+        pdWrongSide: '¡Objetos correctos, pero revisa DEBE y HABER! Activos/Gastos que suben = DEBE; Deudas que nacen y salidas de dinero = HABER.',
+        openPn: '📝 Abrir y registrar en el Libro Diario →',
+        pedTitle: '🌍 Erasmus+ OLS · AICLE/CLIL · Inclusión UDL',
+        pedBody: 'Activa <strong>CLIL</strong> arriba para ver el término contable en español junto al italiano: perfecto para movilidad Erasmus+ VET/Escolar.'
+      },
+      fr: {
+        back: '← ContaScuola', sub: 'Modèle OLS Erasmus+ · Partie Double en 5 langues UE',
+        tabOls: '🎯 Niveau 1 : Chasse aux Comptes (OLS)', tabPd: '⚖️ Niveau 2 : Active la Partie Double',
+        camTitle: '🏢 Entreprise Virtuelle 3D', camHint: ' • Glissez pour pivoter, cliquez un objet', resetCam: 'Reset',
+        legAtt: 'ACTIF', legPas: 'PASSIF', legCos: 'CHARGE', legIva: 'TVA/IMPÔTS',
+        quickLbl: 'Accès rapide aux objets (UDL / clavier) :',
+        olsTitle: '🎯 Chasse aux Comptes (Style OLS)', olsDesc: 'Cliquez un objet 3D avec ? et associez-le au bon compte comptable.', olsReset: 'Recommencer',
+        olsEmptyTxt: "Touchez un objet dans l'entreprise 3D !", olsEmptySub: 'Essayez la Camionnette, le Stock, la Caisse ou le PC de bureau.',
+        olsQ: 'Quel compte comptable cet objet représente-t-il ?', speak: '🔊 Écouter',
+        olsCompTitle: "Bravo ! Vous avez cartographié toute l'entreprise 3D !", olsCompSub: 'Passez au Niveau 2 pour équilibrer les écritures !', goPd: 'Aller au Niveau 2 : Partie Double ⚖️',
+        pdTitle: '⚖️ Active la Partie Double', pdSub: 'Sélectionnez les objets 3D concernés et placez-les au DÉBIT ou au CRÉDIT.',
+        pdRowsLbl: "Objets liés à l'écriture (cliquez en 3D) :", pdVerify: '⚖️ Vérifier la Partie Double', pdClear: 'Effacer',
+        pdEmptyRows: 'Aucun objet sélectionné. Cliquez les bons objets dans la scène 3D !',
+        dare: 'DÉBIT', avere: 'CRÉDIT', dShort: 'D', aShort: 'C',
+        balOk: '⚖️ Équilibré !', balUnbal: '⚠️ Déséquilibre', balZero: 'Choisir des objets 3D',
+        wrongOls: 'Presque ! Relisez l\'indice : immobilisation (ACTIF), charge, dette ou impôt ? Réessayez !',
+        pdMissing: 'Cette écriture nécessite exactement', pdMissingEnd: 'objets précis dans la scène 3D.',
+        pdWrongSide: 'Bons objets, mais vérifiez DÉBIT et CRÉDIT ! Actifs/Charges en hausse = DÉBIT ; Dettes et sorties d\'argent = CRÉDIT.',
+        openPn: '📝 Ouvrir et enregistrer au Journal →',
+        pedTitle: '🌍 Erasmus+ OLS · EMILE/CLIL · Inclusion UDL',
+        pedBody: 'Activez <strong>CLIL</strong> en haut pour afficher le terme comptable français avec son équivalent italien : idéal pour la mobilité Erasmus+.'
+      },
+      de: {
+        back: '← ContaScuola', sub: 'Erasmus+ OLS-Modell · Doppelte Buchführung in 5 EU-Sprachen',
+        tabOls: '🎯 Level 1: Kontenjagd (OLS)', tabPd: '⚖️ Level 2: Doppelte Buchführung',
+        camTitle: '🏢 Virtuelles 3D-Unternehmen', camHint: ' • Ziehen zum Drehen, Objekt anklicken', resetCam: 'Reset',
+        legAtt: 'AKTIVA', legPas: 'PASSIVA', legCos: 'AUFWAND', legIva: 'UST/STEUER',
+        quickLbl: 'Schnellauswahl der Objekte (UDL / Tastatur):',
+        olsTitle: '🎯 Kontenjagd (OLS-Stil)', olsDesc: 'Klicken Sie ein 3D-Objekt mit ? und ordnen Sie es dem richtigen Konto zu.', olsReset: 'Neu starten',
+        olsEmptyTxt: 'Tippen Sie ein Objekt im 3D-Büro an!', olsEmptySub: 'Probieren Sie Lieferwagen, Warenregal, Kasse oder Büro-PC.',
+        olsQ: 'Welches Buchhaltungskonto stellt dieses Objekt dar?', speak: '🔊 Anhören',
+        olsCompTitle: 'Fantastisch! Sie haben das gesamte 3D-Unternehmen zugeordnet!', olsCompSub: 'Wechseln Sie zu Level 2 für echte Buchungssätze in 3D!', goPd: 'Zu Level 2: Buchungssätze ⚖️',
+        pdTitle: '⚖️ Doppelte Buchführung', pdSub: 'Wählen Sie die beteiligten 3D-Objekte und ordnen Sie SOLL oder HABEN zu.',
+        pdRowsLbl: 'Ausgewählte Objekte (in 3D anklicken):', pdVerify: '⚖️ Buchungssatz prüfen', pdClear: 'Leeren',
+        pdEmptyRows: 'Noch keine Objekte gewählt. Klicken Sie die passenden Objekte im 3D-Raum!',
+        dare: 'SOLL', avere: 'HABEN', dShort: 'S', aShort: 'H',
+        balOk: '⚖️ Ausgeglichen!', balUnbal: '⚠️ Differenz', balZero: '3D-Objekte wählen',
+        wrongOls: 'Fast! Lesen Sie den Hinweis noch einmal: Anlagegut (AKTIVA), Aufwand, Schuld oder Steuer?',
+        pdMissing: 'Für diesen Buchungssatz werden genau', pdMissingEnd: 'bestimmte 3D-Objekte benötigt.',
+        pdWrongSide: 'Richtige Objekte, prüfen Sie nun SOLL und HABEN! Aktiva/Aufwand-Zugang = SOLL; Schulden-Zugang und Geldabgang = HABEN.',
+        openPn: '📝 Im Grundbuch (Prima Nota) öffnen →',
+        pedTitle: '🌍 Erasmus+ OLS · CLIL · UDL-Inklusion',
+        pedBody: 'Aktivieren Sie oben <strong>CLIL</strong>, um deutsche und italienische Buchhaltungsbegriffe parallel anzuzeigen — ideal für Erasmus+ VET/School.'
+      }
+    };
+
+    const state = {
+      lang: 'it',
+      clil: false,
+      mode: 'ols',
+      udl: false,
+      theme: 'light',
+      xp: 0,
+      discovered: new Set(),
+      selectedObjId: null,
+      hoveredObjId: null,
+      olsOptionsOrder: {},
+      missionIdx: 0,
+      completedMissions: new Set(),
+      pdSelections: [],
+      yaw: 0.68, pitch: 0.56, zoom: 1.0,
+      targetYaw: 0.68, targetPitch: 0.56,
+      pulse: 0
+    };
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_D3_KEY, JSON.stringify({
+          lang: state.lang, clil: state.clil, xp: state.xp,
+          discovered: [...state.discovered],
+          completedMissions: [...state.completedMissions]
+        }));
+      } catch (_) {}
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_D3_KEY);
+        if (raw) {
+          const d = JSON.parse(raw);
+          if (d.lang && UI[d.lang]) state.lang = d.lang;
+          state.clil = !!d.clil;
+          state.xp = Number(d.xp || 0);
+          (d.discovered || []).forEach(id => state.discovered.add(id));
+          (d.completedMissions || []).forEach(id => state.completedMissions.add(id));
+        }
+        const udlRaw = localStorage.getItem(STORAGE_UDL_KEY);
+        if (udlRaw) {
+          const u = JSON.parse(udlRaw);
+          if (u.theme) setD3Theme(u.theme, false);
+          if (u.spacing) { state.udl = true; document.body.classList.add('udl-spacing'); }
+        }
+      } catch (_) {}
+    }
+
+    function fmtEur(n) {
+      return '€ ' + Number(n || 0).toLocaleString(state.lang === 'en' ? 'en-IE' : 'it-IT', {
+        minimumFractionDigits: 2, maximumFractionDigits: 2
+      });
+    }
+    function getObjById(id) { return OBJECTS.find(o => o.id === id); }
+    function getClilPeer(obj) {
+      const peerLang = state.lang === 'it' ? 'en' : 'it';
+      const flag = peerLang === 'en' ? '🇬🇧' : '🇮🇹';
+      return `${flag} ${obj[peerLang].conto}`;
+    }
+
+    function speak(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = LANG_TTS[state.lang] || 'it-IT';
+        u.rate = state.udl ? 0.9 : 1.0;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // MOTORE 3D HTML5 CANVAS PURO
+    // =========================================================================
+    const canvas = document.getElementById('scene3d');
+    const ctx = canvas.getContext('2d');
+    let hitZones = [];
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(300, Math.round(rect.width * dpr));
+      canvas.height = Math.max(280, Math.round(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function project(x, y, z, w, h) {
+      const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+      const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+      const rx = x * cy - z * sy;
+      const rz1 = x * sy + z * cy;
+      const ry = y * cp - rz1 * sp;
+      const rz = y * sp + rz1 * cp;
+      const camDist = 11.4 / state.zoom;
+      const fov = Math.min(w, h) * 1.15;
+      const scale = fov / Math.max(1.5, camDist - rz);
+      return { x: w * 0.5 + rx * scale, y: h * 0.54 - ry * scale, z: rz, scale };
+    }
+
+    function shadeHex(hex, f) {
+      const num = parseInt(hex.replace('#', ''), 16);
+      const r = Math.min(255, Math.max(0, Math.round(((num >> 16) & 255) * f)));
+      const g = Math.min(255, Math.max(0, Math.round(((num >> 8) & 255) * f)));
+      const b = Math.min(255, Math.max(0, Math.round((num & 255) * f)));
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function buildPrismFaces(cx, cy, cz, sx, sy, sz, baseHex, topHex, strokeColor) {
+      const hx = sx / 2, hz = sz / 2;
+      const pts = [
+        [cx - hx, cy,      cz - hz], [cx + hx, cy,      cz - hz],
+        [cx + hx, cy,      cz + hz], [cx - hx, cy,      cz + hz],
+        [cx - hx, cy + sy, cz - hz], [cx + hx, cy + sy, cz - hz],
+        [cx + hx, cy + sy, cz + hz], [cx - hx, cy + sy, cz + hz]
+      ];
+      return [
+        { idx: [4,5,6,7], color: topHex || shadeHex(baseHex, 1.18) },
+        { idx: [0,1,5,4], color: shadeHex(baseHex, 0.86) },
+        { idx: [2,3,7,6], color: shadeHex(baseHex, 1.0) },
+        { idx: [0,3,7,4], color: shadeHex(baseHex, 0.74) },
+        { idx: [1,2,6,5], color: shadeHex(baseHex, 0.92) }
+      ].map(d => ({ pts: d.idx.map(i => pts[i]), color: d.color, stroke: strokeColor }));
+    }
+
+    function getSceneTheme() {
+      const dark = document.body.classList.contains('theme-dark') || document.body.classList.contains('theme-contrast');
+      const crema = document.body.classList.contains('theme-crema');
+      if (dark) {
+        return { bgTop:'#0b1220', bgBot:'#1e293b', floor:'#1e293b', edge:'#334155', grid:'rgba(148,163,184,0.16)', text:'#f8fafc', card:'rgba(15,23,42,0.92)', stroke:'rgba(255,255,255,0.16)' };
+      }
+      if (crema) {
+        return { bgTop:'#f5ebd6', bgBot:'#faf3e3', floor:'#efe4cc', edge:'#d6c7a8', grid:'rgba(120,100,70,0.18)', text:'#2b2418', card:'rgba(255,252,244,0.95)', stroke:'rgba(43,36,24,0.18)' };
+      }
+      return { bgTop:'#eef2ff', bgBot:'#f8fafc', floor:'#e2e8f0', edge:'#cbd5e1', grid:'rgba(100,116,139,0.22)', text:'#0f172a', card:'rgba(255,255,255,0.95)', stroke:'rgba(15,23,42,0.16)' };
+    }
+
+    function drawPoly(pts, fill, stroke, lw = 1) {
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+    }
+
+    function drawScene() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = rect.width, h = rect.height;
+      if (w < 10 || h < 10) return;
+
+      state.yaw += (state.targetYaw - state.yaw) * 0.14;
+      state.pitch += (state.targetPitch - state.pitch) * 0.14;
+      state.pulse += 0.045;
+
+      const th = getSceneTheme();
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, th.bgTop);
+      grad.addColorStop(1, th.bgBot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      const F = 4.4;
+      const fp = [project(-F,0,-F,w,h), project(F,0,-F,w,h), project(F,0,F,w,h), project(-F,0,F,w,h)];
+      const fb = [project(-F,-0.22,-F,w,h), project(F,-0.22,-F,w,h), project(F,-0.22,F,w,h), project(-F,-0.22,F,w,h)];
+      drawPoly([fp[2],fp[3],fb[3],fb[2]], th.edge, th.stroke, 1);
+      drawPoly([fp[1],fp[2],fb[2],fb[1]], th.edge, th.stroke, 1);
+      drawPoly([fp[0],fp[3],fb[3],fb[0]], th.edge, th.stroke, 1);
+      drawPoly([fp[0],fp[1],fb[1],fb[0]], th.edge, th.stroke, 1);
+      drawPoly(fp, th.floor, th.edge, 1.5);
+
+      ctx.strokeStyle = th.grid;
+      ctx.lineWidth = 1;
+      for (let g = -4; g <= 4; g += 1) {
+        const a = project(g, 0.01, -F, w, h), b = project(g, 0.01, F, w, h);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        const c = project(-F, 0.01, g, w, h), d = project(F, 0.01, g, w, h);
+        ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
+      }
+
+      // Raggi luminosi 3D in Partita Doppia
+      if (state.mode === 'pd' && state.pdSelections.length >= 2) {
+        const anchors = state.pdSelections.map(s => {
+          const o = getObjById(s.objId);
+          return { s, p: project(o.pos[0], o.size[1] * 0.75, o.pos[2], w, h) };
+        });
+        for (let i = 0; i < anchors.length - 1; i++) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash([6, 5]);
+          ctx.lineDashOffset = -state.pulse * 8;
+          ctx.moveTo(anchors[i].p.x, anchors[i].p.y);
+          ctx.lineTo(anchors[i+1].p.x, anchors[i+1].p.y);
+          ctx.strokeStyle = anchors[i].s.side === 'dare' ? '#2563eb' : '#9333ea';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      const items = [];
+      const newHits = [];
+      OBJECTS.forEach(obj => {
+        const [ox, , oz] = obj.pos;
+        const [sx, sy, sz] = obj.size;
+        const isSel = state.selectedObjId === obj.id;
+        const isHov = state.hoveredObjId === obj.id;
+        const isDisc = state.discovered.has(obj.id);
+        const pdSel = state.pdSelections.find(s => s.objId === obj.id);
+
+        let mainCol = obj.colorMain, outCol = th.stroke;
+        if (state.mode === 'ols' && isDisc) { mainCol = NATURA_COLORS[obj.natura].fill; outCol = '#ffffff'; }
+        if (state.mode === 'pd' && pdSel) { mainCol = pdSel.side === 'dare' ? '#2563eb' : '#9333ea'; outCol = '#ffffff'; }
+        if (isSel || isHov) outCol = '#facc15';
+
+        const pad = 0.14;
+        const sh = [
+          project(ox - sx/2 - pad, 0.02, oz - sz/2 - pad, w, h),
+          project(ox + sx/2 + pad, 0.02, oz - sz/2 - pad, w, h),
+          project(ox + sx/2 + pad, 0.02, oz + sz/2 + pad, w, h),
+          project(ox - sx/2 - pad, 0.02, oz + sz/2 + pad, w, h)
+        ];
+        drawPoly(sh, (isSel || isHov || pdSel) ? 'rgba(250,204,21,0.28)' : 'rgba(15,23,42,0.16)', null);
+
+        const parts = [];
+        if (obj.id === 'van') {
+          parts.push(...buildPrismFaces(ox - 0.25, 0.22, oz, 1.35, 1.05, 0.95, mainCol, null, outCol));
+          parts.push(...buildPrismFaces(ox + 0.65, 0.22, oz, 0.55, 0.72, 0.90, shadeHex(mainCol, 0.85), '#bae6fd', outCol));
+        } else if (obj.id === 'shelf') {
+          parts.push(...buildPrismFaces(ox, 0.02, oz, sx, 0.18, sz, obj.colorAccent, null, outCol));
+          parts.push(...buildPrismFaces(ox - 0.42, 0.22, oz, 0.75, 0.68, 0.75, mainCol, null, outCol));
+          parts.push(...buildPrismFaces(ox + 0.42, 0.22, oz, 0.75, 0.68, 0.75, shadeHex(mainCol, 0.92), null, outCol));
+          parts.push(...buildPrismFaces(ox, 0.96, oz, sx, 0.14, sz, obj.colorAccent, null, outCol));
+          parts.push(...buildPrismFaces(ox - 0.28, 1.12, oz, 0.82, 0.62, 0.72, shadeHex(mainCol, 1.06), null, outCol));
+        } else if (obj.id === 'pc') {
+          parts.push(...buildPrismFaces(ox, 0.02, oz, sx, 0.62, sz, '#64748b', '#94a3b8', outCol));
+          parts.push(...buildPrismFaces(ox, 0.65, oz - 0.12, 0.88, 0.52, 0.14, mainCol, '#bfdbfe', outCol));
+        } else {
+          parts.push(...buildPrismFaces(ox, 0.02, oz, sx, sy * 0.72, sz, mainCol, null, outCol));
+          parts.push(...buildPrismFaces(ox, sy * 0.74, oz, sx * 0.72, sy * 0.28, sz * 0.72, obj.colorAccent, shadeHex(mainCol, 1.25), outCol));
+        }
+
+        parts.forEach(face => {
+          const proj = face.pts.map(p => project(p[0], p[1], p[2], w, h));
+          const avgZ = proj.reduce((s, p) => s + p.z, 0) / proj.length;
+          items.push({ z: avgZ, proj, color: face.color, stroke: face.stroke, lw: (isSel || isHov) ? 2 : 1 });
+        });
+
+        const topP = project(ox, sy + 0.48 + Math.sin(state.pulse + ox) * 0.06, oz, w, h);
+        const midP = project(ox, sy * 0.5, oz, w, h);
+        newHits.push({ id: obj.id, z: midP.z, cx: midP.x, cy: midP.y, topX: topP.x, topY: topP.y, r: Math.max(26, 0.9 * midP.scale) });
+      });
+
+      items.sort((a, b) => a.z - b.z);
+      items.forEach(it => drawPoly(it.proj, it.color, it.stroke, it.lw));
+
+      const t = UI[state.lang];
+      newHits.sort((a, b) => a.z - b.z);
+      newHits.forEach(hz => {
+        const obj = getObjById(hz.id);
+        const isDisc = state.discovered.has(obj.id);
+        const isSel = state.selectedObjId === obj.id;
+        const isHov = state.hoveredObjId === obj.id;
+        const pdSel = state.pdSelections.find(s => s.objId === obj.id);
+
+        let txt = `${obj.icon} ?`, bg = th.card, fg = th.text, bd = (isSel || isHov) ? '#eab308' : th.edge;
+        if (state.mode === 'ols' && isDisc) {
+          txt = `${obj.icon} ${obj[state.lang].conto}`;
+          bg = NATURA_COLORS[obj.natura].fill; fg = '#ffffff'; bd = '#ffffff';
+        } else if (state.mode === 'pd') {
+          if (pdSel) {
+            const sideLbl = pdSel.side === 'dare' ? t.dShort : t.aShort;
+            txt = `${obj.icon} ${sideLbl} ${fmtEur(pdSel.amount)}`;
+            bg = pdSel.side === 'dare' ? '#2563eb' : '#9333ea'; fg = '#ffffff'; bd = '#ffffff';
+          } else {
+            txt = `${obj.icon} ${obj[state.lang].conto}`;
+          }
+        }
+
+        ctx.font = '700 12px system-ui, -apple-system, sans-serif';
+        const bw = ctx.measureText(txt).width + 16, bh = 25;
+        const bx = hz.topX - bw / 2, by = hz.topY - bh / 2;
+
+        ctx.beginPath(); ctx.moveTo(hz.topX, hz.topY + bh / 2); ctx.lineTo(hz.cx, hz.cy - 6);
+        ctx.strokeStyle = bd; ctx.lineWidth = 1.5; ctx.stroke();
+
+        ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 12);
+        ctx.fillStyle = bg; ctx.fill();
+        ctx.strokeStyle = bd; ctx.lineWidth = (isSel || isHov) ? 2.2 : 1.2; ctx.stroke();
+
+        ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(txt, hz.topX, hz.topY + 0.5);
+      });
+      hitZones = newHits;
+    }
+
+    function animate() { drawScene(); requestAnimationFrame(animate); }
+
+    // Interazione camera & hit-testing
+    let isDrag = false, moved = false, lx = 0, ly = 0;
+    function pickObj(cx, cy) {
+      const r = canvas.getBoundingClientRect();
+      const x = cx - r.left, y = cy - r.top;
+      for (let i = hitZones.length - 1; i >= 0; i--) {
+        const hz = hitZones[i];
+        if (Math.hypot(x - hz.cx, y - hz.cy) <= hz.r || Math.hypot(x - hz.topX, y - hz.topY) <= 36) return hz.id;
+      }
+      return null;
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      isDrag = true; moved = false; lx = e.clientX; ly = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (isDrag) {
+        const dx = e.clientX - lx, dy = e.clientY - ly;
+        if (Math.hypot(dx, dy) > 4) moved = true;
+        state.targetYaw += dx * 0.0085;
+        state.targetPitch = Math.max(0.24, Math.min(1.18, state.targetPitch + dy * 0.0065));
+        lx = e.clientX; ly = e.clientY;
+      } else {
+        const hit = pickObj(e.clientX, e.clientY);
+        state.hoveredObjId = hit;
+        canvas.style.cursor = hit ? 'pointer' : 'grab';
+        const pill = document.getElementById('hover-pill');
+        if (hit) {
+          const o = getObjById(hit);
+          pill.textContent = `${o.icon} ${o[state.lang].objName}`;
+          pill.classList.remove('hidden');
+        } else {
+          pill.classList.add('hidden');
+        }
+      }
+    });
+    canvas.addEventListener('pointerup', e => {
+      if (!moved) {
+        const hit = pickObj(e.clientX, e.clientY);
+        if (hit) onObjectClicked(hit);
+      }
+      isDrag = false;
+    });
+    canvas.addEventListener('wheel', e => { e.preventDefault(); zoomCam(e.deltaY < 0 ? 0.08 : -0.08); }, { passive: false });
+
+    function nudgeCam(d) { state.targetYaw += d; }
+    function zoomCam(d) { state.zoom = Math.max(0.72, Math.min(1.45, +(state.zoom + d).toFixed(2))); }
+    function resetCam() { state.targetYaw = 0.68; state.targetPitch = 0.56; state.zoom = 1.0; }
+
+    // =========================================================================
+    // LOGICA DI GIOCO (LIVELLO 1 OLS + LIVELLO 2 PARTITA DOPPIA)
+    // =========================================================================
+    function onObjectClicked(id) {
+      state.selectedObjId = id;
+      if (state.mode === 'ols') renderOlsCard(id);
+      else togglePdObject(id);
+      renderQuickObjects();
+    }
+
+    function getOlsOptions(objId) {
+      if (!state.olsOptionsOrder[objId]) {
+        const others = OBJECTS.filter(o => o.id !== objId).sort(() => Math.random() - 0.5).slice(0, 3);
+        state.olsOptionsOrder[objId] = [getObjById(objId), ...others].sort(() => Math.random() - 0.5).map(o => o.id);
+      }
+      return state.olsOptionsOrder[objId].map(getObjById);
+    }
+
+    function renderOlsCard(objId) {
+      const obj = getObjById(objId);
+      if (!obj) return;
+      document.getElementById('ols-empty').classList.add('hidden');
+      document.getElementById('ols-card').classList.remove('hidden');
+
+      const loc = obj[state.lang];
+      document.getElementById('ols-obj-badge').textContent = `${obj.icon} ${loc.objName}`;
+      document.getElementById('ols-obj-clue').textContent = loc.clue;
+
+      const isDisc = state.discovered.has(objId);
+      document.getElementById('ols-options').innerHTML = getOlsOptions(objId).map(o => {
+        const oloc = o[state.lang];
+        const nat = NATURA_COLORS[o.natura];
+        const solved = isDisc && o.id === objId;
+        const clilHtml = state.clil ? `<span class="d3-clil-sub">${getClilPeer(o)}</span>` : '';
+        return `
+          <button class="d3-opt-btn ${solved ? 'solved' : ''}" onclick="answerOls('${objId}','${o.id}')">
+            <span>${solved ? '✅ ' : ''}${oloc.conto}${clilHtml}</span>
+            <span class="pill" style="background:${nat.soft};color:${nat.fill};shrink:0;">${nat[state.lang]}</span>
+          </button>
+        `;
+      }).join('');
+
+      const fb = document.getElementById('ols-feedback');
+      if (isDisc) {
+        fb.classList.remove('hidden');
+        fb.style.background = 'var(--success-soft)';
+        fb.style.color = 'var(--text)';
+        fb.style.border = '1px solid var(--success)';
+        fb.innerHTML = `<strong style="color:var(--success);">✅ ${loc.conto} (${obj.codice})</strong>${state.clil ? ' · ' + getClilPeer(obj) : ''}<br/>${loc.explain}`;
+      } else {
+        fb.classList.add('hidden');
+      }
+    }
+
+    function answerOls(targetId, chosenId) {
+      const fb = document.getElementById('ols-feedback');
+      fb.classList.remove('hidden');
+      if (targetId === chosenId) {
+        if (!state.discovered.has(targetId)) {
+          state.discovered.add(targetId);
+          state.xp += 25;
+          saveProgress();
+        }
+        renderOlsCard(targetId);
+        renderProgress();
+        renderQuickObjects();
+        if (state.discovered.size === OBJECTS.length) {
+          document.getElementById('ols-complete').classList.remove('hidden');
+        }
+      } else {
+        fb.style.background = 'var(--warning-soft)';
+        fb.style.color = 'var(--text)';
+        fb.style.border = '1px solid var(--warning)';
+        fb.innerHTML = `<strong style="color:var(--warning);">💡</strong> ${UI[state.lang].wrongOls}`;
+      }
+    }
+
+    function resetOlsGame() {
+      state.discovered.clear();
+      state.olsOptionsOrder = {};
+      state.selectedObjId = null;
+      saveProgress();
+      document.getElementById('ols-empty').classList.remove('hidden');
+      document.getElementById('ols-card').classList.add('hidden');
+      document.getElementById('ols-complete').classList.add('hidden');
+      renderProgress();
+      renderQuickObjects();
+    }
+
+    function speakCurrentOls() {
+      if (!state.selectedObjId) return;
+      const loc = getObjById(state.selectedObjId)[state.lang];
+      speak(`${loc.objName}. ${loc.clue}`);
+    }
+
+    // --- LIVELLO 2: PARTITA DOPPIA ---
+    function getMission() { return MISSIONS[state.missionIdx]; }
+
+    function selectMission(idx) {
+      state.missionIdx = idx;
+      state.pdSelections = [];
+      state.selectedObjId = null;
+      document.getElementById('pd-feedback').classList.add('hidden');
+      document.getElementById('btn-open-primanota').classList.add('hidden');
+      renderPdPanel();
+      renderQuickObjects();
+    }
+
+    function togglePdObject(objId) {
+      const idx = state.pdSelections.findIndex(s => s.objId === objId);
+      if (idx >= 0) state.pdSelections.splice(idx, 1);
+      else {
+        const req = getMission().required.find(r => r.objId === objId);
+        state.pdSelections.push({ objId, side: 'dare', amount: req ? req.amount : 500 });
+      }
+      document.getElementById('pd-feedback').classList.add('hidden');
+      document.getElementById('btn-open-primanota').classList.add('hidden');
+      renderPdPanel();
+    }
+
+    function setPdRowSide(objId, side) {
+      const row = state.pdSelections.find(s => s.objId === objId);
+      if (row) row.side = side;
+      document.getElementById('pd-feedback').classList.add('hidden');
+      renderPdPanel();
+    }
+
+    function removePdRow(objId) {
+      state.pdSelections = state.pdSelections.filter(s => s.objId !== objId);
+      renderPdPanel();
+      renderQuickObjects();
+    }
+
+    function clearPdSelection() {
+      state.pdSelections = [];
+      document.getElementById('pd-feedback').classList.add('hidden');
+      document.getElementById('btn-open-primanota').classList.add('hidden');
+      renderPdPanel();
+      renderQuickObjects();
+    }
+
+    function renderPdPanel() {
+      const m = getMission();
+      const t = UI[state.lang];
+      const ml = m[state.lang];
+
+      document.getElementById('pd-step-pill').textContent = `${state.missionIdx + 1} / ${MISSIONS.length}`;
+      document.getElementById('pd-m-title').textContent = ml.title;
+      document.getElementById('pd-m-story').textContent = ml.story;
+      document.getElementById('pd-m-hint').textContent = ml.hint;
+
+      document.getElementById('pd-mission-tabs').innerHTML = MISSIONS.map((ms, i) => `
+        <button class="btn btn-sm ${i === state.missionIdx ? 'btn-primary' : ''}" onclick="selectMission(${i})">
+          ${state.completedMissions.has(ms.id) ? '✅ ' : ''}${ms[state.lang].short}
+        </button>
+      `).join('');
+
+      let totD = 0, totA = 0;
+      state.pdSelections.forEach(s => { if (s.side === 'dare') totD += s.amount; else totA += s.amount; });
+      document.getElementById('pd-tot-dare').textContent = fmtEur(totD);
+      document.getElementById('pd-tot-avere').textContent = fmtEur(totA);
+
+      const pill = document.getElementById('pd-balance-pill');
+      const beam = document.getElementById('pd-beam');
+      if (totD === 0 && totA === 0) {
+        pill.className = 'pill'; pill.textContent = t.balZero; beam.style.transform = 'rotate(0deg)';
+      } else if (Math.abs(totD - totA) < 0.01) {
+        pill.className = 'pill pill-ok'; pill.textContent = t.balOk; beam.style.transform = 'rotate(0deg)';
+      } else {
+        const diff = totD - totA;
+        const ang = Math.max(-13, Math.min(13, -(diff / Math.max(totD, totA, 1)) * 14));
+        pill.className = 'pill pill-err'; pill.textContent = `${t.balUnbal} (${fmtEur(Math.abs(diff))})`;
+        beam.style.transform = `rotate(${ang.toFixed(1)}deg)`;
+      }
+
+      const rowsEl = document.getElementById('pd-rows');
+      if (!state.pdSelections.length) {
+        rowsEl.innerHTML = `<div style="padding:12px;border-radius:10px;border:1px dashed var(--border);font-size:12px;color:var(--muted);text-align:center;">${t.pdEmptyRows}</div>`;
+      } else {
+        rowsEl.innerHTML = state.pdSelections.map(s => {
+          const obj = getObjById(s.objId);
+          const req = m.required.find(r => r.objId === s.objId);
+          const lbl = req ? req.labels[state.lang] : obj[state.lang].conto;
+          const peer = state.clil ? `<span class="d3-clil-sub">${req ? (state.lang === 'it' ? '🇬🇧 ' + req.labels.en : '🇮🇹 ' + req.labels.it) : getClilPeer(obj)}</span>` : '';
+          return `
+            <div class="row-between" style="padding:9px 11px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
+              <div>
+                <strong style="font-size:12.5px;">${obj.icon} ${lbl}</strong>${peer}
+                <div class="tabular-nums" style="font-size:11.5px;color:var(--muted);">${fmtEur(s.amount)}</div>
+              </div>
+              <div class="row-wrap" style="gap:5px;">
+                <button class="btn btn-sm" style="${s.side === 'dare' ? 'background:#2563eb;color:#fff;border-color:#2563eb;' : ''}" onclick="setPdRowSide('${s.objId}','dare')">${t.dare}</button>
+                <button class="btn btn-sm" style="${s.side === 'avere' ? 'background:#9333ea;color:#fff;border-color:#9333ea;' : ''}" onclick="setPdRowSide('${s.objId}','avere')">${t.avere}</button>
+                <button class="btn btn-sm" style="padding:5px 7px;" onclick="removePdRow('${s.objId}')">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function verifyPdMission() {
+      const m = getMission();
+      const t = UI[state.lang];
+      const fb = document.getElementById('pd-feedback');
+      const pnBtn = document.getElementById('btn-open-primanota');
+      fb.classList.remove('hidden');
+      pnBtn.classList.add('hidden');
+
+      const reqIds = new Set(m.required.map(r => r.objId));
+      const selIds = new Set(state.pdSelections.map(s => s.objId));
+      const sameObj = reqIds.size === selIds.size && [...reqIds].every(id => selIds.has(id));
+      if (!sameObj) {
+        fb.style.background = 'var(--warning-soft)'; fb.style.border = '1px solid var(--warning)'; fb.style.color = 'var(--text)';
+        fb.innerHTML = `<strong style="color:var(--warning);">🧭</strong> ${t.pdMissing} <strong>${m.required.length}</strong> ${t.pdMissingEnd}`;
+        return;
+      }
+
+      const sidesOk = m.required.every(req => {
+        const s = state.pdSelections.find(x => x.objId === req.objId);
+        return s && s.side === req.side;
+      });
+      if (!sidesOk) {
+        fb.style.background = 'var(--warning-soft)'; fb.style.border = '1px solid var(--warning)'; fb.style.color = 'var(--text)';
+        fb.innerHTML = `<strong style="color:var(--warning);">⚖️</strong> ${t.pdWrongSide}`;
+        return;
+      }
+
+      if (!state.completedMissions.has(m.id)) {
+        state.completedMissions.add(m.id);
+        state.xp += 40;
+        saveProgress();
+      }
+      fb.style.background = 'var(--success-soft)'; fb.style.border = '1px solid var(--success)'; fb.style.color = 'var(--text)';
+      fb.innerHTML = `<strong style="color:var(--success);">✅ +40 XP!</strong> ${m[state.lang].success}`;
+
+      // Prepara il deep-link diretto verso la Prima Nota di ContaScuola App
+      const qs = new URLSearchParams({
+        from: 'discovery3d',
+        obj: m[state.lang].title,
+        causale: m.causale,
+        desc: m[state.lang].pnDesc
+      });
+      pnBtn.href = `./index.html?${qs.toString()}`;
+      pnBtn.textContent = t.openPn;
+      pnBtn.classList.remove('hidden');
+
+      renderProgress();
+      renderPdPanel();
+    }
+
+    function speakCurrentMission() {
+      const ml = getMission()[state.lang];
+      speak(`${ml.title}. ${ml.story}`);
+    }
+
+    // =========================================================================
+    // CONTROLLI UI, LINGUA, CLIL & UDL
+    // =========================================================================
+    function setMode(mode) {
+      state.mode = mode;
+      state.selectedObjId = null;
+      document.getElementById('panel-ols').classList.toggle('hidden', mode !== 'ols');
+      document.getElementById('panel-pd').classList.toggle('hidden', mode !== 'pd');
+      renderProgress();
+      renderQuickObjects();
+      if (mode === 'pd') renderPdPanel();
+    }
+
+    function setLang(lang) {
+      if (!UI[lang]) return;
+      state.lang = lang;
+      saveProgress();
+      applyTranslations();
+      renderProgress();
+      renderQuickObjects();
+      if (state.selectedObjId && state.mode === 'ols') renderOlsCard(state.selectedObjId);
+      if (state.mode === 'pd') renderPdPanel();
+    }
+
+    function toggleClil() {
+      state.clil = !state.clil;
+      saveProgress();
+      updateClilBtn();
+      if (state.selectedObjId && state.mode === 'ols') renderOlsCard(state.selectedObjId);
+      if (state.mode === 'pd') renderPdPanel();
+    }
+
+    function updateClilBtn() {
+      const b = document.getElementById('btn-clil');
+      b.textContent = state.clil ? '🌍 CLIL: ON' : '🌍 CLIL: OFF';
+      b.className = state.clil ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+    }
+
+    function setD3Theme(t, persist = true) {
+      state.theme = t;
+      document.body.classList.remove('theme-crema', 'theme-dark', 'theme-contrast');
+      if (t !== 'light') document.body.classList.add('theme-' + t);
+      const sel = document.getElementById('sel-d3-theme');
+      if (sel) sel.value = t;
+      if (persist) {
+        try {
+          const cur = JSON.parse(localStorage.getItem(STORAGE_UDL_KEY) || '{}');
+          cur.theme = t;
+          localStorage.setItem(STORAGE_UDL_KEY, JSON.stringify(cur));
+        } catch (_) {}
+      }
+    }
+
+    function toggleUdl() {
+      state.udl = !state.udl;
+      document.body.classList.toggle('udl-spacing', state.udl);
+      const b = document.getElementById('btn-udl');
+      b.className = state.udl ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+    }
+
+    function applyTranslations() {
+      const t = UI[state.lang];
+      document.documentElement.lang = state.lang;
+      document.getElementById('btn-back-app').textContent = t.back;
+      document.getElementById('hdr-sub').textContent = t.sub;
+      document.getElementById('tab-ols').textContent = t.tabOls;
+      document.getElementById('tab-pd').textContent = t.tabPd;
+      document.getElementById('cam-title').textContent = t.camTitle;
+      document.getElementById('cam-hint').textContent = t.camHint;
+      document.getElementById('btn-reset-cam').textContent = t.resetCam;
+      document.getElementById('leg-att').textContent = t.legAtt;
+      document.getElementById('leg-pas').textContent = t.legPas;
+      document.getElementById('leg-cos').textContent = t.legCos;
+      document.getElementById('leg-iva').textContent = t.legIva;
+      document.getElementById('quick-list-lbl').textContent = t.quickLbl;
+      document.getElementById('ols-title').textContent = t.olsTitle;
+      document.getElementById('ols-desc').textContent = t.olsDesc;
+      document.getElementById('btn-ols-reset').textContent = t.olsReset;
+      document.getElementById('ols-empty-txt').textContent = t.olsEmptyTxt;
+      document.getElementById('ols-empty-sub').textContent = t.olsEmptySub;
+      document.getElementById('ols-question-lbl').textContent = t.olsQ;
+      document.getElementById('btn-ols-speak').textContent = t.speak;
+      document.getElementById('ols-complete-title').textContent = t.olsCompTitle;
+      document.getElementById('ols-complete-sub').textContent = t.olsCompSub;
+      document.getElementById('btn-go-pd').textContent = t.goPd;
+      document.getElementById('pd-title').textContent = t.pdTitle;
+      document.getElementById('pd-sub').textContent = t.pdSub;
+      document.getElementById('btn-pd-speak').textContent = t.speak;
+      document.getElementById('pd-rows-lbl').textContent = t.pdRowsLbl;
+      document.getElementById('btn-pd-verify').textContent = t.pdVerify;
+      document.getElementById('btn-pd-clear').textContent = t.pdClear;
+      document.getElementById('lbl-dare-tot').textContent = t.dare;
+      document.getElementById('lbl-avere-tot').textContent = t.avere;
+      document.getElementById('svg-d-lbl').textContent = t.dShort;
+      document.getElementById('svg-a-lbl').textContent = t.aShort;
+      document.getElementById('ped-title').textContent = t.pedTitle;
+      document.getElementById('ped-body').innerHTML = t.pedBody;
+
+      document.querySelectorAll('.d3-lang-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.lang === state.lang);
+      });
+      updateClilBtn();
+    }
+
+    function renderProgress() {
+      document.getElementById('xp-counter').textContent = state.xp;
+      document.getElementById('tab-ols').className = state.mode === 'ols' ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+      document.getElementById('tab-pd').className  = state.mode === 'pd'  ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+      if (state.mode === 'ols') {
+        const pct = Math.round((state.discovered.size / OBJECTS.length) * 100);
+        document.getElementById('progress-label').textContent = `${state.discovered.size}/${OBJECTS.length}`;
+        document.getElementById('progress-bar').style.width = pct + '%';
+        document.getElementById('ols-complete').classList.toggle('hidden', state.discovered.size < OBJECTS.length);
+      } else {
+        const pct = Math.round((state.completedMissions.size / MISSIONS.length) * 100);
+        document.getElementById('progress-label').textContent = `${state.completedMissions.size}/${MISSIONS.length}`;
+        document.getElementById('progress-bar').style.width = pct + '%';
+      }
+    }
+
+    function renderQuickObjects() {
+      document.getElementById('quick-objects').innerHTML = OBJECTS.map(o => {
+        const isDisc = state.discovered.has(o.id);
+        const pdSel = state.pdSelections.find(s => s.objId === o.id);
+        let cls = 'd3-quick-btn';
+        if (state.mode === 'ols' && isDisc) cls += ' done';
+        if ((state.mode === 'pd' && pdSel) || state.selectedObjId === o.id) cls += ' active';
+        const short = o[state.lang].objName.split(' ')[0];
+        return `<button class="${cls}" onclick="onObjectClicked('${o.id}')">${o.icon} ${short}${state.mode === 'ols' && isDisc ? ' ✓' : ''}</button>`;
+      }).join('');
+    }
+
+    // Boot
+    window.addEventListener('resize', resizeCanvas);
+    loadProgress();
+    resizeCanvas();
+    applyTranslations();
+    renderProgress();
+    renderQuickObjects();
+    renderPdPanel();
+    if (state.udl) document.getElementById('btn-udl').className = 'btn btn-primary btn-sm';
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
