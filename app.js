@@ -180,6 +180,7 @@ const state = {
   geminiCloudReady: false,
   geminiModel: 'gemini-3.5-flash-lite',
   supabase: { connected: false, v4Ready: true },
+  activeAnno: '2026',
   currentView: 'primanota',
   mastroSub: 'taccount',
   palFilter: 'tutti',
@@ -357,12 +358,21 @@ function getActiveAzienda() {
   return az;
 }
 
-function getActiveOps() {
+function getActiveOps(opts = {}) {
   const activeId = Number(getActiveAzienda().id);
   const firstId = Number(state.aziende[0]?.id || 1);
+  const anno = opts.anno !== undefined ? String(opts.anno) : String(state.activeAnno || 'TUTTI');
   return state.operazioni.filter(o => {
     const oid = o.azienda_id ? Number(o.azienda_id) : firstId;
-    return oid === activeId;
+    if (oid !== activeId) return false;
+    if (!opts.allYears && anno && anno !== 'TUTTI') {
+      const opYear = String(o.data || '').slice(0, 4);
+      if (opYear && opYear !== anno) return false;
+    }
+    if (opts.excludeClosing && ['CE', 'CH'].includes(String(o.causale || '').toUpperCase())) {
+      return false;
+    }
+    return true;
   });
 }
 
@@ -377,18 +387,43 @@ function getActiveF24() {
 
 function renderAziendaSelector() {
   const sel = document.getElementById('hdr-azienda-select');
+  if (sel) {
+    const active = getActiveAzienda();
+    sel.innerHTML = state.aziende.map(a => {
+      const reg = a.periodicita_iva === 'mensile' ? 'M' : (a.periodicita_iva === 'trimestrale' ? 'T+1%' : 'A');
+      return `<option value="${a.id}" ${Number(a.id) === Number(active.id) ? 'selected' : ''}>${escapeHtml(a.ragione_sociale)} (${reg})</option>`;
+    }).join('');
+  }
+  renderAnnoSelector();
+}
+
+function renderAnnoSelector() {
+  const sel = document.getElementById('hdr-anno-select');
   if (!sel) return;
-  const active = getActiveAzienda();
-  sel.innerHTML = state.aziende.map(a => {
-    const reg = a.periodicita_iva === 'mensile' ? 'M' : (a.periodicita_iva === 'trimestrale' ? 'T+1%' : 'A');
-    return `<option value="${a.id}" ${Number(a.id) === Number(active.id) ? 'selected' : ''}>${escapeHtml(a.ragione_sociale)} (${reg})</option>`;
-  }).join('');
+  const yearsSet = new Set(['2026', '2027']);
+  getActiveOps({ allYears: true }).forEach(o => {
+    const y = String(o.data || '').slice(0, 4);
+    if (/^\d{4}$/.test(y)) yearsSet.add(y);
+  });
+  if (state.activeAnno && state.activeAnno !== 'TUTTI') yearsSet.add(String(state.activeAnno));
+  const years = Array.from(yearsSet).sort();
+  sel.innerHTML = years.map(y =>
+    `<option value="${y}" ${String(state.activeAnno) === y ? 'selected' : ''}>Es. ${y}</option>`
+  ).join('') + `<option value="TUTTI" ${state.activeAnno === 'TUTTI' ? 'selected' : ''}>Tutti gli anni</option>`;
+}
+
+function switchAnno(val) {
+  state.activeAnno = String(val || '2026');
+  saveLocalState();
+  renderAll();
+  if (state.currentView === 'chiusura' && typeof renderChiusuraView === 'function') renderChiusuraView();
 }
 
 function switchAzienda(id) {
   state.activeAziendaId = Number(id);
   saveLocalState();
   renderAll();
+  if (state.currentView === 'chiusura' && typeof renderChiusuraView === 'function') renderChiusuraView();
 }
 
 function autoDeduciRegimeModal(forma) {
@@ -887,7 +922,7 @@ function logoutToLogin() {
 function switchView(view) {
   state.currentView = view;
   if (view !== 'primanota' && typeof toggleSplit3D === 'function') toggleSplit3D(false);
-  ['primanota','mastrini','iva','personale','cespiti','magazzino','fatture','conti','palestra','docente'].forEach(v => {
+  ['primanota','mastrini','iva','personale','cespiti','magazzino','fatture','chiusura','conti','palestra','docente'].forEach(v => {
     const el = document.getElementById('view-' + v);
     if (el) el.classList.toggle('hidden', v !== view);
   });
@@ -900,6 +935,7 @@ function switchView(view) {
   if (view === 'cespiti' && typeof renderCespitiView === 'function') renderCespitiView();
   if (view === 'magazzino' && typeof renderMagazzinoView === 'function') renderMagazzinoView();
   if (view === 'fatture' && typeof renderFattureView === 'function') renderFattureView();
+  if (view === 'chiusura' && typeof renderChiusuraView === 'function') renderChiusuraView();
   if (view === 'conti') renderPianoContiView();
   if (view === 'palestra') renderPalestra();
   if (view === 'docente') renderDocente();
@@ -1728,9 +1764,9 @@ function setMastroSub(sub) {
   if (sub === 'situazione') renderSituazioneContabile();
 }
 
-function computeMastrini() {
+function computeMastrini(opts = {}) {
   const map = {};
-  getActiveOps().forEach(op => {
+  getActiveOps(opts).forEach(op => {
     op.righe.forEach(r => {
       if (!map[r.conto]) map[r.conto] = { conto: r.conto, dare: [], avere: [], totD: 0, totA: 0 };
       if (r.dare > 0) { map[r.conto].dare.push({ data: op.data, val: r.dare }); map[r.conto].totD = +(map[r.conto].totD + r.dare).toFixed(2); }
@@ -1790,12 +1826,14 @@ function renderMastriniAndGiornale() {
 
 function renderSituazioneContabile() {
   const az = getActiveAzienda();
-  const mastrini = computeMastrini();
+  const hasClosing = getActiveOps().some(o => ['CE', 'CH'].includes(String(o.causale || '').toUpperCase()));
+  const mastrini = computeMastrini({ excludeClosing: true });
   const oggi = new Date().toLocaleDateString('it-IT');
+  const annoLbl = state.activeAnno === 'TUTTI' ? 'Tutti gli anni' : `Esercizio ${state.activeAnno}`;
 
-  document.getElementById('sit-title').textContent = `Situazione Contabile — ${az.ragione_sociale}`;
+  document.getElementById('sit-title').textContent = `Situazione Contabile — ${az.ragione_sociale} (${annoLbl})`;
   document.getElementById('sit-meta').textContent =
-    `${az.forma_giuridica} • Regime IVA ${az.periodicita_iva} • Classe ${state.classCode} (${state.studentCode}) • Elaborata il ${oggi}`;
+    `${az.forma_giuridica} • Regime IVA ${az.periodicita_iva} • Classe ${state.classCode} (${state.studentCode}) • Elaborata il ${oggi}${hasClosing ? ' • Saldi ante-chiusura al 31/12' : ''}`;
 
   let sumTotD = 0, sumTotA = 0, sumEccD = 0, sumEccA = 0;
   let spAttivo = 0, spPassivo = 0, ceRicavi = 0, ceCosti = 0;

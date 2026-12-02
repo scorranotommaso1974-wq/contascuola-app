@@ -23,9 +23,11 @@ window.PIANO_CONTI_ITE = [
   // 02. FONDI AMMORTAMENTO (RETTIFICA ATTIVO · A)
   { codice: '02.10', nome: 'Fondo amm.to fabbricati',           nat: 'PASSIVO', sez: 'A', gruppo: 'Fondi Ammortamento' },
   { codice: '02.11', nome: 'Fondo amm.to impianti e macchinari',nat: 'PASSIVO', sez: 'A', gruppo: 'Fondi Ammortamento' },
+  { codice: '02.12', nome: 'Fondo amm.to attrezzature commerciali', nat: 'PASSIVO', sez: 'A', gruppo: 'Fondi Ammortamento' },
   { codice: '02.13', nome: 'Fondo amm.to macchine d\'ufficio',  nat: 'PASSIVO', sez: 'A', gruppo: 'Fondi Ammortamento' },
   { codice: '02.14', nome: 'Fondo amm.to arredamento',          nat: 'PASSIVO', sez: 'A', gruppo: 'Fondi Ammortamento' },
   { codice: '02.15', nome: 'Fondo amm.to automezzi',            nat: 'PASSIVO', sez: 'A', gruppo: 'Fondi Ammortamento' },
+  { codice: '02.16', nome: 'Fondo amm.to software',             nat: 'PASSIVO', sez: 'A', gruppo: 'Fondi Ammortamento' },
 
   // 03-04. RIMANENZE & RATEI/RISCONTI ATTIVI
   { codice: '03.01', nome: 'Merci',                             nat: 'ATTIVO',  sez: 'D', gruppo: 'Attivo Circolante' },
@@ -46,6 +48,7 @@ window.PIANO_CONTI_ITE = [
   { codice: '05.10', nome: 'Socio A c/conferimenti',            nat: 'ATTIVO',  sez: 'D', gruppo: 'S.n.c. · Costituzione', forme: ['S.n.c.', 'S.a.s.'] },
   { codice: '05.11', nome: 'Socio B c/conferimenti',            nat: 'ATTIVO',  sez: 'D', gruppo: 'S.n.c. · Costituzione', forme: ['S.n.c.', 'S.a.s.'] },
   { codice: '05.12', nome: 'Soci c/prelevamenti',               nat: 'ATTIVO',  sez: 'D', gruppo: 'S.n.c. · Gestione Soci', forme: ['S.n.c.', 'S.a.s.'] },
+  { codice: '05.13', nome: 'Soci c/reintegro',                  nat: 'ATTIVO',  sez: 'D', gruppo: 'Gestione Soci', forme: ['S.n.c.', 'S.a.s.', 'S.r.l.'] },
 
   // Crediti verso Soci — S.r.l.
   { codice: '05.20', nome: 'Soci c/sottoscrizione',             nat: 'ATTIVO',  sez: 'D', gruppo: 'S.r.l. · Costituzione', forme: ['S.r.l.', 'Società cooperativa'] },
@@ -105,6 +108,9 @@ window.PIANO_CONTI_ITE = [
   { codice: '14.11', nome: 'Risconti passivi',                  nat: 'PASSIVO', sez: 'A', gruppo: 'Ratei e Risconti' },
   { codice: '14.12', nome: 'Debiti v/INAIL',                    nat: 'PASSIVO', sez: 'A', gruppo: 'Personale' },
   { codice: '14.13', nome: 'Debiti v/Comune per imposta di soggiorno', nat: 'PASSIVO', sez: 'A', gruppo: 'Turismo & Hotel' },
+  { codice: '14.14', nome: 'Debiti per imposta sostitutiva TFR',       nat: 'PASSIVO', sez: 'A', gruppo: 'Personale' },
+  { codice: '14.15', nome: 'Ratei passivi dipendenti (13ª/14ª e ferie)', nat: 'PASSIVO', sez: 'A', gruppo: 'Personale' },
+  { codice: '14.16', nome: 'Fondo rischi e oneri',                     nat: 'PASSIVO', sez: 'A', gruppo: 'Accantonamenti' },
 
   // Debiti verso Soci — S.n.c.
   { codice: '14.20', nome: 'Socio A c/utili',                   nat: 'PASSIVO', sez: 'A', gruppo: 'S.n.c. · Riparto Utili', forme: ['S.n.c.', 'S.a.s.'] },
@@ -134,6 +140,8 @@ window.PIANO_CONTI_ITE = [
   { codice: '16.06', nome: 'Debiti per IRES',                   nat: 'PASSIVO', sez: 'A', gruppo: 'Imposte Dirette', forme: ['S.r.l.', 'S.p.A.', 'Società cooperativa'] },
   { codice: '16.07', nome: 'IRES c/acconti',                    nat: 'ATTIVO',  sez: 'D', gruppo: 'Imposte Dirette', forme: ['S.r.l.', 'S.p.A.', 'Società cooperativa'] },
   { codice: '16.08', nome: 'IRAP c/acconti',                    nat: 'ATTIVO',  sez: 'D', gruppo: 'Imposte Dirette', forme: ['S.n.c.', 'S.a.s.', 'S.r.l.', 'S.p.A.', 'Società cooperativa'] },
+  { codice: '16.09', nome: 'Crediti per IRES',                  nat: 'ATTIVO',  sez: 'D', gruppo: 'Imposte Dirette', forme: ['S.r.l.', 'S.p.A.', 'Società cooperativa'] },
+  { codice: '16.10', nome: 'Crediti per IRAP',                  nat: 'ATTIVO',  sez: 'D', gruppo: 'Imposte Dirette', forme: ['S.n.c.', 'S.a.s.', 'S.r.l.', 'S.p.A.', 'Società cooperativa'] },
 
   // 20. COSTI DELLA PRODUZIONE (COSTO · D)
   { codice: '20.01', nome: 'Merci c/acquisti',                  nat: 'COSTO',   sez: 'D', gruppo: 'Costi Acquisti' },
@@ -141,6 +149,7 @@ window.PIANO_CONTI_ITE = [
   { codice: '20.03', nome: 'Resi su acquisti',                  nat: 'RICAVO',  sez: 'A', gruppo: 'Rettifiche Acquisti' },
   { codice: '20.04', nome: 'Ribassi e abbuoni attivi',          nat: 'RICAVO',  sez: 'A', gruppo: 'Rettifiche Acquisti' },
   { codice: '20.05', nome: 'Derrate alimentari e bevande c/acquisti', nat: 'COSTO', sez: 'D', gruppo: 'Turismo & Hotel' },
+  { codice: '20.06', nome: 'Merci c/esistenze iniziali',        nat: 'COSTO',   sez: 'D', gruppo: 'Rimanenze' },
   { codice: '20.10', nome: 'Costi per servizi',                 nat: 'COSTO',   sez: 'D', gruppo: 'Costi Servizi' },
   { codice: '20.11', nome: 'Costi di trasporto',                nat: 'COSTO',   sez: 'D', gruppo: 'Costi Servizi' },
   { codice: '20.12', nome: 'Energia elettrica e utenze',        nat: 'COSTO',   sez: 'D', gruppo: 'Costi Servizi' },
@@ -160,6 +169,7 @@ window.PIANO_CONTI_ITE = [
   { codice: '20.34', nome: 'Ammortamento fabbricati',           nat: 'COSTO',   sez: 'D', gruppo: 'Ammortamenti' },
   { codice: '20.35', nome: 'Ammortamento software',             nat: 'COSTO',   sez: 'D', gruppo: 'Ammortamenti' },
   { codice: '20.40', nome: 'Svalutazione crediti',              nat: 'COSTO',   sez: 'D', gruppo: 'Accantonamenti' },
+  { codice: '20.41', nome: 'Accantonamento per rischi e oneri', nat: 'COSTO',   sez: 'D', gruppo: 'Accantonamenti' },
 
   // Costi societari & Imposte
   { codice: '20.50', nome: 'IRAP dell\'esercizio',              nat: 'COSTO',   sez: 'D', gruppo: 'Imposte Dirette', forme: ['S.n.c.', 'S.a.s.', 'S.r.l.', 'S.p.A.', 'Società cooperativa'] },
@@ -186,7 +196,12 @@ window.PIANO_CONTI_ITE = [
   { codice: '40.03', nome: 'Interessi passivi bancari',         nat: 'COSTO',   sez: 'D', gruppo: 'Finanziaria' },
   { codice: '40.04', nome: 'Interessi passivi IVA',             nat: 'COSTO',   sez: 'D', gruppo: 'Finanziaria' },
   { codice: '40.05', nome: 'Commissioni bancarie',              nat: 'COSTO',   sez: 'D', gruppo: 'Finanziaria' },
-  { codice: '40.06', nome: 'Interessi passivi su obbligazioni', nat: 'COSTO',   sez: 'D', gruppo: 'S.p.A. · Obbligazioni', forme: ['S.p.A.'] }
+  { codice: '40.06', nome: 'Interessi passivi su obbligazioni', nat: 'COSTO',   sez: 'D', gruppo: 'S.p.A. · Obbligazioni', forme: ['S.p.A.'] },
+
+  // 90. CONTI TRANSITORI DI CHIUSURA E RIAPERTURA
+  { codice: '90.01', nome: 'Conto di risultato economico',      nat: 'PASSIVO', sez: 'A', gruppo: 'Chiusura & Riapertura' },
+  { codice: '90.02', nome: 'Bilancio di chiusura',              nat: 'ATTIVO',  sez: 'D', gruppo: 'Chiusura & Riapertura' },
+  { codice: '90.03', nome: 'Bilancio di apertura',              nat: 'PASSIVO', sez: 'A', gruppo: 'Chiusura & Riapertura' }
 ];
 
 // Helper: verifica se un conto appartiene alla forma giuridica richiesta
