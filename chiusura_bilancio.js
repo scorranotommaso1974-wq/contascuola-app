@@ -1138,3 +1138,18 @@ async function eseguiStornoIniziale(conto, val) {
     righe
   });
 }
+
+// ============================================================================
+// COLLEGAMENTO RAPIDO A BILANCIOSCUOLA APP (BILANCIO 2424-2427, OIC 10, INDICI)
+// ============================================================================
+function openBilancioScuola() {
+  const base = 'https://bilancioscuolaapp.vercel.app/';
+  const params = new URLSearchParams();
+  if (typeof state !== 'undefined') {
+    if (state.classCode) params.set('classe', state.classCode);
+    if (state.studentCode) params.set('studente', state.studentCode);
+    if (state.activeYear && state.activeYear !== 'TUTTI') params.set('anno', state.activeYear);
+  }
+  const qs = params.toString();
+  window.open(qs ? `${base}?${qs}` : base, '_blank', 'noopener');
+}
