@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>Sistema Solare dell'Economia Aziendale — ContaScuola App</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .ss-wrap { max-width: 1320px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+    .ss-grid { display: grid; grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 980px) { .ss-grid { grid-template-columns: 1fr; } }
+    .ss-canvas-box { width: 100%; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: #0f172a; }
+    canvas#solar-canvas { display: block; width: 100%; height: 390px; cursor: pointer; touch-action: manipulation; }
+    @media (max-width: 640px) { canvas#solar-canvas { height: 320px; } }
+    .ss-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ss-pill {
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+      cursor: pointer; transition: transform .15s, background .15s, border-color .15s;
+    }
+    .ss-pill:hover { transform: translateY(-1px); }
+    .ss-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .ss-sliders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 680px) { .ss-sliders { grid-template-columns: 1fr; } }
+    .ss-slider-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 11px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+    .ss-slider-box input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    .ss-avatars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .ss-av-btn {
+      padding: 9px 6px; border-radius: 12px; border: 2px solid var(--border);
+      background: var(--surface); color: var(--text); text-align: center; cursor: pointer;
+      transition: border-color .15s, background .15s, transform .15s;
+    }
+    .ss-av-btn:hover { transform: translateY(-1px); }
+    .ss-av-btn.active { border-color: var(--primary); background: var(--primary-soft); }
+    .ss-av-thumb { width: 48px; height: 48px; margin: 0 auto 4px; }
+    .ss-stage-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .ss-stage-head { display: flex; gap: 12px; align-items: flex-start; }
+    .ss-stage-avatar {
+      width: 68px; height: 68px; flex-shrink: 0; border-radius: 16px;
+      background: var(--surface); border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      animation: ssFloat 3.2s ease-in-out infinite;
+    }
+    .ss-stage-avatar.speaking {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.22);
+      animation: ssPulse 0.85s ease-in-out infinite;
+    }
+    @keyframes ssFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes ssPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    .ss-subcard { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 11px; }
+    .ss-bar-track { width: 100%; height: 13px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); position: relative; overflow: hidden; }
+    .ss-bar-fill { height: 100%; border-radius: 999px; position: absolute; top: 0; transition: left .2s, width .2s; }
+    .ss-quiz-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 760px) { .ss-quiz-grid { grid-template-columns: 1fr; } }
+    .ss-quiz-opt {
+      width: 100%; text-align: left; padding: 8px 10px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 12.5px; cursor: pointer; transition: border-color .15s, background .15s;
+    }
+    .ss-quiz-opt:hover { border-color: var(--primary); }
+    .ss-quiz-opt.ok { border-color: #16a34a; background: #dcfce7; color: #14532d; font-weight: 700; }
+    .ss-quiz-opt.ko { border-color: #dc2626; background: #fee2e2; color: #7f1d1d; }
+    .ss-alert { padding: 10px 12px; border-radius: 11px; font-size: 12.5px; line-height: 1.45; border: 1px solid var(--border); }
+    .ss-alert.err { background: #fef2f2; border-color: #fca5a5; color: #7f1d1d; }
+    .ss-alert.warn { background: #fffbeb; border-color: #fcd34d; color: #78350f; }
+    .ss-alert.ok { background: #f0fdf4; border-color: #86efac; color: #14532d; }
+  </style>
+</head>
+<body>
+  <div class="ss-wrap">
+
+    <!-- HEADER TOPBAR -->
+    <div class="card stack" style="gap:10px;">
+      <div class="row-between" style="flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <a href="./index.html" class="btn btn-sm" style="text-decoration:none;">← Torna a ContaScuola</a>
+          <div>
+            <h1 style="margin:0;font-size:19px;">🪐 Sistema Solare dell'Economia Aziendale</h1>
+            <div style="font-size:12.5px;color:var(--muted);">
+              Analogia interattiva tra le orbite dei pianeti e i <strong>Cicli Tecnico, Economico, Finanziario &amp; Monetario</strong> con Avatar parlanti (voci neurali Gemini).
+            </div>
+          </div>
+        </div>
+        <div class="row-wrap" style="gap:6px;">
+          <button id="btn-play-pause" class="btn btn-sm">⏸ Pausa Orbite</button>
+          <select id="sel-speed" class="select" style="width:auto;padding:5px 8px;font-size:12px;" aria-label="Velocità orbite">
+            <option value="0.5">Velocità 0.5× (Lenta)</option>
+            <option value="1" selected>Velocità 1×</option>
+            <option value="2">Velocità 2×</option>
+          </select>
+          <button id="btn-toggle-quiz" class="btn btn-primary btn-sm">🎯 Mini-Quiz (4)</button>
+        </div>
+      </div>
+
+      <!-- SCENARI RAPIDI -->
+      <div class="row-wrap" style="gap:6px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;">
+        <strong style="color:var(--muted);">Scenari Reali:</strong>
+        <button data-scenario="manifattura" class="btn btn-sm scen-btn">🏭 Industria (Paga 30gg / Incassa 90gg)</button>
+        <button data-scenario="hotel" class="btn btn-sm scen-btn">🏨 Hotel / Supermercato (Incasso Subito)</button>
+        <button data-scenario="commercio" class="btn btn-sm scen-btn">📦 Commercio Equilibrato</button>
+      </div>
+    </div>
+
+    <!-- GRIGLIA PRINCIPALE -->
+    <div class="ss-grid">
+
+      <!-- SINISTRA: MAPPA ORBITALE + SIMULATORE -->
+      <div class="stack" style="gap:14px;">
+        <div class="card stack" style="gap:10px;">
+          <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+            <strong style="font-size:14px;">🔭 Mappa Orbitale Interattiva <span style="font-weight:400;color:var(--muted);font-size:12px;">(clicca qualsiasi pianeta)</span></strong>
+            <span id="orbit-status-badge" class="pill"></span>
+          </div>
+          <div class="ss-canvas-box">
+            <canvas id="solar-canvas"></canvas>
+          </div>
+          <div id="planet-pills" class="ss-pills"></div>
+        </div>
+
+        <!-- SIMULATORE DI ORBITE E LIQUIDITÀ -->
+        <div class="card stack" style="gap:12px;">
+          <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+            <div>
+              <strong style="font-size:14.5px;">🎛️ Simulatore Orbite: Ciclo Economico vs Ciclo Monetario</strong>
+              <div style="font-size:12px;color:var(--muted);">Sposta i giorni e osserva in tempo reale la tensione su Marte e la 🌙 Luna (Fido Bancario).</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11px;color:var(--muted);font-weight:700;">CICLO MONETARIO</div>
+              <div id="cm-big-val" class="mono" style="font-size:20px;font-weight:800;">+85 gg</div>
+            </div>
+          </div>
+
+          <div class="ss-sliders">
+            <label class="ss-slider-box">
+              <div class="row-between"><strong>☿️ Magazzino / Prod.</strong><span id="val-mag" class="mono" style="color:var(--primary);font-weight:800;">25 gg</span></div>
+              <input id="sl-mag" type="range" min="0" max="90" value="25" />
+              <span style="color:var(--muted);font-size:11.5px;">Durata Ciclo Tecnico</span>
+            </label>
+            <label class="ss-slider-box">
+              <div class="row-between"><strong>🧾 Dilaz. Fornitori</strong><span id="val-forn" class="mono" style="color:#15803d;font-weight:800;">30 gg</span></div>
+              <input id="sl-forn" type="range" min="0" max="90" value="30" />
+              <span style="color:var(--muted);font-size:11.5px;">Giorni prima di pagare</span>
+            </label>
+            <label class="ss-slider-box">
+              <div class="row-between"><strong>🤝 Dilaz. Clienti</strong><span id="val-cli" class="mono" style="color:#b45309;font-weight:800;">90 gg</span></div>
+              <input id="sl-cli" type="range" min="0" max="120" value="90" />
+              <span style="color:var(--muted);font-size:11.5px;">Giorni prima di incassare</span>
+            </label>
+          </div>
+
+          <div class="ss-subcard stack" style="gap:8px;background:var(--surface-alt);">
+            <div class="row-between" style="flex-wrap:wrap;gap:6px;font-size:12px;">
+              <strong>📐 Formula: <span class="mono">Ciclo Monetario = Magazzino + Clienti − Fornitori</span></strong>
+              <strong id="formula-calc" class="mono">25 + 90 − 30 = +85 gg</strong>
+            </div>
+            <div id="timeline-bars" class="stack" style="gap:8px;"></div>
+            <div id="liquidity-diagnosis" class="ss-alert"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DESTRA: AVATAR PARLANTI + ESEMPIO + PARTITA DOPPIA -->
+      <div class="stack" style="gap:14px;">
+        <div class="card stack" style="gap:12px;">
+          <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+            <div>
+              <strong style="font-size:13.5px;display:block;">👨‍🚀 Scegli la tua Guida Spaziale</strong>
+              <span id="voice-engine-status" style="font-size:11.5px;color:var(--muted);">🎙️ Voce Neurale Gemini (Studio) pronta</span>
+            </div>
+            <div class="row-wrap" style="gap:5px;">
+              <select id="sel-voice-mode" class="select" style="width:auto;padding:4px 7px;font-size:11.5px;" title="Selettore voce">
+                <option value="auto">✨ Voce Gemini per Avatar</option>
+                <option value="Aoede">🎙️ Aoede (Femm. calda)</option>
+                <option value="Kore">🎙️ Kore (Femm. chiara)</option>
+                <option value="Orus">🎙️ Orus (Masch. calma)</option>
+                <option value="Puck">🎙️ Puck (Brillante)</option>
+                <option value="browser">🔇 Locale Browser</option>
+              </select>
+              <button id="btn-speak" class="btn btn-primary btn-sm">🔊 Ascolta</button>
+              <button id="btn-stop-speak" class="btn btn-sm" title="Ferma voce">⏹</button>
+            </div>
+          </div>
+
+          <div class="ss-avatars" id="avatar-selector">
+            <button data-avatar="chiara" class="ss-av-btn">
+              <div id="av-thumb-chiara" class="ss-av-thumb"></div>
+              <strong style="font-size:12.5px;display:block;">Cap. Chiara</strong>
+              <span style="font-size:11px;color:var(--muted);">CFO Finanza · Aoede</span>
+            </button>
+            <button data-avatar="robo" class="ss-av-btn">
+              <div id="av-thumb-robo" class="ss-av-thumb"></div>
+              <strong style="font-size:12.5px;display:block;">Robo-Doppia</strong>
+              <span style="font-size:11px;color:var(--muted);">Partita Doppia · Puck</span>
+            </button>
+            <button data-avatar="marco" class="ss-av-btn">
+              <div id="av-thumb-marco" class="ss-av-thumb"></div>
+              <strong style="font-size:12.5px;display:block;">Prof. Marco</strong>
+              <span style="font-size:11px;color:var(--muted);">Casi Reali · Orus</span>
+            </button>
+          </div>
+
+          <div class="ss-stage-box">
+            <div class="ss-stage-head">
+              <div id="active-avatar-stage" class="ss-stage-avatar"></div>
+              <div style="flex:1;min-width:0;">
+                <div class="row-wrap" style="gap:6px;margin-bottom:5px;">
+                  <span id="planet-title-badge" class="pill pill-primary"></span>
+                  <span id="avatar-role-lbl" style="font-size:11.5px;color:var(--muted);font-weight:700;"></span>
+                </div>
+                <p id="avatar-speech" style="margin:0;font-size:13.5px;line-height:1.5;"></p>
+              </div>
+            </div>
+
+            <div class="ss-subcard">
+              <strong style="font-size:12.5px;color:var(--primary);display:block;margin-bottom:4px;">💡 Esempio Pratico sul Campo</strong>
+              <p id="planet-example" style="margin:0;font-size:12.5px;line-height:1.45;"></p>
+            </div>
+
+            <div class="ss-subcard">
+              <div class="row-between" style="margin-bottom:6px;gap:6px;">
+                <strong style="font-size:12.5px;">📒 Riflesso in Contabilità (Partita Doppia)</strong>
+                <span id="pd-natura-badge" style="font-size:11px;color:var(--muted);font-weight:700;"></span>
+              </div>
+              <div class="table-wrap">
+                <table class="tbl" style="font-size:12px;">
+                  <thead>
+                    <tr>
+                      <th>Conto</th>
+                      <th class="num">DARE (€)</th>
+                      <th class="num">AVERE (€)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pd-rows"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div id="avatar-live-alert" class="ss-alert"></div>
+          </div>
+        </div>
+
+        <div class="card" style="font-size:12.5px;line-height:1.5;">
+          <strong style="display:block;margin-bottom:6px;">🧭 3 Regole d'Oro per l'Esame di Economia Aziendale</strong>
+          <ul style="margin:0;padding-left:18px;color:var(--muted);">
+            <li><strong style="color:var(--text);">Utile ≠ Liquidità:</strong> Venere (Ciclo Economico) può generare utili mentre Marte (Cassa) va in rosso se i clienti pagano troppo tardi.</li>
+            <li><strong style="color:var(--text);">Ciclo Monetario Negativo:</strong> in Hotel e Supermercati si incassa subito e si pagano i fornitori dopo 30–60 giorni → azienda autofinanziata!</li>
+            <li><strong style="color:var(--text);">Equilibrio di Saturno:</strong> gli investimenti pluriennali (orbita lenta) vanno coperti con capitale proprio o mutui lunghi, mai solo con lo scoperto di conto!</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- MINI-QUIZ -->
+    <section id="quiz-panel" class="card hidden stack" style="gap:12px;">
+      <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+        <div>
+          <strong style="font-size:15.5px;">🎯 Sfida Spaziale — Patente di Pilota Aziendale</strong>
+          <div style="font-size:12px;color:var(--muted);">Verifica subito quanto hai padroneggiato i cicli economico, finanziario e monetario!</div>
+        </div>
+        <div class="row-wrap" style="gap:6px;">
+          <span id="quiz-score-badge" class="pill pill-primary">Punteggio: 0 / 4</span>
+          <button id="btn-quiz-reset" class="btn btn-sm">↺ Riprova</button>
+        </div>
+      </div>
+      <div id="quiz-grid" class="ss-quiz-grid"></div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const AVATAR_SVGS = {
+        chiara: `
+          <svg viewBox="0 0 64 64" style="width:100%;height:100%;" aria-hidden="true">
+            <circle cx="32" cy="32" r="30" fill="#0f766e" opacity="0.15"/>
+            <circle cx="32" cy="30" r="21" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+            <path d="M18 27 C18 14, 46 14, 46 27 C43 21, 21 21, 18 27 Z" fill="#7c2d12"/>
+            <circle cx="32" cy="32" r="12" fill="#fed7aa"/>
+            <circle cx="27.5" cy="31" r="1.8" fill="#0f172a"/>
+            <circle cx="36.5" cy="31" r="1.8" fill="#0f172a"/>
+            <path d="M27 36.5 Q32 40.5 37 36.5" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
+            <path d="M17 55 C19 45, 45 45, 47 55" fill="#0284c7"/>
+            <circle cx="32" cy="50" r="3" fill="#facc15"/>
+          </svg>`,
+        robo: `
+          <svg viewBox="0 0 64 64" style="width:100%;height:100%;" aria-hidden="true">
+            <circle cx="32" cy="32" r="30" fill="#6366f1" opacity="0.15"/>
+            <line x1="32" y1="8" x2="32" y2="16" stroke="#6366f1" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="32" cy="8" r="3.5" fill="#f59e0b"/>
+            <rect x="16" y="16" width="32" height="26" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"/>
+            <rect x="21" y="23" width="22" height="10" rx="4" fill="#1e1b4b"/>
+            <circle cx="27" cy="28" r="2.5" fill="#38bdf8"/>
+            <circle cx="37" cy="28" r="2.5" fill="#38bdf8"/>
+            <path d="M26 37 L38 37" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="20" y="44" width="24" height="12" rx="5" fill="#4f46e5"/>
+            <text x="32" y="53" text-anchor="middle" fill="#ffffff" font-size="8" font-weight="bold">D | A</text>
+          </svg>`,
+        marco: `
+          <svg viewBox="0 0 64 64" style="width:100%;height:100%;" aria-hidden="true">
+            <circle cx="32" cy="32" r="30" fill="#d97706" opacity="0.15"/>
+            <circle cx="32" cy="30" r="14" fill="#fde68a"/>
+            <path d="M18 26 C20 14, 44 14, 46 26 C40 20, 24 20, 18 26 Z" fill="#334155"/>
+            <rect x="23" y="27" width="7" height="5" rx="2" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+            <rect x="34" y="27" width="7" height="5" rx="2" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+            <line x1="30" y1="29.5" x2="34" y2="29.5" stroke="#1e293b" stroke-width="1.8"/>
+            <circle cx="26.5" cy="29.5" r="1.4" fill="#0f172a"/>
+            <circle cx="37.5" cy="29.5" r="1.4" fill="#0f172a"/>
+            <path d="M27 36.5 Q32 40 37 36.5" fill="none" stroke="#78350f" stroke-width="2" stroke-linecap="round"/>
+            <path d="M16 56 C18 45, 46 45, 48 56" fill="#0f766e"/>
+            <path d="M29 46 L32 54 L35 46" fill="#f59e0b"/>
+          </svg>`
+      };
+
+      const AVATAR_META = {
+        chiara: { name: 'Cap. Chiara', role: 'Direttrice Finanziaria (CFO)', voice: 'Aoede', gender: 'f' },
+        robo: { name: 'Robo-Doppia', role: 'Analista di Partita Doppia', voice: 'Puck', gender: 'm' },
+        marco: { name: 'Prof. Marco', role: 'Manager Turistico & Imprese', voice: 'Orus', gender: 'm' }
+      };
+
+      const PLANETS = [
+        {
+          id: 'sole', emoji: '☀️', name: 'Il Sole', cycle: 'L\'Azienda & il Capitale Proprio', short: 'Sole · Capitale',
+          color: '#f59e0b', radius: 26, orbit: 0, baseSpeed: 0,
+          speech: {
+            chiara: 'Il Sole è il cuore energetico dell\'impresa: il Capitale Proprio conferito dai soci! Senza una massa solida al centro, nessun pianeta riesce a restare in orbita quando arrivano gli imprevisti.',
+            robo: 'In contabilità il Sole nasce con la scrittura di costituzione: entra denaro in Banca e si accende il Patrimonio Netto. È la fonte di finanziamento che non ha scadenza!',
+            marco: 'Pensa a quando apri un Eco-Resort o una Pasticceria: il capitale iniziale dei soci compra le prime attrezzature e ti dà la forza di gravità per partire con i primi clienti.'
+          },
+          example: 'Tre soci costituiscono "Salento Bio S.r.l." versando € 50.000 sul conto bancario aziendale. Questa energia iniziale sostiene tutti i cicli produttivi e copre i primi acquisti.',
+          pdNatura: 'Costituzione · Patrimonio Netto',
+          pd: [
+            { conto: 'Banca c/c (VFA)', dare: '50.000,00', avere: '' },
+            { conto: 'Capitale Sociale (VE+)', dare: '', avere: '50.000,00' }
+          ]
+        },
+        {
+          id: 'mercurio', emoji: '☿️', name: 'Mercurio', cycle: 'Ciclo Tecnico (Produzione / Servizio)', short: 'Mercurio · Tecnico',
+          color: '#94a3b8', radius: 9, orbit: 54, baseSpeed: 1.85,
+          speech: {
+            chiara: 'Mercurio è il pianeta più veloce e vicino al Sole: rappresenta il Ciclo Tecnico, cioè il tempo in cui le materie prime si trasformano in prodotti finiti o in un soggiorno pronto in hotel.',
+            robo: 'Attenzione! Durante il Ciclo Tecnico puro non scatta ancora una scrittura verso terzi: si monitora invece nella Contabilità Analitica e nella scheda di Magazzino!',
+            marco: 'In un Hotel il ciclo tecnico dura 1–3 giorni tra preparazione camera, ristorante e check-out; in un calzaturificio dura 25 giorni; in un cantiere navale dura anni!'
+          },
+          example: 'Un laboratorio artigianale impiega 15 giorni per trasformare € 4.000 di tessuti in abiti pronti alla vendita. Più Mercurio gira veloce, meno soldi restano fermi in magazzino!',
+          pdNatura: 'Ciclo Interno · Magazzino / Co.An.',
+          pd: [
+            { conto: 'Merci / Prodotti finiti (Magazzino)', dare: '4.000,00', avere: '' },
+            { conto: 'Rimanenze finali / Variazione (VE+)', dare: '', avere: '4.000,00' }
+          ]
+        },
+        {
+          id: 'venere', emoji: '♀️', name: 'Venere', cycle: 'Ciclo Economico (Costi → Ricavi)', short: 'Venere · Economico',
+          color: '#eab308', radius: 12, orbit: 88, baseSpeed: 1.25,
+          speech: {
+            chiara: 'Venere è il pianeta più luminoso: misura il Ciclo Economico! Inizia quando sostieni un Costo con la fattura di acquisto e si chiude quando consegui un Ricavo con la vendita. La differenza è il tuo Utile!',
+            robo: 'Su Venere lavorano i conti economici di reddito: Costi in DARE e Ricavi in AVERE. Qui nasce il risultato del Conto Economico previsto dall\'articolo 2425 del Codice Civile!',
+            marco: 'Esempio lampante: compri derrate alimentari per € 1.000 e servi cene per € 2.500. Il Ciclo Economico è fantastico, ma i soldi sono già in banca? Non è detto: guarda Marte!'
+          },
+          example: 'Il 10 marzo ricevi fattura acquisto merci per € 10.000 + IVA; il 25 marzo vendi le stesse merci a € 14.000 + IVA. Il Ciclo Economico dura 15 giorni e genera € 4.000 di margine economico.',
+          pdNatura: 'Ricavo di Vendita · Conto Economico',
+          pd: [
+            { conto: 'Crediti v/clienti (VFA)', dare: '17.080,00', avere: '' },
+            { conto: 'Merci c/vendite (VER+)', dare: '', avere: '14.000,00' },
+            { conto: 'IVA ns/debito (VFP)', dare: '', avere: '3.080,00' }
+          ]
+        },
+        {
+          id: 'terra', emoji: '🌍', name: 'Terra & Luna', cycle: 'Ciclo Finanziario (Debiti → Crediti) + Banca', short: 'Terra · Finanziario',
+          color: '#3b82f6', radius: 14, orbit: 126, baseSpeed: 0.88,
+          speech: {
+            chiara: 'La Terra è il Ciclo Finanziario: il mondo dei Debiti verso Fornitori e dei Crediti verso Clienti. E guarda la Luna che le gira attorno: è la Banca! Quando i crediti tardano, la Luna interviene col fido.',
+            robo: 'Qui entrano in gioco i Partitari Clienti e Fornitori di ContaScuola! Ogni acquisto a dilazione accende Debiti v/fornitori in AVERE; ogni vendita a dilazione accende Crediti v/clienti in DARE.',
+            marco: 'Un Tour Operator ti prenota 10 camere oggi ma pagherà a 60 giorni: sulla Terra nasce un Credito verso clienti. Hai venduto bene, ma devi gestire con cura lo scadenziario!'
+          },
+          example: 'Acquisti merci per € 10.000 (+ IVA 22% = € 12.200) con pagamento a 30 giorni. Nasce subito un Debito v/fornitori di € 12.200 che resterà aperto nel Partitario fino al bonifico.',
+          pdNatura: 'Acquisto a Dilazione · Partitario Fornitori',
+          pd: [
+            { conto: 'Merci c/acquisti (VEN)', dare: '10.000,00', avere: '' },
+            { conto: 'IVA ns/credito (VFA)', dare: '2.200,00', avere: '' },
+            { conto: 'Debiti v/fornitori (VFP)', dare: '', avere: '12.200,00' }
+          ]
+        },
+        {
+          id: 'marte', emoji: '♂️', name: 'Marte', cycle: 'Ciclo Monetario / di Cassa (Uscite → Entrate)', short: 'Marte · Monetario',
+          color: '#ef4444', radius: 12, orbit: 164, baseSpeed: 0.62,
+          speech: {
+            chiara: 'Marte è il pianeta rosso dell\'allerta: il Ciclo Monetario! Inizia quando i soldi escono davvero dalla Banca per pagare il fornitore e finisce quando entrano dal cliente. Se è troppo lungo, l\'azienda resta a secco!',
+            robo: 'Su Marte si movimenta il conto Banca c/c: permutazione finanziaria pura! Quando incassi dal cliente chiudi il Credito in AVERE e fai entrare liquidità in Banca in DARE.',
+            marco: 'Confronta due mondi: un\'azienda industriale paga il fornitore al giorno 30 e incassa al giorno 115, con 85 giorni scoperti! Un Hotel che incassa al check-out e paga i fornitori a 60 giorni ha cassa prima di pagare!'
+          },
+          example: 'Il 10 aprile paghi il fornitore (€ 12.200 escono dalla Banca). Il cliente ti paga solo il 25 giugno (€ 17.080 entrano in Banca). Per 76 giorni hai anticipato tu la cassa: questo è il Fabbisogno Finanziario!',
+          pdNatura: 'Incasso dal Cliente · Movimento di Cassa',
+          pd: [
+            { conto: 'Banca c/c (VFA · Entrata)', dare: '17.080,00', avere: '' },
+            { conto: 'Crediti v/clienti (VFP · Chiude partita)', dare: '', avere: '17.080,00' }
+          ]
+        },
+        {
+          id: 'saturno', emoji: '🪐', name: 'Saturno', cycle: 'Ciclo Pluriennale (Immobilizzazioni & Ammortamento)', short: 'Saturno · Pluriennale',
+          color: '#d97706', radius: 15, orbit: 204, baseSpeed: 0.28,
+          speech: {
+            chiara: 'Saturno gira lentissimo con i suoi anelli: rappresenta gli investimenti pluriennali come impianti e arredi hotel. Ogni anno cede un anello di costo al Conto Economico tramite l\'ammortamento!',
+            robo: 'Quando compri un macchinario registri un Costo Pluriennale nello Stato Patrimoniale; poi al 31 dicembre, nelle scritture di assestamento, rilevi Ammortamento in DARE e Fondo Ammortamento in AVERE.',
+            marco: 'Se compri un impianto fotovoltaico per il tuo Eco-Resort da € 40.000 con vita utile di 10 anni, non lo recuperi in un mese: va coperto con un Mutuo lungo, orbita lunga con orbita lunga!'
+          },
+          example: 'Acquisto macchinario da € 40.000 con vita utile 10 anni (aliquota 10%). Ogni anno il costo di competenza è € 4.000: Saturno rilascia 1 anello all\'anno per 10 rivoluzioni complete.',
+          pdNatura: 'Assestamento 31/12 · Ammortamento',
+          pd: [
+            { conto: 'Ammortamento impianti (VEN)', dare: '4.000,00', avere: '' },
+            { conto: 'Fondo amm. impianti (VE+ rettifica)', dare: '', avere: '4.000,00' }
+          ]
+        }
+      ];
+
+      const QUIZ_QUESTIONS = [
+        {
+          q: '1. Un\'azienda vende con ottimo margine (Venere splende), ma paga i fornitori a 30 gg e incassa dai clienti a 90 gg. Cosa rischia?',
+          opts: [
+            'Nulla: se c\'è utile, c\'è sempre liquidità in banca',
+            'Una crisi di liquidità (vuoto di cassa su Marte) nonostante l\'utile',
+            'Un aumento automatico del capitale sociale'
+          ],
+          correct: 1,
+          okMsg: 'Esatto! Utile (Ciclo Economico) ≠ Liquidità (Ciclo Monetario): serve coprire i giorni scoperti!'
+        },
+        {
+          q: '2. Perché un Hotel (o un Supermercato) spesso ha un Ciclo Monetario NEGATIVO (virtuoso)?',
+          opts: [
+            'Perché incassa subito dai clienti e paga i fornitori dopo 30–60 giorni',
+            'Perché lavora sempre in perdita',
+            'Perché non registra le fatture in Partita Doppia'
+          ],
+          correct: 0,
+          okMsg: 'Perfetto! Incassare prima di pagare i fornitori crea surplus di cassa e riduce il bisogno di prestiti!'
+        },
+        {
+          q: '3. Quale "pianeta" rappresenta meglio l\'acquisto di un impianto da € 50.000 che dura 10 anni?',
+          opts: [
+            'Mercurio (ciclo rapidissimo giornaliero)',
+            'Saturno (ciclo pluriennale che rilascia 1 anello di ammortamento l\'anno)',
+            'Marte (incasso immediato)'
+          ],
+          correct: 1,
+          okMsg: 'Bravo! Gli investimenti pluriennali hanno orbita lenta e vanno coperti con fonti a medio-lungo termine!'
+        },
+        {
+          q: '4. Se Magazzino = 20 gg, Dilazione Clienti = 60 gg e Dilazione Fornitori = 30 gg, quanto dura il Ciclo Monetario?',
+          opts: [
+            '110 giorni',
+            '50 giorni scoperti (20 + 60 − 30)',
+            '10 giorni di surplus'
+          ],
+          correct: 1,
+          okMsg: 'Calcolo impeccabile! 20 + 60 − 30 = +50 giorni di fabbisogno finanziario da coprire.'
+        }
+      ];
+
+      const state = {
+        selectedPlanetId: 'marte',
+        selectedAvatar: 'chiara',
+        mag: 25,
+        forn: 30,
+        cli: 90,
+        playing: true,
+        speed: 1,
+        angle: 0,
+        lastTs: 0,
+        quizAnswers: {},
+        planetScreenPos: []
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      $('av-thumb-chiara').innerHTML = AVATAR_SVGS.chiara;
+      $('av-thumb-robo').innerHTML = AVATAR_SVGS.robo;
+      $('av-thumb-marco').innerHTML = AVATAR_SVGS.marco;
+
+      function getCicloMonetario() { return state.mag + state.cli - state.forn; }
+
+      function renderPlanetPills() {
+        $('planet-pills').innerHTML = PLANETS.map((p) =>
+          `<button data-pid="${p.id}" class="ss-pill ${p.id === state.selectedPlanetId ? 'active' : ''}">${p.emoji} ${p.short}</button>`
+        ).join('');
+      }
+
+      function renderAvatarAndPlanet() {
+        const p = PLANETS.find((x) => x.id === state.selectedPlanetId) || PLANETS[0];
+        const av = AVATAR_META[state.selectedAvatar];
+        const cm = getCicloMonetario();
+
+        document.querySelectorAll('.ss-av-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.avatar === state.selectedAvatar);
+        });
+
+        $('active-avatar-stage').innerHTML = AVATAR_SVGS[state.selectedAvatar];
+        $('planet-title-badge').textContent = `${p.emoji} ${p.name} · ${p.cycle}`;
+        $('avatar-role-lbl').textContent = `${av.name} (${av.role})`;
+        $('avatar-speech').textContent = `«${p.speech[state.selectedAvatar]}»`;
+        $('planet-example').textContent = p.example;
+        $('pd-natura-badge').textContent = p.pdNatura;
+        $('pd-rows').innerHTML = p.pd.map((r) => `
+          <tr>
+            <td><strong>${r.conto}</strong></td>
+            <td class="num mono">${r.dare || '—'}</td>
+            <td class="num mono">${r.avere || '—'}</td>
+          </tr>`).join('');
+
+        const alertEl = $('avatar-live-alert');
+        if (cm > 45) {
+          alertEl.className = 'ss-alert err';
+          alertEl.innerHTML = `🚨 <strong>${av.name} avvisa:</strong> con queste orbite hai <strong>+${cm} giorni scoperti di cassa</strong>! Anche se Venere produce utile, la 🌙 Luna (Fido Bancario) è indispensabile per pagare stipendi e fornitori.`;
+        } else if (cm > 0) {
+          alertEl.className = 'ss-alert warn';
+          alertEl.innerHTML = `⚠️ <strong>${av.name} osserva:</strong> hai un fabbisogno moderato di <strong>+${cm} giorni</strong>. Riducendo la giacenza di Mercurio o negoziando 15 giorni in più con i fornitori puoi azzerarlo!`;
+        } else {
+          alertEl.className = 'ss-alert ok';
+          alertEl.innerHTML = `✅ <strong>${av.name} applaude:</strong> <strong>Ciclo Monetario Virtuoso (${cm} gg)</strong>! Incassi dai clienti <em>prima</em> di pagare i fornitori (tipico di Hotel e GDO): cassa sempre positiva!`;
+        }
+
+        renderPlanetPills();
+      }
+
+      function renderSimulator() {
+        const cm = getCicloMonetario();
+        $('val-mag').textContent = `${state.mag} gg`;
+        $('val-forn').textContent = `${state.forn} gg`;
+        $('val-cli').textContent = `${state.cli} gg`;
+        $('cm-big-val').textContent = `${cm > 0 ? '+' : ''}${cm} gg`;
+        $('cm-big-val').style.color = cm > 45 ? '#dc2626' : (cm > 0 ? '#d97706' : '#16a34a');
+        $('formula-calc').textContent = `${state.mag} + ${state.cli} − ${state.forn} = ${cm > 0 ? '+' : ''}${cm} gg`;
+
+        const badge = $('orbit-status-badge');
+        if (cm > 45) {
+          badge.textContent = `🔴 Tensione Liquidità (+${cm} gg)`;
+          badge.style.background = '#fee2e2'; badge.style.color = '#991b1b';
+        } else if (cm > 0) {
+          badge.textContent = `🟡 Fabbisogno Moderato (+${cm} gg)`;
+          badge.style.background = '#fef3c7'; badge.style.color = '#92400e';
+        } else {
+          badge.textContent = `🟢 Surplus di Cassa (${cm} gg)`;
+          badge.style.background = '#dcfce7'; badge.style.color = '#166534';
+        }
+
+        const totalScale = Math.max(120, state.mag + state.cli, state.forn + 20);
+        const pct = (v) => Math.max(2, Math.min(100, Math.round((v / totalScale) * 100)));
+        const saleDay = state.mag;
+        const cashInDay = state.mag + state.cli;
+        const cashOutDay = state.forn;
+        const barStart = Math.min(cashOutDay, cashInDay);
+        const barWidth = Math.abs(cashInDay - cashOutDay);
+        const isSurplus = cashInDay <= cashOutDay;
+
+        $('timeline-bars').innerHTML = `
+          <div>
+            <div class="row-between" style="font-size:12px;margin-bottom:4px;">
+              <span>♀️ <strong>Ciclo Economico</strong> (Acquisto giorno 0 → Vendita giorno ${saleDay})</span>
+              <span class="mono">${saleDay} gg</span>
+            </div>
+            <div class="ss-bar-track"><div class="ss-bar-fill" style="left:0;width:${pct(saleDay)}%;background:#eab308;"></div></div>
+          </div>
+          <div>
+            <div class="row-between" style="font-size:12px;margin-bottom:4px;">
+              <span>♂️ <strong>Ciclo Monetario</strong> (Pagamento forn. gg ${cashOutDay} ↔ Incasso cli. gg ${cashInDay})</span>
+              <strong class="mono">${cm > 0 ? '+' : ''}${cm} gg</strong>
+            </div>
+            <div class="ss-bar-track"><div class="ss-bar-fill" style="left:${pct(barStart)}%;width:${pct(barWidth)}%;background:${isSurplus ? '#16a34a' : '#ef4444'};"></div></div>
+          </div>`;
+
+        const diag = $('liquidity-diagnosis');
+        if (isSurplus) {
+          diag.className = 'ss-alert ok';
+          diag.innerHTML = `💚 <strong>Surplus Finanziario di ${Math.abs(cm)} giorni:</strong> incassi al giorno <strong>${cashInDay}</strong> e paghi i fornitori solo al giorno <strong>${cashOutDay}</strong>. La liquidità resta in banca!`;
+        } else {
+          diag.className = 'ss-alert err';
+          diag.innerHTML = `🔥 <strong>Vuoto di Liquidità di ${cm} giorni:</strong> paghi il fornitore al giorno <strong>${cashOutDay}</strong> ma incassi dal cliente solo al giorno <strong>${cashInDay}</strong>. Occorre capitale circolante o fido bancario (🌙 Luna).`;
+        }
+
+        renderAvatarAndPlanet();
+      }
+
+      // ---- SINTESI VOCALE NEURALE GEMINI (/api/tts) + FALLBACK NATURALE ----
+      const ttsCache = new Map();
+      let currentAudio = null;
+      let ttsAbort = null;
+
+      function cleanForSpeech(raw) {
+        return String(raw || '')
+          .replace(/€/g, 'euro ')
+          .replace(/→/g, ' verso ')
+          .replace(/&/g, ' e ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function pickBestItalianBrowserVoice(gender) {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const itVoices = voices.filter((v) => /^it/i.test(v.lang));
+        if (!itVoices.length) return null;
+        const score = (v) => {
+          const n = (v.name || '').toLowerCase();
+          let s = 0;
+          if (n.includes('natural') || n.includes('neural') || n.includes('online')) s += 100;
+          if (n.includes('google italiano')) s += 85;
+          if (n.includes('isabella') || n.includes('elsa') || n.includes('federica') || n.includes('alice')) s += (gender === 'f' ? 60 : 20);
+          if (n.includes('diego') || n.includes('cosimo') || n.includes('luca') || n.includes('paolo')) s += (gender === 'm' ? 60 : 20);
+          if (!v.localService) s += 25;
+          if (n.includes('microsoft') && !n.includes('online') && !n.includes('natural')) s -= 30;
+          return s;
+        };
+        return itVoices.slice().sort((a, b) => score(b) - score(a))[0];
+      }
+
+      function speakWithBrowserNatural(text, avatarId) {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const av = AVATAR_META[avatarId] || AVATAR_META.chiara;
+        const voice = pickBestItalianBrowserVoice(av.gender);
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'it-IT';
+        if (voice) u.voice = voice;
+        u.rate = avatarId === 'robo' ? 1.03 : 0.96;
+        u.pitch = avatarId === 'chiara' ? 1.04 : (avatarId === 'marco' ? 0.94 : 1.0);
+        const stage = $('active-avatar-stage');
+        const stEl = $('voice-engine-status');
+        u.onstart = () => {
+          stage.classList.add('speaking');
+          if (stEl) stEl.textContent = voice ? `🔊 Voce Browser: ${voice.name}` : '🔊 Voce Browser italiana';
+        };
+        u.onend = () => stage.classList.remove('speaking');
+        u.onerror = () => stage.classList.remove('speaking');
+        window.speechSynthesis.speak(u);
+      }
+
+      async function speakCurrent() {
+        stopSpeech();
+        const p = PLANETS.find((x) => x.id === state.selectedPlanetId) || PLANETS[0];
+        const av = AVATAR_META[state.selectedAvatar] || AVATAR_META.chiara;
+        const mode = $('sel-voice-mode')?.value || 'auto';
+        const text = cleanForSpeech(`${p.name}, ${p.cycle}. ${p.speech[state.selectedAvatar]} Esempio pratico: ${p.example}`);
+
+        if (mode === 'browser') {
+          return speakWithBrowserNatural(text, state.selectedAvatar);
+        }
+
+        const voiceName = mode === 'auto' ? av.voice : mode;
+        const cacheKey = `${voiceName}::${text}`;
+        const stage = $('active-avatar-stage');
+        const stEl = $('voice-engine-status');
+        const btn = $('btn-speak');
+
+        const playBlobUrl = (url) => {
+          const audio = new Audio(url);
+          currentAudio = audio;
+          audio.onplay = () => {
+            stage.classList.add('speaking');
+            if (stEl) stEl.textContent = `✨ Voce Neurale Gemini: ${voiceName} (${av.name})`;
+          };
+          audio.onended = () => { stage.classList.remove('speaking'); currentAudio = null; };
+          audio.onerror = () => { stage.classList.remove('speaking'); currentAudio = null; };
+          audio.play().catch(() => speakWithBrowserNatural(text, state.selectedAvatar));
+        };
+
+        if (ttsCache.has(cacheKey)) return playBlobUrl(ttsCache.get(cacheKey));
+
+        if (stEl) stEl.textContent = `⏳ Genero voce naturale Gemini (${voiceName})...`;
+        if (btn) btn.disabled = true;
+        ttsAbort = new AbortController();
+        try {
+          const res = await fetch('/api/tts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text, voice: voiceName }),
+            signal: ttsAbort.signal
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          ttsCache.set(cacheKey, url);
+          playBlobUrl(url);
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          speakWithBrowserNatural(text, state.selectedAvatar);
+        } finally {
+          if (btn) btn.disabled = false;
+          ttsAbort = null;
+        }
+      }
+
+      function stopSpeech() {
+        if (ttsAbort) { try { ttsAbort.abort(); } catch (_) {} ttsAbort = null; }
+        if (currentAudio) {
+          try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (_) {}
+          currentAudio = null;
+        }
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        $('active-avatar-stage').classList.remove('speaking');
+      }
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = () => {};
+        window.speechSynthesis.getVoices();
+      }
+
+      // ---- QUIZ ----
+      function renderQuiz() {
+        const correct = Object.entries(state.quizAnswers).filter(([i, v]) => QUIZ_QUESTIONS[i].correct === v).length;
+        $('quiz-score-badge').textContent = `Punteggio: ${correct} / ${QUIZ_QUESTIONS.length}`;
+        $('quiz-grid').innerHTML = QUIZ_QUESTIONS.map((item, idx) => {
+          const picked = state.quizAnswers[idx];
+          return `
+            <div class="ss-subcard stack" style="gap:8px;background:var(--surface-alt);">
+              <strong style="font-size:13px;">${item.q}</strong>
+              <div class="stack" style="gap:6px;">
+                ${item.opts.map((opt, oi) => {
+                  let cls = 'ss-quiz-opt';
+                  if (picked !== undefined) {
+                    if (oi === item.correct) cls += ' ok';
+                    else if (oi === picked) cls += ' ko';
+                  }
+                  return `<button data-q="${idx}" data-o="${oi}" class="${cls}">${opt}</button>`;
+                }).join('')}
+              </div>
+              ${picked !== undefined ? `<div style="font-size:12px;font-weight:700;color:${picked === item.correct ? '#15803d' : '#b91c1c'};">${picked === item.correct ? '✅ ' + item.okMsg : '❌ Riprova guardando le orbite e la formula del Ciclo Monetario!'}</div>` : ''}
+            </div>`;
+        }).join('');
+      }
+
+      // ---- CANVAS SISTEMA SOLARE ----
+      const canvas = $('solar-canvas');
+      const ctx = canvas.getContext('2d');
+      const STARS = Array.from({ length: 70 }, (_, i) => ({
+        x: ((i * 73) % 100) / 100,
+        y: ((i * 41 + 17) % 100) / 100,
+        r: (i % 3 === 0) ? 1.5 : 0.9,
+        a: 0.25 + ((i * 19) % 60) / 100
+      }));
+
+      function drawSolarSystem(ts) {
+        if (!state.lastTs) state.lastTs = ts;
+        const dt = Math.min(0.05, (ts - state.lastTs) / 1000);
+        state.lastTs = ts;
+        if (state.playing) state.angle += dt * state.speed;
+
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(300, Math.floor(rect.width));
+        const h = Math.max(300, Math.floor(rect.height));
+        if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const cx = w / 2;
+        const cy = h / 2;
+        const scale = Math.min(w, h) / 455;
+        const cm = getCicloMonetario();
+
+        const gradBg = ctx.createRadialGradient(cx, cy, 12, cx, cy, Math.max(w, h) * 0.65);
+        gradBg.addColorStop(0, '#1e293b');
+        gradBg.addColorStop(1, '#020617');
+        ctx.fillStyle = gradBg;
+        ctx.fillRect(0, 0, w, h);
+
+        STARS.forEach((s) => {
+          ctx.fillStyle = `rgba(255,255,255,${s.a})`;
+          ctx.beginPath();
+          ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        PLANETS.forEach((p) => {
+          if (p.orbit <= 0) return;
+          const rOrb = p.orbit * scale;
+          const selected = p.id === state.selectedPlanetId;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, rOrb, 0, Math.PI * 2);
+          ctx.strokeStyle = selected ? p.color : 'rgba(148,163,184,0.28)';
+          ctx.lineWidth = selected ? 2.4 : 1.1;
+          if (p.id === 'marte') ctx.setLineDash([6, 4]);
+          ctx.stroke();
+
+          if (p.id === 'marte') {
+            ctx.setLineDash([]);
+            const arcSpan = Math.min(Math.PI * 1.4, (Math.abs(cm) / 120) * Math.PI * 1.3 + 0.15);
+            const mAng = state.angle * (p.baseSpeed * (60 / Math.max(25, state.cli + 20)));
+            ctx.beginPath();
+            ctx.arc(cx, cy, rOrb, mAng - arcSpan, mAng);
+            ctx.strokeStyle = cm > 0 ? 'rgba(239,68,68,0.78)' : 'rgba(34,197,94,0.82)';
+            ctx.lineWidth = 4.5;
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+
+        state.planetScreenPos = [];
+        PLANETS.forEach((p, idx) => {
+          let x = cx;
+          let y = cy;
+          let speedMul = p.baseSpeed;
+          if (p.id === 'mercurio') speedMul = p.baseSpeed * (40 / Math.max(12, state.mag + 10));
+          if (p.id === 'marte') speedMul = p.baseSpeed * (60 / Math.max(25, state.cli + 20));
+          if (p.orbit > 0) {
+            const ang = state.angle * speedMul + idx * 1.15;
+            x = cx + Math.cos(ang) * p.orbit * scale;
+            y = cy + Math.sin(ang) * p.orbit * scale;
+          }
+
+          const pr = p.radius * Math.max(0.75, scale);
+          const selected = p.id === state.selectedPlanetId;
+
+          if (p.id === 'sole' || selected) {
+            const glow = ctx.createRadialGradient(x, y, pr * 0.3, x, y, pr * 2.1);
+            glow.addColorStop(0, p.color + '88');
+            glow.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(x, y, pr * 2.1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (p.id === 'saturno') {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(-0.35);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, pr * 1.9, pr * 0.58, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = '#fcd34d';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.beginPath();
+          ctx.arc(x, y, pr, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+          if (selected) {
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          }
+
+          if (p.id === 'terra') {
+            const moonAng = state.angle * 3.4;
+            const mx = x + Math.cos(moonAng) * (pr + 11);
+            const my = y + Math.sin(moonAng) * (pr + 11);
+            ctx.beginPath();
+            ctx.arc(mx, my, cm > 45 ? 5.2 : 3.8, 0, Math.PI * 2);
+            ctx.fillStyle = cm > 45 ? '#facc15' : '#e2e8f0';
+            ctx.fill();
+            if (cm > 45) {
+              ctx.font = 'bold 12px sans-serif';
+              ctx.fillStyle = '#fde047';
+              ctx.fillText('🌙 Fido', mx + 7, my + 4);
+            }
+          }
+
+          ctx.font = selected ? 'bold 12px sans-serif' : '12px sans-serif';
+          ctx.fillStyle = '#f8fafc';
+          ctx.textAlign = 'center';
+          const labelY = p.id === 'sole' ? y + pr + 15 : y - pr - 7;
+          ctx.fillText(p.short, x, labelY);
+
+          state.planetScreenPos.push({ id: p.id, x, y, hitR: Math.max(20, pr + 10) });
+        });
+
+        requestAnimationFrame(drawSolarSystem);
+      }
+
+      // ---- EVENTI ----
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        let closest = null;
+        let bestD = Infinity;
+        state.planetScreenPos.forEach((p) => {
+          const d = Math.hypot(x - p.x, y - p.y);
+          if (d <= p.hitR && d < bestD) { bestD = d; closest = p.id; }
+        });
+        if (closest) {
+          state.selectedPlanetId = closest;
+          stopSpeech();
+          renderAvatarAndPlanet();
+        }
+      });
+
+      $('planet-pills').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pid]');
+        if (!btn) return;
+        state.selectedPlanetId = btn.dataset.pid;
+        stopSpeech();
+        renderAvatarAndPlanet();
+      });
+
+      $('avatar-selector').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-avatar]');
+        if (!btn) return;
+        state.selectedAvatar = btn.dataset.avatar;
+        stopSpeech();
+        renderAvatarAndPlanet();
+      });
+
+      $('sl-mag').addEventListener('input', (e) => { state.mag = +e.target.value; renderSimulator(); });
+      $('sl-forn').addEventListener('input', (e) => { state.forn = +e.target.value; renderSimulator(); });
+      $('sl-cli').addEventListener('input', (e) => { state.cli = +e.target.value; renderSimulator(); });
+
+      document.querySelectorAll('.scen-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          const sc = b.dataset.scenario;
+          if (sc === 'manifattura') { state.mag = 25; state.forn = 30; state.cli = 90; state.selectedPlanetId = 'marte'; }
+          if (sc === 'hotel') { state.mag = 5; state.forn = 60; state.cli = 0; state.selectedPlanetId = 'marte'; state.selectedAvatar = 'marco'; }
+          if (sc === 'commercio') { state.mag = 20; state.forn = 45; state.cli = 30; state.selectedPlanetId = 'terra'; }
+          $('sl-mag').value = state.mag;
+          $('sl-forn').value = state.forn;
+          $('sl-cli').value = state.cli;
+          stopSpeech();
+          renderSimulator();
+        });
+      });
+
+      $('btn-play-pause').addEventListener('click', () => {
+        state.playing = !state.playing;
+        $('btn-play-pause').textContent = state.playing ? '⏸ Pausa Orbite' : '▶ Riprendi Orbite';
+      });
+      $('sel-speed').addEventListener('change', (e) => { state.speed = +e.target.value; });
+      $('btn-speak').addEventListener('click', speakCurrent);
+      $('btn-stop-speak').addEventListener('click', stopSpeech);
+
+      $('btn-toggle-quiz').addEventListener('click', () => {
+        const qp = $('quiz-panel');
+        qp.classList.toggle('hidden');
+        if (!qp.classList.contains('hidden')) qp.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      $('quiz-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('.ss-quiz-opt');
+        if (!btn) return;
+        state.quizAnswers[+btn.dataset.q] = +btn.dataset.o;
+        renderQuiz();
+      });
+
+      $('btn-quiz-reset').addEventListener('click', () => {
+        state.quizAnswers = {};
+        renderQuiz();
+      });
+
+      renderSimulator();
+      renderQuiz();
+      requestAnimationFrame(drawSolarSystem);
+    })();
+  </script>
+</body>
+</html>
