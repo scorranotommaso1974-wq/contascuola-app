@@ -192,6 +192,7 @@
         <button class="nav-btn" data-nav="chiusura" onclick="switchView('chiusura')">📅 Assest. & Chiusura</button>
         <button class="nav-btn" data-nav="conti" onclick="switchView('conti')">🗂️ Piano dei Conti</button>
         <div class="nav-section">Didattica & Scuola</div>
+        <button class="nav-btn" data-nav="anagrafiche" onclick="switchView('anagrafiche')">👥 Clienti &amp; Fornitori</button>
         <button class="nav-btn" data-nav="palestra" onclick="switchView('palestra')">🎯 Fatti di Gestione</button>
         <a class="nav-btn" href="./discovery3d.html" style="text-decoration:none;">🎮 Scoperta 3D (5 lingue)</a>
         <button class="nav-btn" data-nav="docente" onclick="switchView('docente')">🏫 Console Docente</button>
@@ -344,6 +345,16 @@
                     <label class="label" for="pn-doc">Documento (opz.)</label>
                     <input id="pn-doc" type="text" placeholder="es. Fatt. n. 14" class="input" />
                   </div>
+                </div>
+
+                <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;">
+                  <div style="flex:1;min-width:240px;">
+                    <label class="label" for="pn-anagrafica">👥 Cliente / Fornitore per Partitario &amp; Partite Aperte (opz.)</label>
+                    <select id="pn-anagrafica" class="select" onchange="onPnAnagraficaChange()">
+                      <option value="">— Nessun soggetto (scrittura generica) —</option>
+                    </select>
+                  </div>
+                  <button type="button" class="btn btn-sm" onclick="switchView('anagrafiche')">📇 Gestisci Anagrafiche &amp; Partitari</button>
                 </div>
 
                 <div>
@@ -1589,12 +1600,202 @@
             </div>
           </div>
         </section>
+        <!-- =======================================================
+             VIEW: ANAGRAFICHE CLIENTI & FORNITORI, PARTITARI & PARTITE APERTE
+             ======================================================= -->
+        <section id="view-anagrafiche" class="hidden stack">
+          <div class="card">
+            <div class="row-between" style="flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+              <div>
+                <h2 style="margin:0;font-size:18px;">👥 Clienti, Fornitori, Partitari & Partite Aperte</h2>
+                <p style="margin:2px 0 0;font-size:12.5px;color:var(--muted);">
+                  Gestione anagrafiche simulate (GDPR Privacy-by-Design), partitari individuali e stampa A4 di Clienti e Fornitori con partite aperte.
+                </p>
+              </div>
+              <div class="row-wrap" style="gap:6px;">
+                <button id="anag-btn-elenco" class="btn btn-primary btn-sm" onclick="switchAnagSub('elenco')">📋 Elenco Anagrafiche</button>
+                <button id="anag-btn-partitario" class="btn btn-sm" onclick="switchAnagSub('partitario')">📑 Partitario Singolo</button>
+                <button id="anag-btn-partite" class="btn btn-sm" onclick="switchAnagSub('partite')">⏳ Partite Aperte & Stampa A4</button>
+              </div>
+            </div>
+            <div style="font-size:12px;background:var(--primary-soft);color:var(--primary);padding:8px 12px;border-radius:10px;">
+              🛡️ <strong>GDPR Didattico:</strong> Inserisci esclusivamente <strong>aziende e soggetti di fantasia</strong> per gli esercizi scolastici. Collegando un soggetto in Prima Nota, il suo Partitario e l'elenco delle Partite Aperte si aggiornano automaticamente.
+            </div>
+          </div>
+
+          <!-- SUB-TAB 1: ELENCO ANAGRAFICHE -->
+          <div id="anag-sub-elenco" class="stack">
+            <div class="card stack">
+              <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+                <strong id="anag-form-title" style="font-size:14.5px;">➕ Nuova Anagrafica Cliente / Fornitore (dati di fantasia)</strong>
+                <div class="row-wrap" style="gap:6px;">
+                  <button class="btn btn-sm" onclick="loadSampleAnagrafiche()">✨ Carica 6 Anagrafiche Simulate</button>
+                  <button class="btn btn-sm" onclick="resetAnagForm()">↺ Pulisci</button>
+                </div>
+              </div>
+              <div class="grid-3">
+                <div>
+                  <label class="label" for="anag-tipo">Tipologia Soggetto</label>
+                  <select id="anag-tipo" class="select" onchange="if(!anagEditId) document.getElementById('anag-codice').value = nextAnagCodice(this.value)">
+                    <option value="cliente">Cliente (Crediti v/clienti)</option>
+                    <option value="fornitore">Fornitore (Debiti v/fornitori)</option>
+                    <option value="entrambi">Cliente & Fornitore</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label" for="anag-codice">Codice Partitario</label>
+                  <input id="anag-codice" class="input mono" placeholder="es. CLI-001" />
+                </div>
+                <div>
+                  <label class="label" for="anag-ragione">Ragione Sociale / Nominativo (simulato) *</label>
+                  <input id="anag-ragione" class="input" placeholder="es. Alfa Distribuzione S.r.l." />
+                </div>
+              </div>
+              <div class="grid-4">
+                <div>
+                  <label class="label" for="anag-piva">Partita IVA / Cod. Fiscale</label>
+                  <input id="anag-piva" class="input mono" placeholder="es. 01234560751" />
+                </div>
+                <div>
+                  <label class="label" for="anag-sdi">Codice SDI</label>
+                  <input id="anag-sdi" class="input mono" value="0000000" maxlength="7" />
+                </div>
+                <div>
+                  <label class="label" for="anag-regime">Area / Regime IVA</label>
+                  <select id="anag-regime" class="select">
+                    <option value="Italia">Italia (Ordinario)</option>
+                    <option value="UE">UE (Intracomunitario)</option>
+                    <option value="Extra-UE">Extra-UE (Import/Export)</option>
+                    <option value="PA">Pubblica Amministrazione (Split)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label" for="anag-pagamento">Condizioni Pagamento</label>
+                  <select id="anag-pagamento" class="select">
+                    <option value="Bonifico 30 gg">Bonifico 30 gg</option>
+                    <option value="Bonifico 60 gg">Bonifico 60 gg</option>
+                    <option value="Ri.Ba. 30 gg">Ri.Ba. 30 gg</option>
+                    <option value="Ri.Ba. 60 gg">Ri.Ba. 60 gg</option>
+                    <option value="Vista fattura / Contanti">Vista fattura / Contanti</option>
+                    <option value="Addebito SDD">Addebito SDD</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid-2">
+                <div>
+                  <label class="label" for="anag-citta">Città / Sede</label>
+                  <input id="anag-citta" class="input" placeholder="es. Lecce (LE)" />
+                </div>
+                <div>
+                  <label class="label" for="anag-note">Note Didattiche</label>
+                  <input id="anag-note" class="input" placeholder="es. Fornitore merci alimentari" />
+                </div>
+              </div>
+              <div class="row-between">
+                <span style="font-size:12px;color:var(--muted);">Salva l'anagrafica per ritrovarla subito nel menu <strong>Cliente / Fornitore</strong> della Prima Nota.</span>
+                <button class="btn btn-primary" onclick="saveAnagraficaForm()">💾 Salva Anagrafica</button>
+              </div>
+            </div>
+
+            <div class="card stack">
+              <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+                <strong style="font-size:14px;">Rubrica Clienti & Fornitori dell'Azienda</strong>
+                <div class="row-wrap" style="gap:6px;">
+                  <select id="anag-filter-tipo" class="select" style="width:auto;" onchange="renderAnagraficheView()">
+                    <option value="tutti">Tutti</option>
+                    <option value="cliente">Solo Clienti</option>
+                    <option value="fornitore">Solo Fornitori</option>
+                  </select>
+                  <input id="anag-search" class="input" style="width:210px;" placeholder="🔍 Cerca ragione soc. / P.IVA..." oninput="renderAnagraficheView()" />
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="tbl">
+                  <thead>
+                    <tr>
+                      <th>Codice</th>
+                      <th>Tipo</th>
+                      <th>Ragione Sociale</th>
+                      <th>P.IVA / SDI</th>
+                      <th>Pagamento</th>
+                      <th class="num">Saldo Aperto</th>
+                      <th>Azioni</th>
+                    </tr>
+                  </thead>
+                  <tbody id="anag-elenco-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-TAB 2: PARTITARIO SINGOLO -->
+          <div id="anag-sub-partitario" class="hidden stack">
+            <div class="card stack">
+              <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+                <strong style="font-size:14.5px;">📑 Scheda Partitario Individuale (Estratto Conto Soggetto)</strong>
+                <div style="min-width:280px;flex:1;max-width:420px;">
+                  <select id="part-select-anag" class="select" onchange="renderPartitarioSingolo()"></select>
+                </div>
+              </div>
+              <div id="part-scheda-box"></div>
+            </div>
+          </div>
+
+          <!-- SUB-TAB 3: PARTITE APERTE & STAMPA A4 -->
+          <div id="anag-sub-partite" class="hidden stack">
+            <div id="pa-kpis" class="grid-4"></div>
+            <div class="card stack">
+              <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+                <div>
+                  <strong style="font-size:14.5px;">⏳ Riepilogo Partite Aperte — Clienti & Fornitori</strong>
+                  <div style="font-size:12px;color:var(--muted);">Crediti ancora da incassare e debiti ancora da pagare con stampa A4 dedicata ed esportazione CSV.</div>
+                </div>
+                <div class="row-wrap" style="gap:6px;">
+                  <button class="btn btn-primary btn-sm" onclick="stampaPartiteAperte('tutti')">🖨️ Stampa Tutti Aperti (A4)</button>
+                  <button class="btn btn-sm" onclick="stampaPartiteAperte('clienti')">🖨️ Stampa Clienti Aperti</button>
+                  <button class="btn btn-sm" onclick="stampaPartiteAperte('fornitori')">🖨️ Stampa Fornitori Aperti</button>
+                  <button class="btn btn-sm" onclick="esportaPartiteAperteCsv()">📥 Esporta CSV</button>
+                </div>
+              </div>
+              <div class="row-wrap" style="gap:8px;">
+                <select id="pa-filter-tipo" class="select" style="width:auto;" onchange="renderPartiteAperte()">
+                  <option value="tutti">Clienti e Fornitori</option>
+                  <option value="clienti">Solo Clienti (Crediti)</option>
+                  <option value="fornitori">Solo Fornitori (Debiti)</option>
+                </select>
+                <select id="pa-filter-stato" class="select" style="width:auto;" onchange="renderPartiteAperte()">
+                  <option value="aperte">Solo Partite Aperte (Saldo ≠ 0)</option>
+                  <option value="tutte">Tutte (incluse Saldate)</option>
+                </select>
+              </div>
+              <div class="table-wrap">
+                <table class="tbl">
+                  <thead>
+                    <tr>
+                      <th>Codice</th>
+                      <th>Tipo</th>
+                      <th>Soggetto</th>
+                      <th>Ultimo Doc.</th>
+                      <th class="num">Tot. DARE</th>
+                      <th class="num">Tot. AVERE</th>
+                      <th class="num">Saldo Aperto</th>
+                      <th>Stato</th>
+                      <th>Azioni</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pa-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
 
     <!-- Bottom Nav Mobile -->
     <nav class="bottom-nav">
       <button class="mob-btn" data-nav="primanota" onclick="switchView('primanota')"><span>📒</span><span>Nota</span></button>
+      <button class="mob-btn" data-nav="anagrafiche" onclick="switchView('anagrafiche')"><span>👥</span><span>Cli/For</span></button>
       <button class="mob-btn" data-nav="mastrini" onclick="switchView('mastrini')"><span>📊</span><span>Mastri</span></button>
       <button class="mob-btn" data-nav="iva" onclick="switchView('iva')"><span>🧾</span><span>IVA/F24</span></button>
       <button class="mob-btn" data-nav="personale" onclick="switchView('personale')"><span>👥</span><span>Paghe</span></button>
@@ -1704,5 +1905,6 @@
   <script src="./app.js"></script>
   <script src="./moduli_operativi.js"></script>
   <script src="./chiusura_bilancio.js"></script>
+  <script src="./anagrafiche_partitari.js"></script>
 </body>
 </html>

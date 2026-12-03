@@ -172,6 +172,7 @@ const state = {
   contiFormaFilter: 'ATTIVA',
   operazioni: DEFAULT_OPS.map(o => ({ ...o })),
   scadenzeF24: [],
+  anagrafiche: [],
   pmsDocumenti: [],
   activePmsDocId: null,
   classCodes: ['3A-01','3A-02','3A-03','3A-04','3A-05','3A-06','3A-07','3A-08'],
@@ -526,6 +527,7 @@ function saveLocalState() {
       completedExercises: state.completedExercises,
       operazioni: state.operazioni,
       scadenzeF24: state.scadenzeF24,
+      anagrafiche: state.anagrafiche || [],
       customConti: state.conti.filter(c => c.custom),
       modifiedConti: state.conti.filter(c => !c.custom && c.modified).map(c => ({
         origNome: c.origNome,
@@ -548,6 +550,7 @@ function loadLocalState() {
   state.activeAziendaId = 1;
   state.operazioni = DEFAULT_OPS.map(o => ({ ...o }));
   state.scadenzeF24 = [];
+  state.anagrafiche = [];
   state.completedExercises = [];
   state.xp = 40;
   state.conti = (window.PIANO_CONTI_ITE || []).map(c => ({ ...c, origNome: c.nome }));
@@ -561,6 +564,7 @@ function loadLocalState() {
     if (Array.isArray(d.completedExercises)) state.completedExercises = d.completedExercises;
     if (Array.isArray(d.operazioni)) state.operazioni = d.operazioni;
     if (Array.isArray(d.scadenzeF24)) state.scadenzeF24 = d.scadenzeF24;
+    if (Array.isArray(d.anagrafiche)) state.anagrafiche = d.anagrafiche;
     if (Array.isArray(d.classCodes) && d.classCodes.length) state.classCodes = d.classCodes;
     if (Array.isArray(d.modifiedConti)) {
       d.modifiedConti.forEach(mc => {
@@ -673,7 +677,25 @@ async function syncFromSupabase() {
         data: o.data_operazione,
         desc: o.descrizione,
         doc: o.documento || '',
+        anagrafica_id: o.anagrafica_id ? Number(o.anagrafica_id) : null,
+        anagrafica_nome: o.anagrafica_nome || '',
         righe: o.righe || []
+      }));
+    }
+    if (Array.isArray(data.anagrafiche) && data.anagrafiche.length) {
+      const firstId = state.aziende[0]?.id || 1;
+      state.anagrafiche = data.anagrafiche.map(a => ({
+        id: Number(a.id),
+        azienda_id: a.azienda_id ? Number(a.azienda_id) : firstId,
+        tipo: a.tipo || 'cliente',
+        codice: a.codice || '',
+        ragione_sociale: a.ragione_sociale || '',
+        piva_cf: a.piva_cf || '',
+        codice_sdi: a.codice_sdi || '0000000',
+        regime: a.regime || 'Italia',
+        pagamento: a.pagamento || 'Bonifico 30 gg',
+        citta: a.citta || '',
+        note: a.note || ''
       }));
     }
     if (Array.isArray(data.scadenze)) {
@@ -731,6 +753,8 @@ async function sbPushOperazione(op) {
         data_operazione: op.data,
         descrizione: op.desc,
         documento: op.doc || null,
+        anagrafica_id: op.anagrafica_id || null,
+        anagrafica_nome: op.anagrafica_nome || null,
         righe: op.righe
       }
     });
@@ -922,13 +946,14 @@ function logoutToLogin() {
 function switchView(view) {
   state.currentView = view;
   if (view !== 'primanota' && typeof toggleSplit3D === 'function') toggleSplit3D(false);
-  ['primanota','mastrini','iva','personale','cespiti','magazzino','fatture','chiusura','conti','palestra','docente'].forEach(v => {
+  ['primanota','anagrafiche','mastrini','iva','personale','cespiti','magazzino','fatture','chiusura','conti','palestra','docente'].forEach(v => {
     const el = document.getElementById('view-' + v);
     if (el) el.classList.toggle('hidden', v !== view);
   });
   document.querySelectorAll('.nav-btn, .mob-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.nav === view);
   });
+  if (view === 'anagrafiche' && typeof renderAnagraficheView === 'function') renderAnagraficheView();
   if (view === 'mastrini') renderMastriniAndGiornale();
   if (view === 'iva') renderIvaSection();
   if (view === 'personale') updatePersonaleCalc();
@@ -1299,7 +1324,23 @@ async function savePrimaNota() {
   if (righe.length < 2) return showPnFeedback('Servono almeno 2 righe con conto e importo.', 'err');
   if (Math.abs(totD - totA) >= 0.01) return showPnFeedback('La scrittura non quadra: Totale DARE deve uguagliare Totale AVERE.', 'err');
 
-  const op = { id: Date.now(), azienda_id: az.id, causale, data, desc, doc, righe };
+  const anagSel = document.getElementById('pn-anagrafica');
+  const anagId = anagSel && anagSel.value ? Number(anagSel.value) : null;
+  const anagObj = anagId && Array.isArray(state.anagrafiche)
+    ? state.anagrafiche.find(a => Number(a.id) === anagId)
+    : null;
+
+  const op = {
+    id: Date.now(),
+    azienda_id: az.id,
+    causale,
+    data,
+    desc,
+    doc,
+    anagrafica_id: anagObj ? anagObj.id : null,
+    anagrafica_nome: anagObj ? anagObj.ragione_sociale : '',
+    righe
+  };
   state.operazioni.push(op);
   const pmsDocId = state.activePmsDocId;
   state.xp += pmsDocId ? 30 : 20;
@@ -1330,6 +1371,7 @@ async function savePrimaNota() {
 
   document.getElementById('pn-desc').value = '';
   document.getElementById('pn-doc').value = '';
+  if (anagSel) anagSel.value = '';
   initPrimaNotaRows();
   renderAll();
   const xpMsg = pmsDocId ? '+30 XP — Documento PMS contabilizzato!' : '+20 XP';
@@ -2770,6 +2812,7 @@ function renderAll() {
   renderAziendaSelector();
   renderStats();
   renderPmsInbox();
+  if (typeof renderAnagraficheView === 'function') renderAnagraficheView();
   renderMastriniAndGiornale();
   renderIvaSection();
   updatePersonaleCalc();

@@ -1148,7 +1148,7 @@ function openBilancioScuola() {
   if (typeof state !== 'undefined') {
     if (state.classCode) params.set('classe', state.classCode);
     if (state.studentCode) params.set('studente', state.studentCode);
-    if (state.activeYear && state.activeYear !== 'TUTTI') params.set('anno', state.activeYear);
+    if (state.activeAnno && state.activeAnno !== 'TUTTI') params.set('anno', state.activeAnno);
   }
   const qs = params.toString();
   window.open(qs ? `${base}?${qs}` : base, '_blank', 'noopener');

@@ -92,15 +92,55 @@ module.exports = async function handler(req, res) {
       const qBase = `codice_classe=eq.${encodeURIComponent(codiceClasse)}&codice_studente=eq.${encodeURIComponent(codiceStudente)}`;
       const qConti = `or=(codice_classe.eq.STANDARD,codice_classe.eq.${encodeURIComponent(codiceClasse)})`;
 
-      const [operazioni, scadenze, conti, aziende, pms_documenti] = await Promise.all([
+      const [operazioni, scadenze, conti, aziende, pms_documenti, anagrafiche] = await Promise.all([
         sbFetch(cfg, 'operazioni', 'GET', `${qBase}&order=data_operazione.asc,id.asc`),
         sbFetch(cfg, 'scadenze_fiscali', 'GET', `${qBase}&order=id.desc`),
         sbFetch(cfg, 'conti', 'GET', qConti),
         sbFetch(cfg, 'aziende', 'GET', `${qBase}&order=id.asc`).catch(() => []),
-        sbFetch(cfg, 'pms_documenti', 'GET', `${qBase}&order=contabilizzato.asc,id.desc`).catch(() => [])
+        sbFetch(cfg, 'pms_documenti', 'GET', `${qBase}&order=contabilizzato.asc,id.desc`).catch(() => []),
+        sbFetch(cfg, 'anagrafiche', 'GET', `${qBase}&order=tipo.asc,ragione_sociale.asc`).catch(() => [])
       ]);
 
-      return res.status(200).json({ ok: true, aziende, operazioni, scadenze, conti, pms_documenti });
+      return res.status(200).json({ ok: true, aziende, operazioni, scadenze, conti, pms_documenti, anagrafiche });
+    }
+
+    if (action === 'upsert_anagrafica') {
+      const a = body.anagrafica || {};
+      if (!codiceClasse || !codiceStudente || !a.ragione_sociale) {
+        return res.status(400).json({ error: 'Dati anagrafica incompleti' });
+      }
+      const id = Number(a.id) || Date.now();
+      const payload = {
+        id,
+        codice_classe: codiceClasse,
+        codice_studente: codiceStudente,
+        azienda_id: Number(a.azienda_id) || 1,
+        tipo: ['cliente', 'fornitore', 'entrambi'].includes(a.tipo) ? a.tipo : 'cliente',
+        codice: String(a.codice || '').trim().slice(0, 24),
+        ragione_sociale: String(a.ragione_sociale).trim().slice(0, 140),
+        piva_cf: String(a.piva_cf || '').trim().slice(0, 32),
+        codice_sdi: String(a.codice_sdi || '0000000').trim().toUpperCase().slice(0, 16),
+        regime: String(a.regime || 'Italia').trim().slice(0, 24),
+        pagamento: String(a.pagamento || 'Bonifico 30 gg').trim().slice(0, 60),
+        citta: String(a.citta || '').trim().slice(0, 80),
+        note: String(a.note || '').trim().slice(0, 300)
+      };
+      const q = `id=eq.${id}&codice_classe=eq.${encodeURIComponent(codiceClasse)}&codice_studente=eq.${encodeURIComponent(codiceStudente)}`;
+      const existing = await sbFetch(cfg, 'anagrafiche', 'GET', q);
+      const saved = existing.length
+        ? await sbFetch(cfg, 'anagrafiche', 'PATCH', q, payload)
+        : await sbFetch(cfg, 'anagrafiche', 'POST', '', payload);
+      return res.status(200).json({ ok: true, saved });
+    }
+
+    if (action === 'delete_anagrafica') {
+      const id = Number(body.id);
+      if (!codiceClasse || !codiceStudente || !id) {
+        return res.status(400).json({ error: 'ID anagrafica mancante' });
+      }
+      const q = `id=eq.${id}&codice_classe=eq.${encodeURIComponent(codiceClasse)}&codice_studente=eq.${encodeURIComponent(codiceStudente)}`;
+      await sbFetch(cfg, 'anagrafiche', 'DELETE', q);
+      return res.status(200).json({ ok: true });
     }
 
     if (action === 'upsert_azienda') {
@@ -131,7 +171,7 @@ module.exports = async function handler(req, res) {
       if (!codiceClasse || !codiceStudente || !op.descrizione || !Array.isArray(op.righe)) {
         return res.status(400).json({ error: 'Dati operazione incompleti' });
       }
-      const record = {
+      const baseRecord = {
         id: Number(op.id) || Date.now(),
         codice_classe: codiceClasse,
         codice_studente: codiceStudente,
@@ -142,7 +182,18 @@ module.exports = async function handler(req, res) {
         documento: op.documento ? String(op.documento).slice(0, 80) : null,
         righe: op.righe
       };
-      const saved = await sbFetch(cfg, 'operazioni', 'POST', '', record);
+      const fullRecord = {
+        ...baseRecord,
+        anagrafica_id: op.anagrafica_id ? Number(op.anagrafica_id) : null,
+        anagrafica_nome: op.anagrafica_nome ? String(op.anagrafica_nome).slice(0, 140) : ''
+      };
+      let saved;
+      try {
+        saved = await sbFetch(cfg, 'operazioni', 'POST', '', fullRecord);
+      } catch (_) {
+        // Fallback se schema_anagrafiche.sql non è ancora stato eseguito su Supabase
+        saved = await sbFetch(cfg, 'operazioni', 'POST', '', baseRecord);
+      }
       return res.status(200).json({ ok: true, saved });
     }
 
