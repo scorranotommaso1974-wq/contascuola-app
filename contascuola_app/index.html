@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="description" content="ContaScuola App: gestionale contabile didattico gratuito, inclusivo (UDL/DSA) e privacy-by-design per le scuole italiane." />
+  <title>ContaScuola App — Contabilità Inclusiva per le Scuole</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/opendyslexic" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="reading-ruler" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       SCHERMATA 1: ACCESSO PRIVACY-BY-DESIGN
+       ========================================================= -->
+  <div id="screen-login" class="login-wrap">
+    <header class="login-header">
+      <div class="brand">
+        <div class="brand-logo">CS</div>
+        <div>
+          <h1 style="margin:0;font-size:21px;">ContaScuola App</h1>
+          <div style="font-size:12.5px;color:var(--muted);">PWA didattica gratuita per le scuole • GitHub + Vercel + Supabase + Gemini</div>
+        </div>
+      </div>
+      <div class="row-wrap">
+        <span id="login-cloud-pill" class="pill">Modalità Locale</span>
+        <span id="login-ai-pill" class="pill pill-primary">Tutor Gemini Ready</span>
+      </div>
+    </header>
+
+    <div class="login-grid">
+      <div class="card">
+        <div class="seg-tabs">
+          <button id="login-tab-studente" class="btn btn-primary" onclick="switchLoginRole('studente')">Accesso Studente</button>
+          <button id="login-tab-docente" class="btn" onclick="switchLoginRole('docente')">Console Docente</button>
+        </div>
+
+        <div id="form-studente" class="stack">
+          <div>
+            <h2 style="margin:0 0 4px;font-size:16px;">Entra con il tuo codice anonimo</h2>
+            <p style="margin:0;font-size:12.5px;color:var(--muted);">
+              Zero email personali richieste. Funziona su PC, LIM, Chromebook e smartphone (scuole Google Workspace e Microsoft Teams).
+            </p>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="label" for="inp-class-code">Codice Classe</label>
+              <input id="inp-class-code" class="input mono" value="DEVITI-3A" placeholder="es. DEVITI-3A" />
+            </div>
+            <div>
+              <label class="label" for="inp-student-code">Codice Studente</label>
+              <input id="inp-student-code" class="input mono" value="3A-07" placeholder="es. 3A-07" />
+            </div>
+          </div>
+          <div style="padding:11px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12px;color:var(--muted);">
+            🔒 <strong>Privacy-by-Design (GDPR):</strong> sul database finisce solo il codice <span class="mono" style="color:var(--text);font-weight:700;">3A-07</span>. Nessun nome, cognome o dato clinico (DSA/BES).
+          </div>
+          <button class="btn btn-primary btn-full" onclick="doLogin('studente')">Entra nell'azienda simulata →</button>
+        </div>
+
+        <div id="form-docente" class="stack hidden">
+          <div>
+            <h2 style="margin:0 0 4px;font-size:16px;">Console Docente & Configurazione Scuola</h2>
+            <p style="margin:0;font-size:12.5px;color:var(--muted);">
+              Genera codici anonimi per la classe, gestisci il Piano dei Conti ITE e collega il database Supabase della tua scuola.
+            </p>
+          </div>
+          <div>
+            <label class="label" for="inp-school-name">Istituto Scolastico</label>
+            <input id="inp-school-name" class="input" value='I.T.E. "A. De Viti De Marco" — Casarano (LE)' />
+          </div>
+          <div>
+            <label class="label" for="inp-teacher-class">Codice Classe da gestire</label>
+            <input id="inp-teacher-class" class="input mono" value="DEVITI-3A" />
+          </div>
+          <button class="btn btn-primary btn-full" onclick="doLogin('docente')">Apri Console Docente →</button>
+        </div>
+      </div>
+
+      <div class="card stack" style="justify-content:space-between;">
+        <div class="stack" style="gap:10px;">
+          <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--primary);letter-spacing:0.05em;">Novità v2 (PWA Reale)</div>
+          <ul style="margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:8px;">
+            <li><strong>Piano dei Conti ITE (~78 conti)</strong> con ricerca istantanea per codice o parola chiave (frecce + Invio) e aggiunta nuovi conti.</li>
+            <li><strong>Tutor Superman via Gemini</strong> (<span class="mono">/api/tutor</span> su Vercel con una sola chiave <span class="mono">GEMINI_API_KEY</span> + fallback offline).</li>
+            <li><strong>Connettore reale Supabase</strong>: salva e sincronizza operazioni, conti e F24 sullo schema <span class="mono">contascuola_app</span>.</li>
+            <li><strong>UDL completo</strong>: font <em>Atkinson</em>, <em>Lexend</em>, <em>OpenDyslexic</em>, temi Crema/Scuro/Contrasto, Reading Ruler e Voce.</li>
+          </ul>
+        </div>
+        <div class="row-between" style="padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);">
+          <span>Installabile su mobile (PWA)</span>
+          <button id="btn-install-pwa" class="btn btn-sm hidden" onclick="installPwa()">📲 Installa App</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SCHERMATA 2: APP PRINCIPALE
+       ========================================================= -->
+  <div id="screen-app" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" style="min-width:0;">
+          <div class="brand-logo" style="width:34px;height:34px;font-size:13px;border-radius:9px;">CS</div>
+          <div style="min-width:0;">
+            <div class="row-wrap" style="gap:6px;">
+              <strong style="font-size:14.5px;">ContaScuola</strong>
+              <span id="hdr-role-badge" class="pill mono">3A-07</span>
+              <span id="hdr-sync-badge" class="pill">Locale</span>
+            </div>
+            <div class="row-wrap" style="gap:6px;margin-top:3px;">
+              <select id="hdr-azienda-select" class="select" style="width:auto;max-width:210px;padding:3px 7px;font-size:12px;font-weight:600;" onchange="switchAzienda(this.value)"></select>
+              <select id="hdr-anno-select" class="select" style="width:auto;padding:3px 7px;font-size:12px;font-weight:600;" onchange="switchAnno(this.value)" title="Seleziona esercizio contabile">
+                <option value="2026" selected>Es. 2026</option>
+                <option value="2027">Es. 2027</option>
+                <option value="TUTTI">Tutti gli anni</option>
+              </select>
+              <button class="btn btn-sm" style="padding:3px 7px;font-size:11.5px;" onclick="openAziendaModal('new')" title="Crea una nuova azienda simulata">+ Azienda</button>
+              <button class="btn btn-sm" style="padding:3px 7px;font-size:11.5px;" onclick="openAziendaModal('edit')" title="Modifica ragione sociale o regime IVA">✎</button>
+            </div>
+            <div id="hdr-company" class="hidden"></div>
+          </div>
+        </div>
+        <div class="row-wrap">
+          <button class="btn btn-sm" onclick="openBilancioScuola()" title="Apri i tuoi saldi in BilancioScuola (Artt. 2424–2427, OIC 10, Indici, ESG &amp; Co.An.)">🏛️ BilancioScuola ↗</button>
+          <button class="btn btn-sm" onclick="toggleUdlBar()">👁️ Accessibilità UDL</button>
+          <button class="btn btn-primary btn-sm" onclick="toggleTutorDrawer()">🦸 Superman</button>
+          <button class="btn btn-sm" onclick="logoutToLogin()">Esci</button>
+        </div>
+      </div>
+
+      <!-- Barra Profilo Sensoriale UDL -->
+      <div id="udl-bar" class="udl-bar hidden">
+        <div class="row-wrap">
+          <span style="font-weight:700;color:var(--muted);">Preset:</span>
+          <button class="btn btn-sm" onclick="applyUdlPreset('dsa')">Lettura DSA</button>
+          <button class="btn btn-sm" onclick="applyUdlPreset('focus')">Focus</button>
+          <button class="btn btn-sm" onclick="applyUdlPreset('dark')">Calma scura</button>
+          <button class="btn btn-sm" onclick="applyUdlPreset('contrast')">Alto contrasto</button>
+          <button class="btn btn-sm" onclick="applyUdlPreset('reset')">Standard</button>
+        </div>
+        <div class="row-wrap">
+          <select id="sel-udl-font" class="select" style="width:auto;padding:5px 8px;font-size:12px;" onchange="setUdlFont(this.value)">
+            <option value="atkinson">Font: Atkinson</option>
+            <option value="lexend">Font: Lexend</option>
+            <option value="dyslexic">Font: OpenDyslexic</option>
+          </select>
+          <select id="sel-udl-theme" class="select" style="width:auto;padding:5px 8px;font-size:12px;" onchange="setUdlTheme(this.value)">
+            <option value="light">Tema: Chiaro</option>
+            <option value="crema">Tema: Crema DSA</option>
+            <option value="dark">Tema: Scuro</option>
+            <option value="contrast">Tema: Alto contrasto</option>
+          </select>
+          <select id="sel-udl-voice" class="select" style="width:auto;padding:5px 8px;font-size:12px;" onchange="setTtsVoice(this.value)">
+            <option value="Orus">Voce AI: Orus (Maschile calda)</option>
+            <option value="Puck">Voce AI: Puck (Maschile brillante)</option>
+            <option value="Kore">Voce AI: Kore (Femminile chiara)</option>
+            <option value="Aoede">Voce AI: Aoede (Femminile dolce)</option>
+            <option value="browser">Voce locale (Offline)</option>
+          </select>
+          <select id="sel-udl-rate" class="select" style="width:auto;padding:5px 8px;font-size:12px;" onchange="setTtsRate(this.value)">
+            <option value="0.85">Velocità: 0.85x (Lenta DSA)</option>
+            <option value="1" selected>Velocità: 1.0x (Normale)</option>
+            <option value="1.15">Velocità: 1.15x (Rapida)</option>
+          </select>
+          <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-udl-spacing" onchange="toggleUdlClass('udl-spacing', this.checked)" /> Spaziatura</label>
+          <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-udl-ruler" onchange="toggleUdlClass('udl-ruler', this.checked)" /> Riga</label>
+          <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-udl-focus" onchange="toggleUdlClass('udl-focus', this.checked)" /> Focus</label>
+          <button class="btn btn-sm" onclick="stopTTS()">🔇 Stop</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <aside class="sidebar">
+        <div class="nav-section">Contabilità</div>
+        <button class="nav-btn" data-nav="primanota" onclick="switchView('primanota')">📒 Prima Nota</button>
+        <button class="nav-btn" data-nav="mastrini" onclick="switchView('mastrini')">📊 Mastrini & Giornale</button>
+        <button class="nav-btn" data-nav="iva" onclick="switchView('iva')">🧾 IVA & Modello F24</button>
+        <button class="nav-btn" data-nav="personale" onclick="switchView('personale')">👥 Personale & Cuneo</button>
+        <button class="nav-btn" data-nav="fatture" onclick="switchView('fatture')">📄 Fatture & Parcelle</button>
+        <button class="nav-btn" data-nav="cespiti" onclick="switchView('cespiti')">🏭 Cespiti & Amm.</button>
+        <button class="nav-btn" data-nav="magazzino" onclick="switchView('magazzino')">📦 Magazzino</button>
+        <button class="nav-btn" data-nav="chiusura" onclick="switchView('chiusura')">📅 Assest. & Chiusura</button>
+        <button class="nav-btn" data-nav="conti" onclick="switchView('conti')">🗂️ Piano dei Conti</button>
+        <div class="nav-section">Didattica & Scuola</div>
+        <button class="nav-btn" data-nav="anagrafiche" onclick="switchView('anagrafiche')">👥 Clienti &amp; Fornitori</button>
+        <button class="nav-btn" data-nav="palestra" onclick="switchView('palestra')">🎯 Fatti di Gestione</button>
+        <a class="nav-btn" href="./discovery3d.html" style="text-decoration:none;">🎮 Scoperta 3D (5 lingue)</a>
+        <button class="nav-btn" data-nav="docente" onclick="switchView('docente')">🏫 Console Docente</button>
+
+        <div class="card non-essential" style="margin-top:auto;padding:12px;">
+          <div class="row-between" style="font-size:12px;margin-bottom:6px;">
+            <strong>Progressi</strong>
+            <span id="sidebar-xp" class="mono" style="color:var(--primary);font-weight:700;">0 XP</span>
+          </div>
+          <div style="height:7px;border-radius:99px;background:var(--surface-alt);overflow:hidden;border:1px solid var(--border);">
+            <div id="sidebar-xp-bar" style="height:100%;width:20%;background:var(--primary);transition:width 0.3s;"></div>
+          </div>
+          <div id="sidebar-stats" style="font-size:11.5px;color:var(--muted);margin-top:6px;">0 scritture</div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <!-- VISTA 1: PRIMA NOTA (+ SPLIT-SCREEN SPAZIO 3D DELIGHTEX) -->
+        <section id="view-primanota" class="stack">
+          <div class="row-between">
+            <div>
+              <h2 style="margin:0;font-size:19px;">Prima Nota in Partita Doppia</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Cerca i conti digitando codice (es. <span class="mono">20.01</span>) o parola chiave (es. <span class="mono">merci</span>, <span class="mono">iva</span>, <span class="mono">banca</span>).</div>
+            </div>
+            <div class="row-wrap">
+              <button id="btn-toggle-3d" class="btn btn-sm" onclick="toggleSplit3D()">🧊 Spazio 3D</button>
+              <button class="btn btn-sm" onclick="toggleIvaCalc()">🧮 Calcolatrice IVA</button>
+              <button class="btn btn-sm" onclick="speakText('Inserisci data, descrizione e cerca i conti in Dare e Avere. Totale Dare deve essere sempre uguale a Totale Avere.')">🔊 Ascolta</button>
+            </div>
+          </div>
+
+          <div id="banner-3d-mission" class="hidden" style="padding:10px 13px;border-radius:11px;background:var(--primary-soft);color:var(--primary);font-size:12.5px;font-weight:700;"></div>
+
+          <div class="pn-split-wrap">
+            <div class="pn-split-left stack">
+              <div class="card non-essential">
+                <div class="row-between" style="margin-bottom:10px;">
+                  <strong style="font-size:12px;text-transform:uppercase;color:var(--muted);">Carte Evento — Operazioni Guidate</strong>
+                  <span style="font-size:11.5px;color:var(--muted);">Clicca per caricare subito</span>
+                </div>
+                <div class="grid-4">
+                  <button class="btn" style="flex-direction:column;align-items:flex-start;padding:10px;" onclick="loadScenario(0)">
+                    <span>📦 Acquisto merci</span>
+                    <span style="font-size:11.5px;color:var(--muted);font-weight:400;">€ 1.000 + IVA 22%</span>
+                  </button>
+                  <button class="btn" style="flex-direction:column;align-items:flex-start;padding:10px;" onclick="loadScenario(1)">
+                    <span>🛍️ Vendita merci</span>
+                    <span style="font-size:11.5px;color:var(--muted);font-weight:400;">€ 2.500 + IVA 22%</span>
+                  </button>
+                  <button class="btn" style="flex-direction:column;align-items:flex-start;padding:10px;" onclick="loadScenario(2)">
+                    <span>🏦 Pagamento fornitore</span>
+                    <span style="font-size:11.5px;color:var(--muted);font-weight:400;">Bonifico € 1.220</span>
+                  </button>
+                  <button class="btn" style="flex-direction:column;align-items:flex-start;padding:10px;" onclick="loadScenario(3)">
+                    <span>💻 Macchine d'ufficio</span>
+                    <span style="font-size:11.5px;color:var(--muted);font-weight:400;">€ 1.500 + IVA 22%</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Calcolatrice IVA -->
+              <div id="iva-calc-panel" class="card hidden">
+                <div class="row-between" style="margin-bottom:10px;">
+                  <strong style="font-size:12.5px;color:var(--primary);">Mini-Calcolatrice IVA & Scorporo</strong>
+                  <button class="btn btn-sm" onclick="toggleIvaCalc()">Chiudi ✕</button>
+                </div>
+                <div class="grid-4" style="align-items:end;">
+                  <div>
+                    <label class="label">Importo (€)</label>
+                    <input id="calc-importo" type="number" step="0.01" value="1000" class="input tabular-nums" oninput="runIvaCalc()" />
+                  </div>
+                  <div>
+                    <label class="label">Aliquota</label>
+                    <select id="calc-aliquota" class="select" onchange="runIvaCalc()">
+                      <option value="22">22% (Ordinaria)</option>
+                      <option value="10">10% (Ridotta)</option>
+                      <option value="4">4% (Minima)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="label">Operazione</label>
+                    <select id="calc-modo" class="select" onchange="runIvaCalc()">
+                      <option value="aggiungi">Calcola + IVA</option>
+                      <option value="scorpora">Scorpora IVA</option>
+                    </select>
+                  </div>
+                  <div style="padding:9px 11px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12px;" class="tabular-nums">
+                    <div class="row-between"><span>Imponibile:</span><strong id="calc-res-imp">€ 1.000,00</strong></div>
+                    <div class="row-between"><span>IVA:</span><strong id="calc-res-iva">€ 220,00</strong></div>
+                    <div class="row-between" style="border-top:1px solid var(--border);margin-top:4px;padding-top:4px;"><span>Totale:</span><strong id="calc-res-tot" style="color:var(--primary);">€ 1.220,00</strong></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Ponte PMS Alberghiero: Documenti Attivi e Passivi da Contabilizzare -->
+              <div id="pms-inbox-card" class="card stack" style="gap:10px;border-left:4px solid var(--primary);">
+                <div class="row-between">
+                  <div class="row-wrap" style="gap:8px;align-items:center;">
+                    <strong style="font-size:13px;">🏨 Documenti dal PMS da Contabilizzare</strong>
+                    <span id="pms-inbox-badge" class="pill pill-primary">0 in attesa</span>
+                  </div>
+                  <div class="row-wrap" style="gap:6px;">
+                    <button class="btn btn-sm" onclick="refreshPmsInbox()">🔄 Aggiorna dal PMS</button>
+                  </div>
+                </div>
+                <div id="pms-inbox-list" class="stack" style="gap:8px;font-size:12.5px;color:var(--muted);">
+                  Nessun documento in attesa dal PMS. Quando il Front Desk emette una fattura o i reparti inviano una richiesta di acquisto, apparirà qui.
+                </div>
+              </div>
+
+              <!-- Banner Promemoria Documento PMS caricato in Prima Nota -->
+              <div id="pms-active-doc-banner" class="hidden" style="padding:11px 14px;border-radius:11px;background:var(--primary-soft);border:1px solid var(--primary);font-size:12.5px;"></div>
+
+              <!-- Form Prima Nota -->
+              <div class="card stack">
+                <div class="grid-4">
+                  <div>
+                    <label class="label" for="pn-data">Data operazione</label>
+                    <input id="pn-data" type="date" value="2026-03-18" class="input" />
+                  </div>
+                  <div>
+                    <label class="label" for="pn-causale">Causale contabile</label>
+                    <select id="pn-causale" class="select" onchange="onCausaleChange(this.value)">
+                      <option value="VR">VR — Scrittura varia / libera</option>
+                      <option value="CS">CS — Costituzione società (S.n.c. / S.r.l. / S.p.A.)</option>
+                      <option value="RU">RU — Riparto utile d'esercizio (Soci / Azionisti)</option>
+                      <option value="OB">OB — Prestito obbligazionario (S.p.A.)</option>
+                      <option value="HV">HV — Vendita soggiorno / ristorazione (PMS)</option>
+                      <option value="HA">HA — Acquisto derrate / forniture hotel (PMS)</option>
+                      <option value="FA">FA — Fattura di acquisto merci</option>
+                      <option value="FV">FV — Fattura di vendita merci</option>
+                      <option value="PG">PG — Pagamento fornitore</option>
+                      <option value="IN">IN — Incasso da cliente</option>
+                      <option value="AC">AC — Acquisto bene strumentale</option>
+                      <option value="SR">SR — Fattura servizi / utenze</option>
+                      <option value="ST">ST — Salari e stipendi</option>
+                      <option value="AM">AM — Ammortamento cespiti</option>
+                      <option value="IV">IV — Liquidazione / Versamento IVA</option>
+                      <option value="AS">AS — Scrittura di assestamento al 31/12</option>
+                      <option value="CE">CE — Epilogo Conto di risultato economico</option>
+                      <option value="CH">CH — Chiusura generale dei conti al 31/12</option>
+                      <option value="AP">AP — Riapertura conti / Storni al 01/01</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="label" for="pn-desc">Descrizione operazione</label>
+                    <input id="pn-desc" type="text" placeholder="es. Ricevuta fatt. n. 14 acquisto merci" class="input" />
+                  </div>
+                  <div class="non-essential">
+                    <label class="label" for="pn-doc">Documento (opz.)</label>
+                    <input id="pn-doc" type="text" placeholder="es. Fatt. n. 14" class="input" />
+                  </div>
+                </div>
+
+                <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;">
+                  <div style="flex:1;min-width:240px;">
+                    <label class="label" for="pn-anagrafica">👥 Cliente / Fornitore per Partitario &amp; Partite Aperte (opz.)</label>
+                    <select id="pn-anagrafica" class="select" onchange="onPnAnagraficaChange()">
+                      <option value="">— Nessun soggetto (scrittura generica) —</option>
+                    </select>
+                  </div>
+                  <button type="button" class="btn btn-sm" onclick="switchView('anagrafiche')">📇 Gestisci Anagrafiche &amp; Partitari</button>
+                </div>
+
+                <div>
+                  <div class="pn-header">
+                    <div>Conto (digita codice o nome)</div>
+                    <div>Natura</div>
+                    <div style="text-align:right;">DARE (€)</div>
+                    <div style="text-align:right;">AVERE (€)</div>
+                    <div></div>
+                  </div>
+                  <div id="pn-rows" class="stack" style="gap:8px;"></div>
+                  <button class="btn btn-sm" style="margin-top:10px;" onclick="addPnRow()">+ Aggiungi riga conto</button>
+                </div>
+
+                <div style="padding:12px 14px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);" class="row-between">
+                  <div class="row-wrap tabular-nums" style="gap:18px;">
+                    <div>
+                      <div style="font-size:11px;color:var(--muted);">Totale DARE</div>
+                      <strong id="tot-dare" style="font-size:16px;">€ 0,00</strong>
+                    </div>
+                    <div>
+                      <div style="font-size:11px;color:var(--muted);">Totale AVERE</div>
+                      <strong id="tot-avere" style="font-size:16px;">€ 0,00</strong>
+                    </div>
+                    <span id="balance-status" class="pill">Inserisci gli importi</span>
+                  </div>
+                  <div class="row-wrap">
+                    <button id="btn-ask-unbalanced" class="btn btn-sm hidden" onclick="askSupermanUnbalanced()">🦸 Chiedi a Superman perché non quadra</button>
+                    <button class="btn btn-primary" onclick="savePrimaNota()">Registra in Prima Nota</button>
+                  </div>
+                </div>
+                <div id="pn-feedback" class="hidden" style="padding:9px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
+              </div>
+            </div>
+
+            <!-- Pannello Split-Screen Delightex 3D -->
+            <aside id="panel-delightex-3d" class="panel-3d card hidden">
+              <div class="row-between">
+                <div style="min-width:0;">
+                  <strong style="font-size:14px;display:block;">🧊 Ambiente 3D — Delightex Edu</strong>
+                  <span id="delightex-url-label" class="mono" style="font-size:11px;color:var(--muted);">edu.delightex.com/MAX-KGR</span>
+                </div>
+                <div class="row-wrap">
+                  <button class="btn btn-sm" onclick="editDelightexUrl()" title="Cambia link scena Delightex">✎ Link</button>
+                  <button class="btn btn-sm" onclick="toggleSplit3D(false)">Chiudi ✕</button>
+                </div>
+              </div>
+
+              <div class="row-wrap" style="gap:6px;">
+                <span style="font-size:11.5px;font-weight:700;color:var(--muted);">Oggetti 3D:</span>
+                <button class="btn btn-sm" onclick="triggerMissione3D('cassa')">🏪 Cassa</button>
+                <button class="btn btn-sm" onclick="triggerMissione3D('magazzino')">📦 Magazzino</button>
+                <button class="btn btn-sm" onclick="triggerMissione3D('pc')">🖥️ Ufficio PC</button>
+                <button class="btn btn-sm" onclick="triggerMissione3D('banca')">🏦 Banca</button>
+              </div>
+
+              <div class="iframe-3d-box">
+                <iframe id="delightex-iframe" title="Spazio 3D Delightex ContaScuola" allow="fullscreen; xr-spatial-tracking; accelerometer; gyroscope" allowfullscreen loading="lazy"></iframe>
+              </div>
+
+              <div style="font-size:11.5px;color:var(--muted);">
+                Esplora l'azienda virtuale, tocca un oggetto 3D qui sopra (oppure attiva un link da CoBlocks) e registra subito l'operazione in Prima Nota!
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- VISTA 2: MASTRINI, GIORNALE & SITUAZIONE CONTABILE -->
+        <section id="view-mastrini" class="stack hidden">
+          <div class="row-between no-print">
+            <div>
+              <h2 style="margin:0;font-size:19px;">Mastrini, Giornale & Situazione Contabile</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Prospetti contabili aggiornati in tempo reale e pronti per la stampa A4 / PDF.</div>
+            </div>
+            <div class="row-wrap">
+              <button id="sub-taccount" class="btn btn-primary btn-sm" onclick="setMastroSub('taccount')">Mastrini a T</button>
+              <button id="sub-giornale" class="btn btn-sm" onclick="setMastroSub('giornale')">Libro Giornale</button>
+              <button id="sub-situazione" class="btn btn-sm" onclick="setMastroSub('situazione')">📑 Situazione Contabile</button>
+            </div>
+          </div>
+
+          <div id="mastro-taccount-grid" class="grid-3"></div>
+
+          <div id="mastro-giornale-box" class="card table-wrap hidden">
+            <table class="tbl">
+              <thead>
+                <tr><th>Data</th><th>Causale</th><th>Conto</th><th>Descrizione</th><th class="num">DARE</th><th class="num">AVERE</th></tr>
+              </thead>
+              <tbody id="giornale-tbody"></tbody>
+            </table>
+          </div>
+
+          <!-- Situazione Contabile per Totali ed Eccedenze (Stampabile A4) -->
+          <div id="mastro-situazione-box" class="stack hidden">
+            <div class="card">
+              <div class="row-between" style="margin-bottom:14px;">
+                <div>
+                  <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--primary);letter-spacing:0.05em;">Prospetto di Verifica</div>
+                  <h3 id="sit-title" style="margin:2px 0 2px;font-size:18px;">Situazione Contabile per Totali ed Eccedenze</h3>
+                  <div id="sit-meta" style="font-size:12.5px;color:var(--muted);">Azienda • Classe • Data elaborazione</div>
+                </div>
+                <div class="row-wrap no-print">
+                  <span id="sit-quadratura-pill" class="pill pill-ok">⚖️ In quadratura</span>
+                  <button class="btn btn-sm" onclick="openBilancioScuola()" title="Apri questi saldi in BilancioScuola (Artt. 2424–2427, OIC 10, Indici)">🏛️ Apri in BilancioScuola ↗</button>
+                  <button class="btn btn-primary btn-sm" onclick="stampaSituazioneContabile()">🖨️ Stampa / Salva PDF</button>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="tbl">
+                  <thead>
+                    <tr>
+                      <th>Codice</th>
+                      <th>Conto</th>
+                      <th>Natura</th>
+                      <th class="num">Totale DARE</th>
+                      <th class="num">Totale AVERE</th>
+                      <th class="num">Eccedenza DARE</th>
+                      <th class="num">Eccedenza AVERE</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sit-tbody"></tbody>
+                  <tfoot id="sit-tfoot"></tfoot>
+                </table>
+              </div>
+            </div>
+
+            <!-- Sintesi Patrimoniale ed Economica -->
+            <div class="grid-3">
+              <div class="card">
+                <div class="label">Situazione Patrimoniale (Saldi)</div>
+                <div class="row-between" style="font-size:13px;margin-top:6px;"><span>Totale Attivo (D):</span><strong id="sit-sp-attivo" class="tabular-nums">€ 0,00</strong></div>
+                <div class="row-between" style="font-size:13px;margin-top:4px;"><span>Passivo & PN (A):</span><strong id="sit-sp-passivo" class="tabular-nums">€ 0,00</strong></div>
+              </div>
+              <div class="card">
+                <div class="label">Situazione Economica (Saldi)</div>
+                <div class="row-between" style="font-size:13px;margin-top:6px;"><span>Totale Ricavi (A):</span><strong id="sit-ce-ricavi" class="tabular-nums">€ 0,00</strong></div>
+                <div class="row-between" style="font-size:13px;margin-top:4px;"><span>Totale Costi (D):</span><strong id="sit-ce-costi" class="tabular-nums">€ 0,00</strong></div>
+              </div>
+              <div class="card">
+                <div class="label">Risultato Provvisorio di Periodo</div>
+                <strong id="sit-risultato" class="tabular-nums" style="font-size:20px;display:block;margin-top:6px;">€ 0,00</strong>
+                <div id="sit-risultato-lbl" style="font-size:12px;color:var(--muted);margin-top:2px;">Pareggio economico</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 3: IVA & F24 -->
+        <section id="view-iva" class="stack hidden">
+          <div class="row-between no-print">
+            <div>
+              <h2 style="margin:0;font-size:19px;">Liquidazione IVA & Scadenzario F24</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Mensile, trimestrale (+1% interessi) o annuale, con riporto credito precedente.</div>
+            </div>
+            <div class="row-wrap">
+              <label class="label" style="margin:0;" for="iva-regime-select">Regime:</label>
+              <select id="iva-regime-select" class="select" style="width:auto;" onchange="changeRegimeIva(this.value)">
+                <option value="mensile">Mensile (S.r.l. / S.p.A.)</option>
+                <option value="trimestrale">Trimestrale +1% (S.n.c. / Ditta ind.)</option>
+                <option value="annuale">Annuale</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-4 no-print">
+            <div class="card"><div class="label">IVA ns/debito</div><strong id="iva-kpi-deb" class="tabular-nums" style="font-size:19px;">€ 0,00</strong></div>
+            <div class="card"><div class="label">IVA ns/credito</div><strong id="iva-kpi-cred" class="tabular-nums" style="font-size:19px;">€ 0,00</strong></div>
+            <div class="card"><div class="label">Credito prec.</div><strong id="iva-kpi-prec" class="tabular-nums" style="font-size:19px;">€ 0,00</strong></div>
+            <div class="card"><div id="iva-kpi-saldo-lbl" class="label">Saldo IVA</div><strong id="iva-kpi-saldo" class="tabular-nums" style="font-size:19px;color:var(--primary);">€ 0,00</strong></div>
+          </div>
+          <div class="card row-between no-print">
+            <div style="font-size:13px;">
+              <strong>Giroconto Liquidazione IVA</strong><br/>
+              <span style="color:var(--muted);font-size:12.5px;">Chiude i conti IVA in Erario c/IVA e genera la scadenza F24.</span>
+            </div>
+            <button class="btn btn-primary" onclick="eseguiLiquidazioneIva()">Registra Liquidazione & Genera F24</button>
+          </div>
+          <div class="card stack">
+            <div class="row-between no-print">
+              <div>
+                <strong style="font-size:14px;">Scadenzario Tributi F24 (IVA, IRPEF 1001, Ritenute 1040, INPS DM10, Addizionali, INAIL)</strong>
+                <div style="font-size:12px;color:var(--muted);">Il versamento chiude automaticamente il mastrino di debito corrispondente</div>
+              </div>
+              <div class="row-wrap">
+                <button class="btn btn-sm" onclick="toggleF24Unificato()">📋 Modello F24 Unificato</button>
+                <button class="btn btn-primary btn-sm" onclick="stampaF24Unificato()">🖨️ Stampa F24 (PDF)</button>
+              </div>
+            </div>
+            <div id="f24-list" class="stack no-print" style="gap:9px;"></div>
+
+            <!-- Delega F24 Unificata per Sezioni (Stampabile A4) -->
+            <div id="f24-unificato-box" class="hidden" style="padding:14px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);">
+              <div class="row-between" style="margin-bottom:10px;">
+                <div>
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--primary);letter-spacing:0.05em;">Modello F24 Unificato — Simulazione Didattica</div>
+                  <strong id="f24-uni-title" style="font-size:15px;">Delega di Pagamento F24</strong>
+                  <div id="f24-uni-meta" style="font-size:12px;color:var(--muted);">Contribuente • Scadenza giorno 16</div>
+                </div>
+                <div class="row-wrap no-print">
+                  <button class="btn btn-primary btn-sm" onclick="versaTuttiF24Pendenti()">Versa tutto l'F24 in Banca</button>
+                  <button class="btn btn-sm" onclick="stampaF24Unificato()">🖨️ Stampa</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="tbl">
+                  <thead>
+                    <tr><th>Sezione F24</th><th>Codice Tributo</th><th>Descrizione / Periodo</th><th>Scadenza</th><th class="num">Importo a Debito</th></tr>
+                  </thead>
+                  <tbody id="f24-uni-tbody"></tbody>
+                  <tfoot id="f24-uni-tfoot"></tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 3B: GESTIONE PERSONALE & LABORATORIO CUNEO FISCALE -->
+        <section id="view-personale" class="stack hidden">
+          <div class="row-between">
+            <div>
+              <h2 style="margin:0;font-size:19px;">Gestione Personale & Laboratorio Cuneo Fiscale</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Scopri la differenza tra quanto spende l'azienda e quanto entra davvero in tasca al lavoratore, poi registra la busta paga in Partita Doppia e F24.</div>
+            </div>
+            <div class="row-wrap">
+              <button class="btn btn-sm" onclick="speakCuneoExplanation()">🔊 Ascolta spiegazione Cuneo</button>
+              <button class="btn btn-sm" onclick="askSupermanCuneo()">🦸 Chiedi a Superman</button>
+            </div>
+          </div>
+
+          <!-- Controlli Simulatore Busta Paga -->
+          <div class="card stack">
+            <div class="grid-4">
+              <div>
+                <label class="label" for="pag-dipendente">Ruolo / Dipendente simulato</label>
+                <input id="pag-dipendente" class="input" value="Impiegato Amministrativo" placeholder="es. Addetto vendite" />
+              </div>
+              <div>
+                <label class="label" for="pag-ccnl">Contratto (CCNL)</label>
+                <select id="pag-ccnl" class="select" onchange="updatePersonaleCalc()">
+                  <option value="commercio">Commercio / Terziario (14 mensilità)</option>
+                  <option value="metalmeccanico">Metalmeccanico (13 mensilità)</option>
+                  <option value="turismo">Turismo / Pubblici Esercizi (14 mens.)</option>
+                  <option value="studi">Studi Professionali (14 mensilità)</option>
+                </select>
+              </div>
+              <div>
+                <label class="label" for="pag-mese">Mese di competenza</label>
+                <select id="pag-mese" class="select">
+                  <option value="01">Gennaio 2026</option>
+                  <option value="02">Febbraio 2026</option>
+                  <option value="03" selected>Marzo 2026</option>
+                  <option value="04">Aprile 2026</option>
+                  <option value="05">Maggio 2026</option>
+                  <option value="06">Giugno 2026</option>
+                  <option value="07">Luglio 2026</option>
+                  <option value="08">Agosto 2026</option>
+                  <option value="09">Settembre 2026</option>
+                  <option value="10">Ottobre 2026</option>
+                  <option value="11">Novembre 2026</option>
+                  <option value="12">Dicembre 2026</option>
+                </select>
+              </div>
+              <div>
+                <label class="label" for="pag-lordo">Retribuzione Lorda Mensile (€)</label>
+                <input id="pag-lordo" type="number" step="50" min="900" max="8000" value="2000" class="input tabular-nums" oninput="syncLordoFromInput(this.value)" />
+              </div>
+            </div>
+
+            <div>
+              <div class="row-between" style="font-size:12px;color:var(--muted);margin-bottom:4px;">
+                <span>Muovi il cursore per vedere come cambia il Cuneo Fiscale con gli scaglioni IRPEF (23% / 35% / 43%):</span>
+                <strong id="pag-ral-badge" class="mono" style="color:var(--text);">RAL stimata: € 28.000</strong>
+              </div>
+              <input id="pag-lordo-slider" type="range" min="1000" max="5500" step="50" value="2000" style="width:100%;accent-color:var(--primary);" oninput="syncLordoFromSlider(this.value)" />
+            </div>
+
+            <div class="row-wrap" style="font-size:12.5px;gap:14px;">
+              <label class="row-wrap" style="gap:5px;cursor:pointer;">
+                <input type="checkbox" id="pag-chk-ratei" checked onchange="updatePersonaleCalc()" />
+                <span>Ratei 13ª/14ª e TFR</span>
+              </label>
+              <label class="row-wrap" style="gap:5px;cursor:pointer;">
+                <input type="checkbox" id="pag-chk-addizionali" checked onchange="updatePersonaleCalc()" />
+                <span>Addizionali IRPEF (3802 Reg. + 3848 Com.)</span>
+              </label>
+              <label class="row-wrap" style="gap:5px;cursor:pointer;">
+                <input type="checkbox" id="pag-chk-inail" checked onchange="updatePersonaleCalc()" />
+                <span>Premio INAIL azienda (0,8%)</span>
+              </label>
+              <label class="row-wrap" style="gap:5px;cursor:pointer;">
+                <input type="checkbox" id="pag-chk-paga-subito" checked />
+                <span>Bonifico netto immediato</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 4 KPI Cuneo Fiscale -->
+          <div class="grid-4">
+            <div class="card">
+              <div class="label">Costo Totale Azienda</div>
+              <strong id="pag-kpi-costo" class="tabular-nums" style="font-size:19px;">€ 0,00</strong>
+              <div style="font-size:11.5px;color:var(--muted);">Quanto spende l'impresa</div>
+            </div>
+            <div class="card">
+              <div class="label">Retribuzione Lorda</div>
+              <strong id="pag-kpi-lordo" class="tabular-nums" style="font-size:19px;">€ 0,00</strong>
+              <div style="font-size:11.5px;color:var(--muted);">Base in busta paga</div>
+            </div>
+            <div class="card">
+              <div class="label">Netto in Busta</div>
+              <strong id="pag-kpi-netto" class="tabular-nums" style="font-size:19px;color:var(--success);">€ 0,00</strong>
+              <div style="font-size:11.5px;color:var(--muted);">Quanto incassa il dipendente</div>
+            </div>
+            <div class="card">
+              <div class="label">Cuneo Fiscale (Costo − Netto)</div>
+              <strong id="pag-kpi-cuneo" class="tabular-nums" style="font-size:19px;color:var(--error);">€ 0,00</strong>
+              <div id="pag-kpi-cuneo-perc" style="font-size:11.5px;font-weight:700;color:var(--error);">0% del costo azienda</div>
+            </div>
+          </div>
+
+          <!-- Barra Visiva del Cuneo Fiscale -->
+          <div class="card stack" style="gap:10px;">
+            <div class="row-between">
+              <strong style="font-size:14px;">Dove finiscono i soldi spesi dall'azienda? (Visualizzazione Cuneo Fiscale)</strong>
+              <span id="pag-100-badge" class="pill pill-primary">Su € 100 spesi...</span>
+            </div>
+            <div class="cuneo-track" aria-label="Ripartizione del costo del lavoro">
+              <div id="seg-netto" class="cuneo-seg cuneo-netto" style="width:55%;">Netto</div>
+              <div id="seg-dip"   class="cuneo-seg cuneo-dip"   style="width:15%;">Tratt. dip.</div>
+              <div id="seg-dat"   class="cuneo-seg cuneo-dat"   style="width:18%;">INPS az.</div>
+              <div id="seg-tfr"   class="cuneo-seg cuneo-tfr"   style="width:12%;">TFR/Ratei</div>
+            </div>
+            <div class="row-wrap" style="font-size:12px;gap:14px;">
+              <span><span class="cuneo-dot cuneo-netto"></span>Netto in tasca: <strong id="leg-netto" class="tabular-nums">€ 0</strong></span>
+              <span><span class="cuneo-dot cuneo-dip"></span>IRPEF + Addiz. + INPS dip.: <strong id="leg-dip" class="tabular-nums">€ 0</strong></span>
+              <span><span class="cuneo-dot cuneo-dat"></span>INPS + INAIL azienda: <strong id="leg-dat" class="tabular-nums">€ 0</strong></span>
+              <span><span class="cuneo-dot cuneo-tfr"></span>Ratei 13ª/14ª + TFR (retrib. differita): <strong id="leg-tfr" class="tabular-nums">€ 0</strong></span>
+            </div>
+            <div id="pag-didattica-box" style="padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12.5px;color:var(--text);"></div>
+          </div>
+
+          <!-- Dettaglio Busta Paga (Lato Dipendente vs Lato Azienda) + Registra -->
+          <div class="grid-2">
+            <div class="card">
+              <strong style="font-size:13.5px;display:block;margin-bottom:8px;">Lato Lavoratore (Dalla Lorda al Netto)</strong>
+              <table class="tbl">
+                <tbody id="pag-tbl-dip"></tbody>
+              </table>
+            </div>
+            <div class="card">
+              <strong style="font-size:13.5px;display:block;margin-bottom:8px;">Lato Impresa (Oneri & Costo Totale)</strong>
+              <table class="tbl">
+                <tbody id="pag-tbl-az"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card row-between">
+            <div style="font-size:12.5px;">
+              <strong>Registra la Busta Paga in Contabilità & Genera gli F24</strong><br/>
+              <span style="color:var(--muted);">Crea automaticamente le scritture in Prima Nota (<span class="mono">ST</span>) e le scadenze F24 <strong>1001</strong> (IRPEF), <strong>3802/3848</strong> (Addizionali), <strong>DM10</strong> (INPS) e <strong>INAIL</strong>.</span>
+            </div>
+            <button class="btn btn-primary" onclick="registraBustaPagaInContabilita()">Registra Busta Paga & F24</button>
+          </div>
+          <div id="pag-feedback" class="hidden" style="padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
+        </section>
+
+        <!-- VISTA 3C: FATTURE ELETTRONICHE SDI & PARCELLE PROFESSIONISTI (RIT. 20%) -->
+        <section id="view-fatture" class="stack hidden">
+          <div class="row-between">
+            <div>
+              <h2 style="margin:0;font-size:19px;">Fatturazione Elettronica (SDI) & Parcelle Professionisti</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Simula fatture elettroniche XML FatturaPA oppure parcelle di professionisti con Cassa 4%, IVA 22% e Ritenuta d'acconto 20% (F24 cod. 1040).</div>
+            </div>
+            <div class="row-wrap">
+              <button id="fe-tab-sdi" class="btn btn-primary btn-sm" onclick="setFattureSub('sdi')">📄 Fattura SDI (XML)</button>
+              <button id="fe-tab-parcella" class="btn btn-sm" onclick="setFattureSub('parcella')">⚖️ Parcella Professionista (1040)</button>
+            </div>
+          </div>
+
+          <!-- SUB-TAB 1: FATTURA ELETTRONICA SDI -->
+          <div id="fe-sub-sdi" class="stack">
+            <div class="card stack">
+              <div class="grid-4">
+                <div>
+                  <label class="label" for="fe-dir">Ciclo</label>
+                  <select id="fe-dir" class="select" onchange="updateFatturaTotals()">
+                    <option value="vendita">Fattura Emessa (Vendita)</option>
+                    <option value="acquisto">Fattura Ricevuta (Acquisto)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label" for="fe-td">Tipo Documento SDI</label>
+                  <select id="fe-td" class="select" onchange="updateFatturaTotals()">
+                    <option value="TD01">TD01 — Fattura</option>
+                    <option value="TD04">TD04 — Nota di credito</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label" for="fe-num">Numero Fattura</label>
+                  <input id="fe-num" class="input mono" value="1/2026" oninput="updateFatturaTotals()" />
+                </div>
+                <div>
+                  <label class="label" for="fe-data">Data Documento</label>
+                  <input id="fe-data" type="date" class="input" value="2026-03-18" onchange="updateFatturaTotals()" />
+                </div>
+              </div>
+
+              <div class="grid-4">
+                <div>
+                  <label class="label" for="fe-controparte">Cliente / Fornitore</label>
+                  <input id="fe-controparte" class="input" value="Beta Distribuzione S.r.l." oninput="updateFatturaTotals()" />
+                </div>
+                <div>
+                  <label class="label" for="fe-piva">Partita IVA (simulata)</label>
+                  <input id="fe-piva" class="input mono" value="01234567890" oninput="updateFatturaTotals()" />
+                </div>
+                <div>
+                  <label class="label" for="fe-sdi">Codice Destinatario SDI</label>
+                  <input id="fe-sdi" class="input mono" maxlength="7" value="M5UXCR1" placeholder="7 car. o 0000000" oninput="updateFatturaTotals()" />
+                </div>
+                <div>
+                  <label class="label" for="fe-pag">Modalità Pagamento</label>
+                  <select id="fe-pag" class="select" onchange="updateFatturaTotals()">
+                    <option value="MP05">MP05 — Bonifico bancario</option>
+                    <option value="MP12">MP12 — Ri.Ba.</option>
+                    <option value="MP08">MP08 — Carta di pagamento</option>
+                    <option value="MP01">MP01 — Contanti</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="stack" style="gap:8px;">
+                <strong style="font-size:12.5px;color:var(--muted);">Righe Beni / Servizi</strong>
+                <div id="fe-rows" class="stack" style="gap:8px;"></div>
+                <div>
+                  <button class="btn btn-sm" onclick="addFatturaRow()">+ Aggiungi riga articolo</button>
+                </div>
+              </div>
+
+              <div class="row-between" style="padding:12px 14px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);">
+                <div class="row-wrap tabular-nums" style="gap:18px;">
+                  <div><div style="font-size:11px;color:var(--muted);">Imponibile</div><strong id="fe-tot-imp">€ 0,00</strong></div>
+                  <div><div style="font-size:11px;color:var(--muted);">IVA</div><strong id="fe-tot-iva">€ 0,00</strong></div>
+                  <div><div style="font-size:11px;color:var(--muted);">Totale Documento</div><strong id="fe-tot-doc" style="font-size:16px;color:var(--primary);">€ 0,00</strong></div>
+                </div>
+                <div class="row-wrap">
+                  <button class="btn btn-sm" onclick="toggleXmlPreview()">👁️ Anteprima XML</button>
+                  <button class="btn btn-sm" onclick="scaricaFatturaXml()">⬇ Scarica XML FatturaPA</button>
+                  <button class="btn btn-primary" onclick="contabilizzaFatturaElettronica()">Contabilizza in Prima Nota</button>
+                </div>
+              </div>
+
+              <div id="fe-feedback" class="hidden" style="padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
+
+              <div id="fe-xml-preview" class="hidden">
+                <div class="row-between" style="margin-bottom:6px;">
+                  <strong style="font-size:12px;color:var(--primary);">Struttura Reale XML FatturaPA v1.2 (Sistema di Interscambio SDI)</strong>
+                  <button class="btn btn-sm" onclick="toggleXmlPreview()">Nascondi XML</button>
+                </div>
+                <pre id="fe-xml-code" class="mono" style="margin:0;padding:12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:11.5px;overflow-x:auto;max-height:300px;"></pre>
+              </div>
+            </div>
+
+            <div class="card stack">
+              <strong style="font-size:14px;">Archivio Fatture Elettroniche Contabilizzate</strong>
+              <div class="table-wrap">
+                <table class="tbl">
+                  <thead>
+                    <tr><th>Data</th><th>Documento</th><th>Ciclo</th><th>Controparte (SDI)</th><th class="num">Totale</th><th>Stato SDI</th></tr>
+                  </thead>
+                  <tbody id="fe-archivio-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-TAB 2: PARCELLA PROFESSIONISTA & RITENUTA D'ACCONTO 20% (F24 1040) -->
+          <div id="fe-sub-parcella" class="stack hidden">
+            <div class="card stack">
+              <div class="row-between">
+                <strong style="font-size:14px;">⚖️ Calcolo Parcella Professionista & Sostituto d'Imposta (Art. 25 DPR 600/73)</strong>
+                <button class="btn btn-sm" onclick="askSupermanParcella()">🦸 Spiegami la ritenuta 20%</button>
+              </div>
+
+              <div class="grid-4">
+                <div>
+                  <label class="label" for="parc-nome">Professionista (Commercialista / Avvocato / Notaio)</label>
+                  <input id="parc-nome" class="input" value="Dott. Marco Rossi — Commercialista" oninput="updateParcellaCalc()" />
+                </div>
+                <div>
+                  <label class="label" for="parc-num">Numero Parcella</label>
+                  <input id="parc-num" class="input mono" value="12/2026" oninput="updateParcellaCalc()" />
+                </div>
+                <div>
+                  <label class="label" for="parc-data">Data Parcella / Pagamento</label>
+                  <input id="parc-data" type="date" class="input" value="2026-03-18" onchange="updateParcellaCalc()" />
+                </div>
+                <div>
+                  <label class="label" for="parc-regime">Regime Fiscale Professionista</label>
+                  <select id="parc-regime" class="select" onchange="updateParcellaCalc()">
+                    <option value="ordinario">Ordinario (IVA 22% + Ritenuta 20%)</option>
+                    <option value="forfettario">Forfettario (No IVA, No Ritenuta, Bollo € 2)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-3">
+                <div>
+                  <label class="label" for="parc-onorario">Onorario / Compenso (€)</label>
+                  <input id="parc-onorario" type="number" step="50" min="1" value="1000" class="input tabular-nums" oninput="updateParcellaCalc()" />
+                </div>
+                <div>
+                  <label class="label" for="parc-cassa">Contributo Cassa Previdenziale</label>
+                  <select id="parc-cassa" class="select" onchange="updateParcellaCalc()">
+                    <option value="4" selected>4% (Commercialisti, Avvocati, Ingegneri)</option>
+                    <option value="2">2% (Geometri / Altre casse)</option>
+                    <option value="0">0% (Nessuna rivalsa cassa)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label" for="parc-art15">Spese anticipate art. 15 (€ — esenti)</label>
+                  <input id="parc-art15" type="number" step="10" min="0" value="0" class="input tabular-nums" oninput="updateParcellaCalc()" />
+                </div>
+              </div>
+
+              <div class="row-wrap" style="font-size:12.5px;">
+                <label class="row-wrap" style="gap:5px;cursor:pointer;">
+                  <input type="checkbox" id="parc-paga-subito" checked onchange="updateParcellaCalc()" />
+                  <span>Registra subito anche il pagamento con trattenuta 20% e genera F24 <strong>cod. 1040</strong> (principio di cassa)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 4 KPI Parcella -->
+            <div class="grid-4">
+              <div class="card"><div class="label">Imponibile IVA (Onor. + Cassa)</div><strong id="parc-kpi-imp" class="tabular-nums" style="font-size:18px;">€ 0,00</strong></div>
+              <div class="card"><div class="label">Totale Parcella (Fattura)</div><strong id="parc-kpi-tot" class="tabular-nums" style="font-size:18px;">€ 0,00</strong></div>
+              <div class="card"><div class="label">Ritenuta d'Acconto 20% (1040)</div><strong id="parc-kpi-rit" class="tabular-nums" style="font-size:18px;color:var(--error);">€ 0,00</strong><div style="font-size:11px;color:var(--muted);">Solo sull'onorario!</div></div>
+              <div class="card"><div class="label">Netto da Bonificare</div><strong id="parc-kpi-netto" class="tabular-nums" style="font-size:18px;color:var(--success);">€ 0,00</strong></div>
+            </div>
+
+            <!-- Prospetto Parcella + Anteprima Scritture -->
+            <div class="grid-2">
+              <div class="card">
+                <strong style="font-size:13.5px;display:block;margin-bottom:8px;">Prospetto Analitico Parcella</strong>
+                <table class="tbl">
+                  <tbody id="parc-tbl-body"></tbody>
+                </table>
+              </div>
+              <div class="card stack" style="justify-content:space-between;">
+                <div>
+                  <strong style="font-size:13.5px;display:block;margin-bottom:8px;">Scritture in Partita Doppia che verranno generate</strong>
+                  <div id="parc-scritture-preview" style="font-size:12.5px;line-height:1.65;color:var(--text);"></div>
+                </div>
+                <button class="btn btn-primary btn-full" onclick="registraParcellaProfessionista()">Registra Parcella & Genera F24 (1040)</button>
+              </div>
+            </div>
+
+            <div id="parc-feedback" class="hidden" style="padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
+          </div>
+        </section>
+
+        <!-- VISTA 3D: CESPITI & AMMORTAMENTI -->
+        <section id="view-cespiti" class="stack hidden">
+          <div class="row-between">
+            <div>
+              <h2 style="margin:0;font-size:19px;">Registro Cespiti & Piano di Ammortamento</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Gestisci i beni strumentali, visualizza il piano pluriennale e contabilizza l'ammortamento annuo in Prima Nota.</div>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="card"><div class="label">Costo Storico Totale</div><strong id="cesp-kpi-costo" class="tabular-nums" style="font-size:19px;">€ 0,00</strong></div>
+            <div class="card"><div class="label">Fondo Ammortamento</div><strong id="cesp-kpi-fondo" class="tabular-nums" style="font-size:19px;">€ 0,00</strong></div>
+            <div class="card"><div class="label">Valore Netto Contabile</div><strong id="cesp-kpi-vnc" class="tabular-nums" style="font-size:19px;color:var(--primary);">€ 0,00</strong></div>
+            <div class="card"><div class="label">Quota Annua Stimata</div><strong id="cesp-kpi-quota" class="tabular-nums" style="font-size:19px;">€ 0,00</strong></div>
+          </div>
+
+          <div class="card stack">
+            <strong style="font-size:13.5px;">Inserisci un nuovo bene strumentale</strong>
+            <div class="grid-4" style="align-items:end;">
+              <div>
+                <label class="label" for="cesp-desc">Descrizione Cespite</label>
+                <input id="cesp-desc" class="input" placeholder="es. Tornio CNC / 5 Notebook" />
+              </div>
+              <div>
+                <label class="label" for="cesp-cat">Categoria</label>
+                <select id="cesp-cat" class="select" onchange="onCespiteCatChange(this.value)">
+                  <option value="ufficio">Macchine d'ufficio (20%)</option>
+                  <option value="impianti">Impianti e macchinari (15%)</option>
+                  <option value="automezzi">Automezzi (25%)</option>
+                  <option value="arredamento">Arredamento (12%)</option>
+                  <option value="fabbricati">Fabbricati (3%)</option>
+                  <option value="software">Software (20%)</option>
+                </select>
+              </div>
+              <div>
+                <label class="label" for="cesp-costo">Costo Storico (€)</label>
+                <input id="cesp-costo" type="number" step="0.01" min="1" class="input tabular-nums" placeholder="es. 3000" />
+              </div>
+              <div class="grid-2" style="gap:8px;">
+                <div>
+                  <label class="label" for="cesp-aliquota">Aliq. %</label>
+                  <input id="cesp-aliquota" type="number" step="0.5" min="1" max="100" value="20" class="input tabular-nums" />
+                </div>
+                <div>
+                  <label class="label" for="cesp-data">Data</label>
+                  <input id="cesp-data" type="date" value="2026-03-18" class="input" />
+                </div>
+              </div>
+            </div>
+            <div class="row-between">
+              <label class="row-wrap" style="font-size:12.5px;gap:5px;cursor:pointer;">
+                <input type="checkbox" id="cesp-reg-acq" checked />
+                <span>Registra anche la fattura di acquisto (+ IVA 22%) in Prima Nota</span>
+              </label>
+              <button class="btn btn-primary" onclick="addCespite()">+ Aggiungi Cespite</button>
+            </div>
+            <div id="cesp-feedback" class="hidden" style="padding:9px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
+          </div>
+
+          <div class="card table-wrap">
+            <table class="tbl">
+              <thead>
+                <tr><th>Cespite</th><th class="num">Costo Storico</th><th class="num">Aliq.</th><th class="num">Quota Annua</th><th class="num">Fondo Amm.</th><th class="num">VNC</th><th style="text-align:right;">Azioni</th></tr>
+              </thead>
+              <tbody id="cesp-tbody"></tbody>
+            </table>
+          </div>
+
+          <div id="cesp-piano-box" class="card stack hidden">
+            <div class="row-between">
+              <strong id="cesp-piano-title" style="font-size:14px;">Piano di Ammortamento</strong>
+              <button class="btn btn-sm" onclick="selectedCespitePianoId=null;renderCespitiView();">Chiudi ✕</button>
+            </div>
+            <div class="table-wrap">
+              <table class="tbl">
+                <thead>
+                  <tr><th>Anno</th><th class="num">Quota Ammortamento</th><th class="num">Fondo Accumulato</th><th class="num">Valore Netto Contabile (VNC)</th></tr>
+                </thead>
+                <tbody id="cesp-piano-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 3E: MAGAZZINO (FIFO / LIFO / CMP) -->
+        <section id="view-magazzino" class="stack hidden">
+          <div class="row-between">
+            <div>
+              <h2 style="margin:0;font-size:19px;">Contabilità di Magazzino — Confronto FIFO, LIFO e CMP</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Registra carichi e scarichi e confronta in tempo reale la valutazione delle rimanenze finali con i 3 metodi scolastici.</div>
+            </div>
+            <div class="row-wrap">
+              <label class="label" style="margin:0;" for="mag-art-select">Articolo:</label>
+              <select id="mag-art-select" class="select" style="width:auto;" onchange="switchArticoloMag(this.value)"></select>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="card"><div class="label">Giacenza Residua</div><strong id="mag-kpi-qta" class="tabular-nums" style="font-size:19px;">0 pz</strong></div>
+            <div class="card"><div class="label">Rimanenze — FIFO</div><strong id="mag-kpi-fifo" class="tabular-nums" style="font-size:19px;color:var(--primary);">€ 0,00</strong><div style="font-size:11px;color:var(--muted);">First In, First Out</div></div>
+            <div class="card"><div class="label">Rimanenze — LIFO</div><strong id="mag-kpi-lifo" class="tabular-nums" style="font-size:19px;color:var(--warning);">€ 0,00</strong><div style="font-size:11px;color:var(--muted);">Last In, First Out</div></div>
+            <div class="card"><div class="label">Rimanenze — CMP</div><strong id="mag-kpi-cmp" class="tabular-nums" style="font-size:19px;color:var(--success);">€ 0,00</strong><div style="font-size:11px;color:var(--muted);">Costo Medio Ponderato</div></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card stack">
+              <strong style="font-size:13.5px;">Nuovo Movimento (Carico / Scarico)</strong>
+              <div class="grid-2">
+                <div>
+                  <label class="label" for="mag-mov-tipo">Tipo</label>
+                  <select id="mag-mov-tipo" class="select">
+                    <option value="carico">+ Carico (Acquisto)</option>
+                    <option value="scarico">− Scarico (Vendita/Consumo)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label" for="mag-mov-data">Data</label>
+                  <input id="mag-mov-data" type="date" value="2026-03-18" class="input" />
+                </div>
+              </div>
+              <div class="grid-3">
+                <div>
+                  <label class="label" for="mag-mov-qta">Quantità</label>
+                  <input id="mag-mov-qta" type="number" min="1" step="1" class="input tabular-nums" placeholder="es. 50" />
+                </div>
+                <div>
+                  <label class="label" for="mag-mov-prezzo">Prezzo unit. (€)</label>
+                  <input id="mag-mov-prezzo" type="number" min="0" step="0.01" class="input tabular-nums" placeholder="es. 12.50" />
+                </div>
+                <div>
+                  <label class="label" for="mag-mov-doc">Documento</label>
+                  <input id="mag-mov-doc" class="input" placeholder="es. DDT n. 4" />
+                </div>
+              </div>
+              <button class="btn btn-primary" onclick="addMovimentoMagazzino()">Registra Movimento</button>
+            </div>
+
+            <div class="card stack" style="justify-content:space-between;">
+              <div class="stack" style="gap:10px;">
+                <strong style="font-size:13.5px;">Nuovo Articolo di Magazzino</strong>
+                <div class="grid-2">
+                  <div>
+                    <label class="label" for="mag-new-cod">Codice</label>
+                    <input id="mag-new-cod" class="input mono" placeholder="es. ART-02" />
+                  </div>
+                  <div>
+                    <label class="label" for="mag-new-nome">Nome Articolo</label>
+                    <input id="mag-new-nome" class="input" placeholder="es. Schermi LED" />
+                  </div>
+                </div>
+                <button class="btn" onclick="addArticoloMagazzino()">+ Crea Articolo</button>
+              </div>
+
+              <div style="padding-top:10px;border-top:1px solid var(--border);" class="row-between">
+                <select id="mag-metodo-reg" class="select" style="width:auto;">
+                  <option value="fifo">Valuta con FIFO</option>
+                  <option value="lifo">Valuta con LIFO</option>
+                  <option value="cmp">Valuta con CMP</option>
+                </select>
+                <button class="btn btn-primary btn-sm" onclick="registraRimanenzeFinali()">Registra Rimanenze al 31/12</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="mag-feedback" class="hidden" style="padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:600;"></div>
+
+          <div class="card table-wrap">
+            <strong style="font-size:13.5px;display:block;margin-bottom:8px;">Scheda Movimenti di Magazzino</strong>
+            <table class="tbl">
+              <thead>
+                <tr><th>Data</th><th>Tipo</th><th>Documento</th><th class="num">Quantità</th><th class="num">Prezzo Unit.</th><th class="num">Giacenza Progr.</th></tr>
+              </thead>
+              <tbody id="mag-mov-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VISTA 4: PIANO DEI CONTI ITE (S.N.C. · S.R.L. · S.P.A. · PERSONALIZZABILE) -->
+        <section id="view-conti" class="stack hidden">
+          <div class="row-between">
+            <div>
+              <h2 style="margin:0;font-size:19px;">Piano dei Conti ITE / AFM — S.n.c. · S.r.l. · S.p.A.</h2>
+              <div id="conti-count-subtitle" style="font-size:12.5px;color:var(--muted);">Conti codificati per forma giuridica, tutti personalizzabili.</div>
+            </div>
+            <div class="row-wrap" style="gap:6px;">
+              <input id="conti-search" class="input" style="width:220px;" placeholder="Filtra per codice o nome..." oninput="renderPianoContiView()" />
+              <button class="btn btn-sm" onclick="ripristinaPianoContiDefault()" title="Ripristina i nomi originali dei conti standard">↺ Ripristina standard</button>
+            </div>
+          </div>
+
+          <!-- Filtri rapidi per Forma Giuridica -->
+          <div class="row-wrap" style="gap:6px;">
+            <button id="cf-ATTIVA" class="btn btn-primary btn-sm" onclick="setContiFormaFilter('ATTIVA')">🏢 Azienda attiva</button>
+            <button id="cf-TUTTE" class="btn btn-sm" onclick="setContiFormaFilter('TUTTE')">Tutti i conti</button>
+            <button id="cf-S.n.c." class="btn btn-sm" onclick="setContiFormaFilter('S.n.c.')">S.n.c.</button>
+            <button id="cf-S.r.l." class="btn btn-sm" onclick="setContiFormaFilter('S.r.l.')">S.r.l.</button>
+            <button id="cf-S.p.A." class="btn btn-sm" onclick="setContiFormaFilter('S.p.A.')">S.p.A.</button>
+            <button id="cf-Ditta individuale" class="btn btn-sm" onclick="setContiFormaFilter('Ditta individuale')">Ditta ind.</button>
+            <button id="cf-TURISMO" class="btn btn-sm" onclick="setContiFormaFilter('TURISMO')">🏨 Turismo/Hotel</button>
+            <button id="cf-CUSTOM" class="btn btn-sm" onclick="setContiFormaFilter('CUSTOM')">✏️ Personalizzati</button>
+          </div>
+
+          <!-- Personalizzazione rapida nomi Soci (S.n.c. / S.a.s.) -->
+          <div id="conti-snc-soci-box" class="card stack hidden" style="gap:8px;border-left:4px solid var(--primary);">
+            <div class="row-between">
+              <strong style="font-size:13px;">👥 Personalizza nomi Soci S.n.c. (Conferimenti &amp; Utili)</strong>
+              <span style="font-size:11.5px;color:var(--muted);">Rinomina subito Socio A / Socio B oppure aggiungi un 3° socio</span>
+            </div>
+            <div class="grid-4" style="align-items:end;">
+              <div>
+                <label class="label">Nome Socio A</label>
+                <input id="snc-socio-a" class="input" placeholder="es. Rossi" />
+              </div>
+              <div>
+                <label class="label">Nome Socio B</label>
+                <input id="snc-socio-b" class="input" placeholder="es. Bianchi" />
+              </div>
+              <div>
+                <label class="label">Aggiungi Socio C (opz.)</label>
+                <input id="snc-socio-c" class="input" placeholder="es. Verdi" />
+              </div>
+              <button class="btn btn-primary" onclick="applicaNomiSociSnc()">Applica nomi soci</button>
+            </div>
+          </div>
+
+          <!-- Aggiungi o Modifica Conto Personalizzato -->
+          <div class="card stack" style="gap:10px;">
+            <div class="row-between">
+              <strong id="conto-form-title" style="font-size:13px;">➕ Aggiungi o personalizza un conto (salvato in locale e su Supabase)</strong>
+              <button id="btn-cancel-edit-conto" class="btn btn-sm hidden" onclick="annullaModificaConto()">Annulla modifica ✕</button>
+            </div>
+            <input type="hidden" id="edit-conto-orig-nome" value="" />
+            <div class="grid-4" style="align-items:end;">
+              <div>
+                <label class="label">Codice</label>
+                <input id="new-conto-codice" class="input mono" placeholder="es. 20.55" />
+              </div>
+              <div>
+                <label class="label">Nome Conto</label>
+                <input id="new-conto-nome" class="input" placeholder="es. Socio Verdi c/conferimenti" />
+              </div>
+              <div>
+                <label class="label">Natura &amp; Sezione</label>
+                <select id="new-conto-nat" class="select">
+                  <option value="COSTO|D">COSTO · Dare</option>
+                  <option value="RICAVO|A">RICAVO · Avere</option>
+                  <option value="ATTIVO|D">ATTIVO · Dare</option>
+                  <option value="PASSIVO|A">PASSIVO · Avere</option>
+                  <option value="IVA|D">IVA · Dare</option>
+                  <option value="IVA|A">IVA · Avere</option>
+                </select>
+              </div>
+              <div>
+                <label class="label">Forma Giuridica</label>
+                <select id="new-conto-forma" class="select">
+                  <option value="TUTTE">Tutte le forme (Comune)</option>
+                  <option value="S.n.c.">Solo S.n.c. / S.a.s.</option>
+                  <option value="S.r.l.">Solo S.r.l.</option>
+                  <option value="S.p.A.">Solo S.p.A.</option>
+                  <option value="Ditta individuale">Solo Ditta individuale</option>
+                </select>
+              </div>
+            </div>
+            <div class="row-between" style="gap:10px;">
+              <input id="new-conto-gruppo" class="input" style="max-width:300px;" placeholder="Gruppo (opz., es. S.n.c. · Gestione Soci)" />
+              <button id="btn-save-conto" class="btn btn-primary" onclick="addCustomConto()">+ Aggiungi Conto</button>
+            </div>
+          </div>
+
+          <div class="card table-wrap">
+            <table class="tbl">
+              <thead>
+                <tr><th>Codice</th><th>Nome Conto</th><th>Forma</th><th>Gruppo</th><th>Natura</th><th style="text-align:right;">Azioni</th></tr>
+              </thead>
+              <tbody id="conti-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VISTA 5: PALESTRA FATTI DI GESTIONE -->
+        <section id="view-palestra" class="stack hidden">
+          <div class="row-between">
+            <div>
+              <h2 style="margin:0;font-size:19px;">Palestra — Analisi dei Fatti di Gestione</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Classifica VF+/VF- e VE-/VE+ con verifica deterministica.</div>
+            </div>
+            <div class="row-wrap">
+              <button id="pal-f-tutti" class="btn btn-primary btn-sm" onclick="filterPalestra('tutti')">Tutti</button>
+              <button id="pal-f-base" class="btn btn-sm" onclick="filterPalestra('base')">Base</button>
+              <button id="pal-f-avanzato" class="btn btn-sm" onclick="filterPalestra('avanzato')">Avanzato</button>
+            </div>
+          </div>
+          <div class="card row-between" style="padding:12px 15px;background:var(--primary-soft);border-color:var(--primary);">
+            <div style="font-size:12.5px;">
+              <strong style="color:var(--primary);">🎮 Nuovo! Laboratorio Scoperta 3D (Modello OLS Erasmus+ · IT/EN/ES/FR/DE + CLIL)</strong><br/>
+              <span style="color:var(--text);">Esplora l'azienda virtuale 3D, scopri i conti sugli oggetti e bilancia la Partita Doppia in 5 lingue europee.</span>
+            </div>
+            <a href="./discovery3d.html" class="btn btn-primary btn-sm" style="text-decoration:none;white-space:nowrap;">Apri Gioco 3D →</a>
+          </div>
+          <div class="card stack">
+            <div class="row-between">
+              <div class="row-wrap">
+                <span id="pal-badge-lvl" class="pill pill-primary">BASE</span>
+                <span id="pal-counter" style="font-size:12.5px;color:var(--muted);">Esercizio 1 di 5</span>
+              </div>
+              <div class="row-wrap">
+                <button class="btn btn-sm" onclick="speakCurrentExercise()">🔊 Ascolta</button>
+                <button class="btn btn-sm" onclick="togglePalHint()">💡 Suggerimento</button>
+              </div>
+            </div>
+            <div id="pal-text" style="padding:14px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);font-weight:700;font-size:15px;"></div>
+            <div id="pal-hint-box" class="hidden" style="padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12.5px;color:var(--muted);"></div>
+            <div id="pal-choices" class="stack" style="gap:10px;"></div>
+            <div class="row-between" style="padding-top:10px;border-top:1px solid var(--border);">
+              <div class="row-wrap">
+                <button class="btn btn-sm" onclick="prevExercise()">← Precedente</button>
+                <button class="btn btn-sm" onclick="nextExercise()">Successivo →</button>
+              </div>
+              <button class="btn btn-primary" onclick="verifyExercise()">Verifica risposta</button>
+            </div>
+            <div id="pal-result" class="hidden" style="padding:12px;border-radius:10px;font-size:13px;"></div>
+          </div>
+        </section>
+
+        <!-- VISTA 6: CONSOLE DOCENTE (ZERO CHIAVI NEL BROWSER) -->
+        <section id="view-docente" class="stack hidden">
+          <div class="row-between">
+            <div>
+              <h2 style="margin:0;font-size:19px;">Console Docente — Gestione Classe & Stato Istituto</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Privacy-by-Design e Zero Chiavi nel Browser: le credenziali cloud sono custodite sul server dall'amministratore dell'Istituto.</div>
+            </div>
+            <span id="doc-cloud-status" class="pill">Verifica Cloud...</span>
+          </div>
+
+          <div class="grid-2">
+            <!-- Stato Infrastruttura Istituto (Zero Chiavi nel Browser) -->
+            <div class="card stack">
+              <strong style="font-size:14.5px;">1. Infrastruttura Cloud Istituto (gestita dall'amministratore)</strong>
+              <p style="margin:0;font-size:12.5px;color:var(--muted);">
+                Nessuna API key circola mai sul PC o sullo smartphone di docenti e studenti. Tutto passa dalle funzioni server protette su Vercel.
+              </p>
+              <div class="stack" style="gap:8px;">
+                <div class="row-between" style="padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
+                  <div>
+                    <strong style="font-size:13px;">Database Scuola (<span class="mono">/api/db</span>)</strong>
+                    <div id="doc-db-detail" style="font-size:11.5px;color:var(--muted);">Schema contascuola_app su Supabase UE</div>
+                  </div>
+                  <span id="doc-db-pill" class="pill">Verifica...</span>
+                </div>
+                <div class="row-between" style="padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
+                  <div>
+                    <strong style="font-size:13px;">Tutor AI Superman (<span class="mono">/api/tutor</span>)</strong>
+                    <div style="font-size:11.5px;color:var(--muted);">Google Gemini API gestita lato server</div>
+                  </div>
+                  <span id="doc-ai-status" class="pill">Verifica...</span>
+                </div>
+              </div>
+              <div class="row-wrap">
+                <button class="btn btn-sm" onclick="refreshInfrastructureStatus()">🔄 Ricontrolla Stato Server</button>
+              </div>
+            </div>
+
+            <!-- Generatore Codici Classe -->
+            <div class="card stack">
+              <strong style="font-size:14.5px;">2. Genera Codici Studente Pseudonimizzati</strong>
+              <p style="margin:0;font-size:12.5px;color:var(--muted);">
+                Scarica la legenda CSV solo sul tuo computer per associare i cognomi sul registro privato.
+              </p>
+              <div class="grid-2">
+                <div>
+                  <label class="label">Sigla Classe</label>
+                  <input id="doc-sigla" class="input mono" value="3A" />
+                </div>
+                <div>
+                  <label class="label">N. Studenti</label>
+                  <input id="doc-num" type="number" min="2" max="35" value="8" class="input tabular-nums" />
+                </div>
+              </div>
+              <div class="row-wrap">
+                <button class="btn btn-primary" onclick="generateClassCodes()">Genera Codici</button>
+                <button class="btn" onclick="downloadCsvLegenda()">⬇ Esporta CSV Legenda</button>
+              </div>
+              <div id="doc-codes-preview" class="row-wrap"></div>
+            </div>
+          </div>
+
+          <div class="card stack">
+            <div class="row-between">
+              <strong style="font-size:14px;">3. Attività Anonima Classe <span id="doc-class-label" class="mono" style="color:var(--primary);">DEVITI-3A</span></strong>
+              <button class="btn btn-sm" onclick="loadClassProgress()">🔄 Aggiorna progressi</button>
+            </div>
+            <div class="table-wrap">
+              <table class="tbl">
+                <thead>
+                  <tr><th>Codice Studente</th><th>Aziende create</th><th class="num">Scritture</th><th class="num">F24 Generati</th><th class="num">F24 Versati</th></tr>
+                </thead>
+                <tbody id="doc-progress-tbody">
+                  <tr><td colspan="5" style="color:var(--muted);">Clicca "Aggiorna progressi" per leggere l'attività salvata sul cloud della scuola.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             VISTA CHIUSURA, ASSESTAMENTO, IMPOSTE & RIPARTO UTILI (v6.0)
+             ========================================================= -->
+        <section id="view-chiusura" class="stack hidden">
+          <div class="row-between">
+            <div>
+              <h2 style="margin:0;font-size:19px;">📅 Assestamento, Imposte Dirette, Riparto & Chiusura Conti</h2>
+              <div id="ch-header-sub" style="font-size:12.5px;color:var(--muted);">Operazioni di fine esercizio e riapertura</div>
+            </div>
+            <label class="row-wrap" style="gap:6px;font-size:12.5px;font-weight:700;cursor:pointer;padding:6px 10px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
+              <input type="checkbox" id="chk-chiusura-esercizio" />
+              🎓 Modalità Esercizio (invia in Prima Nota senza importi)
+            </label>
+          </div>
+
+          <div class="row-wrap" style="gap:6px;">
+            <button id="ch-btn-assestamento" class="btn btn-primary btn-sm" onclick="switchChiusuraSub('assestamento')">📐 1. Assestamento 31/12</button>
+            <button id="ch-btn-imposte" class="btn btn-sm" onclick="switchChiusuraSub('imposte')">🏛️ 2. Imposte Dirette (IRES/IRAP)</button>
+            <button id="ch-btn-riparto" class="btn btn-sm" onclick="switchChiusuraSub('riparto')">⚖️ 3. Riparto Utile / Perdita</button>
+            <button id="ch-btn-chiusura" class="btn btn-sm" onclick="switchChiusuraSub('chiusura')">🔒 4. Chiusura 31/12 & Riapertura 01/01</button>
+            <button class="btn btn-sm" onclick="openBilancioScuola()" style="margin-left:auto;border-color:var(--primary);color:var(--primary);font-weight:700;" title="Porta i saldi in BilancioScuola (Artt. 2424–2427 c.c., OIC 10, Indici, ESG &amp; Co.An.)">🏛️ Apri in BilancioScuola ↗</button>
+          </div>
+
+          <!-- SUB-TAB 1: ASSESTAMENTO 31/12 -->
+          <div id="ch-sub-assestamento" class="stack">
+            <div class="grid-2">
+              <!-- Ratei e Risconti -->
+              <div class="card stack">
+                <strong style="font-size:14px;">⏱️ Ratei e Risconti (a giorni effettivi)</strong>
+                <div class="grid-2">
+                  <div>
+                    <label class="label">Tipo Scrittura</label>
+                    <select id="ass-rr-tipo" class="select" onchange="calcRateoRisconto()">
+                      <option value="risconto_attivo">Risconto attivo (costo anticipato)</option>
+                      <option value="risconto_passivo">Risconto passivo (ricavo anticipato)</option>
+                      <option value="rateo_passivo">Rateo passivo (costo posticipato)</option>
+                      <option value="rateo_attivo">Rateo attivo (ricavo posticipato)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="label">Conto Economico</label>
+                    <select id="ass-rr-conto" class="select" onchange="calcRateoRisconto()">
+                      <option value="Assicurazioni">Assicurazioni</option>
+                      <option value="Fitti passivi">Fitti passivi</option>
+                      <option value="Interessi passivi su mutui">Interessi passivi su mutui</option>
+                      <option value="Costi per servizi">Costi per servizi</option>
+                      <option value="Fitti attivi">Fitti attivi</option>
+                      <option value="Interessi attivi bancari">Interessi attivi bancari</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid-3">
+                  <div><label class="label">Importo Totale (€)</label><input id="ass-rr-importo" type="number" step="0.01" value="1200" class="input tabular-nums" oninput="calcRateoRisconto()" /></div>
+                  <div><label class="label">Inizio Periodo</label><input id="ass-rr-inizio" type="date" value="2026-10-01" class="input" onchange="calcRateoRisconto()" /></div>
+                  <div><label class="label">Fine Periodo</label><input id="ass-rr-fine" type="date" value="2027-04-01" class="input" onchange="calcRateoRisconto()" /></div>
+                </div>
+                <div id="ass-rr-output" style="padding:10px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12.5px;"></div>
+                <button class="btn btn-primary btn-sm" onclick="registraRateoRisconto()">📝 Registra / Invia Rateo o Risconto</button>
+              </div>
+
+              <!-- Quota TFR Art. 2120 c.c. -->
+              <div class="card stack">
+                <strong style="font-size:14px;">💼 Quota TFR Annua (Art. 2120 c.c.)</strong>
+                <div class="grid-3">
+                  <div><label class="label">Retribuzioni Annue (€)</label><input id="ass-tfr-retr" type="number" step="0.01" value="54000" class="input tabular-nums" oninput="calcTfrAnnua()" /></div>
+                  <div><label class="label">Fondo TFR al 01/01 (€)</label><input id="ass-tfr-fondo" type="number" step="0.01" value="12000" class="input tabular-nums" oninput="this.dataset.touched='1';calcTfrAnnua()" /></div>
+                  <div><label class="label">Indice ISTAT (%)</label><input id="ass-tfr-istat" type="number" step="0.1" value="2.0" class="input tabular-nums" oninput="calcTfrAnnua()" /></div>
+                </div>
+                <label class="row-wrap" style="gap:6px;font-size:12px;cursor:pointer;">
+                  <input type="checkbox" id="ass-tfr-inps050" checked onchange="calcTfrAnnua()" />
+                  Detrai contributo rivalsa INPS 0,50% su retribuzioni lorde (L. 297/1982)
+                </label>
+                <div id="ass-tfr-output" style="padding:10px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12.5px;"></div>
+                <button class="btn btn-primary btn-sm" onclick="registraTfrAnnua()">📝 Registra / Invia Quota TFR al 31/12</button>
+              </div>
+
+              <!-- Ratei Dipendenti (13a / 14a / Ferie) -->
+              <div class="card stack">
+                <strong style="font-size:14px;">👥 Ratei Dipendenti (13ª, 14ª & Ferie non godute)</strong>
+                <div class="grid-3">
+                  <div>
+                    <label class="label">Voce Maturata</label>
+                    <select id="ass-dip-tipo" class="select" onchange="calcRateoDipendenti()">
+                      <option value="Ferie maturate non godute">Ferie maturate non godute</option>
+                      <option value="Rateo 14ª mensilità (lug–dic)">Rateo 14ª mensilità (lug–dic)</option>
+                      <option value="Premi di produzione maturati">Premi di produzione maturati</option>
+                    </select>
+                  </div>
+                  <div><label class="label">Importo Lordo (€)</label><input id="ass-dip-lordo" type="number" step="0.01" value="2400" class="input tabular-nums" oninput="calcRateoDipendenti()" /></div>
+                  <div><label class="label">Oneri INPS Az. (%)</label><input id="ass-dip-inps" type="number" step="0.5" value="28" class="input tabular-nums" oninput="calcRateoDipendenti()" /></div>
+                </div>
+                <div id="ass-dip-output" style="padding:10px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12.5px;"></div>
+                <button class="btn btn-primary btn-sm" onclick="registraRateoDipendenti()">📝 Registra / Invia Rateo Dipendenti</button>
+              </div>
+
+              <!-- Completamento, Svalutazioni, Fondi Rischi & Ammortamenti -->
+              <div class="card stack">
+                <strong style="font-size:14px;">🧾 Fatture da Emettere/Ricevere, Svalutazioni & Ammortamenti</strong>
+                <div class="grid-2">
+                  <div>
+                    <label class="label">Operazione di Assestamento</label>
+                    <select id="ass-comp-tipo" class="select" onchange="calcCompletamentoRapido()">
+                      <option value="svalutazione">Svalutazione crediti (Fondo sval. crediti)</option>
+                      <option value="fatt_emettere">Fatture da emettere (+ IVA)</option>
+                      <option value="fatt_ricevere">Fatture da ricevere (merci/servizi)</option>
+                      <option value="fondo_rischi">Accantonamento Fondo rischi e oneri</option>
+                      <option value="ammortamento">Ammortamento rapido cespite</option>
+                    </select>
+                  </div>
+                  <div id="ass-comp-cespite-wrap" class="hidden">
+                    <label class="label">Categoria Cespite</label>
+                    <select id="ass-comp-cespite" class="select" onchange="calcCompletamentoRapido()">
+                      <option value="impianti">Impianti e macchinari</option>
+                      <option value="ufficio">Macchine d'ufficio</option>
+                      <option value="automezzi">Automezzi</option>
+                      <option value="arredamento">Arredamento</option>
+                      <option value="fabbricati">Fabbricati</option>
+                      <option value="software">Software</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid-2">
+                  <div><label id="ass-comp-lbl-base" class="label">Crediti v/clienti (€)</label><input id="ass-sval-base" type="number" step="0.01" value="15000" class="input tabular-nums" oninput="this.dataset.touched='1';calcCompletamentoRapido()" /></div>
+                  <div><label id="ass-comp-lbl-perc" class="label">Aliquota (%)</label><input id="ass-sval-perc" type="number" step="0.1" value="0.5" class="input tabular-nums" oninput="calcCompletamentoRapido()" /></div>
+                </div>
+                <div id="ass-comp-output" style="padding:10px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12.5px;"></div>
+                <button class="btn btn-primary btn-sm" onclick="registraCompletamentoRapido()">📝 Registra / Invia Scrittura al 31/12</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-TAB 2: IMPOSTE DIRETTE & ACCONTI (IRES / IRAP) -->
+          <div id="ch-sub-imposte" class="stack hidden">
+            <div class="card stack">
+              <div class="row-between">
+                <strong style="font-size:14.5px;">🏛️ Prospetto Calcolo Imposte Dirette & Acconti (Metodo Storico 40% / 60%)</strong>
+                <button class="btn btn-sm" onclick="syncImposteFromBilancio(true)">🔄 Rileggi RAI dal Bilancio</button>
+              </div>
+              <div id="imp-forma-banner" style="padding:9px 12px;border-radius:10px;background:var(--primary-soft);color:var(--primary);font-size:12.5px;"></div>
+
+              <div class="grid-2">
+                <div class="card stack" style="background:var(--surface-alt);">
+                  <strong style="font-size:13px;">Calcolo IRES (Società di Capitali)</strong>
+                  <div class="grid-2">
+                    <div><label class="label">Risultato Ante Imposte — RAI (€)</label><input id="imp-rai" type="number" step="0.01" value="40000" class="input tabular-nums" oninput="this.dataset.touched='1';calcImposteDirette()" /></div>
+                    <div><label class="label">Aliquota IRES (%)</label><input id="imp-aliq-ires" type="number" step="0.1" value="24" class="input tabular-nums" oninput="calcImposteDirette()" /></div>
+                    <div><label class="label">+ Variazioni in aumento (€)</label><input id="imp-var-aum" type="number" step="0.01" value="2500" class="input tabular-nums" oninput="calcImposteDirette()" /></div>
+                    <div><label class="label">− Variazioni in diminuzione (€)</label><input id="imp-var-dim" type="number" step="0.01" value="0" class="input tabular-nums" oninput="calcImposteDirette()" /></div>
+                  </div>
+                  <div><label class="label">Acconti IRES già versati nell'anno (€)</label><input id="imp-acc-ires" type="number" step="0.01" value="0" class="input tabular-nums" oninput="this.dataset.touched='1';calcImposteDirette()" /></div>
+                </div>
+
+                <div class="card stack" style="background:var(--surface-alt);">
+                  <strong style="font-size:13px;">Calcolo IRAP (Valore Produzione Netta)</strong>
+                  <div class="grid-2">
+                    <div><label class="label">Valore Produzione Netta (€)</label><input id="imp-vpn" type="number" step="0.01" value="45000" class="input tabular-nums" oninput="this.dataset.touched='1';calcImposteDirette()" /></div>
+                    <div><label class="label">Aliquota IRAP % (Ord. 3,90 / Puglia 4,82)</label><input id="imp-aliq-irap" type="number" step="0.01" value="3.90" class="input tabular-nums" oninput="calcImposteDirette()" /></div>
+                    <div><label class="label">+ Costi indeducibili IRAP (€)</label><input id="imp-irap-inded" type="number" step="0.01" value="1500" class="input tabular-nums" oninput="calcImposteDirette()" /></div>
+                    <div><label class="label">− Deduzioni IRAP lavoro (€)</label><input id="imp-irap-ded" type="number" step="0.01" value="0" class="input tabular-nums" oninput="calcImposteDirette()" /></div>
+                  </div>
+                  <div><label class="label">Acconti IRAP già versati nell'anno (€)</label><input id="imp-acc-irap" type="number" step="0.01" value="0" class="input tabular-nums" oninput="this.dataset.touched='1';calcImposteDirette()" /></div>
+                </div>
+              </div>
+
+              <div id="imp-prospetto-out"></div>
+
+              <div class="row-wrap">
+                <button class="btn btn-primary" onclick="registraImposte3112()">📝 Registra Imposte al 31/12 in Prima Nota</button>
+                <button class="btn" onclick="generaScadenzeF24Imposte()">🧾 Genera Scadenze F24 (Saldo + 1° e 2° Acconto)</button>
+                <button class="btn" onclick="window.print()">🖨️ Stampa Prospetto</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-TAB 3: RIPARTO UTILE / COPERTURA PERDITA -->
+          <div id="ch-sub-riparto" class="stack hidden">
+            <div class="card stack">
+              <div class="row-between">
+                <div class="row-wrap" style="gap:8px;">
+                  <strong style="font-size:14.5px;">⚖️ Simulatore Riparto Utile / Copertura Perdita</strong>
+                  <span id="rip-forma-badge" class="pill mono">S.r.l.</span>
+                </div>
+                <button class="btn btn-sm" onclick="syncRipartoFromBilancio(true)">🔄 Rileggi Risultato dal Bilancio</button>
+              </div>
+
+              <div class="grid-3">
+                <div>
+                  <label class="label">Tipo Risultato</label>
+                  <select id="rip-modo" class="select" onchange="calcRipartoUtilePerdita()">
+                    <option value="utile">Utile d'esercizio (Riparto)</option>
+                    <option value="perdita">Perdita d'esercizio (Copertura)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label">Importo Utile / Perdita (€)</label>
+                  <input id="rip-importo" type="number" step="0.01" value="25000" class="input tabular-nums" oninput="this.dataset.touched='1';calcRipartoUtilePerdita()" />
+                </div>
+              </div>
+
+              <!-- Ditta Individuale -->
+              <div id="rip-cfg-ditta" class="grid-2 hidden">
+                <div><label class="label">Prelevamenti extra-gestione da chiudere (€)</label><input id="rip-prelev-titolare" type="number" step="0.01" value="0" class="input tabular-nums" oninput="this.dataset.touched='1';calcRipartoUtilePerdita()" /></div>
+              </div>
+
+              <!-- S.n.c. / S.a.s. -->
+              <div id="rip-cfg-snc" class="grid-3 hidden">
+                <div><label class="label">Riserva volontaria (%)</label><input id="rip-snc-ris" type="number" step="1" min="0" max="100" value="10" class="input tabular-nums" oninput="calcRipartoUtilePerdita()" /></div>
+                <div><label class="label">Quota Socio 1 (%)</label><input id="rip-snc-pct-a" type="number" step="1" min="0" max="100" value="60" class="input tabular-nums" oninput="calcRipartoUtilePerdita()" /></div>
+                <div style="display:flex;align-items:flex-end;font-size:12px;color:var(--muted);">La quota del Socio 2 è calcolata automaticamente a complemento (100%).</div>
+              </div>
+
+              <!-- Società di Capitali (S.r.l. / S.p.A.) -->
+              <div id="rip-cfg-capitali" class="stack hidden">
+                <div class="grid-4">
+                  <div><label class="label">Capitale Sociale (€)</label><input id="rip-cap-soc" type="number" step="100" value="50000" class="input tabular-nums" oninput="this.dataset.touched='1';calcRipartoUtilePerdita()" /></div>
+                  <div><label class="label">Riserva Legale già esistente (€)</label><input id="rip-ris-leg-esist" type="number" step="10" value="0" class="input tabular-nums" oninput="this.dataset.touched='1';calcRipartoUtilePerdita()" /></div>
+                  <div><label class="label">Riserva Statutaria (%)</label><input id="rip-pct-stat" type="number" step="1" min="0" max="50" value="5" class="input tabular-nums" oninput="calcRipartoUtilePerdita()" /></div>
+                  <div><label class="label">Riserva Straordinaria (%)</label><input id="rip-pct-straord" type="number" step="1" min="0" max="80" value="10" class="input tabular-nums" oninput="calcRipartoUtilePerdita()" /></div>
+                </div>
+                <div class="grid-2">
+                  <div><label class="label">% Residuo distribuito ai Soci (S.r.l.)</label><input id="rip-pct-dist" type="number" step="5" min="0" max="100" value="100" class="input tabular-nums" oninput="calcRipartoUtilePerdita()" /></div>
+                </div>
+                <div id="rip-cfg-spa-azioni" class="grid-2 hidden">
+                  <div><label class="label">Numero Azioni (S.p.A.)</label><input id="rip-spa-azioni" type="number" min="1" value="10000" class="input tabular-nums" oninput="calcRipartoUtilePerdita()" /></div>
+                  <div><label class="label">Dividendo unitario per azione (€)</label><input id="rip-spa-div" type="number" step="0.05" min="0" value="" placeholder="Auto" class="input tabular-nums" oninput="this.dataset.touched='1';calcRipartoUtilePerdita()" /></div>
+                </div>
+              </div>
+
+              <!-- Copertura Perdita -->
+              <div id="rip-cfg-perdita" class="grid-2 hidden">
+                <div>
+                  <label class="label">Modalità Copertura Perdita</label>
+                  <select id="rip-perdita-modo" class="select" onchange="calcRipartoUtilePerdita()">
+                    <option value="rinvio">Rinvio al futuro esercizio (Perdite a nuovo)</option>
+                    <option value="riserva">Copertura con Riserve disponibili / Patrimonio netto</option>
+                    <option value="capitale">Riduzione del Capitale sociale (Art. 2446 c.c.)</option>
+                    <option value="reintegro">Reintegro in denaro da parte dei soci / azionisti</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="rip-prospetto-out"></div>
+
+              <div class="row-wrap">
+                <button class="btn btn-primary" onclick="registraRipartoUtilePerdita()">📝 Registra / Invia Delibera in Prima Nota</button>
+                <button class="btn" onclick="window.print()">🖨️ Stampa Prospetto Riparto</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-TAB 4: CHIUSURA 31/12 & RIAPERTURA 01/01 -->
+          <div id="ch-sub-chiusura" class="stack hidden">
+            <div id="ch-workflow-status"></div>
+
+            <div class="grid-2">
+              <div class="card stack">
+                <strong style="font-size:14px;">🔒 Chiusura Guidata al 31/12 (in 3 Fasi)</strong>
+                <p style="margin:0;font-size:12.5px;color:var(--muted);">
+                  Esegui i passaggi in ordine: nei <strong>Mastrini</strong> vedrai tutti i conti chiudersi a € 0,00, mentre la <strong>Situazione Contabile</strong> continuerà a mostrarti lo Stato Patrimoniale e il Conto Economico ante-chiusura!
+                </p>
+                <button class="btn btn-primary" onclick="eseguiPasso1Epilogo()">1️⃣ Passo 1 — Epilogo Costi e Ricavi al Conto Risultato Economico</button>
+                <button class="btn btn-primary" onclick="eseguiPasso2Risultato()">2️⃣ Passo 2 — Rileva Utile o Perdita d'Esercizio</button>
+                <button class="btn btn-primary" onclick="eseguiPasso3ChiusuraGenerale()">3️⃣ Passo 3 — Chiusura Generale Conti Patrimoniali (Bilancio di Chiusura)</button>
+              </div>
+
+              <div class="card stack">
+                <strong style="font-size:14px;">🔓 Riapertura al 01/01 & Storni Iniziali</strong>
+                <p style="margin:0;font-size:12.5px;color:var(--muted);">
+                  Dopo aver completato il Passo 3, riapri tutti i conti patrimoniali nell'esercizio successivo tramite il <strong>Bilancio di apertura</strong> e storna rimanenze, ratei e risconti.
+                </p>
+                <button class="btn btn-primary" onclick="eseguiPasso4Riapertura()">4️⃣ Passo 4 — Riapertura Generale Conti al 01/01 Anno Successivo</button>
+                <hr style="border:none;border-top:1px solid var(--border);margin:6px 0;" />
+                <strong style="font-size:13px;">5️⃣ Storni Iniziali (Merci, Risconti, Ratei)</strong>
+                <div id="ch-storni-box"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- =======================================================
+             VIEW: ANAGRAFICHE CLIENTI & FORNITORI, PARTITARI & PARTITE APERTE
+             ======================================================= -->
+        <section id="view-anagrafiche" class="hidden stack">
+          <div class="card">
+            <div class="row-between" style="flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+              <div>
+                <h2 style="margin:0;font-size:18px;">👥 Clienti, Fornitori, Partitari & Partite Aperte</h2>
+                <p style="margin:2px 0 0;font-size:12.5px;color:var(--muted);">
+                  Gestione anagrafiche simulate (GDPR Privacy-by-Design), partitari individuali e stampa A4 di Clienti e Fornitori con partite aperte.
+                </p>
+              </div>
+              <div class="row-wrap" style="gap:6px;">
+                <button id="anag-btn-elenco" class="btn btn-primary btn-sm" onclick="switchAnagSub('elenco')">📋 Elenco Anagrafiche</button>
+                <button id="anag-btn-partitario" class="btn btn-sm" onclick="switchAnagSub('partitario')">📑 Partitario Singolo</button>
+                <button id="anag-btn-partite" class="btn btn-sm" onclick="switchAnagSub('partite')">⏳ Partite Aperte & Stampa A4</button>
+              </div>
+            </div>
+            <div style="font-size:12px;background:var(--primary-soft);color:var(--primary);padding:8px 12px;border-radius:10px;">
+              🛡️ <strong>GDPR Didattico:</strong> Inserisci esclusivamente <strong>aziende e soggetti di fantasia</strong> per gli esercizi scolastici. Collegando un soggetto in Prima Nota, il suo Partitario e l'elenco delle Partite Aperte si aggiornano automaticamente.
+            </div>
+          </div>
+
+          <!-- SUB-TAB 1: ELENCO ANAGRAFICHE -->
+          <div id="anag-sub-elenco" class="stack">
+            <div class="card stack">
+              <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+                <strong id="anag-form-title" style="font-size:14.5px;">➕ Nuova Anagrafica Cliente / Fornitore (dati di fantasia)</strong>
+                <div class="row-wrap" style="gap:6px;">
+                  <button class="btn btn-sm" onclick="loadSampleAnagrafiche()">✨ Carica 6 Anagrafiche Simulate</button>
+                  <button class="btn btn-sm" onclick="resetAnagForm()">↺ Pulisci</button>
+                </div>
+              </div>
+              <div class="grid-3">
+                <div>
+                  <label class="label" for="anag-tipo">Tipologia Soggetto</label>
+                  <select id="anag-tipo" class="select" onchange="if(!anagEditId) document.getElementById('anag-codice').value = nextAnagCodice(this.value)">
+                    <option value="cliente">Cliente (Crediti v/clienti)</option>
+                    <option value="fornitore">Fornitore (Debiti v/fornitori)</option>
+                    <option value="entrambi">Cliente & Fornitore</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label" for="anag-codice">Codice Partitario</label>
+                  <input id="anag-codice" class="input mono" placeholder="es. CLI-001" />
+                </div>
+                <div>
+                  <label class="label" for="anag-ragione">Ragione Sociale / Nominativo (simulato) *</label>
+                  <input id="anag-ragione" class="input" placeholder="es. Alfa Distribuzione S.r.l." />
+                </div>
+              </div>
+              <div class="grid-4">
+                <div>
+                  <label class="label" for="anag-piva">Partita IVA / Cod. Fiscale</label>
+                  <input id="anag-piva" class="input mono" placeholder="es. 01234560751" />
+                </div>
+                <div>
+                  <label class="label" for="anag-sdi">Codice SDI</label>
+                  <input id="anag-sdi" class="input mono" value="0000000" maxlength="7" />
+                </div>
+                <div>
+                  <label class="label" for="anag-regime">Area / Regime IVA</label>
+                  <select id="anag-regime" class="select">
+                    <option value="Italia">Italia (Ordinario)</option>
+                    <option value="UE">UE (Intracomunitario)</option>
+                    <option value="Extra-UE">Extra-UE (Import/Export)</option>
+                    <option value="PA">Pubblica Amministrazione (Split)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label" for="anag-pagamento">Condizioni Pagamento</label>
+                  <select id="anag-pagamento" class="select">
+                    <option value="Bonifico 30 gg">Bonifico 30 gg</option>
+                    <option value="Bonifico 60 gg">Bonifico 60 gg</option>
+                    <option value="Ri.Ba. 30 gg">Ri.Ba. 30 gg</option>
+                    <option value="Ri.Ba. 60 gg">Ri.Ba. 60 gg</option>
+                    <option value="Vista fattura / Contanti">Vista fattura / Contanti</option>
+                    <option value="Addebito SDD">Addebito SDD</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid-2">
+                <div>
+                  <label class="label" for="anag-citta">Città / Sede</label>
+                  <input id="anag-citta" class="input" placeholder="es. Lecce (LE)" />
+                </div>
+                <div>
+                  <label class="label" for="anag-note">Note Didattiche</label>
+                  <input id="anag-note" class="input" placeholder="es. Fornitore merci alimentari" />
+                </div>
+              </div>
+              <div class="row-between">
+                <span style="font-size:12px;color:var(--muted);">Salva l'anagrafica per ritrovarla subito nel menu <strong>Cliente / Fornitore</strong> della Prima Nota.</span>
+                <button class="btn btn-primary" onclick="saveAnagraficaForm()">💾 Salva Anagrafica</button>
+              </div>
+            </div>
+
+            <div class="card stack">
+              <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+                <strong style="font-size:14px;">Rubrica Clienti & Fornitori dell'Azienda</strong>
+                <div class="row-wrap" style="gap:6px;">
+                  <select id="anag-filter-tipo" class="select" style="width:auto;" onchange="renderAnagraficheView()">
+                    <option value="tutti">Tutti</option>
+                    <option value="cliente">Solo Clienti</option>
+                    <option value="fornitore">Solo Fornitori</option>
+                  </select>
+                  <input id="anag-search" class="input" style="width:210px;" placeholder="🔍 Cerca ragione soc. / P.IVA..." oninput="renderAnagraficheView()" />
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="tbl">
+                  <thead>
+                    <tr>
+                      <th>Codice</th>
+                      <th>Tipo</th>
+                      <th>Ragione Sociale</th>
+                      <th>P.IVA / SDI</th>
+                      <th>Pagamento</th>
+                      <th class="num">Saldo Aperto</th>
+                      <th>Azioni</th>
+                    </tr>
+                  </thead>
+                  <tbody id="anag-elenco-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-TAB 2: PARTITARIO SINGOLO -->
+          <div id="anag-sub-partitario" class="hidden stack">
+            <div class="card stack">
+              <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+                <strong style="font-size:14.5px;">📑 Scheda Partitario Individuale (Estratto Conto Soggetto)</strong>
+                <div style="min-width:280px;flex:1;max-width:420px;">
+                  <select id="part-select-anag" class="select" onchange="renderPartitarioSingolo()"></select>
+                </div>
+              </div>
+              <div id="part-scheda-box"></div>
+            </div>
+          </div>
+
+          <!-- SUB-TAB 3: PARTITE APERTE & STAMPA A4 -->
+          <div id="anag-sub-partite" class="hidden stack">
+            <div id="pa-kpis" class="grid-4"></div>
+            <div class="card stack">
+              <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+                <div>
+                  <strong style="font-size:14.5px;">⏳ Riepilogo Partite Aperte — Clienti & Fornitori</strong>
+                  <div style="font-size:12px;color:var(--muted);">Crediti ancora da incassare e debiti ancora da pagare con stampa A4 dedicata ed esportazione CSV.</div>
+                </div>
+                <div class="row-wrap" style="gap:6px;">
+                  <button class="btn btn-primary btn-sm" onclick="stampaPartiteAperte('tutti')">🖨️ Stampa Tutti Aperti (A4)</button>
+                  <button class="btn btn-sm" onclick="stampaPartiteAperte('clienti')">🖨️ Stampa Clienti Aperti</button>
+                  <button class="btn btn-sm" onclick="stampaPartiteAperte('fornitori')">🖨️ Stampa Fornitori Aperti</button>
+                  <button class="btn btn-sm" onclick="esportaPartiteAperteCsv()">📥 Esporta CSV</button>
+                </div>
+              </div>
+              <div class="row-wrap" style="gap:8px;">
+                <select id="pa-filter-tipo" class="select" style="width:auto;" onchange="renderPartiteAperte()">
+                  <option value="tutti">Clienti e Fornitori</option>
+                  <option value="clienti">Solo Clienti (Crediti)</option>
+                  <option value="fornitori">Solo Fornitori (Debiti)</option>
+                </select>
+                <select id="pa-filter-stato" class="select" style="width:auto;" onchange="renderPartiteAperte()">
+                  <option value="aperte">Solo Partite Aperte (Saldo ≠ 0)</option>
+                  <option value="tutte">Tutte (incluse Saldate)</option>
+                </select>
+              </div>
+              <div class="table-wrap">
+                <table class="tbl">
+                  <thead>
+                    <tr>
+                      <th>Codice</th>
+                      <th>Tipo</th>
+                      <th>Soggetto</th>
+                      <th>Ultimo Doc.</th>
+                      <th class="num">Tot. DARE</th>
+                      <th class="num">Tot. AVERE</th>
+                      <th class="num">Saldo Aperto</th>
+                      <th>Stato</th>
+                      <th>Azioni</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pa-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Bottom Nav Mobile -->
+    <nav class="bottom-nav">
+      <button class="mob-btn" data-nav="primanota" onclick="switchView('primanota')"><span>📒</span><span>Nota</span></button>
+      <button class="mob-btn" data-nav="anagrafiche" onclick="switchView('anagrafiche')"><span>👥</span><span>Cli/For</span></button>
+      <button class="mob-btn" data-nav="mastrini" onclick="switchView('mastrini')"><span>📊</span><span>Mastri</span></button>
+      <button class="mob-btn" data-nav="iva" onclick="switchView('iva')"><span>🧾</span><span>IVA/F24</span></button>
+      <button class="mob-btn" data-nav="personale" onclick="switchView('personale')"><span>👥</span><span>Paghe</span></button>
+      <button class="mob-btn" data-nav="fatture" onclick="switchView('fatture')"><span>📄</span><span>SDI</span></button>
+      <button class="mob-btn" data-nav="cespiti" onclick="switchView('cespiti')"><span>🏭</span><span>Cesp.</span></button>
+      <button class="mob-btn" data-nav="magazzino" onclick="switchView('magazzino')"><span>📦</span><span>Mag.</span></button>
+      <button class="mob-btn" data-nav="chiusura" onclick="switchView('chiusura')"><span>📅</span><span>Chius.</span></button>
+      <button class="mob-btn" data-nav="conti" onclick="switchView('conti')"><span>🗂️</span><span>Conti</span></button>
+      <button class="mob-btn" data-nav="palestra" onclick="switchView('palestra')"><span>🎯</span><span>Palestra</span></button>
+      <a class="mob-btn" href="./discovery3d.html" style="text-decoration:none;"><span>🎮</span><span>3D EU</span></a>
+      <button class="mob-btn" data-nav="docente" onclick="switchView('docente')"><span>🏫</span><span>Docente</span></button>
+    </nav>
+  </div>
+
+  <!-- =========================================================
+       MODAL: CREA / MODIFICA AZIENDA SIMULATA
+       ========================================================= -->
+  <div id="modal-azienda" class="modal-backdrop hidden" onclick="if(event.target===this) closeAziendaModal()">
+    <div class="modal-box stack" role="dialog" aria-modal="true" aria-labelledby="modal-az-title">
+      <div class="row-between">
+        <h3 id="modal-az-title" style="margin:0;font-size:17px;">Nuova Azienda Simulata</h3>
+        <button class="btn btn-sm" onclick="closeAziendaModal()">Chiudi ✕</button>
+      </div>
+      <input type="hidden" id="az-edit-id" value="" />
+      <div>
+        <label class="label" for="az-nome">Ragione Sociale / Denominazione</label>
+        <input id="az-nome" class="input" placeholder="es. Pasticceria Salento S.n.c." />
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="label" for="az-forma">Forma Giuridica</label>
+          <select id="az-forma" class="select" onchange="autoDeduciRegimeModal(this.value)">
+            <option value="S.r.l.">S.r.l. (Società a resp. limitata)</option>
+            <option value="S.p.A.">S.p.A. (Società per azioni)</option>
+            <option value="S.n.c.">S.n.c. (Società in nome collettivo)</option>
+            <option value="S.a.s.">S.a.s. (Società in accomandita)</option>
+            <option value="Ditta individuale">Ditta individuale</option>
+            <option value="Società cooperativa">Società cooperativa</option>
+          </select>
+        </div>
+        <div>
+          <label class="label" for="az-iva">Regime / Periodicità IVA</label>
+          <select id="az-iva" class="select">
+            <option value="mensile">Mensile (16 mese succ.)</option>
+            <option value="trimestrale">Trimestrale (+1% interessi)</option>
+            <option value="annuale">Annuale</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="label" for="az-credito">Credito IVA periodo precedente (€)</label>
+        <input id="az-credito" type="number" step="0.01" min="0" value="0" class="input tabular-nums" />
+      </div>
+      <div class="row-between" style="padding-top:6px;">
+        <button class="btn" onclick="closeAziendaModal()">Annulla</button>
+        <button class="btn btn-primary" onclick="saveAziendaModal()">Salva Azienda</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       DRAWER TUTOR SUPERMAN (GEMINI + OFFLINE FALLBACK)
+       ========================================================= -->
+  <div id="tutor-drawer" class="tutor-drawer hidden">
+    <div class="tutor-head">
+      <div class="row-wrap" style="gap:9px;">
+        <span style="font-size:22px;">🦸</span>
+        <div>
+          <strong style="font-size:14px;display:block;">Tutor Superman</strong>
+          <span id="tutor-engine-lbl" style="font-size:11.5px;color:var(--muted);">Motore didattico pronto</span>
+        </div>
+      </div>
+      <button class="btn btn-sm" onclick="toggleTutorDrawer()">Chiudi ✕</button>
+    </div>
+
+    <div class="row-wrap" style="padding:8px 14px;border-bottom:1px solid var(--border);font-size:12px;">
+      <span style="color:var(--muted);">Stile:</span>
+      <button id="st-semplice" class="btn btn-primary btn-sm" onclick="setTutorStyle('semplice')">Passo-passo</button>
+      <button id="st-esempio" class="btn btn-sm" onclick="setTutorStyle('esempio')">Esempio pratico</button>
+      <button id="st-schema" class="btn btn-sm" onclick="setTutorStyle('schema')">Schema D/A</button>
+      <select id="tutor-voice-select" class="select" style="width:auto;padding:4px 7px;font-size:11.5px;margin-left:auto;" onchange="setTtsVoice(this.value)" title="Voce del Tutor">
+        <option value="Orus">🎙️ Orus</option>
+        <option value="Puck">🎙️ Puck</option>
+        <option value="Kore">🎙️ Kore</option>
+        <option value="Aoede">🎙️ Aoede</option>
+        <option value="browser">🔇 Locale</option>
+      </select>
+      <button class="btn btn-sm" style="padding:4px 7px;" onclick="stopTTS()" title="Ferma audio">⏹</button>
+    </div>
+
+    <div id="tutor-messages" class="tutor-msgs"></div>
+
+    <div class="tutor-foot">
+      <div class="row-wrap">
+        <button class="btn btn-sm" onclick="quickTutor('Come funziona Dare e Avere per Banca e Cassa?')">Banca/Cassa?</button>
+        <button class="btn btn-sm" onclick="quickTutor('Come registro un acquisto merci con IVA 22%?')">Acquisto + IVA?</button>
+        <button class="btn btn-sm" onclick="quickTutor('Come funziona liquidazione IVA e F24?')">IVA e F24?</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <input id="tutor-input" class="input" placeholder="Chiedi aiuto a Superman..." onkeydown="if(event.key==='Enter') sendTutorMsg()" />
+        <button id="tutor-send-btn" class="btn btn-primary" onclick="sendTutorMsg()">Invia</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./piano_conti_ite.js"></script>
+  <script src="./app.js"></script>
+  <script src="./moduli_operativi.js"></script>
+  <script src="./chiusura_bilancio.js"></script>
+  <script src="./anagrafiche_partitari.js"></script>
+</body>
+</html>
