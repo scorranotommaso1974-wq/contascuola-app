@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>Escape Room Società di Persone e Capitali — ContaScuola App</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .esc-wrap { max-width: 1180px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+    .esc-hud {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: linear-gradient(135deg, #1e1b4b 0%, #1d4ed8 100%); color: #fff;
+      border-radius: 16px; padding: 13px 16px;
+    }
+    .esc-timer {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.5rem; font-weight: 900;
+      background: rgba(255,255,255,0.14); padding: 4px 12px; border-radius: 10px; letter-spacing: 1px;
+    }
+    .esc-locks { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 720px) { .esc-locks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .esc-lock {
+      padding: 8px 6px; border-radius: 12px; border: 2px solid var(--border); background: var(--surface);
+      text-align: center; font-size: 12px; font-weight: 700; transition: all 0.2s;
+    }
+    .esc-lock.cur { border-color: #d97706; background: #fffbeb; color: #78350f; box-shadow: 0 0 0 3px rgba(217,119,6,0.16); }
+    .esc-lock.done { border-color: #16a34a; background: #dcfce7; color: #14532d; }
+    .esc-lock.locked { opacity: 0.58; }
+
+    .esc-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .esc-grid { grid-template-columns: 1fr; } }
+
+    .esc-scene-banner {
+      border-radius: 14px; padding: 18px; color: #fff; position: relative; overflow: hidden;
+      min-height: 175px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px;
+    }
+    .esc-scene-icon { position: absolute; right: 16px; top: 12px; font-size: 56px; opacity: 0.22; }
+    .esc-opt {
+      width: 100%; text-align: left; padding: 11px 13px; border-radius: 11px;
+      border: 2px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 13px; line-height: 1.45; cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    }
+    .esc-opt:hover { border-color: var(--primary); }
+    .esc-opt.selected { border-color: var(--primary); background: var(--primary-soft); font-weight: 700; }
+    .esc-code-input {
+      width: 100%; padding: 12px; border-radius: 12px; border: 2px solid var(--border);
+      font-family: ui-monospace, monospace; font-size: 1.25rem; font-weight: 800; letter-spacing: 2px;
+      text-align: center; background: var(--surface); color: var(--text);
+    }
+    .esc-code-input:focus { outline: none; border-color: var(--primary); }
+    .esc-msg { padding: 10px 12px; border-radius: 11px; font-size: 12.5px; font-weight: 600; line-height: 1.45; }
+    .esc-msg.ok { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+    .esc-msg.err { background: #fee2e2; color: #7f1d1d; border: 1px solid #fca5a5; }
+    .esc-msg.hint { background: #fef3c7; color: #78350f; border: 1px solid #fcd34d; }
+    .esc-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 720px) { .esc-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    /* PODIO LIVE STILE KAHOOT */
+    .podium-stage {
+      display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 12px; align-items: end;
+      max-width: 760px; margin: 16px auto 20px; padding: 14px 10px 0;
+    }
+    @media (max-width: 600px) { .podium-stage { gap: 6px; } }
+    .podium-col { display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .podium-name { font-weight: 900; font-size: 15px; margin-bottom: 3px; word-break: break-word; }
+    .podium-time { font-family: ui-monospace, monospace; font-size: 13px; font-weight: 800; color: var(--muted); margin-bottom: 8px; }
+    .podium-bar {
+      width: 100%; border-radius: 14px 14px 0 0; color: #fff; font-weight: 900;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 12px 8px; box-shadow: 0 10px 24px rgba(15,23,42,0.18);
+      animation: podRise 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .podium-bar.p1 { min-height: 146px; background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%); }
+    .podium-bar.p2 { min-height: 112px; background: linear-gradient(180deg, #64748b 0%, #334155 100%); }
+    .podium-bar.p3 { min-height: 88px; background: linear-gradient(180deg, #c2410c 0%, #7c2d12 100%); }
+    @keyframes podRise { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="esc-wrap">
+    <!-- TOP BAR -->
+    <div class="card no-print" style="padding:12px 16px;">
+      <div class="row-between" style="flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <a href="./index.html" class="btn btn-sm" style="text-decoration:none;">← Torna a ContaScuola</a>
+          <div>
+            <strong style="font-size:16px;display:block;">🔐 Escape Room: Società di Persone &amp; Capitali</strong>
+            <span style="font-size:12px;color:var(--muted);">6 Stanze su Aspetti Giuridici &amp; Contabili · Podio Live stile Kahoot</span>
+          </div>
+        </div>
+        <div class="row-wrap" style="gap:6px;">
+          <button id="btn-open-podium-top" class="btn btn-primary btn-sm">🏆 Podio Live LIM</button>
+          <a href="./sistema_solare.html" class="btn btn-sm" style="text-decoration:none;">🪐 Sistema Solare</a>
+          <a href="./discovery3d.html" class="btn btn-sm" style="text-decoration:none;">🎮 Scoperta 3D</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCHERMATA INTRO -->
+    <section id="sec-intro" class="card stack" style="max-width:800px;margin:6px auto;gap:14px;">
+      <div style="text-align:center;">
+        <div style="font-size:48px;">🏛️⚖️📒🏆</div>
+        <h1 style="margin:6px 0;font-size:22px;">Escape Room: "Il Caveau del Notaio &amp; del Bilancio"</h1>
+        <p style="margin:0;font-size:13.5px;color:var(--muted);line-height:1.55;">
+          Sei rimasto chiuso nello Studio Notarile-Contabile la sera prima dell'approvazione del bilancio! Per uscire devi aprire <strong>6 stanze sigillate</strong> dimostrando di padroneggiare <strong>Società di Persone (S.n.c., S.a.s.)</strong> e <strong>Società di Capitali (S.r.l., S.p.A.)</strong>: responsabilità dei soci, conferimenti, vincolo 25%, sovrapprezzo azioni, Riserva Legale 5% e copertura perdite!
+        </p>
+      </div>
+
+      <div class="grid-3" style="font-size:12.5px;">
+        <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:11px;">
+          <strong>⏱️ Valutazione sui Tempi</strong><br/>
+          <span style="color:var(--muted);">&lt; 4:30 min = <strong>10/10</strong> · &lt; 6:30 = <strong>9/10</strong> · &lt; 9:30 = <strong>8/10</strong> · &lt; 13:00 = <strong>7/10</strong></span>
+        </div>
+        <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:11px;">
+          <strong>🏆 Podio Live stile Kahoot</strong><br/>
+          <span style="color:var(--muted);">Al termine il tuo tempo sale in diretta sul <strong>Podio della Classe sulla LIM</strong>!</span>
+        </div>
+        <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:11px;">
+          <strong>💡 Penalità Trasparenti</strong><br/>
+          <span style="color:var(--muted);">Indizio: <strong>+20 sec</strong> · Errore: <strong>+15 sec</strong>. Report finale A4 stampabile!</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="label" for="inp-team">Codice Studente / Gruppo (GDPR anonimo)</label>
+          <input id="inp-team" class="input mono" value="4A-07" placeholder="Es. 4A-07 oppure TEAM-1" />
+        </div>
+        <div>
+          <label class="label" for="inp-classe">Codice Classe (uguale per tutta la sfida!)</label>
+          <input id="inp-classe" class="input mono" value="DEVITI-4A" placeholder="Es. DEVITI-4A" />
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button id="btn-start" class="btn btn-primary" style="flex:2;min-width:240px;padding:12px;font-size:15px;">
+          🚀 Avvia Cronometro &amp; Entra nello Studio Notarile →
+        </button>
+        <button id="btn-open-podium-intro" class="btn" style="flex:1;min-width:180px;padding:12px;font-size:14px;font-weight:800;">
+          🏆 Apri Podio Live LIM
+        </button>
+      </div>
+    </section>
+
+    <!-- AREA DI GIOCO -->
+    <section id="sec-game" class="hidden stack" style="gap:14px;">
+      <div class="esc-hud">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:11px;opacity:0.8;text-transform:uppercase;font-weight:700;">Cronometro Live</div>
+            <div id="hud-timer" class="esc-timer">00:00</div>
+          </div>
+          <div style="font-size:12.5px;">
+            <div>👤 <strong id="hud-team">4A-07</strong></div>
+            <div style="opacity:0.88;">Penalità: <strong id="hud-pen">+0s</strong> (💡 <span id="hud-hints">0</span> · ❌ <span id="hud-errs">0</span>)</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="hud-room-pill" class="pill" style="background:rgba(255,255,255,0.18);color:#fff;font-weight:800;">🔐 Stanza 1 di 6</span>
+          <button id="btn-abort" class="btn btn-sm" style="background:rgba(255,255,255,0.14);color:#fff;border:1px solid rgba(255,255,255,0.3);">↺ Riavvia</button>
+        </div>
+      </div>
+
+      <div id="esc-locks" class="esc-locks"></div>
+
+      <div class="esc-grid">
+        <!-- SCENA & DOSSIER -->
+        <div class="card stack" style="gap:12px;">
+          <div id="scene-banner" class="esc-scene-banner">
+            <div id="scene-icon" class="esc-scene-icon">📜</div>
+            <span id="scene-area-tag" style="font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;opacity:0.9;"></span>
+            <h2 id="scene-title" style="margin:0;font-size:19px;"></h2>
+            <div id="scene-ref" style="font-size:12px;opacity:0.9;"></div>
+          </div>
+          <div>
+            <strong style="font-size:12px;color:var(--primary);text-transform:uppercase;">📖 Dossier della Stanza</strong>
+            <p id="scene-story" style="margin:4px 0 0;font-size:13.5px;line-height:1.55;"></p>
+          </div>
+          <div id="scene-data" style="background:var(--surface-alt);border:1px dashed var(--border);border-radius:11px;padding:11px;font-size:12.5px;line-height:1.5;"></div>
+        </div>
+
+        <!-- ENIGMA & LUCCHETTO -->
+        <div class="card stack" style="gap:12px;">
+          <div class="row-between">
+            <strong id="puzzle-title" style="font-size:15px;">🔐 Sblocca la Stanza</strong>
+            <button id="btn-hint" class="btn btn-sm">💡 Indizio (+20s)</button>
+          </div>
+
+          <p id="puzzle-q" style="margin:0;font-size:13.5px;font-weight:700;line-height:1.45;"></p>
+          <div id="puzzle-area" class="stack" style="gap:8px;"></div>
+
+          <div id="puzzle-hint" class="esc-msg hint hidden"></div>
+          <div id="puzzle-fb" class="esc-msg hidden"></div>
+
+          <div id="puzzle-pd-box" class="hidden" style="background:var(--surface-alt);border:1px solid var(--border);border-radius:11px;padding:10px;">
+            <strong style="font-size:12px;display:block;margin-bottom:5px;">📒 Scrittura / Norma di Riepilogo</strong>
+            <div id="puzzle-pd-content" style="font-size:12px;"></div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btn-verify" class="btn btn-primary" style="flex:1;">🔓 Verifica &amp; Apri Lucchetto</button>
+            <button id="btn-next" class="btn btn-primary hidden" style="flex:1;background:#059669;border-color:#059669;">🚪 Entra nella Stanza Successiva →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORT FINALE VALUTAZIONE TEMPISTICHE -->
+    <section id="sec-result" class="card hidden stack" style="border:2px solid var(--primary);gap:14px;">
+      <div class="row-between" style="flex-wrap:wrap;gap:10px;">
+        <div>
+          <span class="pill pill-ok" style="margin-bottom:6px;">🏆 ESCAPE ROOM COMPLETATA — SOCIETÀ DI PERSONE &amp; CAPITALI (6/6)</span>
+          <h2 id="res-title" style="margin:4px 0;font-size:21px;">Notaio &amp; Revisore Legale — Voto 10/10</h2>
+          <div id="res-meta" style="font-size:12.5px;color:var(--muted);"></div>
+        </div>
+        <div class="no-print row-wrap" style="gap:6px;">
+          <button onclick="window.print()" class="btn btn-primary btn-sm">🖨️ Stampa Report A4</button>
+          <button id="btn-replay" class="btn btn-sm">↺ Rigioca per Battere il Tempo</button>
+          <a href="./index.html" class="btn btn-sm" style="text-decoration:none;">📒 Torna in Prima Nota</a>
+        </div>
+      </div>
+
+      <div id="res-kpis" class="esc-kpi-grid"></div>
+
+      <div class="grid-2" id="res-areas-box"></div>
+
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Stanza</th>
+              <th>Ambito</th>
+              <th>Argomento Verificato</th>
+              <th>Tempo Stanza</th>
+              <th>Errori</th>
+              <th>Indizio</th>
+            </tr>
+          </thead>
+          <tbody id="res-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="res-rank-banner" class="hidden esc-msg ok"></div>
+      <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:11px;padding:12px;font-size:12px;line-height:1.5;">
+        <strong>📊 Griglia Valutazione sulle Tempistiche (Tempo Effettivo = Cronometro + Penalità):</strong><br/>
+        🥇 <strong>&lt; 4:30 min</strong> → <strong>10/10</strong> (Notaio &amp; Revisore Top) ·
+        🥈 <strong>4:30 – 6:30 min</strong> → <strong>9/10</strong> (Commercialista Esperto) ·
+        🥉 <strong>6:30 – 9:30 min</strong> → <strong>8/10</strong> (Consulente Societario) ·
+        📘 <strong>9:30 – 13:00 min</strong> → <strong>7/10</strong> (Praticante Qualificato) ·
+        🧭 <strong>&gt; 13:00 min</strong> → <strong>6/10</strong> (Base — Riprova per velocizzare!)
+      </div>
+    </section>
+
+    <!-- PODIO LIVE STILE KAHOOT (MODALITÀ LIM + CLASSIFICA CLASSE) -->
+    <section id="sec-podium" class="card hidden stack" style="gap:12px;">
+      <div class="row-between" style="flex-wrap:wrap;gap:10px;">
+        <div>
+          <strong style="font-size:17px;display:block;">🏆 Podio Live di Classe — Escape Room Società (Stile Kahoot)</strong>
+          <span id="pod-subtitle" style="font-size:12px;color:var(--muted);">Si aggiorna automaticamente ogni 5 secondi sulla LIM mentre gli studenti completano le 6 stanze!</span>
+        </div>
+        <div class="no-print row-wrap" style="gap:6px;">
+          <input id="pod-classe-inp" class="input mono" value="DEVITI-4A" style="width:130px;padding:5px 8px;font-size:12.5px;text-transform:uppercase;font-weight:800;" />
+          <button id="btn-pod-refresh" class="btn btn-primary btn-sm">🔄 Aggiorna</button>
+          <button id="btn-pod-auto" class="btn btn-sm">🟢 Live 5s: ON</button>
+          <button id="btn-pod-reset" class="btn btn-sm" style="color:#b91c1c;border-color:#fca5a5;">🧹 Azzera (PIN)</button>
+          <button id="btn-pod-close" class="btn btn-sm">← Torna</button>
+        </div>
+      </div>
+
+      <div id="pod-notice" class="esc-msg hint hidden"></div>
+      <div id="pod-stage" class="podium-stage"></div>
+
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Pos.</th>
+              <th>Codice Squadra / Studente</th>
+              <th>Tempo Effettivo</th>
+              <th>Cronometro + Penalità</th>
+              <th>Errori / Indizi</th>
+              <th>Valutazione</th>
+            </tr>
+          </thead>
+          <tbody id="pod-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const ROOMS = [
+        {
+          id: 1, short: '1. Notaio', area: 'Giuridico',
+          grad: 'linear-gradient(135deg,#1e3a8a 0%,#3730a3 100%)', icon: '📜',
+          title: 'Stanza 1 — Lo Studio Notarile (Autonomia Patrimoniale)',
+          ref: 'Artt. 2291, 2313, 2325, 2462 c.c.',
+          story: 'Sul tavolo del Notaio ci sono gli atti costitutivi di una S.n.c., una S.a.s., una S.r.l. e una S.p.A. Per sbloccare la prima porta devi distinguere senza esitazione autonomia patrimoniale perfetta e imperfetta!',
+          data: '⚖️ Indizio giuridico: nelle Società di Persone prevale l\'elemento personale dei soci; nelle Società di Capitali la società è una persona giuridica distinta dai soci.',
+          type: 'choice',
+          q: 'Quale affermazione giuridica sulle forme societarie italiane è COMPLETAMENTE ESATTA?',
+          options: [
+            { id: 'a', label: 'Nella S.a.s. i soci accomandatari rispondono illimitatamente e amministrano; gli accomandanti rispondono solo nei limiti della quota conferita e non possono amministrare.' },
+            { id: 'b', label: 'Nella S.n.c. i soci rispondono solo nei limiti del capitale conferito grazie alla personalità giuridica.' },
+            { id: 'c', label: 'Nella S.r.l. tutti i soci sono sempre responsabili con il proprio patrimonio personale per i debiti sociali.' }
+          ],
+          expected: 'a',
+          hint: 'Ricorda: S.n.c. e S.a.s. hanno autonomia patrimoniale IMPERFETTA; nella S.a.s. solo gli accomandatari amministrano e rischiano il patrimonio personale!',
+          okExplain: 'Esatto! Nella S.a.s. (art. 2313 c.c.) convivono due categorie: accomandatari (responsabilità illimitata e gestione) e accomandanti (responsabilità limitata alla quota).',
+          pdHtml: '<strong>Sintesi Giuridica:</strong> S.n.c./S.a.s. = autonomia imperfetta (no personalità giuridica) · S.r.l./S.p.A. = autonomia perfetta (personalità giuridica: risponde solo la società col proprio patrimonio).'
+        },
+        {
+          id: 2, short: '2. Caveau 25%', area: 'Contabile',
+          grad: 'linear-gradient(135deg,#0f766e 0%,#115e59 100%)', icon: '🏦',
+          title: 'Stanza 2 — Il Caveau del Capitale Sociale S.p.A.',
+          ref: 'Art. 2327 c.c. (Cap. min. € 50.000) & Art. 2342 c.c.',
+          story: 'Si costituisce la "Salento Energia S.p.A." con un Capitale Sociale di € 100.000 sottoscritto interamente in denaro da 4 azionisti. Prima di andare dal Notaio, bisogna versare la quota obbligatoria di legge sul conto corrente vincolato!',
+          data: '💰 Capitale sottoscritto in denaro = € 100.000. Art. 2342 c.c.: alla sottoscrizione va versato obbligatoriamente almeno il 25% dei conferimenti in denaro!',
+          type: 'code',
+          q: 'Inserisci il codice del Caveau: a quanto ammonta (in euro, solo cifre) il versamento obbligatorio del 25% sul conto vincolato?',
+          placeholder: 'Es. 12500',
+          expected: '25000',
+          hint: 'Calcola il 25% di € 100.000 (cioè 100.000 ÷ 4).',
+          okExplain: 'Caveau aperto! Il 25% di € 100.000 è € 25.000: va versato presso una banca su c/c vincolato fino all\'iscrizione nel Registro delle Imprese!',
+          pdHtml: '<table class="tbl"><tr><td><strong>Banca c/c vincolato (VFA)</strong></td><td class="num mono">25.000,00</td><td class="num">—</td></tr><tr><td><strong>Azionisti c/sottoscrizione (VFP)</strong></td><td class="num">—</td><td class="num mono">25.000,00</td></tr></table>'
+        },
+        {
+          id: 3, short: '3. Costit. S.n.c.', area: 'Contabile',
+          grad: 'linear-gradient(135deg,#b45309 0%,#9a3412 100%)', icon: '📒',
+          title: 'Stanza 3 — Contabilità della Costituzione S.n.c.',
+          ref: 'Scritture di Costituzione Società di Persone',
+          story: 'Rossi e Bianchi costituiscono la "Alfa S.n.c." con Capitale Sociale di € 60.000 in parti uguali: Rossi conferisce € 30.000 tramite bonifico bancario, Bianchi conferisce un automezzo valutato € 30.000. Qual è la sequenza contabile esatta in Partita Doppia?',
+          data: '📒 Ricorda i 2 momenti contabili: (1) Sottoscrizione del capitale sociale (nascono i crediti verso i soci); (2) Conferimento effettivo (entrano Banca e Automezzi e si chiudono i conti c/conferimenti).',
+          type: 'choice',
+          q: 'Individua la coppia di scritture in Partita Doppia ESATTA per la costituzione della S.n.c.:',
+          options: [
+            { id: 'a', label: '1) DARE: Socio Rossi c/conf. 30.000 + Socio Bianchi c/conf. 30.000 | AVERE: Capitale Sociale 60.000 — 2) DARE: Banca c/c 30.000 + Automezzi 30.000 | AVERE: Socio Rossi c/conf. 30.000 + Socio Bianchi c/conf. 30.000' },
+            { id: 'b', label: '1) DARE: Capitale Sociale 60.000 | AVERE: Banca c/c 30.000 + Automezzi 30.000' },
+            { id: 'c', label: '1) DARE: Debiti v/soci 60.000 | AVERE: Ricavi di costituzione 60.000' }
+          ],
+          expected: 'a',
+          hint: 'Il Capitale Sociale è una variazione economica positiva di Patrimonio Netto: va SEMPRE in AVERE! Banca e Automezzi entrano in DARE!',
+          okExplain: 'Partita Doppia impeccabile! Prima rilevi la sottoscrizione (crediti verso soci in DARE e Capitale Sociale in AVERE), poi il conferimento effettivo in Banca e Automezzi!',
+          pdHtml: '<strong>Regola d\'oro:</strong> Capitale Sociale = Patrimonio Netto (AVERE). I conti <code>Socio X c/conferimenti</code> sono conti transitori che si chiudono a zero appena avviene il conferimento!'
+        },
+        {
+          id: 4, short: '4. Azioni S.p.A.', area: 'Contabile',
+          grad: 'linear-gradient(135deg,#6d28d9 0%,#4c1d95 100%)', icon: '🏛️',
+          title: 'Stanza 4 — Assemblea S.p.A. & Sovrapprezzo Azioni',
+          ref: 'Art. 2431 c.c. · Emissione sopra la pari',
+          story: 'Per finanziare un nuovo stabilimento, l\'Assemblea Straordinaria della S.p.A. emette 10.000 nuove azioni del valore nominale (VN) di € 5 ciascuna, collocate sopra la pari al prezzo di emissione (PE) di € 6 ciascuna.',
+          data: '📈 Dati emissione: 10.000 azioni · Valore Nominale = € 5 · Prezzo di Emissione = € 6. La differenza (PE − VN) non aumenta il Capitale Sociale ma affluisce alla Riserva Sovrapprezzo Azioni!',
+          type: 'code',
+          q: 'Inserisci il codice dell\'Assemblea: a quanto ammonta (in euro, solo cifre) la RISERVA SOVRAPPREZZO AZIONI?',
+          placeholder: 'Es. 50000',
+          expected: '10000',
+          hint: 'Sovrapprezzo unitario = € 6 − € 5 = € 1 per azione. Moltiplica € 1 × 10.000 azioni!',
+          okExplain: 'Esatto! € 50.000 aumentano il Capitale Sociale (10.000 × € 5) e € 10.000 alimentano la Riserva Sovrapprezzo Azioni (10.000 × € 1, art. 2431 c.c.)!',
+          pdHtml: '<table class="tbl"><tr><td><strong>Azionisti c/sottoscrizione (VFA)</strong></td><td class="num mono">60.000,00</td><td class="num">—</td></tr><tr><td><strong>Capitale Sociale (VE+)</strong></td><td class="num">—</td><td class="num mono">50.000,00</td></tr><tr><td><strong>Riserva sovrapprezzo azioni (VE+)</strong></td><td class="num">—</td><td class="num mono">10.000,00</td></tr></table>'
+        },
+        {
+          id: 5, short: '5. Riserva 5%', area: 'Contabile',
+          grad: 'linear-gradient(135deg,#0369a1 0%,#0c4a6e 100%)', icon: '📊',
+          title: 'Stanza 5 — Camera del Bilancio & Riserva Legale (Art. 2430)',
+          ref: 'Art. 2430 c.c. · Destinazione dell\'Utile nelle Società di Capitali',
+          story: 'La "Beta S.r.l." (Capitale Sociale € 100.000, Riserva Legale attuale € 4.000) chiude l\'esercizio con un Utile netto di € 40.000. L\'Assemblea deve prima accantonare la quota obbligatoria a Riserva Legale per legge!',
+          data: '⚖️ Art. 2430 c.c.: dagli utili netti annuali deve essere dedotta almeno la VENTESIMA PARTE (5%) per costituire la Riserva Legale, fino a che questa non abbia raggiunto 1/5 (20%) del Capitale Sociale (€ 20.000).',
+          type: 'code',
+          q: 'Calcola e inserisci (in euro, solo cifre) l\'accantonamento OBBLIGATORIO a RISERVA LEGALE (5% di € 40.000):',
+          placeholder: 'Es. 4000',
+          expected: '2000',
+          hint: 'Calcola il 5% di € 40.000: 40.000 × 0,05 = ... (la riserva sale da € 4.000 a € 6.000, ancora sotto il tetto di € 20.000).',
+          okExplain: 'Perfetto! Il 5% di € 40.000 è € 2.000! I restanti € 38.000 possono essere distribuiti ai soci (dividendi) o accantonati a Riserva Straordinaria.',
+          pdHtml: '<table class="tbl"><tr><td><strong>Utile d\'esercizio (VE−)</strong></td><td class="num mono">40.000,00</td><td class="num">—</td></tr><tr><td><strong>Riserva legale (VE+ · 5%)</strong></td><td class="num">—</td><td class="num mono">2.000,00</td></tr><tr><td><strong>Soci c/dividendi / Ris. straord.</strong></td><td class="num">—</td><td class="num mono">38.000,00</td></tr></table>'
+        },
+        {
+          id: 6, short: '6. Perdite', area: 'Giuridico',
+          grad: 'linear-gradient(135deg,#991b1b 0%,#7f1d1d 100%)', icon: '⚖️',
+          title: 'Stanza 6 — Tribuna delle Perdite & Crisi Societaria',
+          ref: 'Artt. 2446–2447 c.c. · Copertura Perdite & Organi di Controllo',
+          story: 'Ultima porta sigillata! Una S.p.A. subisce una perdita d\'esercizio di € 15.000, ma ha una Riserva Straordinaria disponibile di € 25.000. Qual è la soluzione contabile più prudente e corretta per coprire la perdita senza intaccare il Capitale Sociale?',
+          data: '🛡️ Ricorda la gerarchia di copertura delle perdite: prima si utilizzano le Riserve disponibili (Straordinaria/Statutaria), poi la Riserva Legale, e solo in caso di perdite gravi (> 1/3 del capitale) si riduce il Capitale Sociale (art. 2446 c.c.)!',
+          type: 'choice',
+          q: 'Scegli l\'operazione giuridico-contabile corretta per sbloccare l\'uscita finale dal Caveau:',
+          options: [
+            { id: 'a', label: 'Utilizzare la Riserva Straordinaria: DARE Riserva straordinaria 15.000 | AVERE Perdita d\'esercizio 15.000 (lasciando intatto il Capitale Sociale)' },
+            { id: 'b', label: 'Distribuire subito dividendi ai soci usando i soldi della Banca per nascondere la perdita' },
+            { id: 'c', label: 'Pignorare automaticamente i beni personali degli azionisti perché nella S.p.A. rispondono illimitatamente' }
+          ],
+          expected: 'a',
+          hint: 'La Riserva Straordinaria serve proprio da "cuscinetto" per assorbire le perdite (si chiude in DARE mentre Perdita d\'esercizio si chiude in AVERE)!',
+          okExplain: 'LIBERO DAL CAVEAU! Hai protetto il Capitale Sociale usando la Riserva Straordinaria in DARE e chiudendo la Perdita d\'esercizio in AVERE!',
+          pdHtml: '<table class="tbl"><tr><td><strong>Riserva straordinaria (VE−)</strong></td><td class="num mono">15.000,00</td><td class="num">—</td></tr><tr><td><strong>Perdita d\'esercizio (VE+)</strong></td><td class="num">—</td><td class="num mono">15.000,00</td></tr></table>'
+        }
+      ];
+
+      const state = {
+        team: '4A-07',
+        classe: '4ª AFM / SIA',
+        roomIdx: 0,
+        startTime: 0,
+        roomStartTime: 0,
+        timerInt: null,
+        hintsUsed: 0,
+        errors: 0,
+        roomStats: [],
+        curRoomErrs: 0,
+        curRoomHint: false,
+        selectedChoice: null,
+        roomSolved: false
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function fmtSec(sec) {
+        const s = Math.max(0, Math.round(sec));
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      }
+      function getElapsedSec() { return state.startTime ? Math.floor((Date.now() - state.startTime) / 1000) : 0; }
+      function getPenaltySec() { return state.hintsUsed * 20 + state.errors * 15; }
+
+      function updateHud() {
+        $('hud-timer').textContent = fmtSec(getElapsedSec());
+        $('hud-pen').textContent = `+${getPenaltySec()}s`;
+        $('hud-hints').textContent = state.hintsUsed;
+        $('hud-errs').textContent = state.errors;
+      }
+
+      function renderLocks() {
+        $('esc-locks').innerHTML = ROOMS.map((r, idx) => {
+          const done = idx < state.roomIdx || (idx === state.roomIdx && state.roomSolved);
+          const cur = idx === state.roomIdx && !state.roomSolved;
+          const cls = done ? 'esc-lock done' : (cur ? 'esc-lock cur' : 'esc-lock locked');
+          return `<div class="${cls}"><div>${done ? '🔓' : (cur ? '🔐' : '🔒')}</div><div>${r.short}</div></div>`;
+        }).join('');
+      }
+
+      function renderRoom() {
+        const r = ROOMS[state.roomIdx];
+        state.curRoomErrs = 0;
+        state.curRoomHint = false;
+        state.selectedChoice = null;
+        state.roomSolved = false;
+        state.roomStartTime = Date.now();
+
+        $('hud-room-pill').textContent = `🔐 Stanza ${r.id} di ${ROOMS.length}`;
+        $('scene-banner').style.background = r.grad;
+        $('scene-icon').textContent = r.icon;
+        $('scene-area-tag').textContent = `STANZA ${r.id} DI ${ROOMS.length} · AMBITO ${r.area.toUpperCase()}`;
+        $('scene-title').textContent = r.title;
+        $('scene-ref').textContent = r.ref;
+        $('scene-story').textContent = r.story;
+        $('scene-data').textContent = r.data;
+
+        $('puzzle-title').textContent = `🔐 Lucchetto Stanza ${r.id} (${r.area})`;
+        $('puzzle-q').textContent = r.q;
+        $('puzzle-hint').classList.add('hidden');
+        $('puzzle-fb').classList.add('hidden');
+        $('puzzle-pd-box').classList.add('hidden');
+        $('btn-verify').classList.remove('hidden');
+        $('btn-next').classList.add('hidden');
+        $('btn-hint').disabled = false;
+
+        const area = $('puzzle-area');
+        if (r.type === 'code') {
+          area.innerHTML = `<input id="code-inp" class="esc-code-input" type="text" inputmode="numeric" placeholder="${r.placeholder}" autocomplete="off" />`;
+          setTimeout(() => $('code-inp')?.focus(), 50);
+        } else {
+          area.innerHTML = r.options.map((o) =>
+            `<button type="button" class="esc-opt" data-opt="${o.id}"><strong>[${o.id.toUpperCase()}]</strong> ${o.label}</button>`
+          ).join('');
+        }
+        renderLocks();
+      }
+
+      function showFb(msg, kind) {
+        const el = $('puzzle-fb');
+        el.textContent = msg;
+        el.className = `esc-msg ${kind}`;
+        el.classList.remove('hidden');
+      }
+
+      function verifyRoom() {
+        if (state.roomSolved) return;
+        const r = ROOMS[state.roomIdx];
+        let ok = false;
+        if (r.type === 'code') {
+          const val = String($('code-inp')?.value || '').replace(/[^0-9]/g, '');
+          if (!val) return showFb('Inserisci il valore numerico prima di verificare!', 'err');
+          ok = val === r.expected;
+        } else {
+          if (!state.selectedChoice) return showFb('Seleziona un\'opzione prima di verificare!', 'err');
+          ok = state.selectedChoice === r.expected;
+        }
+
+        if (ok) {
+          state.roomSolved = true;
+          const sec = Math.max(1, Math.round((Date.now() - state.roomStartTime) / 1000));
+          state.roomStats.push({ short: r.short, area: r.area, ref: r.ref, sec, errs: state.curRoomErrs, hint: state.curRoomHint });
+          showFb(`🔓 STANZA SBLOCCATA in ${fmtSec(sec)}! ${r.okExplain}`, 'ok');
+          $('puzzle-pd-content').innerHTML = r.pdHtml;
+          $('puzzle-pd-box').classList.remove('hidden');
+          $('btn-verify').classList.add('hidden');
+          $('btn-next').classList.remove('hidden');
+          $('btn-next').textContent = state.roomIdx < ROOMS.length - 1
+            ? `🚪 Vai a ${ROOMS[state.roomIdx + 1].short} →`
+            : '🏆 Esci dal Caveau & Vedi Valutazione Tempistiche!';
+          renderLocks();
+        } else {
+          state.errors += 1;
+          state.curRoomErrs += 1;
+          updateHud();
+          showFb('❌ Risposta o codice errato! (+15s di penalità). Rileggi il Dossier o usa un Indizio.', 'err');
+        }
+      }
+
+      function escHtml(s) {
+        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      let podiumPoll = null;
+      let podiumAuto = true;
+      let prevViewBeforePodium = 'sec-intro';
+
+      function normClass(c) {
+        return String(c || 'DEVITI-4A').trim().toUpperCase().replace(/\s+/g, '-');
+      }
+
+      async function apiDb(payload) {
+        const res = await fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        return res.json();
+      }
+
+      function renderPodiumData(data, highlightTeam = '') {
+        const list = Array.isArray(data.classifica) ? data.classifica : [];
+        const notice = $('pod-notice');
+        if (data.migration_needed) {
+          notice.textContent = 'ℹ️ Per attivare il Podio Live sul Cloud esegui una sola volta schema_escape_podio.sql in Supabase → SQL Editor → Run.';
+          notice.classList.remove('hidden');
+        } else {
+          notice.classList.add('hidden');
+        }
+
+        $('pod-subtitle').textContent = `Classe ${data.codice_classe || normClass($('pod-classe-inp').value)} · ${list.length} squadre in classifica (${data.totale_tentativi || 0} tentativi) · Aggiornato alle ${new Date().toLocaleTimeString('it-IT')}`;
+
+        const p1 = list[0], p2 = list[1], p3 = list[2];
+        const slot = (r, cls, medal, rankLbl) => {
+          if (!r) {
+            return `<div class="podium-col"><div class="podium-name" style="color:var(--muted);">—</div><div class="podium-time">--:--</div><div class="podium-bar ${cls}" style="opacity:0.35;"><div style="font-size:24px;">${medal}</div><div>${rankLbl}</div></div></div>`;
+          }
+          const isMe = highlightTeam && String(r.codice_studente).toUpperCase() === highlightTeam.toUpperCase();
+          return `
+            <div class="podium-col">
+              <div class="podium-name">${cls === 'p1' ? '👑 ' : ''}${escHtml(r.codice_studente)}${isMe ? ' ⭐' : ''}</div>
+              <div class="podium-time">${fmtSec(r.tempo_effettivo_sec)} · ${escHtml(r.voto)}</div>
+              <div class="podium-bar ${cls}">
+                <div style="font-size:28px;">${medal}</div>
+                <div style="font-size:14px;">${rankLbl}</div>
+              </div>
+            </div>`;
+        };
+        $('pod-stage').innerHTML = slot(p2, 'p2', '🥈', '2° POSTO') + slot(p1, 'p1', '🥇', '1° POSTO') + slot(p3, 'p3', '🥉', '3° POSTO');
+
+        $('pod-tbody').innerHTML = list.length
+          ? list.map((r, i) => {
+              const isMe = highlightTeam && String(r.codice_studente).toUpperCase() === highlightTeam.toUpperCase();
+              return `
+                <tr style="${isMe ? 'background:#fef3c7;font-weight:800;' : ''}">
+                  <td><strong>${i === 0 ? '🥇 1°' : (i === 1 ? '🥈 2°' : (i === 2 ? '🥉 3°' : (i + 1) + '°'))}</strong></td>
+                  <td><strong>${escHtml(r.codice_studente)}</strong> ${isMe ? '<span class="pill pill-primary">⭐ TU!</span>' : ''}</td>
+                  <td class="mono" style="font-weight:800;color:var(--primary);">${fmtSec(r.tempo_effettivo_sec)}</td>
+                  <td class="mono" style="font-size:12px;">${fmtSec(r.tempo_reale_sec)} + ${r.penalita_sec}s</td>
+                  <td style="font-size:12px;">❌ ${r.errori} · 💡 ${r.indizi}</td>
+                  <td><span class="pill pill-ok">${escHtml(r.voto)}</span></td>
+                </tr>`;
+            }).join('')
+          : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px;">Nessuna squadra arrivata al traguardo ancora per questa classe! Appena qualcuno completa le 6 stanze apparirà qui in diretta!</td></tr>';
+
+        if (highlightTeam && list.length) {
+          const pos = list.findIndex((r) => String(r.codice_studente).toUpperCase() === highlightTeam.toUpperCase());
+          if (pos >= 0) {
+            const rb = $('res-rank-banner');
+            rb.textContent = `🏆 PODIO LIVE CLASSE ${data.codice_classe}: sei attualmente al ${pos + 1}° posto su ${list.length} squadre!`;
+            rb.classList.remove('hidden');
+          }
+        }
+      }
+
+      async function loadPodium(clsCode, highlightTeam = '') {
+        const cls = normClass(clsCode || $('pod-classe-inp').value);
+        $('pod-classe-inp').value = cls;
+        try {
+          const data = await apiDb({ action: 'escape_leaderboard', escape_key: 'societa', codice_classe: cls });
+          renderPodiumData(data, highlightTeam);
+        } catch (err) {
+          $('pod-notice').textContent = '⚠️ Impossibile contattare il Podio Cloud (controlla la connessione).';
+          $('pod-notice').classList.remove('hidden');
+        }
+      }
+
+      function stopPodiumPoll() {
+        if (podiumPoll) { clearInterval(podiumPoll); podiumPoll = null; }
+      }
+
+      function openPodiumStandalone() {
+        prevViewBeforePodium = !$('sec-result').classList.contains('hidden') ? 'sec-result' : (!$('sec-game').classList.contains('hidden') ? 'sec-game' : 'sec-intro');
+        $('sec-intro').classList.add('hidden');
+        $('sec-game').classList.add('hidden');
+        $('sec-result').classList.add('hidden');
+        $('sec-podium').classList.remove('hidden');
+        const cls = normClass($('inp-classe').value || $('pod-classe-inp').value);
+        $('pod-classe-inp').value = cls;
+        loadPodium(cls, '');
+        stopPodiumPoll();
+        if (podiumAuto) podiumPoll = setInterval(() => loadPodium($('pod-classe-inp').value, ''), 5000);
+      }
+
+      async function finishEscape() {
+        clearInterval(state.timerInt);
+        const rawSec = getElapsedSec();
+        const penSec = getPenaltySec();
+        const effSec = rawSec + penSec;
+
+        let voto = '6/10', grado = '🧭 Apprendista Societario';
+        if (effSec < 270) { voto = '10/10'; grado = '🏆 Notaio & Revisore Top'; }
+        else if (effSec < 390) { voto = '9/10'; grado = '🥈 Commercialista Esperto'; }
+        else if (effSec < 570) { voto = '8/10'; grado = '🥉 Consulente Societario'; }
+        else if (effSec < 780) { voto = '7/10'; grado = '📘 Praticante Qualificato'; }
+
+        const giurErrs = state.roomStats.filter((x) => x.area === 'Giuridico').reduce((s, x) => s + x.errs, 0);
+        const contErrs = state.roomStats.filter((x) => x.area === 'Contabile').reduce((s, x) => s + x.errs, 0);
+        const giurSec = state.roomStats.filter((x) => x.area === 'Giuridico').reduce((s, x) => s + x.sec, 0);
+        const contSec = state.roomStats.filter((x) => x.area === 'Contabile').reduce((s, x) => s + x.sec, 0);
+
+        const cls = normClass(state.classe);
+        $('sec-game').classList.add('hidden');
+        $('sec-result').classList.remove('hidden');
+        $('sec-podium').classList.remove('hidden');
+        $('res-rank-banner').classList.add('hidden');
+        $('res-title').textContent = `${grado} — Valutazione: ${voto}`;
+        $('res-meta').textContent = `Studente/Gruppo: ${state.team} · Classe: ${cls} · Data: ${new Date().toLocaleDateString('it-IT')}`;
+
+        $('res-kpis').innerHTML = `
+          <div class="card" style="padding:12px;"><div style="font-size:11px;color:var(--muted);font-weight:700;">VOTO FINALE</div><div style="font-size:22px;font-weight:800;color:var(--primary);">${voto}</div><div style="font-size:11.5px;color:var(--muted);">${grado}</div></div>
+          <div class="card" style="padding:12px;"><div style="font-size:11px;color:var(--muted);font-weight:700;">TEMPO EFFETTIVO</div><div class="mono" style="font-size:22px;font-weight:800;">${fmtSec(effSec)}</div><div style="font-size:11.5px;color:var(--muted);">Reale ${fmtSec(rawSec)} + ${penSec}s pen.</div></div>
+          <div class="card" style="padding:12px;"><div style="font-size:11px;color:var(--muted);font-weight:700;">ERRORI TOTALI</div><div class="mono" style="font-size:22px;font-weight:800;">${state.errors}</div><div style="font-size:11.5px;color:var(--muted);">+${state.errors * 15}s di penalità</div></div>
+          <div class="card" style="padding:12px;"><div style="font-size:11px;color:var(--muted);font-weight:700;">INDIZI USATI</div><div class="mono" style="font-size:22px;font-weight:800;">${state.hintsUsed}</div><div style="font-size:11.5px;color:var(--muted);">+${state.hintsUsed * 20}s di penalità</div></div>
+        `;
+
+        $('res-areas-box').innerHTML = `
+          <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:11px;padding:12px;font-size:12.5px;">
+            <strong>⚖️ Aspetti Giuridici (Stanze 1 &amp; 6):</strong><br/>
+            Tempo impiegato: <strong class="mono">${fmtSec(giurSec)}</strong> · Errori: <strong>${giurErrs}</strong>
+          </div>
+          <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:11px;padding:12px;font-size:12.5px;">
+            <strong>📒 Aspetti Contabili &amp; Calcoli (Stanze 2, 3, 4 &amp; 5):</strong><br/>
+            Tempo impiegato: <strong class="mono">${fmtSec(contSec)}</strong> · Errori: <strong>${contErrs}</strong>
+          </div>
+        `;
+
+        $('res-tbody').innerHTML = state.roomStats.map((s) => `
+          <tr>
+            <td><strong>${s.short}</strong></td>
+            <td><span class="pill ${s.area === 'Giuridico' ? 'pill-primary' : 'pill-ok'}">${s.area}</span></td>
+            <td style="font-size:12px;">${s.ref}</td>
+            <td class="mono" style="font-weight:700;">${fmtSec(s.sec)}</td>
+            <td>${s.errs}</td>
+            <td>${s.hint ? '💡 Sì (+20s)' : 'No'}</td>
+          </tr>`).join('');
+
+        // Invia automaticamente al Podio Live stile Kahoot!
+        $('pod-classe-inp').value = cls;
+        try {
+          await apiDb({
+            action: 'escape_submit',
+            escape_key: 'societa',
+            codice_classe: cls,
+            codice_studente: state.team,
+            tempo_reale_sec: rawSec,
+            penalita_sec: penSec,
+            tempo_effettivo_sec: effSec,
+            errori: state.errors,
+            indizi: state.hintsUsed,
+            voto
+          });
+        } catch (_) {}
+        await loadPodium(cls, state.team);
+        stopPodiumPoll();
+        if (podiumAuto) podiumPoll = setInterval(() => loadPodium($('pod-classe-inp').value, state.team), 5000);
+      }
+
+      function startEscape() {
+        stopPodiumPoll();
+        state.team = ($('inp-team').value || '4A-07').trim().toUpperCase();
+        state.classe = normClass($('inp-classe').value || 'DEVITI-4A');
+        state.roomIdx = 0; state.hintsUsed = 0; state.errors = 0; state.roomStats = [];
+        state.startTime = Date.now();
+        $('hud-team').textContent = `${state.team} (${state.classe})`;
+        $('sec-intro').classList.add('hidden');
+        $('sec-result').classList.add('hidden');
+        $('sec-podium').classList.add('hidden');
+        $('sec-game').classList.remove('hidden');
+        clearInterval(state.timerInt);
+        state.timerInt = setInterval(updateHud, 1000);
+        updateHud();
+        renderRoom();
+      }
+
+      $('btn-start').onclick = startEscape;
+      $('btn-open-podium-top').onclick = openPodiumStandalone;
+      $('btn-open-podium-intro').onclick = openPodiumStandalone;
+      $('btn-pod-refresh').onclick = () => loadPodium($('pod-classe-inp').value, state.team);
+      $('btn-pod-auto').onclick = () => {
+        podiumAuto = !podiumAuto;
+        $('btn-pod-auto').textContent = podiumAuto ? '🟢 Live 5s: ON' : '⚪ Live 5s: OFF';
+        stopPodiumPoll();
+        if (podiumAuto) podiumPoll = setInterval(() => loadPodium($('pod-classe-inp').value, ''), 5000);
+      };
+      $('btn-pod-reset').onclick = async () => {
+        const cls = normClass($('pod-classe-inp').value);
+        const pin = prompt(`Inserisci il PIN Docente per azzerare il Podio della classe ${cls} (predefinito: 2026):`);
+        if (!pin) return;
+        const res = await apiDb({ action: 'escape_reset_classe', escape_key: 'societa', codice_classe: cls, teacher_pin: pin });
+        if (res.error) return alert('❌ ' + res.error);
+        alert(`✅ Podio della classe ${cls} azzerato! Pronto per una nuova sfida.`);
+        loadPodium(cls, '');
+      };
+      $('btn-pod-close').onclick = () => {
+        stopPodiumPoll();
+        $('sec-podium').classList.add('hidden');
+        $(prevViewBeforePodium).classList.remove('hidden');
+      };
+      $('btn-abort').onclick = () => { clearInterval(state.timerInt); stopPodiumPoll(); $('sec-game').classList.add('hidden'); $('sec-intro').classList.remove('hidden'); };
+      $('btn-replay').onclick = () => { stopPodiumPoll(); $('sec-result').classList.add('hidden'); $('sec-podium').classList.add('hidden'); $('sec-intro').classList.remove('hidden'); };
+      $('btn-verify').onclick = verifyRoom;
+      $('btn-next').onclick = () => {
+        if (state.roomIdx < ROOMS.length - 1) { state.roomIdx++; renderRoom(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        else finishEscape();
+      };
+      $('btn-hint').onclick = () => {
+        const r = ROOMS[state.roomIdx];
+        if (!state.curRoomHint) { state.curRoomHint = true; state.hintsUsed += 1; updateHud(); }
+        $('puzzle-hint').textContent = `💡 INDIZIO: ${r.hint}`;
+        $('puzzle-hint').classList.remove('hidden');
+        $('btn-hint').disabled = true;
+      };
+      $('puzzle-area').addEventListener('click', (e) => {
+        const opt = e.target.closest('[data-opt]');
+        if (!opt) return;
+        state.selectedChoice = opt.dataset.opt;
+        document.querySelectorAll('.esc-opt').forEach((b) => b.classList.toggle('selected', b === opt));
+      });
+      $('puzzle-area').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && e.target.id === 'code-inp') verifyRoom();
+      });
+    })();
+  </script>
+</body>
+</html>
