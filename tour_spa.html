@@ -19,6 +19,18 @@
       display: flex; align-items: center; justify-content: center;
       transition: background 0.35s ease;
     }
+    .tl-stage img.tl-photo {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: opacity 0.3s ease, transform 0.5s ease;
+    }
+    .tl-gradient-top {
+      position: absolute; inset: 0 0 auto 0; height: 76px; pointer-events: none; z-index: 2;
+      background: linear-gradient(to bottom, rgba(15, 23, 42, 0.72), transparent);
+    }
+    .tl-gradient-bot {
+      position: absolute; inset: auto 0 0 0; height: 84px; pointer-events: none; z-index: 2;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.78), transparent);
+    }
     .tl-stage-bg-icon {
       font-size: 138px; opacity: 0.16; user-select: none; pointer-events: none;
       transform: translateY(-6px);
@@ -83,13 +95,19 @@
     .tl-thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
     @media (max-width: 760px) { .tl-thumbs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .tl-thumb {
-      border-radius: 12px; border: 2px solid var(--border); cursor: pointer;
-      padding: 10px 9px; text-align: left; color: #fff;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+      position: relative; border-radius: 12px; overflow: hidden; border: 2px solid var(--border);
+      cursor: pointer; aspect-ratio: 16 / 9; padding: 0; text-align: left; color: #fff;
       transition: transform 0.15s ease, border-color 0.15s ease;
     }
     .tl-thumb:hover { transform: translateY(-2px); }
     .tl-thumb.active { border-color: #facc15; box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.28); }
+    .tl-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
+    .tl-thumb.active img { opacity: 1; }
+    .tl-thumb-cap {
+      position: absolute; inset: auto 0 0 0; padding: 5px 8px; font-size: 11px; font-weight: 800;
+      color: #fff; background: linear-gradient(to top, rgba(15, 23, 42, 0.92), transparent);
+      display: flex; align-items: center; justify-content: space-between; gap: 4px; z-index: 2;
+    }
 
     .scenario-tabs {
       display: inline-flex; background: var(--surface-alt); padding: 3px; border-radius: 10px;
@@ -138,7 +156,6 @@
     .voice-bars span:nth-child(3) { animation-delay: 0.36s; }
     @keyframes eqBounce { from { height: 3px; } to { height: 12px; } }
 
-    /* SPEAKING LAB (MICROFONO STUDENTE) */
     .mic-panel {
       background: var(--primary-soft); border: 1.5px solid var(--primary); border-radius: 12px;
       padding: 10px 12px; margin-bottom: 12px;
@@ -193,7 +210,6 @@
   </header>
 
   <main class="tour-wrap">
-    <!-- BARRA CONTROLLI LINGUA + VOCE + PROGRESSIONE -->
     <div class="card" style="padding:12px 16px;">
       <div class="row-between" style="flex-wrap:wrap;gap:12px;">
         <div class="row-wrap" style="gap:8px;">
@@ -220,9 +236,11 @@
       </div>
     </div>
 
-    <!-- SCENA INTERATTIVA + STRISCIA 5 TAPPE -->
     <section class="card" style="padding:14px;">
       <div class="tl-stage" id="tl-stage">
+        <img id="tl-photo" class="tl-photo hidden" alt="Ambiente Aziendale" />
+        <div class="tl-gradient-top"></div>
+        <div class="tl-gradient-bot"></div>
         <div id="tl-bg-icon" class="tl-stage-bg-icon">💼</div>
 
         <div class="tl-top-overlay">
@@ -235,7 +253,6 @@
 
         <div id="tl-pins-layer"></div>
 
-        <!-- POPOVER HOTSPOT -->
         <div id="tl-popover" class="tl-popover hidden">
           <div class="row-between" style="margin-bottom:6px;">
             <strong id="pop-title" style="font-size:0.94rem;color:var(--primary);"></strong>
@@ -257,9 +274,7 @@
       <div id="tl-thumbs" class="tl-thumbs" style="margin-top:12px;"></div>
     </section>
 
-    <!-- GRIGLIA INFERIORE: ROLEPLAY CON AVATAR & SPEAKING LAB (SX) + FRASARIO & SITUAZIONE CONTABILE LIVE (DX) -->
     <div class="tour-grid" id="roleplay-anchor">
-      <!-- SINISTRA: DIALOGO CON INTERLOCUTORE -->
       <div class="card">
         <div class="row-between" style="margin-bottom:10px;flex-wrap:wrap;gap:8px;align-items:flex-start;">
           <div>
@@ -293,7 +308,6 @@
           </div>
         </div>
 
-        <!-- PANNELLO RISPOSTA VOCALE STUDENTE (SPEAKING LAB) -->
         <div class="mic-panel" id="mic-panel">
           <div class="row-between" style="flex-wrap:wrap;gap:8px;">
             <div>
@@ -329,7 +343,6 @@
         </div>
       </div>
 
-      <!-- DESTRA: GLOSSARIO, SITUAZIONE CONTABILE LIVE & COMPETENZE -->
       <div style="display:flex;flex-direction:column;gap:14px;">
         <div class="card">
           <div class="row-between" style="margin-bottom:8px;">
@@ -371,7 +384,6 @@
       </div>
     </div>
 
-    <!-- ATTESTATO FINALE -->
     <section id="diploma-panel" class="card hidden" style="border:2px solid var(--primary);background:var(--primary-soft);">
       <div class="row-between" style="flex-wrap:wrap;gap:12px;">
         <div>
@@ -429,1208 +441,312 @@
       };
 
       const ROOMS = [
-  {
-    "id": "commercialista",
-    "num": 1,
-    "icon": "💼",
-    "grad": "linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)",
-    "shortTitle": "1. Commercialista",
-    "title": "1. Studio del Commercialista (Scelta Forma Giuridica)",
-    "subtitle": "Confronto S.p.A. vs S.n.c., capitale minimo € 50.000, conferimenti in natura e sovrapprezzo azioni.",
-    "speakerName": "Dott.ssa Elena Conti (Commercialista)",
-    "voiceName": "Aoede",
-    "avatar": {
-      "hair": "#3b2314",
-      "coat": "#1e3a8a",
-      "tie": "#38bdf8"
-    },
-    "hotspots": [
-      {
-        "id": "c1",
-        "x": 24,
-        "y": 58,
-        "icon": "⚖️",
-        "label": "S.p.A. vs S.n.c.",
-        "hero": false,
-        "title": "⚖️ Autonomia Patrimoniale Perfetta vs Imperfetta",
-        "body": "Nella S.p.A. (art. 2325 c.c.) per le obbligazioni sociali risponde soltanto la società con il suo patrimonio. Nella S.n.c. tutti i soci rispondono solidalmente e illimitatamente.",
-        "tri": "🇮🇹 Responsabilità limitata · 🇬🇧 Limited liability · 🇪🇸 Responsabilidad limitada"
-      },
-      {
-        "id": "c2",
-        "x": 50,
-        "y": 45,
-        "icon": "💬",
-        "label": "Consulenza!",
-        "hero": true,
-        "title": "💬 Piano dei Conferimenti — Alfa S.p.A.",
-        "body": "I soci sottoscrivono € 100.000 di Capitale Sociale (superiore al minimo legale di € 50.000 ex art. 2327 c.c.): € 60.000 in denaro e € 40.000 tramite un fabbricato.",
-        "tri": "🇮🇹 Capitale Sociale · 🇬🇧 Share Capital · 🇪🇸 Capital Social"
-      },
-      {
-        "id": "c3",
-        "x": 76,
-        "y": 60,
-        "icon": "📑",
-        "label": "Perizia Art. 2343",
-        "hero": false,
-        "title": "📑 Relazione Giurata di Stima (Art. 2343 c.c.)",
-        "body": "Chi conferisce beni in natura o crediti in una S.p.A. deve presentare la relazione giurata di un esperto designato dal Tribunale. Inoltre i beni in natura vanno liberati integralmente alla sottoscrizione!",
-        "tri": "🇮🇹 Conferimento in natura · 🇬🇧 Contribution in kind · 🇪🇸 Aportación no dineraria"
-      },
-      {
-        "id": "c4",
-        "x": 48,
-        "y": 74,
-        "icon": "🏦",
-        "label": "Vincolo 25%",
-        "hero": false,
-        "title": "🏦 Versamento del 25% presso Banca (Art. 2342 c.c.)",
-        "body": "Prima della stipula notarile va versato almeno il 25% dei conferimenti in denaro (€ 15.000 su € 60.000) su un conto corrente vincolato intestato alla costituenda società.",
-        "tri": "🇮🇹 Conto corrente vincolato · 🇬🇧 Escrow / Blocked account · 🇪🇸 Cuenta bloqueada"
-      }
-    ],
-    "glossary": [
-      {
-        "it": "Capitale Sociale (€ 50.000 min.)",
-        "en": "Share Capital",
-        "es": "Capital Social"
-      },
-      {
-        "it": "Conferimento in natura",
-        "en": "Contribution in kind",
-        "es": "Aportación en especie"
-      },
-      {
-        "it": "Riserva sovrapprezzo azioni",
-        "en": "Share premium reserve",
-        "es": "Prima de emisión"
-      }
-    ],
-    "scenarios": [
-      {
-        "tag": "Caso A · Conferimenti & Vincolo 25%",
-        "causalePn": "CS",
-        "pnDesc": "Costituzione Alfa S.p.A. — Sottoscrizione Capitale Sociale € 100.000 e vincolo 25%",
-        "dialogue": {
-          "it": "Buongiorno! Per costituire Alfa S.p.A. con € 100.000 di capitale — di cui € 60.000 in denaro e € 40.000 con un fabbricato — dobbiamo rispettare i vincoli del Codice Civile. Quanto devono versare i soci in banca prima di andare dal Notaio?",
-          "en": "Good morning! To incorporate Alfa S.p.A. with €100,000 share capital — €60,000 in cash and €40,000 via a building — we must comply with the Italian Civil Code. How much cash must shareholders deposit in the bank before meeting the Notary?",
-          "es": "¡Buenos días! Para constituir Alfa S.p.A. con 100.000 € de capital — 60.000 € en efectivo y 40.000 € con un inmueble — debemos cumplir el Código Civil. ¿Cuánto efectivo deben ingresar los socios en el banco antes de ir al Notario?"
-        },
-        "keywords": {
-          "it": [
-            "15.000",
-            "25%",
-            "denaro",
-            "vincolato",
-            "fabbricato",
-            "perizia",
-            "2343"
+        {
+          id: "commercialista", num: 1, icon: "💼",
+          img: "./assets/spa/room1_commercialista.jpg",
+          grad: "linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)",
+          shortTitle: "1. Commercialista", title: "1. Studio del Commercialista (Scelta Forma Giuridica)",
+          subtitle: "Confronto S.p.A. vs S.n.c., capitale minimo € 50.000, conferimenti in natura e sovrapprezzo azioni.",
+          speakerName: "Dott.ssa Elena Conti (Commercialista)",
+          voiceName: "Aoede",
+          avatar: { hair: "#3b2314", coat: "#1e3a8a", tie: "#38bdf8" },
+          hotspots: [
+            { id: "c1", x: 24, y: 58, icon: "⚖️", label: "S.p.A. vs S.n.c.", hero: false, title: "⚖️ Autonomia Patrimoniale Perfetta vs Imperfetta", body: "Nella S.p.A. (art. 2325 c.c.) per le obbligazioni sociali risponde soltanto la società con il suo patrimonio. Nella S.n.c. tutti i soci rispondono solidalmente e illimitatamente.", tri: "🇮🇹 Responsabilità limitata · 🇬🇧 Limited liability · 🇪🇸 Responsabilidad limitada" },
+            { id: "c2", x: 50, y: 45, icon: "💬", label: "Consulenza!", hero: true, title: "💬 Piano dei Conferimenti — Alfa S.p.A.", body: "I soci sottoscrivono € 100.000 di Capitale Sociale (superiore al minimo legale di € 50.000 ex art. 2327 c.c.): € 60.000 in denaro e € 40.000 tramite un fabbricato.", tri: "🇮🇹 Capitale Sociale · 🇬🇧 Share Capital · 🇪🇸 Capital Social" },
+            { id: "c3", x: 76, y: 60, icon: "📑", label: "Perizia Art. 2343", hero: false, title: "📑 Relazione Giurata di Stima (Art. 2343 c.c.)", body: "Chi conferisce beni in natura o crediti in una S.p.A. deve presentare la relazione giurata di un esperto designato dal Tribunale. Inoltre i beni in natura vanno liberati integralmente alla sottoscrizione!", tri: "🇮🇹 Conferimento in natura · 🇬🇧 Contribution in kind · 🇪🇸 Aportación no dineraria" },
+            { id: "c4", x: 48, y: 74, icon: "🏦", label: "Vincolo 25%", hero: false, title: "🏦 Versamento del 25% presso Banca (Art. 2342 c.c.)", body: "Prima della stipula notarile va versato almeno il 25% dei conferimenti in denaro (€ 15.000 su € 60.000) su un conto corrente vincolato intestato alla costituenda società.", tri: "🇮🇹 Conto corrente vincolato · 🇬🇧 Escrow / Blocked account · 🇪🇸 Cuenta bloqueada" }
           ],
-          "en": [
-            "15,000",
-            "25%",
-            "cash",
-            "blocked",
-            "building",
-            "appraisal",
-            "2343"
+          glossary: [
+            { it: "Capitale Sociale (€ 50.000 min.)", en: "Share Capital", es: "Capital Social" },
+            { it: "Conferimento in natura", en: "Contribution in kind", es: "Aportación en especie" },
+            { it: "Riserva sovrapprezzo azioni", en: "Share premium reserve", es: "Prima de emisión" }
           ],
-          "es": [
-            "15.000",
-            "25%",
-            "efectivo",
-            "bloqueada",
-            "inmueble",
-            "tasación",
-            "2343"
+          scenarios: [
+            {
+              tag: "Caso A · Conferimenti & Vincolo 25%", causalePn: "CS",
+              pnDesc: "Costituzione Alfa S.p.A. — Sottoscrizione Capitale Sociale € 100.000 e vincolo 25%",
+              dialogue: {
+                it: "Buongiorno! Per costituire Alfa S.p.A. con € 100.000 di capitale — di cui € 60.000 in denaro e € 40.000 con un fabbricato — dobbiamo rispettare i vincoli del Codice Civile. Quanto devono versare i soci in banca prima di andare dal Notaio?",
+                en: "Good morning! To incorporate Alfa S.p.A. with €100,000 share capital — €60,000 in cash and €40,000 via a building — we must comply with the Italian Civil Code. How much cash must shareholders deposit in the bank before meeting the Notary?",
+                es: "¡Buenos días! Para constituir Alfa S.p.A. con 100.000 € de capital — 60.000 € en efectivo y 40.000 € con un inmueble — debemos cumplir el Código Civil. ¿Cuánto efectivo deben ingresar los socios en el banco antes de ir al Notario?"
+              },
+              keywords: {
+                it: ["15.000", "25%", "denaro", "vincolato", "fabbricato", "perizia", "2343"],
+                en: ["15,000", "25%", "cash", "blocked", "building", "appraisal", "2343"],
+                es: ["15.000", "25%", "efectivo", "bloqueada", "inmueble", "tasación", "2343"]
+              },
+              choices: [
+                { quality: "best", xp: 30, satDelta: 8, skill: "giuridico", text: { it: "Devono versare € 15.000 su c/c vincolato (il 25% dei soli € 60.000 in denaro, art. 2342 c.c.), mentre il fabbricato da € 40.000 richiede la perizia giurata ex art. 2343 c.c. ed è conferito integralmente subito.", en: "They must deposit €15,000 into a blocked bank account (25% of the €60,000 cash portion only, Art. 2342 c.c.), while the €40,000 building requires a sworn appraisal (Art. 2343 c.c.) and is transferred in full immediately.", es: "Deben ingresar 15.000 € en cuenta bloqueada (el 25% solo de los 60.000 € en efectivo, art. 2342 c.c.), mientras que el inmueble de 40.000 € requiere tasación jurada (art. 2343 c.c.) y se aporta íntegramente al suscribir." }, feedback: "Inquadramento perfetto! Il 25% si calcola SOLO sui conferimenti in denaro, mai sui beni in natura.", norm: "📘 Artt. 2342–2343 c.c.: 25% in denaro su c/c vincolato (100% se S.p.A. unipersonale) + stima giurata per beni in natura." },
+                { quality: "mid", xp: 15, satDelta: -2, skill: "giuridico", text: { it: "Devono versare € 25.000 in banca, cioè il 25% dell'intero Capitale Sociale di € 100.000 compreso il fabbricato.", en: "They must deposit €25,000 in the bank, which is 25% of the entire €100,000 Share Capital including the building.", es: "Deben ingresar 25.000 € en el banco, es decir, el 25% de todo el Capital Social de 100.000 € incluido el inmueble." }, feedback: "Attenzione all'errore più classico! Il fabbricato non può essere conferito al 25%: si trasferisce per intero.", norm: "⚠️ Regola salva-errore: la base di calcolo del 25% è esclusivamente l'importo dei conferimenti in denaro (€ 60.000)." },
+                { quality: "bad", xp: 5, satDelta: -14, skill: "giuridico", text: { it: "Non serve versare nulla prima dell'atto: nella S.p.A. i soci possono versare tutto entro 5 anni.", en: "Nothing needs to be deposited before the deed: in an S.p.A. shareholders can pay everything within 5 years.", es: "No hace falta ingresar nada antes de la escritura: en la S.p.A. los socios pueden pagar todo en 5 años." }, feedback: "Errato: senza la ricevuta bancaria del versamento del 25% il Notaio non può stipulare l'atto costitutivo!", norm: "🚨 Art. 2329 c.c.: condizione essenziale per la costituzione è il versamento del 25% dei conferimenti in denaro." }
+              ]
+            },
+            {
+              tag: "Caso B · Emissione sopra la pari", causalePn: "CS",
+              pnDesc: "Aumento Capitale Sociale S.p.A. sopra la pari con Riserva Sovrapprezzo Azioni",
+              dialogue: {
+                it: "Per finanziare l'espansione, i nuovi soci sottoscrivono 5.000 azioni del Valore Nominale di € 10 al prezzo di emissione di € 12 ciascuna (sopra la pari). Quanto va versato subito in banca considerando sia il 25% del nominale sia il sovrapprezzo?",
+                en: "To fund expansion, new investors subscribe to 5,000 shares of €10 par value at an issue price of €12 each (above par). How much must be paid immediately into the bank considering both the 25% par value and the share premium?",
+                es: "Para financiar la expansión, nuevos socios suscriben 5.000 acciones de 10 € de valor nominal a un precio de emisión de 12 € cada una (sobre la par). ¿Cuánto debe ingresarse de inmediato considerando el 25% del nominal y la prima de emisión?"
+              },
+              keywords: {
+                it: ["22.500", "25%", "sovrapprezzo", "10.000", "integralmente", "2439"],
+                en: ["22,500", "25%", "premium", "10,000", "full", "2439"],
+                es: ["22.500", "25%", "prima", "10.000", "íntegramente", "2439"]
+              },
+              choices: [
+                { quality: "best", xp: 30, satDelta: 9, skill: "giuridico", text: { it: "Vanno versati subito € 22.500: cioè il 25% del valore nominale (€ 12.500 su € 50.000) più l'intero sovrapprezzo azioni di € 10.000 (5.000 × € 2), che per legge (art. 2439 c.c.) va versato integralmente alla sottoscrizione!", en: "€22,500 must be paid immediately: 25% of par value (€12,500 on €50,000) plus the entire €10,000 share premium (5,000 × €2), which under Art. 2439 c.c. must be paid in full upon subscription!", es: "Deben ingresarse 22.500 € de inmediato: el 25% del nominal (12.500 € sobre 50.000 €) más toda la prima de emisión de 10.000 € (5.000 × 2 €), que por ley (art. 2439 c.c.) se desembolsa íntegramente al suscribir." }, feedback: "Eccellente! Ricordare che il sovrapprezzo azioni si versa sempre al 100% subito è una competenza da 10 e lode.", norm: "📘 Art. 2439 c.c.: alla sottoscrizione va versato almeno il 25% del valore nominale + il 100% dell'eventuale sovrapprezzo azioni." },
+                { quality: "mid", xp: 15, satDelta: -1, skill: "giuridico", text: { it: "Basta versare € 15.000, cioè il 25% di € 60.000 complessivi, rinviando anche il sovrapprezzo.", en: "Paying €15,000 is enough, which is 25% of the €60,000 total, deferring the share premium too.", es: "Basta ingresar 15.000 €, el 25% de los 60.000 € totales, aplazando también la prima." }, feedback: "Errore tecnico: solo il valore nominale può essere versato al 25%; il sovrapprezzo va versato tutto subito.", norm: "⚠️ Regola salva-errore: Riserva sovrapprezzo azioni = 100% versata alla sottoscrizione." },
+                { quality: "bad", xp: 5, satDelta: -14, skill: "giuridico", text: { it: "I € 10.000 di sovrapprezzo si registrano come ricavo straordinario nel Conto Economico.", en: "The €10,000 share premium is recorded as extraordinary revenue in the Income Statement.", es: "Los 10.000 € de prima se registran como ingreso extraordinario en la Cuenta de Resultados." }, feedback: "Errore grave! Il sovrapprezzo azioni è una riserva di capitale del Patrimonio Netto (AVERE SP A.II).", norm: "🚨 La Riserva sovrapprezzo azioni appartiene al Patrimonio Netto (art. 2431 c.c.), non è un ricavo d'esercizio." }
+              ]
+            }
           ]
         },
-        "choices": [
-          {
-            "quality": "best",
-            "xp": 30,
-            "satDelta": 8,
-            "skill": "giuridico",
-            "text": {
-              "it": "Devono versare € 15.000 su c/c vincolato (il 25% dei soli € 60.000 in denaro, art. 2342 c.c.), mentre il fabbricato da € 40.000 richiede la perizia giurata ex art. 2343 c.c. ed è conferito integralmente subito.",
-              "en": "They must deposit €15,000 into a blocked bank account (25% of the €60,000 cash portion only, Art. 2342 c.c.), while the €40,000 building requires a sworn appraisal (Art. 2343 c.c.) and is transferred in full immediately.",
-              "es": "Deben ingresar 15.000 € en cuenta bloqueada (el 25% solo de los 60.000 € en efectivo, art. 2342 c.c.), mientras que el inmueble de 40.000 € requiere tasación jurada (art. 2343 c.c.) y se aporta íntegramente al suscribir."
-            },
-            "feedback": "Inquadramento perfetto! Il 25% si calcola SOLO sui conferimenti in denaro, mai sui beni in natura.",
-            "norm": "📘 Artt. 2342–2343 c.c.: 25% in denaro su c/c vincolato (100% se S.p.A. unipersonale) + stima giurata per beni in natura."
-          },
-          {
-            "quality": "mid",
-            "xp": 15,
-            "satDelta": -2,
-            "skill": "giuridico",
-            "text": {
-              "it": "Devono versare € 25.000 in banca, cioè il 25% dell'intero Capitale Sociale di € 100.000 compreso il fabbricato.",
-              "en": "They must deposit €25,000 in the bank, which is 25% of the entire €100,000 Share Capital including the building.",
-              "es": "Deben ingresar 25.000 € en el banco, es decir, el 25% de todo el Capital Social de 100.000 € incluido el inmueble."
-            },
-            "feedback": "Attenzione all'errore più classico! Il fabbricato non può essere conferito al 25%: si trasferisce per intero.",
-            "norm": "⚠️ Regola salva-errore: la base di calcolo del 25% è esclusivamente l'importo dei conferimenti in denaro (€ 60.000)."
-          },
-          {
-            "quality": "bad",
-            "xp": 5,
-            "satDelta": -14,
-            "skill": "giuridico",
-            "text": {
-              "it": "Non serve versare nulla prima dell'atto: nella S.p.A. i soci possono versare tutto entro 5 anni.",
-              "en": "Nothing needs to be deposited before the deed: in an S.p.A. shareholders can pay everything within 5 years.",
-              "es": "No hace falta ingresar nada antes de la escritura: en la S.p.A. los socios pueden pagar todo en 5 años."
-            },
-            "feedback": "Errato: senza la ricevuta bancaria del versamento del 25% il Notaio non può stipulare l'atto costitutivo!",
-            "norm": "🚨 Art. 2329 c.c.: condizione essenziale per la costituzione è il versamento del 25% dei conferimenti in denaro."
-          }
-        ]
-      },
-      {
-        "tag": "Caso B · Emissione sopra la pari",
-        "causalePn": "CS",
-        "pnDesc": "Aumento Capitale Sociale S.p.A. sopra la pari con Riserva Sovrapprezzo Azioni",
-        "dialogue": {
-          "it": "Per finanziare l'espansione, i nuovi soci sottoscrivono 5.000 azioni del Valore Nominale di € 10 al prezzo di emissione di € 12 ciascuna (sopra la pari). Quanto va versato subito in banca considerando sia il 25% del nominale sia il sovrapprezzo?",
-          "en": "To fund expansion, new investors subscribe to 5,000 shares of €10 par value at an issue price of €12 each (above par). How much must be paid immediately into the bank considering both the 25% par value and the share premium?",
-          "es": "Para financiar la expansión, nuevos socios suscriben 5.000 acciones de 10 € de valor nominal a un precio de emisión de 12 € cada una (sobre la par). ¿Cuánto debe ingresarse de inmediato considerando el 25% del nominal y la prima de emisión?"
-        },
-        "keywords": {
-          "it": [
-            "22.500",
-            "25%",
-            "sovrapprezzo",
-            "10.000",
-            "integralmente",
-            "2439"
+        {
+          id: "notaio", num: 2, icon: "📜",
+          img: "./assets/spa/room2_notaio.jpg",
+          grad: "linear-gradient(135deg, #0f766e 0%, #115e59 100%)",
+          shortTitle: "2. Notaio", title: "2. Studio Notarile (Atto Costitutivo & Costi di Impianto)",
+          subtitle: "Stipula per atto pubblico, iscrizione al Registro delle Imprese, parcella notarile e richiamo decimi.",
+          speakerName: "Notaio Dott. Lorenzo De Santis",
+          voiceName: "Orus",
+          avatar: { hair: "#475569", coat: "#0f172a", tie: "#0d9488" },
+          hotspots: [
+            { id: "n1", x: 25, y: 55, icon: "📜", label: "Atto Pubblico", hero: false, title: "📜 Forma dell'Atto Costitutivo (Art. 2328 c.c.)", body: "La S.p.A. deve essere costituita per atto pubblico notarile a pena di nullità. Con l'iscrizione nel Registro delle Imprese (art. 2331 c.c.) acquista la personalità giuridica.", tri: "🇮🇹 Atto pubblico notarile · 🇬🇧 Notarial public deed · 🇪🇸 Escritura pública notarial" },
+            { id: "n2", x: 50, y: 46, icon: "🖋️", label: "Stipula & Parcella!", hero: true, title: "🖋️ Rilevazione Costi di Impianto & Ritenuta 20%", body: "L'onorario del Notaio (€ 2.000 + IVA 22%, soggetto a ritenuta d'acconto 20% = € 400) si capitalizza tra le immobilizzazioni immateriali nel conto 'Costi di impianto'.", tri: "🇮🇹 Costi di impianto · 🇬🇧 Start-up / Formation costs · 🇪🇸 Gastos de constitución" },
+            { id: "n3", x: 75, y: 58, icon: "🔓", label: "Svincolo Banca", hero: false, title: "🔓 Svincolo del 25% dopo l'iscrizione", body: "Ottenuta l'iscrizione al Registro delle Imprese, gli amministratori svincolano i € 15.000: DARE Banca X c/c € 15.000 | AVERE Banca c/c vincolato € 15.000.", tri: "🇮🇹 Svincolo conto · 🇬🇧 Release of funds · 🇪🇸 Desbloqueo de fondos" },
+            { id: "n4", x: 50, y: 75, icon: "🏛️", label: "Registro Imprese", hero: false, title: "🏛️ Pubblicità Costitutiva", body: "Il Notaio deposita l'atto entro 10 giorni presso l'Ufficio del Registro delle Imprese (Camera di Commercio).", tri: "🇮🇹 Registro delle Imprese · 🇬🇧 Companies Register · 🇪🇸 Registro Mercantil" }
           ],
-          "en": [
-            "22,500",
-            "25%",
-            "premium",
-            "10,000",
-            "full",
-            "2439"
+          glossary: [
+            { it: "Costi di impianto (Imm. imm.)", en: "Formation / Start-up costs", es: "Gastos de constitución" },
+            { it: "Ritenuta d'acconto 20%", en: "20% Withholding tax", es: "Retención fiscal 20%" },
+            { it: "Azionisti c/decimi richiamati", en: "Called-up share capital", es: "Accionistas por desembolsos exigidos" }
           ],
-          "es": [
-            "22.500",
-            "25%",
-            "prima",
-            "10.000",
-            "íntegramente",
-            "2439"
+          scenarios: [
+            {
+              tag: "Caso A · Parcella Notaio & Svincolo 25%", causalePn: "CS",
+              pnDesc: "Svincolo 25% e Parcella Notaio per Costituzione Alfa S.p.A.",
+              dialogue: {
+                it: "Abbiamo stipulato l'atto costitutivo di Alfa S.p.A. e iscritto la società al Registro delle Imprese! Ora dovete registrare la mia parcella notarile (onorario € 2.000 + IVA 22%, ritenuta 20%) e svincolare i € 15.000 in banca. Come procedete?",
+                en: "We executed the deed of incorporation for Alfa S.p.A. and registered the company! Now you need to record my notary fee (fee €2,000 + 22% VAT, 20% withholding tax) and release the €15,000 from the blocked bank account. How do you record it?",
+                es: "¡Hemos otorgado la escritura de constitución de Alfa S.p.A. e inscrito la sociedad! Ahora debéis contabilizar mi minuta notarial (honorarios 2.000 € + 22% IVA, retención 20%) y desbloquear los 15.000 € del banco. ¿Cómo lo registráis?"
+              },
+              keywords: {
+                it: ["costi di impianto", "2.000", "ritenuta", "400", "1040", "svincolo", "15.000"],
+                en: ["start-up costs", "2,000", "withholding", "400", "release", "15,000", "bank"],
+                es: ["gastos de constitución", "2.000", "retención", "400", "desbloqueo", "15.000"]
+              },
+              choices: [
+                { quality: "best", xp: 30, satDelta: 9, skill: "costituzione", text: { it: "Rileviamo l'onorario nel conto pluriennale 'Costi di impianto' (DARE € 2.000) + IVA ns/credito (DARE € 440), trattenendo al pagamento € 400 di ritenuta d'acconto (F24 cod. 1040) e girando i € 15.000 da Banca c/c vincolato a Banca X c/c.", en: "We capitalize the fee into 'Start-up costs' (Debit €2,000) + Input VAT (Debit €440), withhold €400 tax upon payment, and transfer €15,000 from the blocked account to the regular Bank account.", es: "Registramos los honorarios en 'Gastos de constitución' (Debe 2.000 €) + IVA soportado (Debe 440 €), retenemos 400 € al pagar y traspasamos 15.000 € de la cuenta bloqueada a la cuenta corriente." }, feedback: "Ottimo! I costi notarili di costituzione sono costi pluriennali (Costi di impianto, B.I.1 Stato Patrimoniale).", norm: "📒 OIC 24: i costi di costituzione sono capitalizzabili in 'Costi di impianto' (ammortamento max 5 anni)." },
+                { quality: "mid", xp: 15, satDelta: -1, skill: "costituzione", text: { it: "Registriamo l'onorario nei normali 'Costi per servizi' d'esercizio senza capitalizzarlo e lasciamo i € 15.000 sul conto vincolato.", en: "We expense the fee under regular operating 'Service costs' without capitalizing it and leave the €15,000 in the blocked account.", es: "Registramos los honorarios como gasto corriente de servicios sin activarlos y dejamos los 15.000 € bloqueados." }, feedback: "Incompleto: dopo l'iscrizione al Registro delle Imprese il conto va svincolato per renderlo operativo.", norm: "💡 Svincolo: DARE Banca X c/c | AVERE Banca c/c vincolato." },
+                { quality: "bad", xp: 5, satDelta: -14, skill: "costituzione", text: { it: "Portiamo i € 2.000 del Notaio in riduzione diretta del Capitale Sociale (€ 98.000).", en: "We deduct the €2,000 notary fee directly from Share Capital (€98,000).", es: "Restamos los 2.000 € del Notario directamente del Capital Social (98.000 €)." }, feedback: "Errore grave! Il Capitale Sociale nominale non si riduce mai per le spese di costituzione.", norm: "🚨 Il Capitale Sociale resta € 100.000; i costi notarili si rilevano separatamente." }
+              ]
+            },
+            {
+              tag: "Caso B · Richiamo Decimi Residui", causalePn: "CS",
+              pnDesc: "Richiamo e versamento decimi residui sui conferimenti in denaro Alfa S.p.A.",
+              dialogue: {
+                it: "Dopo tre mesi, il Consiglio di Amministrazione decide di richiamare il restante 75% dei conferimenti in denaro (€ 45.000) per finanziare gli investimenti. Quali due conti movimentate al momento del richiamo prima del bonifico dei soci?",
+                en: "Three months later, the Board of Directors calls up the remaining 75% of the cash contributions (€45,000) to fund investments. Which two accounts do you post when calling up the capital before shareholders wire the funds?",
+                es: "Tres meses después, el Consejo de Administración exige el 75% restante de las aportaciones dinerarias (45.000 €) para financiar inversiones. ¿Qué dos cuentas movéis al exigir el desembolso antes de la transferencia?"
+              },
+              keywords: {
+                it: ["decimi richiamati", "45.000", "azionisti", "sottoscrizione", "dare", "avere"],
+                en: ["called-up", "45,000", "shareholders", "subscription", "debit", "credit"],
+                es: ["desembolsos exigidos", "45.000", "accionistas", "suscripción", "debe", "haber"]
+              },
+              choices: [
+                { quality: "best", xp: 30, satDelta: 9, skill: "costituzione", text: { it: "Rileviamo 'Azionisti c/decimi richiamati' in DARE per € 45.000 e 'Azionisti c/sottoscrizione' in AVERE per € 45.000; poi all'incasso giriamo Banca X c/c in DARE e Azionisti c/decimi richiamati in AVERE.", en: "We debit 'Shareholders Called-Up Capital' €45,000 and credit 'Shareholders Subscription Account' €45,000; then upon payment we debit Bank Account and credit Called-Up Capital.", es: "Cargamos 'Accionistas por desembolsos exigidos' por 45.000 € y abonamos 'Accionistas por suscripción' por 45.000 €; luego al cobro cargamos Bancos y abonamos desembolsos exigidos." }, feedback: "Sequenza impeccabile: 'Azionisti c/sottoscrizione' si chiude a zero e il credito diventa immediatamente esigibile.", norm: "📒 Il conto 'Azionisti c/decimi richiamati' evidenzia in bilancio la quota di capitale già richiamata dagli amministratori." },
+                { quality: "mid", xp: 15, satDelta: -1, skill: "costituzione", text: { it: "Aumentiamo di nuovo il Capitale Sociale in AVERE per € 45.000.", en: "We credit Share Capital again for €45,000.", es: "Abonamos de nuevo el Capital Social por 45.000 €." }, feedback: "Errore: il Capitale Sociale di € 100.000 era già stato interamente sottoscritto il primo giorno!", norm: "⚠️ Il richiamo dei decimi non aumenta il Capitale Sociale, trasforma solo un credito a termine in credito esigibile." },
+                { quality: "bad", xp: 5, satDelta: -12, skill: "costituzione", text: { it: "Registriamo € 45.000 come ricavo finanziario d'esercizio.", en: "We record €45,000 as financial revenue for the year.", es: "Registramos 45.000 € como ingreso financiero del ejercicio." }, feedback: "Sbagliato: i conferimenti dei soci sono apporti di capitale proprio, mai ricavi.", norm: "🚨 Mai confondere apporti dei soci con ricavi di gestione." }
+              ]
+            }
           ]
         },
-        "choices": [
-          {
-            "quality": "best",
-            "xp": 30,
-            "satDelta": 9,
-            "skill": "giuridico",
-            "text": {
-              "it": "Vanno versati subito € 22.500: cioè il 25% del valore nominale (€ 12.500 su € 50.000) più l'intero sovrapprezzo azioni di € 10.000 (5.000 × € 2), che per legge (art. 2439 c.c.) va versato integralmente alla sottoscrizione!",
-              "en": "€22,500 must be paid immediately: 25% of par value (€12,500 on €50,000) plus the entire €10,000 share premium (5,000 × €2), which under Art. 2439 c.c. must be paid in full upon subscription!",
-              "es": "Deben ingresarse 22.500 € de inmediato: el 25% del nominal (12.500 € sobre 50.000 €) más toda la prima de emisión de 10.000 € (5.000 × 2 €), que por ley (art. 2439 c.c.) se desembolsa íntegramente al suscribir."
-            },
-            "feedback": "Eccellente! Ricordare che il sovrapprezzo azioni si versa sempre al 100% subito è una competenza da 10 e lode.",
-            "norm": "📘 Art. 2439 c.c.: alla sottoscrizione va versato almeno il 25% del valore nominale + il 100% dell'eventuale sovrapprezzo azioni."
-          },
-          {
-            "quality": "mid",
-            "xp": 15,
-            "satDelta": -1,
-            "skill": "giuridico",
-            "text": {
-              "it": "Basta versare € 15.000, cioè il 25% di € 60.000 complessivi, rinviando anche il sovrapprezzo.",
-              "en": "Paying €15,000 is enough, which is 25% of the €60,000 total, deferring the share premium too.",
-              "es": "Basta ingresar 15.000 €, el 25% de los 60.000 € totales, aplazando también la prima."
-            },
-            "feedback": "Errore tecnico: solo il valore nominale può essere versato al 25%; il sovrapprezzo va versato tutto subito.",
-            "norm": "⚠️ Regola salva-errore: Riserva sovrapprezzo azioni = 100% versata alla sottoscrizione."
-          },
-          {
-            "quality": "bad",
-            "xp": 5,
-            "satDelta": -14,
-            "skill": "giuridico",
-            "text": {
-              "it": "I € 10.000 di sovrapprezzo si registrano come ricavo straordinario nel Conto Economico.",
-              "en": "The €10,000 share premium is recorded as extraordinary revenue in the Income Statement.",
-              "es": "Los 10.000 € de prima se registran como ingreso extraordinario en la Cuenta de Resultados."
-            },
-            "feedback": "Errore grave! Il sovrapprezzo azioni è una riserva di capitale del Patrimonio Netto (AVERE SP A.II).",
-            "norm": "🚨 La Riserva sovrapprezzo azioni appartiene al Patrimonio Netto (art. 2431 c.c.), non è un ricavo d'esercizio."
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "notaio",
-    "num": 2,
-    "icon": "📜",
-    "grad": "linear-gradient(135deg, #0f766e 0%, #115e59 100%)",
-    "shortTitle": "2. Notaio",
-    "title": "2. Studio Notarile (Atto Costitutivo & Costi di Impianto)",
-    "subtitle": "Stipula per atto pubblico, iscrizione al Registro delle Imprese, parcella notarile e richiamo decimi.",
-    "speakerName": "Notaio Dott. Lorenzo De Santis",
-    "voiceName": "Orus",
-    "avatar": {
-      "hair": "#475569",
-      "coat": "#0f172a",
-      "tie": "#0d9488"
-    },
-    "hotspots": [
-      {
-        "id": "n1",
-        "x": 25,
-        "y": 55,
-        "icon": "📜",
-        "label": "Atto Pubblico",
-        "hero": false,
-        "title": "📜 Forma dell'Atto Costitutivo (Art. 2328 c.c.)",
-        "body": "La S.p.A. deve essere costituita per atto pubblico notarile a pena di nullità. Con l'iscrizione nel Registro delle Imprese (art. 2331 c.c.) acquista la personalità giuridica.",
-        "tri": "🇮🇹 Atto pubblico notarile · 🇬🇧 Notarial public deed · 🇪🇸 Escritura pública notarial"
-      },
-      {
-        "id": "n2",
-        "x": 50,
-        "y": 46,
-        "icon": "🖋️",
-        "label": "Stipula & Parcella!",
-        "hero": true,
-        "title": "🖋️ Rilevazione Costi di Impianto & Ritenuta 20%",
-        "body": "L'onorario del Notaio (€ 2.000 + IVA 22%, soggetto a ritenuta d'acconto 20% = € 400) si capitalizza tra le immobilizzazioni immateriali nel conto 'Costi di impianto'.",
-        "tri": "🇮🇹 Costi di impianto · 🇬🇧 Start-up / Formation costs · 🇪🇸 Gastos de constitución"
-      },
-      {
-        "id": "n3",
-        "x": 75,
-        "y": 58,
-        "icon": "🔓",
-        "label": "Svincolo Banca",
-        "hero": false,
-        "title": "🔓 Svincolo del 25% dopo l'iscrizione",
-        "body": "Ottenuta l'iscrizione al Registro delle Imprese, gli amministratori svincolano i € 15.000: DARE Banca X c/c € 15.000 | AVERE Banca c/c vincolato € 15.000.",
-        "tri": "🇮🇹 Svincolo conto · 🇬🇧 Release of funds · 🇪🇸 Desbloqueo de fondos"
-      },
-      {
-        "id": "n4",
-        "x": 50,
-        "y": 75,
-        "icon": "🏛️",
-        "label": "Registro Imprese",
-        "hero": false,
-        "title": "🏛️ Pubblicità Costitutiva",
-        "body": "Il Notaio deposita l'atto entro 10 giorni presso l'Ufficio del Registro delle Imprese (Camera di Commercio).",
-        "tri": "🇮🇹 Registro delle Imprese · 🇬🇧 Companies Register · 🇪🇸 Registro Mercantil"
-      }
-    ],
-    "glossary": [
-      {
-        "it": "Costi di impianto (Imm. imm.)",
-        "en": "Formation / Start-up costs",
-        "es": "Gastos de constitución"
-      },
-      {
-        "it": "Ritenuta d'acconto 20%",
-        "en": "20% Withholding tax",
-        "es": "Retención fiscal 20%"
-      },
-      {
-        "it": "Azionisti c/decimi richiamati",
-        "en": "Called-up share capital",
-        "es": "Accionistas por desembolsos exigidos"
-      }
-    ],
-    "scenarios": [
-      {
-        "tag": "Caso A · Parcella Notaio & Svincolo 25%",
-        "causalePn": "CS",
-        "pnDesc": "Svincolo 25% e Parcella Notaio per Costituzione Alfa S.p.A.",
-        "dialogue": {
-          "it": "Abbiamo stipulato l'atto costitutivo di Alfa S.p.A. e iscritto la società al Registro delle Imprese! Ora dovete registrare la mia parcella notarile (onorario € 2.000 + IVA 22%, ritenuta 20%) e svincolare i € 15.000 in banca. Come procedete?",
-          "en": "We executed the deed of incorporation for Alfa S.p.A. and registered the company! Now you need to record my notary fee (fee €2,000 + 22% VAT, 20% withholding tax) and release the €15,000 from the blocked bank account. How do you record it?",
-          "es": "¡Hemos otorgado la escritura de constitución de Alfa S.p.A. e inscrito la sociedad! Ahora debéis contabilizar mi minuta notarial (honorarios 2.000 € + 22% IVA, retención 20%) y desbloquear los 15.000 € del banco. ¿Cómo lo registráis?"
-        },
-        "keywords": {
-          "it": [
-            "costi di impianto",
-            "2.000",
-            "ritenuta",
-            "400",
-            "1040",
-            "svincolo",
-            "15.000"
+        {
+          id: "fornitore", num: 3, icon: "🏭",
+          img: "./assets/spa/room3_fornitori.jpg",
+          grad: "linear-gradient(135deg, #b45309 0%, #92400e 100%)",
+          shortTitle: "3. Fornitori", title: "3. Ufficio Acquisti & Fornitori (Investimenti e Merci)",
+          subtitle: "Acquisto macchinari (€ 20.000) e merci (€ 8.000) con IVA 22%, clausola FMV e note di credito.",
+          speakerName: "Ing. Marco Ferri (Direttore Commerciale Fornitore)",
+          voiceName: "Fenrir",
+          avatar: { hair: "#1e293b", coat: "#92400e", tie: "#f59e0b" },
+          hotspots: [
+            { id: "f1", x: 22, y: 56, icon: "⚙️", label: "Cespite vs Merci", hero: false, title: "⚙️ Distinzione tra Immobilizzazioni e Merci", body: "Il macchinario (€ 20.000) è un bene strumentale pluriennale (Impianti e macchinari, Attivo B.II); le merci (€ 8.000) sono un costo d'esercizio (Merci c/acquisti, CE B.6).", tri: "🇮🇹 Beni strumentali · 🇬🇧 Plant & Machinery · 🇪🇸 Maquinaria" },
+            { id: "f2", x: 50, y: 45, icon: "📦", label: "Offerta Fornitore!", hero: true, title: "📦 Trattativa Fornitura — Ferri Impianti S.r.l.", body: "Fornitura di un macchinario (€ 20.000) + lotto merci (€ 8.000) + IVA 22% (€ 6.160) = € 34.160, pagamento tramite bonifico a 60 giorni.", tri: "🇮🇹 Fattura di acquisto · 🇬🇧 Purchase invoice · 🇪🇸 Factura de compra" },
+            { id: "f3", x: 78, y: 58, icon: "🚚", label: "Clausola FMV", hero: false, title: "🚚 Franco Magazzino Venditore (FMV)", body: "Con clausola FMV (EXW) i rischi e i costi del trasporto sono a carico del compratore; le spese di trasporto documentate in fattura aumentano la base imponibile IVA.", tri: "🇮🇹 Franco Magazzino Venditore · 🇬🇧 Ex Works (EXW) · 🇪🇸 Franco Fábrica" },
+            { id: "f4", x: 48, y: 74, icon: "🧾", label: "IVA ns/credito", hero: false, title: "🧾 Detraibilità IVA sugli Acquisti", body: "L'IVA pagata ai fornitori su beni inerenti all'attività (€ 6.160) rappresenta un credito verso l'Erario: si registra in DARE nel conto 'IVA ns/credito'.", tri: "🇮🇹 IVA a credito · 🇬🇧 Input VAT · 🇪🇸 IVA soportado" }
           ],
-          "en": [
-            "start-up costs",
-            "2,000",
-            "withholding",
-            "400",
-            "release",
-            "15,000",
-            "bank"
+          glossary: [
+            { it: "Impianti e macchinari", en: "Plant and machinery", es: "Instalaciones y maquinaria" },
+            { it: "Debiti v/fornitori", en: "Accounts payable", es: "Proveedores" },
+            { it: "Resi su acquisti", en: "Purchase returns", es: "Devoluciones de compras" }
           ],
-          "es": [
-            "gastos de constitución",
-            "2.000",
-            "retención",
-            "400",
-            "desbloqueo",
-            "15.000"
+          scenarios: [
+            {
+              tag: "Caso A · Acquisto Macchinario & Merci", causalePn: "FA",
+              pnDesc: "Acquisto macchinario € 20.000 e merci € 8.000 + IVA 22% da Ferri Impianti S.r.l.",
+              dialogue: {
+                it: "Benvenuti! Siamo pronti a consegnarvi il nuovo macchinario da € 20.000 e il primo stock di merci da € 8.000, tutto con IVA al 22% e pagamento dilazionato a 60 giorni. Come contabilizzate questa fattura nel vostro sistema?",
+                en: "Welcome! We are ready to deliver your new €20,000 machinery and initial €8,000 merchandise stock, subject to 22% VAT and 60-day payment terms. How do you record this invoice in your ledger?",
+                es: "¡Bienvenidos! Estamos listos para entregar la nueva maquinaria de 20.000 € y el primer lote de mercancías de 8.000 €, con IVA del 22% y pago a 60 días. ¿Cómo contabilizáis esta factura?"
+              },
+              keywords: {
+                it: ["impianti", "20.000", "merci", "8.000", "iva", "6.160", "fornitori", "34.160"],
+                en: ["machinery", "20,000", "merchandise", "8,000", "vat", "6,160", "payable", "34,160"],
+                es: ["maquinaria", "20.000", "mercaderías", "8.000", "iva", "6.160", "proveedores", "34.160"]
+              },
+              choices: [
+                { quality: "best", xp: 30, satDelta: 9, skill: "acquisti", text: { it: "Separiamo i due conti in DARE: 'Impianti e macchinari' € 20.000, 'Merci c/acquisti' € 8.000 e 'IVA ns/credito' € 6.160, contro 'Debiti v/fornitori' in AVERE per € 34.160.", en: "We split the debits: 'Plant & Machinery' €20,000, 'Merchandise Purchases' €8,000, and 'Input VAT' €6,160, against 'Accounts Payable' credited for €34,160.", es: "Separamos las cuentas en el Debe: 'Maquinaria' 20.000 €, 'Compras de mercaderías' 8.000 € e 'IVA soportado' 6.160 €, contra 'Proveedores' en el Haber por 34.160 €." }, feedback: "Perfetto! Hai distinto correttamente il bene strumentale ammortizzabile dalle merci destinate alla rivendita.", norm: "📒 Regola Contabile: i cespiti vanno sempre rilevati nei conti delle Immobilizzazioni e mai in Merci c/acquisti." },
+                { quality: "mid", xp: 15, satDelta: -1, skill: "acquisti", text: { it: "Registriamo tutto insieme in DARE nel conto 'Merci c/acquisti' per € 28.000 + IVA ns/credito € 6.160.", en: "We debit the whole €28,000 into 'Merchandise Purchases' plus €6,160 Input VAT.", es: "Registramos los 28.000 € juntos en 'Compras de mercaderías' más 6.160 € de IVA soportado." }, feedback: "Errore di classificazione: così falseresti il Conto Economico e non potresti ammortizzare il macchinario!", norm: "⚠️ Un macchinario è un investimento pluriennale (Stato Patrimoniale), non un costo d'esercizio." },
+                { quality: "bad", xp: 5, satDelta: -14, skill: "acquisti", text: { it: "Registriamo subito Banca X c/c in AVERE per € 34.160 anche se il pagamento è a 60 giorni.", en: "We immediately credit Bank Account for €34,160 even though payment is due in 60 days.", es: "Abonamos inmediatamente Bancos por 34.160 € aunque el pago sea a 60 días." }, feedback: "Sbagliato: finché non avviene il pagamento sorge un debito commerciale verso il fornitore.", norm: "🚨 Finché la fattura non è pagata si movimenta 'Debiti v/fornitori' in AVERE." }
+              ]
+            },
+            {
+              tag: "Caso B · Reso Merci & Nota di Credito", causalePn: "FA",
+              pnDesc: "Ricevuta Nota di Credito per reso merci difettose € 1.000 + IVA 22%",
+              dialogue: {
+                it: "Ci scusiamo per un lotto di merci difettose da € 1.000 + IVA 22%: abbiamo appena emesso Nota di Credito elettronica (TD04) di € 1.220 a storno della fattura precedente. Come la registrate?",
+                en: "We apologize for a defective batch of goods worth €1,000 + 22% VAT: we just issued an electronic Credit Note (TD04) for €1,220 offsetting the prior invoice. How do you record it?",
+                es: "Pedimos disculpas por un lote defectuoso de 1.000 € + 22% IVA: acabamos de emitir Nota de Crédito electrónica (TD04) por 1.220 € rectificando la factura anterior. ¿Cómo la registráis?"
+              },
+              keywords: {
+                it: ["debiti", "fornitori", "dare", "resi su acquisti", "iva", "avere", "1.220"],
+                en: ["payable", "debit", "purchase returns", "vat", "credit", "1,220"],
+                es: ["proveedores", "debe", "devoluciones", "iva", "haber", "1.220"]
+              },
+              choices: [
+                { quality: "best", xp: 30, satDelta: 9, skill: "acquisti", text: { it: "Riduciamo 'Debiti v/fornitori' in DARE per € 1.220 contro 'Resi su acquisti' in AVERE per € 1.000 (rettifica indiretta del costo) e 'IVA ns/credito' in AVERE per € 220.", en: "We debit 'Accounts Payable' €1,220 against 'Purchase Returns' credited €1,000 and 'Input VAT' credited €220.", es: "Cargamos 'Proveedores' por 1.220 € contra 'Devoluciones de compras' 1.000 € e 'IVA soportado' 220 € en el Haber." }, feedback: "Perfetto! I resi su acquisti si rilevano in un conto economico di rettifica in AVERE e riducono l'IVA a credito.", norm: "📒 OIC 12: i resi su acquisti vanno iscritti in un conto dedicato ('Resi su acquisti') a rettifica dei costi." },
+                { quality: "mid", xp: 15, satDelta: -1, skill: "acquisti", text: { it: "Registriamo € 1.220 in AVERE in 'Merci c/vendite' come se avessimo venduto noi al fornitore.", en: "We credit €1,220 into 'Sales Revenue' as if we sold the goods back to the supplier.", es: "Abonamos 1.220 € en 'Ventas de mercaderías' como si hubiéramos vendido al proveedor." }, feedback: "Errore di natura del conto: un reso su acquisti rettifica un costo, non genera un ricavo di vendita!", norm: "⚠️ Usa sempre 'Resi su acquisti' in AVERE, mai 'Merci c/vendite'." },
+                { quality: "bad", xp: 5, satDelta: -12, skill: "acquisti", text: { it: "Ignoriamo la Nota di Credito e paghiamo comunque tutti i € 34.160 della fattura iniziale.", en: "We ignore the Credit Note and still pay the full €34,160 of the initial invoice.", es: "Ignoramos la Nota de Crédito y pagamos igual los 34.160 € completos." }, feedback: "Sbagliato: il debito residuo verso il fornitore si riduce dell'importo della Nota di Credito.", norm: "🚨 La Nota di Credito TD04 riduce il saldo aperto nel partitario del fornitore." }
+              ]
+            }
           ]
         },
-        "choices": [
-          {
-            "quality": "best",
-            "xp": 30,
-            "satDelta": 9,
-            "skill": "costituzione",
-            "text": {
-              "it": "Rileviamo l'onorario nel conto pluriennale 'Costi di impianto' (DARE € 2.000) + IVA ns/credito (DARE € 440), trattenendo al pagamento € 400 di ritenuta d'acconto (F24 cod. 1040) e girando i € 15.000 da Banca c/c vincolato a Banca X c/c.",
-              "en": "We capitalize the fee into 'Start-up costs' (Debit €2,000) + Input VAT (Debit €440), withhold €400 tax upon payment, and transfer €15,000 from the blocked account to the regular Bank account.",
-              "es": "Registramos los honorarios en 'Gastos de constitución' (Debe 2.000 €) + IVA soportado (Debe 440 €), retenemos 400 € al pagar y traspasamos 15.000 € de la cuenta bloqueada a la cuenta corriente."
-            },
-            "feedback": "Ottimo! I costi notarili di costituzione sono costi pluriennali (Costi di impianto, B.I.1 Stato Patrimoniale).",
-            "norm": "📒 OIC 24: i costi di costituzione sono capitalizzabili in 'Costi di impianto' (ammortamento max 5 anni)."
-          },
-          {
-            "quality": "mid",
-            "xp": 15,
-            "satDelta": -1,
-            "skill": "costituzione",
-            "text": {
-              "it": "Registriamo l'onorario nei normali 'Costi per servizi' d'esercizio senza capitalizzarlo e lasciamo i € 15.000 sul conto vincolato.",
-              "en": "We expense the fee under regular operating 'Service costs' without capitalizing it and leave the €15,000 in the blocked account.",
-              "es": "Registramos los honorarios como gasto corriente de servicios sin activarlos y dejamos los 15.000 € bloqueados."
-            },
-            "feedback": "Incompleto: dopo l'iscrizione al Registro delle Imprese il conto va svincolato per renderlo operativo.",
-            "norm": "💡 Svincolo: DARE Banca X c/c | AVERE Banca c/c vincolato."
-          },
-          {
-            "quality": "bad",
-            "xp": 5,
-            "satDelta": -14,
-            "skill": "costituzione",
-            "text": {
-              "it": "Portiamo i € 2.000 del Notaio in riduzione diretta del Capitale Sociale (€ 98.000).",
-              "en": "We deduct the €2,000 notary fee directly from Share Capital (€98,000).",
-              "es": "Restamos los 2.000 € del Notario directamente del Capital Social (98.000 €)."
-            },
-            "feedback": "Errore grave! Il Capitale Sociale nominale non si riduce mai per le spese di costituzione.",
-            "norm": "🚨 Il Capitale Sociale resta € 100.000; i costi notarili si rilevano separatamente."
-          }
-        ]
-      },
-      {
-        "tag": "Caso B · Richiamo Decimi Residui",
-        "causalePn": "CS",
-        "pnDesc": "Richiamo e versamento decimi residui sui conferimenti in denaro Alfa S.p.A.",
-        "dialogue": {
-          "it": "Dopo tre mesi, il Consiglio di Amministrazione decide di richiamare il restante 75% dei conferimenti in denaro (€ 45.000) per finanziare gli investimenti. Quali due conti movimentate al momento del richiamo prima del bonifico dei soci?",
-          "en": "Three months later, the Board of Directors calls up the remaining 75% of the cash contributions (€45,000) to fund investments. Which two accounts do you post when calling up the capital before shareholders wire the funds?",
-          "es": "Tres meses después, el Consejo de Administración exige el 75% restante de las aportaciones dinerarias (45.000 €) para financiar inversiones. ¿Qué dos cuentas movéis al exigir el desembolso antes de la transferencia?"
-        },
-        "keywords": {
-          "it": [
-            "decimi richiamati",
-            "45.000",
-            "azionisti",
-            "sottoscrizione",
-            "dare",
-            "avere"
+        {
+          id: "cliente", num: 4, icon: "🤝",
+          img: "./assets/spa/room4_clienti.jpg",
+          grad: "linear-gradient(135deg, #0369a1 0%, #0284c7 100%)",
+          shortTitle: "4. Clienti", title: "4. Ufficio Commerciale & Clienti (Vendite B2B & Incassi)",
+          subtitle: "Emissione fattura elettronica di vendita (€ 45.000 + IVA 22%), IVA a debito, acconti e Ri.Ba.",
+          speakerName: "Sig.ra Laura Rossi (Buyer Cliente B2B)",
+          voiceName: "Leda",
+          avatar: { hair: "#5c2409", coat: "#0369a1", tie: "#e0f2fe" },
+          hotspots: [
+            { id: "v1", x: 24, y: 56, icon: "📄", label: "FatturaPA TD01", hero: false, title: "📄 Fattura Elettronica B2B (SDI)", body: "La vendita a un cliente nazionale comporta l'invio della fattura elettronica XML al Sistema di Interscambio (SDI) con addebito dell'IVA 22%.", tri: "🇮🇹 Fattura elettronica · 🇬🇧 Electronic invoice · 🇪🇸 Factura electrónica" },
+            { id: "v2", x: 50, y: 45, icon: "🛍️", label: "Ordine Cliente!", hero: true, title: "🛍️ Conferma Ordine B2B — € 45.000 + IVA", body: "Il cliente acquista merci per € 45.000 + IVA 22% (€ 9.900) = € 54.900: versa il 50% subito con bonifico (€ 27.450) e il 50% a 30 giorni tramite Ri.Ba.", tri: "🇮🇹 Merci c/vendite · 🇬🇧 Sales revenue · 🇪🇸 Ventas de mercaderías" },
+            { id: "v3", x: 76, y: 58, icon: "💳", label: "Bonifico & Ri.Ba.", hero: false, title: "💳 Regolamento Misto: Bonifico + Ri.Ba.", body: "La Ricevuta Bancaria (Ri.Ba.) non è un titolo di credito cambiario ma uno strumento di incasso elettronico: il credito rimane aperto in 'Crediti v/clienti' fino al buon fine.", tri: "🇮🇹 Incasso con bonifico · 🇬🇧 Bank transfer receipt · 🇪🇸 Cobro por transferencia" },
+            { id: "v4", x: 48, y: 74, icon: "🏛️", label: "IVA ns/debito", hero: false, title: "🏛️ IVA sulle Vendite (Variazione Finanziaria Passiva)", body: "L'IVA incassata dal cliente (€ 9.900) non è un ricavo dell'azienda ma un debito verso lo Stato: si rileva in AVERE nel conto 'IVA ns/debito'.", tri: "🇮🇹 IVA a debito · 🇬🇧 Output VAT · 🇪🇸 IVA repercutido" }
           ],
-          "en": [
-            "called-up",
-            "45,000",
-            "shareholders",
-            "subscription",
-            "debit",
-            "credit"
+          glossary: [
+            { it: "Merci c/vendite (VE+)", en: "Sales revenue", es: "Ventas de mercaderías" },
+            { it: "Crediti v/clienti (VFA)", en: "Accounts receivable", es: "Clientes" },
+            { it: "Clienti c/acconti", en: "Customer advances", es: "Anticipos de clientes" }
           ],
-          "es": [
-            "desembolsos exigidos",
-            "45.000",
-            "accionistas",
-            "suscripción",
-            "debe",
-            "haber"
+          scenarios: [
+            {
+              tag: "Caso A · Fattura Vendita & Incasso 50%", causalePn: "FV",
+              pnDesc: "Emessa fattura vendita merci € 45.000 + IVA 22% (incasso 50% bonifico, 50% Ri.Ba.)",
+              dialogue: {
+                it: "Confermiamo l'ordine di fornitura per € 45.000 più IVA 22%! Abbiamo appena disposto il bonifico immediato per il 50% del totale fattura e salderemo il restante 50% tramite Ri.Ba. a 30 giorni. È tutto corretto nella vostra contabilità?",
+                en: "We confirm the supply order for €45,000 plus 22% VAT! We have just wired an immediate bank transfer for 50% of the invoice total and will settle the remaining 50% via bank collection (Ri.Ba.) in 30 days. Does everything match your accounting?",
+                es: "¡Confirmamos el pedido por 45.000 € más 22% de IVA! Acabamos de realizar la transferencia inmediata por el 50% del total de la factura y pagaremos el 50% restante mediante recibo bancario a 30 días. ¿Está todo correcto en vuestra contabilidad?"
+              },
+              keywords: {
+                it: ["crediti", "54.900", "vendite", "45.000", "iva", "9.900", "banca", "27.450"],
+                en: ["receivable", "54,900", "sales", "45,000", "vat", "9,900", "bank", "27,450"],
+                es: ["clientes", "54.900", "ventas", "45.000", "iva", "9.900", "bancos", "27.450"]
+              },
+              choices: [
+                { quality: "best", xp: 30, satDelta: 9, skill: "vendite", text: { it: "Sì! Rileviamo 'Crediti v/clienti' DARE € 54.900 contro 'Merci c/vendite' AVERE € 45.000 e 'IVA ns/debito' AVERE € 9.900; poi registriamo l'incasso del 50% (€ 27.450) in DARE Banca X c/c e AVERE Crediti v/clienti.", en: "Yes! We debit 'Accounts Receivable' €54,900 against 'Sales Revenue' €45,000 and 'Output VAT' €9,900; then we record the 50% receipt (€27,450) debiting Bank Account and crediting Accounts Receivable.", es: "¡Sí! Cargamos 'Clientes' por 54.900 € contra 'Ventas de mercaderías' 45.000 € e 'IVA repercutido' 9.900 €; luego registramos el cobro del 50% (27.450 €) cargando Bancos y abonando Clientes." }, feedback: "Chiaro e rigoroso: l'IVA sulle vendite è un debito verso l'Erario (AVERE) e non aumenta mai i ricavi!", norm: "📒 Regola Vendite: Totale fattura in DARE Crediti v/clienti; Imponibile in AVERE Ricavi; IVA in AVERE IVA ns/debito." },
+                { quality: "mid", xp: 15, satDelta: -1, skill: "vendite", text: { it: "Registriamo l'intero incasso di € 54.900 subito in Banca X c/c anche per la metà a 30 giorni.", en: "We immediately debit the full €54,900 into Bank Account including the half due in 30 days.", es: "Registramos los 54.900 € completos en Bancos ahora incluso la mitad a 30 días." }, feedback: "Non corretto: la quota a 30 giorni resta aperta in 'Crediti v/clienti' fino all'accredito effettivo.", norm: "⚠️ La sola emissione della Ri.Ba. non estingue il credito verso il cliente." },
+                { quality: "bad", xp: 5, satDelta: -14, skill: "vendite", text: { it: "Registriamo € 54.900 tutti in AVERE nel conto 'Merci c/vendite' senza separare l'IVA.", en: "We credit the entire €54,900 into 'Sales Revenue' without separating VAT.", es: "Abonamos los 54.900 € completos en 'Ventas de mercaderías' sin separar el IVA." }, feedback: "Errore fiscale e contabile: l'IVA è neutra per l'impresa e va rilevata separatamente in 'IVA ns/debito'.", norm: "🚨 L'IVA addebitata in fattura va sempre iscritta nel conto finanziario 'IVA ns/debito'." }
+              ]
+            },
+            {
+              tag: "Caso B · Acconto da Cliente + Fatturazione", causalePn: "IN",
+              pnDesc: "Incasso acconto da cliente € 6.100 (IVA 22% inclusa) e fattura di acconto",
+              dialogue: {
+                it: "Per una nuova commessa speciale vi abbiamo versato oggi un acconto di € 6.100 (IVA 22% inclusa: € 5.000 imponibile + € 1.100 IVA). Perché dovete emettere subito fattura anche se la merce partirà tra un mese?",
+                en: "For a new special order we paid you a €6,100 deposit today (incl. 22% VAT: €5,000 net + €1,100 VAT). Why must you issue an invoice right away even though the goods ship next month?",
+                es: "Para un nuevo pedido especial os hemos pagado hoy un anticipo de 6.100 € (IVA 22% incl.: 5.000 € base + 1.100 € IVA). ¿Por qué debéis emitir factura ahora aunque la mercancía salga el mes próximo?"
+              },
+              keywords: {
+                it: ["art. 6", "esigibile", "clienti c/acconti", "5.000", "iva ns/debito", "1.100", "fattura"],
+                en: ["vat", "payable", "advances", "5,000", "1,100", "invoice", "deposit"],
+                es: ["iva", "devengo", "anticipos", "5.000", "1.100", "factura"]
+              },
+              choices: [
+                { quality: "best", xp: 30, satDelta: 9, skill: "vendite", text: { it: "Per l'art. 6 DPR 633/72 l'incasso di un acconto rende subito esigibile l'IVA: emettiamo fattura di acconto rilevando 'Clienti c/acconti' in AVERE per € 5.000 (debito verso il cliente) e 'IVA ns/debito' in AVERE per € 1.100!", en: "Under Art. 6 DPR 633/72, receiving an advance makes VAT immediately due: we issue an advance invoice crediting 'Customer Advances' €5,000 (liability to customer) and 'Output VAT' €1,100!", es: "Según el art. 6 DPR 633/72, el cobro de un anticipo devenga el IVA: emitimos factura de anticipo abonando 'Anticipos de clientes' 5.000 € e 'IVA repercutido' 1.100 €." }, feedback: "Perfetto! 'Clienti c/acconti' è un debito finanziario verso il cliente fino alla consegna della merce.", norm: "📘 Art. 6 DPR 633/72: gli acconti vanno sempre fatturati al momento del pagamento con applicazione dell'IVA." },
+                { quality: "mid", xp: 15, satDelta: -1, skill: "vendite", text: { it: "Registriamo tutti i € 6.100 subito in 'Merci c/vendite' senza aspettare la consegna.", en: "We record the entire €6,100 immediately in 'Sales Revenue' without waiting for delivery.", es: "Registramos los 6.100 € completos en 'Ventas de mercaderías' sin esperar la entrega." }, feedback: "Errore di competenza economica (OIC 15): finché la merce non è consegnata il ricavo non è maturato.", norm: "⚠️ Usa 'Clienti c/acconti' in AVERE; si chiuderà in DARE quando emetterai la fattura a saldo." },
+                { quality: "bad", xp: 5, satDelta: -12, skill: "vendite", text: { it: "Gli acconti non sono mai soggetti a IVA e non si fatturano.", en: "Advance payments are never subject to VAT and are never invoiced.", es: "Los anticipos nunca llevan IVA y no se facturan." }, feedback: "Errore fiscale grave: l'omessa fatturazione di un acconto comporta sanzioni IVA.", norm: "🚨 Obbligo di fatturazione immediata all'incasso dell'acconto." }
+              ]
+            }
           ]
         },
-        "choices": [
-          {
-            "quality": "best",
-            "xp": 30,
-            "satDelta": 9,
-            "skill": "costituzione",
-            "text": {
-              "it": "Rileviamo 'Azionisti c/decimi richiamati' in DARE per € 45.000 e 'Azionisti c/sottoscrizione' in AVERE per € 45.000; poi all'incasso giriamo Banca X c/c in DARE e Azionisti c/decimi richiamati in AVERE.",
-              "en": "We debit 'Shareholders Called-Up Capital' €45,000 and credit 'Shareholders Subscription Account' €45,000; then upon payment we debit Bank Account and credit Called-Up Capital.",
-              "es": "Cargamos 'Accionistas por desembolsos exigidos' por 45.000 € y abonamos 'Accionistas por suscripción' por 45.000 €; luego al cobro cargamos Bancos y abonamos desembolsos exigidos."
-            },
-            "feedback": "Sequenza impeccabile: 'Azionisti c/sottoscrizione' si chiude a zero e il credito diventa immediatamente esigibile.",
-            "norm": "📒 Il conto 'Azionisti c/decimi richiamati' evidenzia in bilancio la quota di capitale già richiamata dagli amministratori."
-          },
-          {
-            "quality": "mid",
-            "xp": 15,
-            "satDelta": -1,
-            "skill": "costituzione",
-            "text": {
-              "it": "Aumentiamo di nuovo il Capitale Sociale in AVERE per € 45.000.",
-              "en": "We credit Share Capital again for €45,000.",
-              "es": "Abonamos de nuevo el Capital Social por 45.000 €."
-            },
-            "feedback": "Errore: il Capitale Sociale di € 100.000 era già stato interamente sottoscritto il primo giorno!",
-            "norm": "⚠️ Il richiamo dei decimi non aumenta il Capitale Sociale, trasforma solo un credito a termine in credito esigibile."
-          },
-          {
-            "quality": "bad",
-            "xp": 5,
-            "satDelta": -12,
-            "skill": "costituzione",
-            "text": {
-              "it": "Registriamo € 45.000 come ricavo finanziario d'esercizio.",
-              "en": "We record €45,000 as financial revenue for the year.",
-              "es": "Registramos 45.000 € como ingreso financiero del ejercicio."
-            },
-            "feedback": "Sbagliato: i conferimenti dei soci sono apporti di capitale proprio, mai ricavi.",
-            "norm": "🚨 Mai confondere apporti dei soci con ricavi di gestione."
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "fornitore",
-    "num": 3,
-    "icon": "🏭",
-    "grad": "linear-gradient(135deg, #b45309 0%, #92400e 100%)",
-    "shortTitle": "3. Fornitori",
-    "title": "3. Ufficio Acquisti & Fornitori (Investimenti e Merci)",
-    "subtitle": "Acquisto macchinari (€ 20.000) e merci (€ 8.000) con IVA 22%, clausola FMV e note di credito.",
-    "speakerName": "Ing. Marco Ferri (Direttore Commerciale Fornitore)",
-    "voiceName": "Fenrir",
-    "avatar": {
-      "hair": "#1e293b",
-      "coat": "#92400e",
-      "tie": "#f59e0b"
-    },
-    "hotspots": [
-      {
-        "id": "f1",
-        "x": 22,
-        "y": 56,
-        "icon": "⚙️",
-        "label": "Cespite vs Merci",
-        "hero": false,
-        "title": "⚙️ Distinzione tra Immobilizzazioni e Merci",
-        "body": "Il macchinario (€ 20.000) è un bene strumentale pluriennale (Impianti e macchinari, Attivo B.II); le merci (€ 8.000) sono un costo d'esercizio (Merci c/acquisti, CE B.6).",
-        "tri": "🇮🇹 Beni strumentali · 🇬🇧 Plant & Machinery · 🇪🇸 Maquinaria"
-      },
-      {
-        "id": "f2",
-        "x": 50,
-        "y": 45,
-        "icon": "📦",
-        "label": "Offerta Fornitore!",
-        "hero": true,
-        "title": "📦 Trattativa Fornitura — Ferri Impianti S.r.l.",
-        "body": "Fornitura di un macchinario (€ 20.000) + lotto merci (€ 8.000) + IVA 22% (€ 6.160) = € 34.160, pagamento tramite bonifico a 60 giorni.",
-        "tri": "🇮🇹 Fattura di acquisto · 🇬🇧 Purchase invoice · 🇪🇸 Factura de compra"
-      },
-      {
-        "id": "f3",
-        "x": 78,
-        "y": 58,
-        "icon": "🚚",
-        "label": "Clausola FMV",
-        "hero": false,
-        "title": "🚚 Franco Magazzino Venditore (FMV)",
-        "body": "Con clausola FMV (EXW) i rischi e i costi del trasporto sono a carico del compratore; le spese di trasporto documentate in fattura aumentano la base imponibile IVA.",
-        "tri": "🇮🇹 Franco Magazzino Venditore · 🇬🇧 Ex Works (EXW) · 🇪🇸 Franco Fábrica"
-      },
-      {
-        "id": "f4",
-        "x": 48,
-        "y": 74,
-        "icon": "🧾",
-        "label": "IVA ns/credito",
-        "hero": false,
-        "title": "🧾 Detraibilità IVA sugli Acquisti",
-        "body": "L'IVA pagata ai fornitori su beni inerenti all'attività (€ 6.160) rappresenta un credito verso l'Erario: si registra in DARE nel conto 'IVA ns/credito'.",
-        "tri": "🇮🇹 IVA a credito · 🇬🇧 Input VAT · 🇪🇸 IVA soportado"
-      }
-    ],
-    "glossary": [
-      {
-        "it": "Impianti e macchinari",
-        "en": "Plant and machinery",
-        "es": "Instalaciones y maquinaria"
-      },
-      {
-        "it": "Debiti v/fornitori",
-        "en": "Accounts payable",
-        "es": "Proveedores"
-      },
-      {
-        "it": "Resi su acquisti",
-        "en": "Purchase returns",
-        "es": "Devoluciones de compras"
-      }
-    ],
-    "scenarios": [
-      {
-        "tag": "Caso A · Acquisto Macchinario & Merci",
-        "causalePn": "FA",
-        "pnDesc": "Acquisto macchinario € 20.000 e merci € 8.000 + IVA 22% da Ferri Impianti S.r.l.",
-        "dialogue": {
-          "it": "Benvenuti! Siamo pronti a consegnarvi il nuovo macchinario da € 20.000 e il primo stock di merci da € 8.000, tutto con IVA al 22% e pagamento dilazionato a 60 giorni. Come contabilizzate questa fattura nel vostro sistema?",
-          "en": "Welcome! We are ready to deliver your new €20,000 machinery and initial €8,000 merchandise stock, subject to 22% VAT and 60-day payment terms. How do you record this invoice in your ledger?",
-          "es": "¡Bienvenidos! Estamos listos para entregar la nueva maquinaria de 20.000 € y el primer lote de mercancías de 8.000 €, con IVA del 22% y pago a 60 días. ¿Cómo contabilizáis esta factura?"
-        },
-        "keywords": {
-          "it": [
-            "impianti",
-            "20.000",
-            "merci",
-            "8.000",
-            "iva",
-            "6.160",
-            "fornitori",
-            "34.160"
+        {
+          id: "assemblea", num: 5, icon: "📊",
+          img: "./assets/spa/room5_assemblea.jpg",
+          grad: "linear-gradient(135deg, #4338ca 0%, #312e81 100%)",
+          shortTitle: "5. Assemblea", title: "5. Assemblea dei Soci & Riparto Utile (Art. 2430 c.c.)",
+          subtitle: "Approvazione bilancio, Riserva Legale 5% fino al quinto del Capitale Sociale e copertura perdite.",
+          speakerName: "Dott. Alberto Valli (Presidente Collegio Sindacale)",
+          voiceName: "Charon",
+          avatar: { hair: "#64748b", coat: "#312e81", tie: "#c7d2fe" },
+          hotspots: [
+            { id: "a1", x: 24, y: 56, icon: "⚖️", label: "Riserva Legale 5%", hero: false, title: "⚖️ Accantonamento Obbligatorio (Art. 2430 c.c.)", body: "Dagli utili netti annuali deve essere dedotta almeno la ventesima parte (5%) per costituire la Riserva Legale, fino al raggiungimento di 1/5 (20%) del Capitale Sociale (€ 20.000).", tri: "🇮🇹 Riserva legale · 🇬🇧 Legal reserve · 🇪🇸 Reserva legal" },
+            { id: "a2", x: 50, y: 45, icon: "📈", label: "Delibera Utile!", hero: true, title: "📈 Progetto di Riparto Utile — € 20.000", body: "Utile d'esercizio € 20.000: 5% a Riserva Legale (€ 1.000), 5% a Riserva Statutaria (€ 1.000), e il residuo (€ 18.000) distribuito come dividendo (€ 1,80 × 10.000 azioni).", tri: "🇮🇹 Dividendi agli azionisti · 🇬🇧 Shareholder dividends · 🇪🇸 Dividendos" },
+            { id: "a3", x: 76, y: 58, icon: "🛡️", label: "Copertura Perdite", hero: false, title: "🛡️ E se ci fosse una Perdita d'esercizio?", body: "In caso di perdita si attinge prima alle riserve disponibili (Straordinaria, Statutaria), poi alla Riserva Legale, oppure si rinvia a nuovo (art. 2446 c.c. se oltre 1/3 del capitale).", tri: "🇮🇹 Perdite a nuovo · 🇬🇧 Retained losses · 🇪🇸 Resultados negativos" },
+            { id: "a4", x: 48, y: 74, icon: "🧾", label: "Ritenuta 26%", hero: false, title: "🧾 Tassazione Dividendi Persone Fisiche", body: "Al momento del pagamento dei dividendi agli azionisti persone fisiche non qualificate la società opera una ritenuta a titolo d'imposta del 26%.", tri: "🇮🇹 Ritenuta sui dividendi · 🇬🇧 Dividend withholding tax · 🇪🇸 Retención dividendos" }
           ],
-          "en": [
-            "machinery",
-            "20,000",
-            "merchandise",
-            "8,000",
-            "vat",
-            "6,160",
-            "payable",
-            "34,160"
+          glossary: [
+            { it: "Utile d'esercizio", en: "Net profit for the year", es: "Resultado del ejercicio" },
+            { it: "Riserva statutaria", en: "Statutory reserve", es: "Reserva estatutaria" },
+            { it: "Azionisti c/dividendi", en: "Dividends payable", es: "Dividendos activos a pagar" }
           ],
-          "es": [
-            "maquinaria",
-            "20.000",
-            "mercaderías",
-            "8.000",
-            "iva",
-            "6.160",
-            "proveedores",
-            "34.160"
+          scenarios: [
+            {
+              tag: "Caso A · Riparto Utile & Riserva Legale 5%", causalePn: "RU",
+              pnDesc: "Delibera Assemblea riparto utile € 20.000 (5% Riserva Legale, 5% Statutaria, Dividendi)",
+              dialogue: {
+                it: "Alfa S.p.A. (Capitale Sociale € 100.000, Riserva Legale attuale € 0) chiude il primo esercizio con un Utile netto di € 20.000. Lo statuto prevede il 5% a Riserva Statutaria e il resto ai 10.000 azionisti. Come chiudete il piano di riparto?",
+                en: "Alfa S.p.A. (Share Capital €100,000, current Legal Reserve €0) closes its first year with a €20,000 net profit. The bylaws allocate 5% to Statutory Reserve and the remainder to the 10,000 shares. How do you finalize the profit allocation?",
+                es: "Alfa S.p.A. (Capital Social 100.000 €, Reserva Legal actual 0 €) cierra su primer ejercicio con un beneficio neto de 20.000 €. Los estatutos destinan un 5% a Reserva Estatutaria y el resto a las 10.000 acciones. ¿Cómo cerráis el reparto?"
+              },
+              keywords: {
+                it: ["utile", "dare", "20.000", "riserva legale", "1.000", "statutaria", "dividendi", "18.000"],
+                en: ["profit", "debit", "20,000", "legal reserve", "1,000", "statutory", "dividends", "18,000"],
+                es: ["resultado", "debe", "20.000", "reserva legal", "1.000", "estatutaria", "dividendos", "18.000"]
+              },
+              choices: [
+                { quality: "best", xp: 30, satDelta: 10, skill: "bilancio", text: { it: "Chiudiamo 'Utile d'esercizio' in DARE € 20.000 contro: 'Riserva legale' € 1.000 (5% ex art. 2430 c.c.), 'Riserva statutaria' € 1.000 (5%) e 'Azionisti c/dividendi' € 18.000 (€ 1,80 per azione).", en: "We debit 'Net Profit' €20,000 against: 'Legal Reserve' €1,000 (5% Art. 2430 c.c.), 'Statutory Reserve' €1,000 (5%), and 'Dividends Payable' €18,000 (€1.80 per share).", es: "Cargamos 'Resultado del ejercicio' por 20.000 € contra: 'Reserva legal' 1.000 € (5% art. 2430 c.c.), 'Reserva estatutaria' 1.000 € (5%) y 'Dividendos a pagar' 18.000 € (1,80 € por acción)." }, feedback: "Delibera impeccabile! Hai rispettato l'art. 2430 c.c., lo statuto e quadrato perfettamente il Patrimonio Netto.", norm: "📘 Art. 2430 c.c.: 5% dell'utile a Riserva Legale fino a raggiungere € 20.000 (1/5 di € 100.000)." },
+                { quality: "mid", xp: 15, satDelta: -1, skill: "bilancio", text: { it: "Distribuiamo tutti i € 20.000 agli azionisti perché il primo anno la Riserva Legale è facoltativa.", en: "We distribute all €20,000 to shareholders because in year one the Legal Reserve is optional.", es: "Distribuimos los 20.000 € completos porque el primer año la Reserva Legal es opcional." }, feedback: "Delibera annullabile! L'accantonamento del 5% a Riserva Legale è obbligatorio sin dal primo utile.", norm: "⚠️ La Riserva Legale è obbligatoria ogni anno in cui c'è utile finché non raggiunge 1/5 del Capitale Sociale." },
+                { quality: "bad", xp: 5, satDelta: -14, skill: "bilancio", text: { it: "Registriamo 'Utile d'esercizio' in AVERE € 20.000 e 'Azionisti c/dividendi' in DARE € 20.000.", en: "We credit 'Net Profit' €20,000 and debit 'Dividends Payable' €20,000.", es: "Abonamos 'Resultado del ejercicio' 20.000 € y cargamos 'Dividendos a pagar' 20.000 €." }, feedback: "Sezioni invertite! Per chiudere l'Utile d'esercizio (che aveva saldo Avere) devi iscriverlo in DARE.", norm: "🚨 L'utile si chiude in DARE; le riserve e il debito verso gli azionisti (Azionisti c/dividendi) nascono in AVERE." }
+              ]
+            },
+            {
+              tag: "Caso B · Copertura Perdita d'Esercizio", causalePn: "RU",
+              pnDesc: "Copertura perdita d'esercizio € 12.000 tramite utilizzo Riserva Straordinaria",
+              dialogue: {
+                it: "Ipotizziamo ora uno scenario di stress: la società chiude l'anno successivo con una Perdita d'esercizio di € 12.000, disponendo di una Riserva Straordinaria di € 15.000. Qual è la scrittura corretta per coprire la perdita?",
+                en: "Now let's consider a stress scenario: the company closes the next year with a €12,000 net loss, while holding an Extraordinary Reserve of €15,000. What is the proper journal entry to cover the loss?",
+                es: "Planteemos un escenario adverso: la sociedad cierra el año siguiente con una pérdida de 12.000 €, disponiendo de una Reserva Extraordinaria de 15.000 €. ¿Cuál es el asiento correcto para cubrir la pérdida?"
+              },
+              keywords: {
+                it: ["riserva straordinaria", "dare", "12.000", "perdita d'esercizio", "avere", "capitale"],
+                en: ["extraordinary reserve", "debit", "12,000", "loss", "credit", "capital"],
+                es: ["reserva extraordinaria", "debe", "12.000", "pérdida", "haber", "capital"]
+              },
+              choices: [
+                { quality: "best", xp: 30, satDelta: 10, skill: "bilancio", text: { it: "Utilizziamo la riserva disponibile: 'Riserva straordinaria' in DARE € 12.000 e 'Perdita d'esercizio' in AVERE € 12.000, lasciando intatti Capitale Sociale e Riserva Legale.", en: "We use the available reserve: debit 'Extraordinary Reserve' €12,000 and credit 'Net Loss' €12,000, leaving Share Capital and Legal Reserve untouched.", es: "Usamos la reserva disponible: cargamos 'Reserva extraordinaria' 12.000 € y abonamos 'Resultado negativo' 12.000 €, dejando intactos Capital Social y Reserva Legal." }, feedback: "Ottimo! La Perdita d'esercizio (che aveva eccedenza Dare) si chiude iscrivendola in AVERE.", norm: "📘 Gerarchia copertura perdite: prima riserve disponibili (Straordinaria/Statutaria), poi Riserva Legale, infine Capitale Sociale." },
+                { quality: "mid", xp: 15, satDelta: -1, skill: "bilancio", text: { it: "Riduciamo direttamente il Capitale Sociale di € 12.000 senza toccare le riserve.", en: "We directly reduce Share Capital by €12,000 without touching reserves.", es: "Reducimos directamente el Capital Social en 12.000 € sin tocar las reservas." }, feedback: "Errato: finché esistono riserve disponibili, il Capitale Sociale non può essere ridotto per perdite.", norm: "⚠️ Il Capitale Sociale è l'ultimo baluardo a garanzia dei creditori sociali." },
+                { quality: "bad", xp: 5, satDelta: -12, skill: "bilancio", text: { it: "Registriamo 'Perdita d'esercizio' in DARE € 12.000 e 'Banca X c/c' in AVERE € 12.000.", en: "We debit 'Net Loss' €12,000 and credit 'Bank Account' €12,000.", es: "Cargamos 'Pérdida del ejercicio' 12.000 € y abonamos 'Bancos' 12.000 €." }, feedback: "Errore: coprire una perdita contabile non comporta un'uscita di denaro dalla banca!", norm: "🚨 La copertura con riserve è una permutazione interna al Patrimonio Netto." }
+              ]
+            }
           ]
-        },
-        "choices": [
-          {
-            "quality": "best",
-            "xp": 30,
-            "satDelta": 9,
-            "skill": "acquisti",
-            "text": {
-              "it": "Separiamo i due conti in DARE: 'Impianti e macchinari' € 20.000, 'Merci c/acquisti' € 8.000 e 'IVA ns/credito' € 6.160, contro 'Debiti v/fornitori' in AVERE per € 34.160.",
-              "en": "We split the debits: 'Plant & Machinery' €20,000, 'Merchandise Purchases' €8,000, and 'Input VAT' €6,160, against 'Accounts Payable' credited for €34,160.",
-              "es": "Separamos las cuentas en el Debe: 'Maquinaria' 20.000 €, 'Compras de mercaderías' 8.000 € e 'IVA soportado' 6.160 €, contra 'Proveedores' en el Haber por 34.160 €."
-            },
-            "feedback": "Perfetto! Hai distinto correttamente il bene strumentale ammortizzabile dalle merci destinate alla rivendita.",
-            "norm": "📒 Regola Contabile: i cespiti vanno sempre rilevati nei conti delle Immobilizzazioni e mai in Merci c/acquisti."
-          },
-          {
-            "quality": "mid",
-            "xp": 15,
-            "satDelta": -1,
-            "skill": "acquisti",
-            "text": {
-              "it": "Registriamo tutto insieme in DARE nel conto 'Merci c/acquisti' per € 28.000 + IVA ns/credito € 6.160.",
-              "en": "We debit the whole €28,000 into 'Merchandise Purchases' plus €6,160 Input VAT.",
-              "es": "Registramos los 28.000 € juntos en 'Compras de mercaderías' más 6.160 € de IVA soportado."
-            },
-            "feedback": "Errore di classificazione: così falseresti il Conto Economico e non potresti ammortizzare il macchinario!",
-            "norm": "⚠️ Un macchinario è un investimento pluriennale (Stato Patrimoniale), non un costo d'esercizio."
-          },
-          {
-            "quality": "bad",
-            "xp": 5,
-            "satDelta": -14,
-            "skill": "acquisti",
-            "text": {
-              "it": "Registriamo subito Banca X c/c in AVERE per € 34.160 anche se il pagamento è a 60 giorni.",
-              "en": "We immediately credit Bank Account for €34,160 even though payment is due in 60 days.",
-              "es": "Abonamos inmediatamente Bancos por 34.160 € aunque el pago sea a 60 días."
-            },
-            "feedback": "Sbagliato: finché non avviene il pagamento sorge un debito commerciale verso il fornitore.",
-            "norm": "🚨 Finché la fattura non è pagata si movimenta 'Debiti v/fornitori' in AVERE."
-          }
-        ]
-      },
-      {
-        "tag": "Caso B · Reso Merci & Nota di Credito",
-        "causalePn": "FA",
-        "pnDesc": "Ricevuta Nota di Credito per reso merci difettose € 1.000 + IVA 22%",
-        "dialogue": {
-          "it": "Ci scusiamo per un lotto di merci difettose da € 1.000 + IVA 22%: abbiamo appena emesso Nota di Credito elettronica (TD04) di € 1.220 a storno della fattura precedente. Come la registrate?",
-          "en": "We apologize for a defective batch of goods worth €1,000 + 22% VAT: we just issued an electronic Credit Note (TD04) for €1,220 offsetting the prior invoice. How do you record it?",
-          "es": "Pedimos disculpas por un lote defectuoso de 1.000 € + 22% IVA: acabamos de emitir Nota de Crédito electrónica (TD04) por 1.220 € rectificando la factura anterior. ¿Cómo la registráis?"
-        },
-        "keywords": {
-          "it": [
-            "debiti",
-            "fornitori",
-            "dare",
-            "resi su acquisti",
-            "iva",
-            "avere",
-            "1.220"
-          ],
-          "en": [
-            "payable",
-            "debit",
-            "purchase returns",
-            "vat",
-            "credit",
-            "1,220"
-          ],
-          "es": [
-            "proveedores",
-            "debe",
-            "devoluciones",
-            "iva",
-            "haber",
-            "1.220"
-          ]
-        },
-        "choices": [
-          {
-            "quality": "best",
-            "xp": 30,
-            "satDelta": 9,
-            "skill": "acquisti",
-            "text": {
-              "it": "Riduciamo 'Debiti v/fornitori' in DARE per € 1.220 contro 'Resi su acquisti' in AVERE per € 1.000 (rettifica indiretta del costo) e 'IVA ns/credito' in AVERE per € 220.",
-              "en": "We debit 'Accounts Payable' €1,220 against 'Purchase Returns' credited €1,000 and 'Input VAT' credited €220.",
-              "es": "Cargamos 'Proveedores' por 1.220 € contra 'Devoluciones de compras' 1.000 € e 'IVA soportado' 220 € en el Haber."
-            },
-            "feedback": "Perfetto! I resi su acquisti si rilevano in un conto economico di rettifica in AVERE e riducono l'IVA a credito.",
-            "norm": "📒 OIC 12: i resi su acquisti vanno iscritti in un conto dedicato ('Resi su acquisti') a rettifica dei costi."
-          },
-          {
-            "quality": "mid",
-            "xp": 15,
-            "satDelta": -1,
-            "skill": "acquisti",
-            "text": {
-              "it": "Registriamo € 1.220 in AVERE in 'Merci c/vendite' come se avessimo venduto noi al fornitore.",
-              "en": "We credit €1,220 into 'Sales Revenue' as if we sold the goods back to the supplier.",
-              "es": "Abonamos 1.220 € en 'Ventas de mercaderías' como si hubiéramos vendido al proveedor."
-            },
-            "feedback": "Errore di natura del conto: un reso su acquisti rettifica un costo, non genera un ricavo di vendita!",
-            "norm": "⚠️ Usa sempre 'Resi su acquisti' in AVERE, mai 'Merci c/vendite'."
-          },
-          {
-            "quality": "bad",
-            "xp": 5,
-            "satDelta": -12,
-            "skill": "acquisti",
-            "text": {
-              "it": "Ignoriamo la Nota di Credito e paghiamo comunque tutti i € 34.160 della fattura iniziale.",
-              "en": "We ignore the Credit Note and still pay the full €34,160 of the initial invoice.",
-              "es": "Ignoramos la Nota de Crédito y pagamos igual los 34.160 € completos."
-            },
-            "feedback": "Sbagliato: il debito residuo verso il fornitore si riduce dell'importo della Nota di Credito.",
-            "norm": "🚨 La Nota di Credito TD04 riduce il saldo aperto nel partitario del fornitore."
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "cliente",
-    "num": 4,
-    "icon": "🤝",
-    "grad": "linear-gradient(135deg, #0369a1 0%, #0284c7 100%)",
-    "shortTitle": "4. Clienti",
-    "title": "4. Ufficio Commerciale & Clienti (Vendite B2B & Incassi)",
-    "subtitle": "Emissione fattura elettronica di vendita (€ 45.000 + IVA 22%), IVA a debito, acconti e Ri.Ba.",
-    "speakerName": "Sig.ra Laura Rossi (Buyer Cliente B2B)",
-    "voiceName": "Leda",
-    "avatar": {
-      "hair": "#5c2409",
-      "coat": "#0369a1",
-      "tie": "#e0f2fe"
-    },
-    "hotspots": [
-      {
-        "id": "v1",
-        "x": 24,
-        "y": 56,
-        "icon": "📄",
-        "label": "FatturaPA TD01",
-        "hero": false,
-        "title": "📄 Fattura Elettronica B2B (SDI)",
-        "body": "La vendita a un cliente nazionale comporta l'invio della fattura elettronica XML al Sistema di Interscambio (SDI) con addebito dell'IVA 22%.",
-        "tri": "🇮🇹 Fattura elettronica · 🇬🇧 Electronic invoice · 🇪🇸 Factura electrónica"
-      },
-      {
-        "id": "v2",
-        "x": 50,
-        "y": 45,
-        "icon": "🛍️",
-        "label": "Ordine Cliente!",
-        "hero": true,
-        "title": "🛍️ Conferma Ordine B2B — € 45.000 + IVA",
-        "body": "Il cliente acquista merci per € 45.000 + IVA 22% (€ 9.900) = € 54.900: versa il 50% subito con bonifico (€ 27.450) e il 50% a 30 giorni tramite Ri.Ba.",
-        "tri": "🇮🇹 Merci c/vendite · 🇬🇧 Sales revenue · 🇪🇸 Ventas de mercaderías"
-      },
-      {
-        "id": "v3",
-        "x": 76,
-        "y": 58,
-        "icon": "💳",
-        "label": "Bonifico & Ri.Ba.",
-        "hero": false,
-        "title": "💳 Regolamento Misto: Bonifico + Ri.Ba.",
-        "body": "La Ricevuta Bancaria (Ri.Ba.) non è un titolo di credito cambiario ma uno strumento di incasso elettronico: il credito rimane aperto in 'Crediti v/clienti' fino al buon fine.",
-        "tri": "🇮🇹 Incasso con bonifico · 🇬🇧 Bank transfer receipt · 🇪🇸 Cobro por transferencia"
-      },
-      {
-        "id": "v4",
-        "x": 48,
-        "y": 74,
-        "icon": "🏛️",
-        "label": "IVA ns/debito",
-        "hero": false,
-        "title": "🏛️ IVA sulle Vendite (Variazione Finanziaria Passiva)",
-        "body": "L'IVA incassata dal cliente (€ 9.900) non è un ricavo dell'azienda ma un debito verso lo Stato: si rileva in AVERE nel conto 'IVA ns/debito'.",
-        "tri": "🇮🇹 IVA a debito · 🇬🇧 Output VAT · 🇪🇸 IVA repercutido"
-      }
-    ],
-    "glossary": [
-      {
-        "it": "Merci c/vendite (VE+)",
-        "en": "Sales revenue",
-        "es": "Ventas de mercaderías"
-      },
-      {
-        "it": "Crediti v/clienti (VFA)",
-        "en": "Accounts receivable",
-        "es": "Clientes"
-      },
-      {
-        "it": "Clienti c/acconti",
-        "en": "Customer advances",
-        "es": "Anticipos de clientes"
-      }
-    ],
-    "scenarios": [
-      {
-        "tag": "Caso A · Fattura Vendita & Incasso 50%",
-        "causalePn": "FV",
-        "pnDesc": "Emessa fattura vendita merci € 45.000 + IVA 22% (incasso 50% bonifico, 50% Ri.Ba.)",
-        "dialogue": {
-          "it": "Confermiamo l'ordine di fornitura per € 45.000 più IVA 22%! Abbiamo appena disposto il bonifico immediato per il 50% del totale fattura e salderemo il restante 50% tramite Ri.Ba. a 30 giorni. È tutto corretto nella vostra contabilità?",
-          "en": "We confirm the supply order for €45,000 plus 22% VAT! We have just wired an immediate bank transfer for 50% of the invoice total and will settle the remaining 50% via bank collection (Ri.Ba.) in 30 days. Does everything match your accounting?",
-          "es": "¡Confirmamos el pedido por 45.000 € más 22% de IVA! Acabamos de realizar la transferencia inmediata por el 50% del total de la factura y pagaremos el 50% restante mediante recibo bancario a 30 días. ¿Está todo correcto en vuestra contabilidad?"
-        },
-        "keywords": {
-          "it": [
-            "crediti",
-            "54.900",
-            "vendite",
-            "45.000",
-            "iva",
-            "9.900",
-            "banca",
-            "27.450"
-          ],
-          "en": [
-            "receivable",
-            "54,900",
-            "sales",
-            "45,000",
-            "vat",
-            "9,900",
-            "bank",
-            "27,450"
-          ],
-          "es": [
-            "clientes",
-            "54.900",
-            "ventas",
-            "45.000",
-            "iva",
-            "9.900",
-            "bancos",
-            "27.450"
-          ]
-        },
-        "choices": [
-          {
-            "quality": "best",
-            "xp": 30,
-            "satDelta": 9,
-            "skill": "vendite",
-            "text": {
-              "it": "Sì! Rileviamo 'Crediti v/clienti' DARE € 54.900 contro 'Merci c/vendite' AVERE € 45.000 e 'IVA ns/debito' AVERE € 9.900; poi registriamo l'incasso del 50% (€ 27.450) in DARE Banca X c/c e AVERE Crediti v/clienti.",
-              "en": "Yes! We debit 'Accounts Receivable' €54,900 against 'Sales Revenue' €45,000 and 'Output VAT' €9,900; then we record the 50% receipt (€27,450) debiting Bank Account and crediting Accounts Receivable.",
-              "es": "¡Sí! Cargamos 'Clientes' por 54.900 € contra 'Ventas de mercaderías' 45.000 € e 'IVA repercutido' 9.900 €; luego registramos el cobro del 50% (27.450 €) cargando Bancos y abonando Clientes."
-            },
-            "feedback": "Chiaro e rigoroso: l'IVA sulle vendite è un debito verso l'Erario (AVERE) e non aumenta mai i ricavi!",
-            "norm": "📒 Regola Vendite: Totale fattura in DARE Crediti v/clienti; Imponibile in AVERE Ricavi; IVA in AVERE IVA ns/debito."
-          },
-          {
-            "quality": "mid",
-            "xp": 15,
-            "satDelta": -1,
-            "skill": "vendite",
-            "text": {
-              "it": "Registriamo l'intero incasso di € 54.900 subito in Banca X c/c anche per la metà a 30 giorni.",
-              "en": "We immediately debit the full €54,900 into Bank Account including the half due in 30 days.",
-              "es": "Registramos los 54.900 € completos en Bancos ahora incluso la mitad a 30 días."
-            },
-            "feedback": "Non corretto: la quota a 30 giorni resta aperta in 'Crediti v/clienti' fino all'accredito effettivo.",
-            "norm": "⚠️ La sola emissione della Ri.Ba. non estingue il credito verso il cliente."
-          },
-          {
-            "quality": "bad",
-            "xp": 5,
-            "satDelta": -14,
-            "skill": "vendite",
-            "text": {
-              "it": "Registriamo € 54.900 tutti in AVERE nel conto 'Merci c/vendite' senza separare l'IVA.",
-              "en": "We credit the entire €54,900 into 'Sales Revenue' without separating VAT.",
-              "es": "Abonamos los 54.900 € completos en 'Ventas de mercaderías' sin separar el IVA."
-            },
-            "feedback": "Errore fiscale e contabile: l'IVA è neutra per l'impresa e va rilevata separatamente in 'IVA ns/debito'.",
-            "norm": "🚨 L'IVA addebitata in fattura va sempre iscritta nel conto finanziario 'IVA ns/debito'."
-          }
-        ]
-      },
-      {
-        "tag": "Caso B · Acconto da Cliente + Fatturazione",
-        "causalePn": "IN",
-        "pnDesc": "Incasso acconto da cliente € 6.100 (IVA 22% inclusa) e fattura di acconto",
-        "dialogue": {
-          "it": "Per una nuova commessa speciale vi abbiamo versato oggi un acconto di € 6.100 (IVA 22% inclusa: € 5.000 imponibile + € 1.100 IVA). Perché dovete emettere subito fattura anche se la merce partirà tra un mese?",
-          "en": "For a new special order we paid you a €6,100 deposit today (incl. 22% VAT: €5,000 net + €1,100 VAT). Why must you issue an invoice right away even though the goods ship next month?",
-          "es": "Para un nuevo pedido especial os hemos pagado hoy un anticipo de 6.100 € (IVA 22% incl.: 5.000 € base + 1.100 € IVA). ¿Por qué debéis emitir factura ahora aunque la mercancía salga el mes próximo?"
-        },
-        "keywords": {
-          "it": [
-            "art. 6",
-            "esigibile",
-            "clienti c/acconti",
-            "5.000",
-            "iva ns/debito",
-            "1.100",
-            "fattura"
-          ],
-          "en": [
-            "vat",
-            "payable",
-            "advances",
-            "5,000",
-            "1,100",
-            "invoice",
-            "deposit"
-          ],
-          "es": [
-            "iva",
-            "devengo",
-            "anticipos",
-            "5.000",
-            "1.100",
-            "factura"
-          ]
-        },
-        "choices": [
-          {
-            "quality": "best",
-            "xp": 30,
-            "satDelta": 9,
-            "skill": "vendite",
-            "text": {
-              "it": "Per l'art. 6 DPR 633/72 l'incasso di un acconto rende subito esigibile l'IVA: emettiamo fattura di acconto rilevando 'Clienti c/acconti' in AVERE per € 5.000 (debito verso il cliente) e 'IVA ns/debito' in AVERE per € 1.100!",
-              "en": "Under Art. 6 DPR 633/72, receiving an advance makes VAT immediately due: we issue an advance invoice crediting 'Customer Advances' €5,000 (liability to customer) and 'Output VAT' €1,100!",
-              "es": "Según el art. 6 DPR 633/72, el cobro de un anticipo devenga el IVA: emitimos factura de anticipo abonando 'Anticipos de clientes' 5.000 € e 'IVA repercutido' 1.100 €."
-            },
-            "feedback": "Perfetto! 'Clienti c/acconti' è un debito finanziario verso il cliente fino alla consegna della merce.",
-            "norm": "📘 Art. 6 DPR 633/72: gli acconti vanno sempre fatturati al momento del pagamento con applicazione dell'IVA."
-          },
-          {
-            "quality": "mid",
-            "xp": 15,
-            "satDelta": -1,
-            "skill": "vendite",
-            "text": {
-              "it": "Registriamo tutti i € 6.100 subito in 'Merci c/vendite' senza aspettare la consegna.",
-              "en": "We record the entire €6,100 immediately in 'Sales Revenue' without waiting for delivery.",
-              "es": "Registramos los 6.100 € completos en 'Ventas de mercaderías' sin esperar la entrega."
-            },
-            "feedback": "Errore di competenza economica (OIC 15): finché la merce non è consegnata il ricavo non è maturato.",
-            "norm": "⚠️ Usa 'Clienti c/acconti' in AVERE; si chiuderà in DARE quando emetterai la fattura a saldo."
-          },
-          {
-            "quality": "bad",
-            "xp": 5,
-            "satDelta": -12,
-            "skill": "vendite",
-            "text": {
-              "it": "Gli acconti non sono mai soggetti a IVA e non si fatturano.",
-              "en": "Advance payments are never subject to VAT and are never invoiced.",
-              "es": "Los anticipos nunca llevan IVA y no se facturan."
-            },
-            "feedback": "Errore fiscale grave: l'omessa fatturazione di un acconto comporta sanzioni IVA.",
-            "norm": "🚨 Obbligo di fatturazione immediata all'incasso dell'acconto."
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "assemblea",
-    "num": 5,
-    "icon": "📊",
-    "grad": "linear-gradient(135deg, #4338ca 0%, #312e81 100%)",
-    "shortTitle": "5. Assemblea",
-    "title": "5. Assemblea dei Soci & Riparto Utile (Art. 2430 c.c.)",
-    "subtitle": "Approvazione bilancio, Riserva Legale 5% fino al quinto del Capitale Sociale e copertura perdite.",
-    "speakerName": "Dott. Alberto Valli (Presidente Collegio Sindacale)",
-    "voiceName": "Charon",
-    "avatar": {
-      "hair": "#64748b",
-      "coat": "#312e81",
-      "tie": "#c7d2fe"
-    },
-    "hotspots": [
-      {
-        "id": "a1",
-        "x": 24,
-        "y": 56,
-        "icon": "⚖️",
-        "label": "Riserva Legale 5%",
-        "hero": false,
-        "title": "⚖️ Accantonamento Obbligatorio (Art. 2430 c.c.)",
-        "body": "Dagli utili netti annuali deve essere dedotta almeno la ventesima parte (5%) per costituire la Riserva Legale, fino al raggiungimento di 1/5 (20%) del Capitale Sociale (€ 20.000).",
-        "tri": "🇮🇹 Riserva legale · 🇬🇧 Legal reserve · 🇪🇸 Reserva legal"
-      },
-      {
-        "id": "a2",
-        "x": 50,
-        "y": 45,
-        "icon": "📈",
-        "label": "Delibera Utile!",
-        "hero": true,
-        "title": "📈 Progetto di Riparto Utile — € 20.000",
-        "body": "Utile d'esercizio € 20.000: 5% a Riserva Legale (€ 1.000), 5% a Riserva Statutaria (€ 1.000), e il residuo (€ 18.000) distribuito come dividendo (€ 1,80 × 10.000 azioni).",
-        "tri": "🇮🇹 Dividendi agli azionisti · 🇬🇧 Shareholder dividends · 🇪🇸 Dividendos"
-      },
-      {
-        "id": "a3",
-        "x": 76,
-        "y": 58,
-        "icon": "🛡️",
-        "label": "Copertura Perdite",
-        "hero": false,
-        "title": "🛡️ E se ci fosse una Perdita d'esercizio?",
-        "body": "In caso di perdita si attinge prima alle riserve disponibili (Straordinaria, Statutaria), poi alla Riserva Legale, oppure si rinvia a nuovo (art. 2446 c.c. se oltre 1/3 del capitale).",
-        "tri": "🇮🇹 Perdite a nuovo · 🇬🇧 Retained losses · 🇪🇸 Resultados negativos"
-      },
-      {
-        "id": "a4",
-        "x": 48,
-        "y": 74,
-        "icon": "🧾",
-        "label": "Ritenuta 26%",
-        "hero": false,
-        "title": "🧾 Tassazione Dividendi Persone Fisiche",
-        "body": "Al momento del pagamento dei dividendi agli azionisti persone fisiche non qualificate la società opera una ritenuta a titolo d'imposta del 26%.",
-        "tri": "🇮🇹 Ritenuta sui dividendi · 🇬🇧 Dividend withholding tax · 🇪🇸 Retención dividendos"
-      }
-    ],
-    "glossary": [
-      {
-        "it": "Utile d'esercizio",
-        "en": "Net profit for the year",
-        "es": "Resultado del ejercicio"
-      },
-      {
-        "it": "Riserva statutaria",
-        "en": "Statutory reserve",
-        "es": "Reserva estatutaria"
-      },
-      {
-        "it": "Azionisti c/dividendi",
-        "en": "Dividends payable",
-        "es": "Dividendos activos a pagar"
-      }
-    ],
-    "scenarios": [
-      {
-        "tag": "Caso A · Riparto Utile & Riserva Legale 5%",
-        "causalePn": "RU",
-        "pnDesc": "Delibera Assemblea riparto utile € 20.000 (5% Riserva Legale, 5% Statutaria, Dividendi)",
-        "dialogue": {
-          "it": "Alfa S.p.A. (Capitale Sociale € 100.000, Riserva Legale attuale € 0) chiude il primo esercizio con un Utile netto di € 20.000. Lo statuto prevede il 5% a Riserva Statutaria e il resto ai 10.000 azionisti. Come chiudete il piano di riparto?",
-          "en": "Alfa S.p.A. (Share Capital €100,000, current Legal Reserve €0) closes its first year with a €20,000 net profit. The bylaws allocate 5% to Statutory Reserve and the remainder to the 10,000 shares. How do you finalize the profit allocation?",
-          "es": "Alfa S.p.A. (Capital Social 100.000 €, Reserva Legal actual 0 €) cierra su primer ejercicio con un beneficio neto de 20.000 €. Los estatutos destinan un 5% a Reserva Estatutaria y el resto a las 10.000 acciones. ¿Cómo cerráis el reparto?"
-        },
-        "keywords": {
-          "it": [
-            "utile",
-            "dare",
-            "20.000",
-            "riserva legale",
-            "1.000",
-            "statutaria",
-            "dividendi",
-            "18.000"
-          ],
-          "en": [
-            "profit",
-            "debit",
-            "20,000",
-            "legal reserve",
-            "1,000",
-            "statutory",
-            "dividends",
-            "18,000"
-          ],
-          "es": [
-            "resultado",
-            "debe",
-            "20.000",
-            "reserva legal",
-            "1.000",
-            "estatutaria",
-            "dividendos",
-            "18.000"
-          ]
-        },
-        "choices": [
-          {
-            "quality": "best",
-            "xp": 30,
-            "satDelta": 10,
-            "skill": "bilancio",
-            "text": {
-              "it": "Chiudiamo 'Utile d'esercizio' in DARE € 20.000 contro: 'Riserva legale' € 1.000 (5% ex art. 2430 c.c.), 'Riserva statutaria' € 1.000 (5%) e 'Azionisti c/dividendi' € 18.000 (€ 1,80 per azione).",
-              "en": "We debit 'Net Profit' €20,000 against: 'Legal Reserve' €1,000 (5% Art. 2430 c.c.), 'Statutory Reserve' €1,000 (5%), and 'Dividends Payable' €18,000 (€1.80 per share).",
-              "es": "Cargamos 'Resultado del ejercicio' por 20.000 € contra: 'Reserva legal' 1.000 € (5% art. 2430 c.c.), 'Reserva estatutaria' 1.000 € (5%) y 'Dividendos a pagar' 18.000 € (1,80 € por acción)."
-            },
-            "feedback": "Delibera impeccabile! Hai rispettato l'art. 2430 c.c., lo statuto e quadrato perfettamente il Patrimonio Netto.",
-            "norm": "📘 Art. 2430 c.c.: 5% dell'utile a Riserva Legale fino a raggiungere € 20.000 (1/5 di € 100.000)."
-          },
-          {
-            "quality": "mid",
-            "xp": 15,
-            "satDelta": -1,
-            "skill": "bilancio",
-            "text": {
-              "it": "Distribuiamo tutti i € 20.000 agli azionisti perché il primo anno la Riserva Legale è facoltativa.",
-              "en": "We distribute all €20,000 to shareholders because in year one the Legal Reserve is optional.",
-              "es": "Distribuimos los 20.000 € completos porque el primer año la Reserva Legal es opcional."
-            },
-            "feedback": "Delibera annullabile! L'accantonamento del 5% a Riserva Legale è obbligatorio sin dal primo utile.",
-            "norm": "⚠️ La Riserva Legale è obbligatoria ogni anno in cui c'è utile finché non raggiunge 1/5 del Capitale Sociale."
-          },
-          {
-            "quality": "bad",
-            "xp": 5,
-            "satDelta": -14,
-            "skill": "bilancio",
-            "text": {
-              "it": "Registriamo 'Utile d'esercizio' in AVERE € 20.000 e 'Azionisti c/dividendi' in DARE € 20.000.",
-              "en": "We credit 'Net Profit' €20,000 and debit 'Dividends Payable' €20,000.",
-              "es": "Abonamos 'Resultado del ejercicio' 20.000 € y cargamos 'Dividendos a pagar' 20.000 €."
-            },
-            "feedback": "Sezioni invertite! Per chiudere l'Utile d'esercizio (che aveva saldo Avere) devi iscriverlo in DARE.",
-            "norm": "🚨 L'utile si chiude in DARE; le riserve e il debito verso gli azionisti (Azionisti c/dividendi) nascono in AVERE."
-          }
-        ]
-      },
-      {
-        "tag": "Caso B · Copertura Perdita d'Esercizio",
-        "causalePn": "RU",
-        "pnDesc": "Copertura perdita d'esercizio € 12.000 tramite utilizzo Riserva Straordinaria",
-        "dialogue": {
-          "it": "Ipotizziamo ora uno scenario di stress: la società chiude l'anno successivo con una Perdita d'esercizio di € 12.000, disponendo di una Riserva Straordinaria di € 15.000. Qual è la scrittura corretta per coprire la perdita?",
-          "en": "Now let's consider a stress scenario: the company closes the next year with a €12,000 net loss, while holding an Extraordinary Reserve of €15,000. What is the proper journal entry to cover the loss?",
-          "es": "Planteemos un escenario adverso: la sociedad cierra el año siguiente con una pérdida de 12.000 €, disponiendo de una Reserva Extraordinaria de 15.000 €. ¿Cuál es el asiento correcto para cubrir la pérdida?"
-        },
-        "keywords": {
-          "it": [
-            "riserva straordinaria",
-            "dare",
-            "12.000",
-            "perdita d'esercizio",
-            "avere",
-            "capitale"
-          ],
-          "en": [
-            "extraordinary reserve",
-            "debit",
-            "12,000",
-            "loss",
-            "credit",
-            "capital"
-          ],
-          "es": [
-            "reserva extraordinaria",
-            "debe",
-            "12.000",
-            "pérdida",
-            "haber",
-            "capital"
-          ]
-        },
-        "choices": [
-          {
-            "quality": "best",
-            "xp": 30,
-            "satDelta": 10,
-            "skill": "bilancio",
-            "text": {
-              "it": "Utilizziamo la riserva disponibile: 'Riserva straordinaria' in DARE € 12.000 e 'Perdita d'esercizio' in AVERE € 12.000, lasciando intatti Capitale Sociale e Riserva Legale.",
-              "en": "We use the available reserve: debit 'Extraordinary Reserve' €12,000 and credit 'Net Loss' €12,000, leaving Share Capital and Legal Reserve untouched.",
-              "es": "Usamos la reserva disponible: cargamos 'Reserva extraordinaria' 12.000 € y abonamos 'Resultado negativo' 12.000 €, dejando intactos Capital Social y Reserva Legal."
-            },
-            "feedback": "Ottimo! La Perdita d'esercizio (che aveva eccedenza Dare) si chiude iscrivendola in AVERE.",
-            "norm": "📘 Gerarchia copertura perdite: prima riserve disponibili (Straordinaria/Statutaria), poi Riserva Legale, infine Capitale Sociale."
-          },
-          {
-            "quality": "mid",
-            "xp": 15,
-            "satDelta": -1,
-            "skill": "bilancio",
-            "text": {
-              "it": "Riduciamo direttamente il Capitale Sociale di € 12.000 senza toccare le riserve.",
-              "en": "We directly reduce Share Capital by €12,000 without touching reserves.",
-              "es": "Reducimos directamente el Capital Social en 12.000 € sin tocar las reservas."
-            },
-            "feedback": "Errato: finché esistono riserve disponibili, il Capitale Sociale non può essere ridotto per perdite.",
-            "norm": "⚠️ Il Capitale Sociale è l'ultimo baluardo a garanzia dei creditori sociali."
-          },
-          {
-            "quality": "bad",
-            "xp": 5,
-            "satDelta": -12,
-            "skill": "bilancio",
-            "text": {
-              "it": "Registriamo 'Perdita d'esercizio' in DARE € 12.000 e 'Banca X c/c' in AVERE € 12.000.",
-              "en": "We debit 'Net Loss' €12,000 and credit 'Bank Account' €12,000.",
-              "es": "Cargamos 'Pérdida del ejercicio' 12.000 € y abonamos 'Bancos' 12.000 €."
-            },
-            "feedback": "Errore: coprire una perdita contabile non comporta un'uscita di denaro dalla banca!",
-            "norm": "🚨 La copertura con riserve è una permutazione interna al Patrimonio Netto."
-          }
-        ]
-      }
-    ]
-  }
-];
+        }
+      ];
 
       const state = {
         lang: 'it',
@@ -1662,6 +778,21 @@
         const rm = ROOMS[state.roomIdx];
         $('tl-stage').style.background = rm.grad;
         $('tl-bg-icon').textContent = rm.icon;
+        $('tl-bg-icon').classList.remove('hidden');
+
+        // Carica la foto 16:9 se presente in ./assets/spa/, altrimenti mantiene il gradiente
+        const photoEl = $('tl-photo');
+        photoEl.classList.add('hidden');
+        photoEl.onload = () => {
+          photoEl.classList.remove('hidden');
+          $('tl-bg-icon').classList.add('hidden');
+        };
+        photoEl.onerror = () => {
+          photoEl.classList.add('hidden');
+          $('tl-bg-icon').classList.remove('hidden');
+        };
+        photoEl.src = rm.img;
+
         $('tl-room-chip').textContent = `${rm.icon} ${rm.num}/${ROOMS.length} · ${rm.title}`;
         $('tl-popover').classList.add('hidden');
 
@@ -1681,14 +812,14 @@
         $('tl-thumbs').innerHTML = ROOMS.map((r, idx) => {
           const doneA = Boolean(state.answers[`${r.id}::0`]);
           const doneB = Boolean(state.answers[`${r.id}::1`]);
-          const badge = (doneA && doneB) ? '✅✅' : ((doneA || doneB) ? '✅' : '');
+          const badge = (doneA && doneB) ? '✅✅' : ((doneA || doneB) ? '✅' : r.icon);
           return `
             <button class="tl-thumb ${idx === state.roomIdx ? 'active' : ''}" data-thumb="${idx}" style="background:${r.grad};">
-              <div style="display:flex;justify-content:space-between;align-items:center;font-size:16px;">
-                <span>${r.icon}</span>
+              <img src="${r.img}" alt="${r.shortTitle}" onerror="this.style.display='none'" />
+              <div class="tl-thumb-cap">
+                <span>${r.shortTitle}</span>
                 <span>${badge}</span>
               </div>
-              <strong style="font-size:12px;">${r.shortTitle}</strong>
             </button>`;
         }).join('');
       }
@@ -1902,7 +1033,7 @@
         state.skills = sk;
       }
 
-      // ---- RISPOSTA VOCALE STUDENTE (WEB SPEECH RECOGNITION API - PRIVACY BY DESIGN) ----
+      // ---- SPEAKING LAB ----
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       let recognition = null;
       let isRecording = false;
@@ -2017,6 +1148,27 @@
       let boundaryDriven = false;
       let abortCtrl = null;
 
+      function cleanSpeechText(raw) {
+        return String(raw || '')
+          .replace(/€\s*(\d[\d.]*),00\b/g, '$1 euro')
+          .replace(/€/g, ' euro ')
+          .replace(/\bc\/c\b/gi, 'conto corrente')
+          .replace(/\bc\/acquisti\b/gi, 'conto acquisti')
+          .replace(/\bc\/vendite\b/gi, 'conto vendite')
+          .replace(/\bc\/dividendi\b/gi, 'conto dividendi')
+          .replace(/\bc\/sottoscrizione\b/gi, 'conto sottoscrizione')
+          .replace(/\bc\/decimi\b/gi, 'conto decimi')
+          .replace(/\bc\/acconti\b/gi, 'conto acconti')
+          .replace(/\bv\/fornitori\b/gi, 'verso fornitori')
+          .replace(/\bv\/clienti\b/gi, 'verso clienti')
+          .replace(/\bns\/credito\b/gi, 'nostro credito')
+          .replace(/\bns\/debito\b/gi, 'nostro debito')
+          .replace(/\bart\.\s*/gi, 'articolo ')
+          .replace(/\bc\.c\./gi, 'codice civile')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
       function setMouthOpen(open) {
         const rest = $('avatar-mouth-rest');
         const talk = $('avatar-mouth-talk');
@@ -2072,14 +1224,15 @@
         const vs = (window.speechSynthesis.getVoices() || []).filter((v) => v.lang.toLowerCase().startsWith(pref));
         const pool = forceLocal ? vs.filter((v) => v.localService) : vs;
         const best = (pool.length ? pool : vs).slice().sort((a, b) => {
-          const sc = (v) => ((/natural|neural|online/i.test(v.name) ? 100 : 0) + (forceLocal ? (v.localService ? 80 : -50) : (/google/i.test(v.name) ? 80 : 30)));
+          const sc = (v) => ((/natural|neural|online/i.test(v.name) ? 120 : 0) + (/elsa|diego|isabella|google/i.test(v.name) ? 60 : 0) + (forceLocal && v.localService ? 50 : 0));
           return sc(b) - sc(a);
         })[0];
 
-        const u = new SpeechSynthesisUtterance(text);
+        const u = new SpeechSynthesisUtterance(cleanSpeechText(text));
         u.lang = bcp;
         if (best) u.voice = best;
         u.rate = 0.96;
+        u.pitch = 1.02;
         u.onstart = () => {
           startAvatarAnimation();
           $('voice-status').textContent = best ? `🔊 Voce ${bcp}: ${best.name}` : `🔊 Voce ${bcp}`;
@@ -2114,11 +1267,12 @@
         const rm = ROOMS[state.roomIdx];
         const sc = getCurrentScenario();
         const lInfo = LANG_INFO[state.lang];
-        const text = sc.dialogue[state.lang];
+        const rawText = sc.dialogue[state.lang];
+        const spokenText = cleanSpeechText(rawText);
         const mode = $('sel-voice-mode')?.value || 'gemini';
 
         if (mode === 'browser') {
-          speakBrowser(text, lInfo.bcp);
+          speakBrowser(rawText, lInfo.bcp);
           return;
         }
 
@@ -2131,8 +1285,8 @@
             $('voice-status').textContent = `✨ Voce Neurale Gemini "${rm.voiceName}" (${lInfo.label})`;
           };
           a.onended = () => { stopAvatarAnimation(); activeAudio = null; };
-          a.onerror = () => { stopAvatarAnimation(); activeAudio = null; speakBrowser(text, lInfo.bcp); };
-          a.play().catch(() => speakBrowser(text, lInfo.bcp));
+          a.onerror = () => { stopAvatarAnimation(); activeAudio = null; speakBrowser(rawText, lInfo.bcp); };
+          a.play().catch(() => speakBrowser(rawText, lInfo.bcp));
         };
 
         if (audioCache.has(key)) return playUrl(audioCache.get(key));
@@ -2143,7 +1297,7 @@
           const res = await fetch('/api/tts', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text, voice: rm.voiceName, lang: lInfo.bcp }),
+            body: JSON.stringify({ text: spokenText, voice: rm.voiceName, lang: lInfo.bcp }),
             signal: abortCtrl.signal
           });
           if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -2153,7 +1307,7 @@
           playUrl(url);
         } catch (err) {
           if (err && err.name === 'AbortError') return;
-          speakBrowser(text, lInfo.bcp);
+          speakBrowser(rawText, lInfo.bcp);
         } finally {
           abortCtrl = null;
         }
