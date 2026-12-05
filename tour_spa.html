@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <title>Tour Interattivo S.p.A. — Costituzione e Gestione IV AFM · ContaScuola App</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .tour-wrap { max-width: 1320px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+    .tour-grid { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 980px) { .tour-grid { grid-template-columns: 1fr; } }
+
+    .tl-stage {
+      position: relative; width: 100%; min-height: 330px; aspect-ratio: 16 / 9; border-radius: 16px;
+      overflow: hidden; border: 2px solid var(--border);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.35s ease;
+    }
+    .tl-stage-bg-icon {
+      font-size: 138px; opacity: 0.16; user-select: none; pointer-events: none;
+      transform: translateY(-6px);
+    }
+    .tl-top-overlay {
+      position: absolute; top: 10px; left: 12px; right: 12px; z-index: 4;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .tl-room-chip {
+      background: rgba(15, 23, 42, 0.8); color: #fff; backdrop-filter: blur(8px);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .tl-bot-overlay {
+      position: absolute; bottom: 10px; left: 12px; right: 12px; z-index: 4;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .tl-avatar-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(15, 23, 42, 0.84); color: #fff; backdrop-filter: blur(8px);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .tl-pin {
+      position: absolute; transform: translate(-50%, -50%); z-index: 6;
+      width: 44px; height: 44px; border-radius: 999px; border: 2.5px solid #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+      cursor: pointer; transition: transform 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+    .tl-pin::after {
+      content: ""; position: absolute; inset: -6px; border-radius: 999px;
+      border: 2px solid currentColor; opacity: 0.65;
+      animation: tlPulse 1.9s ease-out infinite;
+    }
+    .tl-pin:hover { transform: translate(-50%, -50%) scale(1.14); z-index: 10; }
+    .tl-pin.info { background: #1d4ed8; color: #93c5fd; }
+    .tl-pin.hero { background: #d97706; color: #fde047; width: 50px; height: 50px; font-size: 21px; }
+    .tl-pin.visited { background: #059669; color: #6ee7b7; }
+    .tl-pin-label {
+      position: absolute; top: calc(100% + 5px); left: 50%; transform: translateX(-50%);
+      white-space: nowrap; background: rgba(15, 23, 42, 0.9); color: #fff;
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      pointer-events: none; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+    @keyframes tlPulse {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      75% { transform: scale(1.42); opacity: 0; }
+      100% { transform: scale(1.42); opacity: 0; }
+    }
+
+    .tl-popover {
+      position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); z-index: 15;
+      width: min(470px, calc(100% - 24px)); background: var(--surface);
+      color: var(--text); border-radius: 14px; padding: 14px;
+      border: 2px solid var(--primary); box-shadow: 0 18px 38px rgba(15, 23, 42, 0.42);
+      animation: popIn 0.2s ease;
+    }
+    @keyframes popIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+    .tl-thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 760px) { .tl-thumbs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .tl-thumb {
+      border-radius: 12px; border: 2px solid var(--border); cursor: pointer;
+      padding: 10px 9px; text-align: left; color: #fff;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .tl-thumb:hover { transform: translateY(-2px); }
+    .tl-thumb.active { border-color: #facc15; box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.28); }
+
+    .scenario-tabs {
+      display: inline-flex; background: var(--surface-alt); padding: 3px; border-radius: 10px;
+      border: 1px solid var(--border); gap: 4px;
+    }
+    .scen-pill {
+      padding: 4px 10px; border-radius: 7px; font-size: 0.76rem; font-weight: 700;
+      border: none; background: transparent; cursor: pointer; color: var(--muted);
+    }
+    .scen-pill.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+
+    .rp-guest-box {
+      display: flex; gap: 12px; align-items: flex-start;
+      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 14px; padding: 13px;
+    }
+    .rp-guest-avatar {
+      width: 70px; height: 70px; flex-shrink: 0; border-radius: 18px; overflow: hidden;
+      background: #fff; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .rp-guest-avatar.speaking {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 5px rgba(29, 78, 216, 0.2), 0 6px 16px rgba(29, 78, 216, 0.24);
+    }
+    .avatar-head-group { transform-origin: 32px 54px; transition: transform 0.25s ease; }
+    .rp-guest-avatar.speaking .avatar-head-group { animation: avatarTalkSway 1.75s ease-in-out infinite; }
+    @keyframes avatarTalkSway {
+      0%, 100% { transform: rotate(0deg) translateY(0px); }
+      22%      { transform: rotate(-2.8deg) translateY(-1px); }
+      52%      { transform: rotate(2.2deg) translateY(-0.6px); }
+      78%      { transform: rotate(-1.5deg) translateY(-1.2px); }
+    }
+    .avatar-eye { transform-origin: center 30px; animation: avatarBlink 4.6s infinite; }
+    @keyframes avatarBlink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
+
+    .voice-bars {
+      display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; margin-left: 4px;
+      opacity: 0; transition: opacity 0.2s ease;
+    }
+    .voice-bars.active { opacity: 1; }
+    .voice-bars span {
+      width: 3px; height: 4px; background: var(--primary); border-radius: 2px;
+      animation: eqBounce 0.55s ease-in-out infinite alternate;
+    }
+    .voice-bars span:nth-child(2) { animation-delay: 0.18s; }
+    .voice-bars span:nth-child(3) { animation-delay: 0.36s; }
+    @keyframes eqBounce { from { height: 3px; } to { height: 12px; } }
+
+    /* SPEAKING LAB (MICROFONO STUDENTE) */
+    .mic-panel {
+      background: var(--primary-soft); border: 1.5px solid var(--primary); border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 12px;
+    }
+    .btn-mic-rec {
+      background: var(--primary); color: #fff; border: none; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-mic-rec.recording {
+      background: #dc2626; animation: micPulse 1.1s infinite;
+    }
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+      50%      { box-shadow: 0 0 0 7px rgba(220, 38, 38, 0); }
+    }
+    .kw-chip {
+      display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px;
+      font-weight: 700; background: var(--surface); border: 1px solid var(--border); color: var(--muted); margin: 2px 3px 0 0;
+    }
+    .kw-chip.hit { background: #dcfce7; border-color: #16a34a; color: #15803d; }
+
+    .rp-choice {
+      width: 100%; text-align: left; padding: 11px 13px; border-radius: 12px;
+      border: 2px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 0.84rem; line-height: 1.45; cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    }
+    .rp-choice:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .rp-choice.best { border-color: #16a34a; background: #f0fdf4; color: #14532d; }
+    .rp-choice.mid { border-color: #d97706; background: #fffbeb; color: #78350f; }
+    .rp-choice.bad { border-color: #dc2626; background: #fef2f2; color: #7f1d1d; }
+    .lang-pill { padding: 5px 10px; border-radius: 9px; font-size: 0.78rem; font-weight: 700; border: none; background: transparent; cursor: pointer; color: var(--text); }
+    .lang-pill.active { background: var(--primary); color: #fff; }
+    .skill-bar-bg { width: 100%; height: 8px; border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--border); overflow: hidden; }
+    .skill-bar-fg { height: 100%; border-radius: 999px; background: var(--primary); transition: width 0.3s; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" style="width:34px;height:34px;font-size:13px;border-radius:9px;">CS</div>
+        <div>
+          <strong style="font-size:15px;display:block;">🏛️ Tour Interattivo S.p.A. — Costituzione &amp; Gestione (IV AFM)</strong>
+          <span style="font-size:11.5px;color:var(--muted);">5 Tappe · 10 Scenari · 🎤 Speaking Lab IT/EN/ES · Voce Neurale Gemini</span>
+        </div>
+      </div>
+      <div class="row-wrap" style="gap:6px;">
+        <a href="./index.html" class="btn btn-sm" style="text-decoration:none;">← Torna a ContaScuola</a>
+        <button id="btn-reset-tour" class="btn btn-sm">↺ Ricomincia Tour</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="tour-wrap">
+    <!-- BARRA CONTROLLI LINGUA + VOCE + PROGRESSIONE -->
+    <div class="card" style="padding:12px 16px;">
+      <div class="row-between" style="flex-wrap:wrap;gap:12px;">
+        <div class="row-wrap" style="gap:8px;">
+          <strong style="font-size:0.8rem;color:var(--muted);">Lingua Dialoghi:</strong>
+          <div id="lang-switcher" style="display:inline-flex;background:var(--surface-alt);padding:3px;border-radius:11px;border:1px solid var(--border);">
+            <button data-lang="it" class="lang-pill active">🇮🇹 Italiano</button>
+            <button data-lang="en" class="lang-pill">🇬🇧 English</button>
+            <button data-lang="es" class="lang-pill">🇪🇸 Español</button>
+          </div>
+          <span style="color:var(--border);">|</span>
+          <label for="sel-voice-mode" style="font-size:0.8rem;font-weight:700;color:var(--muted);">Motore Voce:</label>
+          <select id="sel-voice-mode" class="select" style="width:auto;padding:4px 8px;font-size:0.78rem;">
+            <option value="gemini">✨ Gemini Neurale (Multi-Voce)</option>
+            <option value="browser">🔊 Voce Browser (Offline)</option>
+          </select>
+        </div>
+
+        <div class="row-wrap" style="gap:10px;font-size:0.82rem;">
+          <span>📍 Hotspot: <strong id="hdr-hotspots">0 / 20</strong></span>
+          <span>🏛️ Scenari: <strong id="hdr-progress">0 / 10</strong></span>
+          <span id="hdr-sat" class="pill pill-ok">⭐ 80%</span>
+          <span id="hdr-xp" class="pill pill-primary mono">0 XP</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENA INTERATTIVA + STRISCIA 5 TAPPE -->
+    <section class="card" style="padding:14px;">
+      <div class="tl-stage" id="tl-stage">
+        <div id="tl-bg-icon" class="tl-stage-bg-icon">💼</div>
+
+        <div class="tl-top-overlay">
+          <div id="tl-room-chip" class="tl-room-chip">💼 1/5 · Studio del Commercialista</div>
+          <div style="display:flex;gap:6px;">
+            <button id="btn-prev-room" class="btn btn-sm" style="background:rgba(15,23,42,0.78);color:#fff;border:1px solid rgba(255,255,255,0.25);">← Prec.</button>
+            <button id="btn-next-room-top" class="btn btn-sm" style="background:rgba(15,23,42,0.78);color:#fff;border:1px solid rgba(255,255,255,0.25);">Succ. →</button>
+          </div>
+        </div>
+
+        <div id="tl-pins-layer"></div>
+
+        <!-- POPOVER HOTSPOT -->
+        <div id="tl-popover" class="tl-popover hidden">
+          <div class="row-between" style="margin-bottom:6px;">
+            <strong id="pop-title" style="font-size:0.94rem;color:var(--primary);"></strong>
+            <button id="pop-close" class="btn btn-sm">✕</button>
+          </div>
+          <p id="pop-body" style="margin:0 0 8px;font-size:0.83rem;line-height:1.45;"></p>
+          <div id="pop-trilingual" style="font-size:0.77rem;background:var(--surface-alt);padding:7px 9px;border-radius:8px;margin-bottom:8px;"></div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button id="pop-action-roleplay" class="btn btn-primary btn-sm hidden">💬 Ascolta &amp; Rispondi all'Interlocutore ↓</button>
+          </div>
+        </div>
+
+        <div class="tl-bot-overlay">
+          <div id="tl-avatar-badge" class="tl-avatar-badge">🧭 Clicca i pallini luminosi nella scena per analizzare norme e documenti</div>
+          <div id="tl-hotspot-hint" class="tl-room-chip" style="font-size:0.74rem;">📍 0/4 hotspot esplorati qui</div>
+        </div>
+      </div>
+
+      <div id="tl-thumbs" class="tl-thumbs" style="margin-top:12px;"></div>
+    </section>
+
+    <!-- GRIGLIA INFERIORE: ROLEPLAY CON AVATAR & SPEAKING LAB (SX) + FRASARIO & SITUAZIONE CONTABILE LIVE (DX) -->
+    <div class="tour-grid" id="roleplay-anchor">
+      <!-- SINISTRA: DIALOGO CON INTERLOCUTORE -->
+      <div class="card">
+        <div class="row-between" style="margin-bottom:10px;flex-wrap:wrap;gap:8px;align-items:flex-start;">
+          <div>
+            <h2 id="room-title" style="margin:0;font-size:17px;">1. Studio del Commercialista</h2>
+            <small id="room-subtitle" style="color:var(--muted);"></small>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <div class="scenario-tabs" id="scenario-switcher">
+              <button data-scen="0" class="scen-pill active">Caso A · Base</button>
+              <button data-scen="1" class="scen-pill">Caso B · Avanzato</button>
+            </div>
+            <button id="btn-speak-guest" class="btn btn-primary btn-sm">🔊 Ascolta</button>
+            <button id="btn-stop-audio" class="btn btn-sm">⏹</button>
+          </div>
+        </div>
+
+        <div class="rp-guest-box" style="margin-bottom:12px;">
+          <div id="guest-avatar-box" class="rp-guest-avatar"></div>
+          <div style="flex:1;min-width:0;">
+            <div class="row-between" style="margin-bottom:5px;flex-wrap:wrap;gap:6px;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <strong id="guest-name-lbl" style="font-size:0.86rem;"></strong>
+                <span id="guest-lang-badge" class="pill pill-primary"></span>
+                <span id="guest-voice-bars" class="voice-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+              </div>
+              <button id="btn-toggle-tr" class="btn btn-sm hidden">👁️ Traduzione IT</button>
+            </div>
+            <p id="guest-dialogue" style="margin:0;font-size:0.92rem;line-height:1.5;font-weight:500;"></p>
+            <p id="guest-translation" class="hidden" style="margin:8px 0 0;font-size:0.8rem;font-style:italic;color:var(--muted);background:var(--surface);padding:8px;border-radius:8px;border:1px solid var(--border);"></p>
+            <div id="voice-status" style="font-size:0.74rem;color:var(--muted);margin-top:6px;">🎙️ Voce Neurale Gemini pronta</div>
+          </div>
+        </div>
+
+        <!-- PANNELLO RISPOSTA VOCALE STUDENTE (SPEAKING LAB) -->
+        <div class="mic-panel" id="mic-panel">
+          <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+            <div>
+              <strong style="font-size:0.82rem;color:var(--primary);">🎤 Rispondi a Voce (Speaking Lab · +15 XP Bonus)</strong>
+              <div style="font-size:0.74rem;color:var(--muted);">Esponi la soluzione contabile o giuridica includendo i termini chiave nella lingua attiva:</div>
+            </div>
+            <button id="btn-mic-speak" type="button" class="btn btn-sm btn-mic-rec">🎤 Parla ora</button>
+          </div>
+          <div id="mic-keywords" style="margin-top:5px;"></div>
+          <div id="mic-transcript-box" class="hidden" style="margin-top:8px;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:8px 10px;font-size:0.8rem;">
+            <div class="row-between" style="margin-bottom:3px;">
+              <strong>🗣️ Trascrizione rilevata:</strong>
+              <span id="mic-score-badge" class="pill pill-primary"></span>
+            </div>
+            <div id="mic-transcript-text" style="font-style:italic;color:var(--muted);"></div>
+          </div>
+        </div>
+
+        <div style="font-size:0.84rem;font-weight:800;margin-bottom:8px;">🎭 Oppure seleziona la scelta giuridico-contabile corretta:</div>
+        <div id="choices-box" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+        <div id="feedback-box" class="hidden" style="margin-top:12px;padding:13px;border-radius:12px;border:2px solid var(--primary);background:var(--primary-soft);">
+          <div id="feedback-title" style="font-weight:800;font-size:0.92rem;margin-bottom:5px;"></div>
+          <p id="feedback-text" style="margin:0 0 8px;font-size:0.84rem;line-height:1.45;"></p>
+          <div id="feedback-norm" style="font-size:0.8rem;background:var(--surface);padding:9px;border-radius:9px;border:1px solid var(--border);margin-bottom:10px;"></div>
+          <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+            <div class="row-wrap" style="gap:6px;">
+              <button id="btn-retry-room" class="btn btn-sm">↺ Riprova caso</button>
+              <a id="btn-send-pn" href="./index.html" class="btn btn-sm" style="text-decoration:none;font-weight:700;">📒 Apri in Prima Nota →</a>
+            </div>
+            <button id="btn-next-room" class="btn btn-primary btn-sm">Vai al Caso Successivo →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DESTRA: GLOSSARIO, SITUAZIONE CONTABILE LIVE & COMPETENZE -->
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:8px;">
+            <strong style="font-size:14px;">🗣️ Glossario Aziendale Trilingue</strong>
+            <span class="pill">🇮🇹 · 🇬🇧 · 🇪🇸</span>
+          </div>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead><tr><th>🇮🇹 Italiano</th><th>🇬🇧 English</th><th>🇪🇸 Español</th></tr></thead>
+              <tbody id="glossary-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between" style="margin-bottom:6px;">
+            <strong style="font-size:14px;">📊 Situazione Contabile Live — Alfa S.p.A.</strong>
+            <span id="mc-status-pill" class="pill pill-primary">Fase Costituzione</span>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-bottom:8px;">Capitale Sociale: <strong>€ 100.000,00</strong> (10.000 azioni da VN € 10)</div>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead><tr><th>Operazione / Conto</th><th>Sezione</th><th class="num">Importo</th></tr></thead>
+              <tbody id="mc-rows"></tbody>
+              <tfoot>
+                <tr style="font-weight:800;background:var(--surface-alt);">
+                  <td colspan="2">PATRIMONIO NETTO RILEVATO</td>
+                  <td id="mc-total" class="num mono">€ 0,00</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <strong style="font-size:14px;display:block;margin-bottom:10px;">📋 Competenze IV AFM</strong>
+          <div id="skills-bars" style="display:flex;flex-direction:column;gap:9px;font-size:0.8rem;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATTESTATO FINALE -->
+    <section id="diploma-panel" class="card hidden" style="border:2px solid var(--primary);background:var(--primary-soft);">
+      <div class="row-between" style="flex-wrap:wrap;gap:12px;">
+        <div>
+          <span class="pill pill-ok" style="margin-bottom:6px;">🎓 Percorso Completato — IV AFM</span>
+          <h2 id="diploma-title" style="margin:4px 0;">Consulente Societario &amp; Contabile S.p.A.!</h2>
+          <p id="diploma-summary" style="margin:0;font-size:0.88rem;color:var(--muted);"></p>
+        </div>
+        <div class="row-wrap" style="gap:8px;">
+          <button data-replay-lang="en" class="btn btn-sm replay-lang-btn">🇬🇧 Riprova in Inglese</button>
+          <button data-replay-lang="es" class="btn btn-sm replay-lang-btn">🇪🇸 Riprova in Spagnolo</button>
+          <a href="./index.html" class="btn btn-primary btn-sm" style="text-decoration:none;">📒 Vai a ContaScuola Prima Nota →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_UDL_KEY = 'contascuola_pwa_v2_udl';
+
+      function buildAvatarSvg({ hair, coat, tie, skin = '#fed7aa' }) {
+        return `
+          <svg viewBox="0 0 64 64" style="width:100%;height:100%;" aria-hidden="true">
+            <circle cx="32" cy="32" r="30" fill="#1d4ed8" opacity="0.12"/>
+            <g class="avatar-head-group">
+              <path d="M16 32 C16 14, 48 14, 48 32 C48 44, 44 48, 44 48 L20 48 C20 48, 16 44, 16 32 Z" fill="${hair}"/>
+              <path d="M14 58 C17 45, 47 45, 50 58" fill="${coat}"/>
+              <path d="M27 46 L32 54 L37 46 Z" fill="#ffffff"/>
+              <path d="M31 48 L33 48 L32.6 56 L31.4 56 Z" fill="${tie}"/>
+              <circle cx="32" cy="31" r="13" fill="${skin}"/>
+              <path d="M19 29 C19 19, 45 19, 45 29 C41 23, 34 22, 28 25 C23 27, 20 28, 19 29 Z" fill="${hair}"/>
+              <circle cx="24" cy="34.5" r="2.1" fill="#f43f5e" opacity="0.2"/>
+              <circle cx="40" cy="34.5" r="2.1" fill="#f43f5e" opacity="0.2"/>
+              <g class="avatar-eye">
+                <circle cx="27.5" cy="30" r="1.9" fill="#1e293b"/>
+                <circle cx="28.1" cy="29.4" r="0.65" fill="#ffffff"/>
+              </g>
+              <g class="avatar-eye">
+                <circle cx="36.5" cy="30" r="1.9" fill="#1e293b"/>
+                <circle cx="37.1" cy="29.4" r="0.65" fill="#ffffff"/>
+              </g>
+              <path id="avatar-mouth-rest" d="M27 36 Q32 40.5 37 36" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
+              <ellipse id="avatar-mouth-talk" cx="32" cy="37" rx="3.8" ry="1.2" fill="#881337" style="display:none;"/>
+              <path id="avatar-tongue-talk" d="M29.5 37.6 Q32 36.2 34.5 37.6" fill="#fb7185" style="display:none;"/>
+            </g>
+          </svg>`;
+      }
+
+      const LANG_INFO = {
+        it: { label: '🇮🇹 Italiano', bcp: 'it-IT' },
+        en: { label: '🇬🇧 English', bcp: 'en-GB' },
+        es: { label: '🇪🇸 Español', bcp: 'es-ES' }
+      };
+
+      const ROOMS = [
+  {
+    "id": "commercialista",
+    "num": 1,
+    "icon": "💼",
+    "grad": "linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)",
+    "shortTitle": "1. Commercialista",
+    "title": "1. Studio del Commercialista (Scelta Forma Giuridica)",
+    "subtitle": "Confronto S.p.A. vs S.n.c., capitale minimo € 50.000, conferimenti in natura e sovrapprezzo azioni.",
+    "speakerName": "Dott.ssa Elena Conti (Commercialista)",
+    "voiceName": "Aoede",
+    "avatar": {
+      "hair": "#3b2314",
+      "coat": "#1e3a8a",
+      "tie": "#38bdf8"
+    },
+    "hotspots": [
+      {
+        "id": "c1",
+        "x": 24,
+        "y": 58,
+        "icon": "⚖️",
+        "label": "S.p.A. vs S.n.c.",
+        "hero": false,
+        "title": "⚖️ Autonomia Patrimoniale Perfetta vs Imperfetta",
+        "body": "Nella S.p.A. (art. 2325 c.c.) per le obbligazioni sociali risponde soltanto la società con il suo patrimonio. Nella S.n.c. tutti i soci rispondono solidalmente e illimitatamente.",
+        "tri": "🇮🇹 Responsabilità limitata · 🇬🇧 Limited liability · 🇪🇸 Responsabilidad limitada"
+      },
+      {
+        "id": "c2",
+        "x": 50,
+        "y": 45,
+        "icon": "💬",
+        "label": "Consulenza!",
+        "hero": true,
+        "title": "💬 Piano dei Conferimenti — Alfa S.p.A.",
+        "body": "I soci sottoscrivono € 100.000 di Capitale Sociale (superiore al minimo legale di € 50.000 ex art. 2327 c.c.): € 60.000 in denaro e € 40.000 tramite un fabbricato.",
+        "tri": "🇮🇹 Capitale Sociale · 🇬🇧 Share Capital · 🇪🇸 Capital Social"
+      },
+      {
+        "id": "c3",
+        "x": 76,
+        "y": 60,
+        "icon": "📑",
+        "label": "Perizia Art. 2343",
+        "hero": false,
+        "title": "📑 Relazione Giurata di Stima (Art. 2343 c.c.)",
+        "body": "Chi conferisce beni in natura o crediti in una S.p.A. deve presentare la relazione giurata di un esperto designato dal Tribunale. Inoltre i beni in natura vanno liberati integralmente alla sottoscrizione!",
+        "tri": "🇮🇹 Conferimento in natura · 🇬🇧 Contribution in kind · 🇪🇸 Aportación no dineraria"
+      },
+      {
+        "id": "c4",
+        "x": 48,
+        "y": 74,
+        "icon": "🏦",
+        "label": "Vincolo 25%",
+        "hero": false,
+        "title": "🏦 Versamento del 25% presso Banca (Art. 2342 c.c.)",
+        "body": "Prima della stipula notarile va versato almeno il 25% dei conferimenti in denaro (€ 15.000 su € 60.000) su un conto corrente vincolato intestato alla costituenda società.",
+        "tri": "🇮🇹 Conto corrente vincolato · 🇬🇧 Escrow / Blocked account · 🇪🇸 Cuenta bloqueada"
+      }
+    ],
+    "glossary": [
+      {
+        "it": "Capitale Sociale (€ 50.000 min.)",
+        "en": "Share Capital",
+        "es": "Capital Social"
+      },
+      {
+        "it": "Conferimento in natura",
+        "en": "Contribution in kind",
+        "es": "Aportación en especie"
+      },
+      {
+        "it": "Riserva sovrapprezzo azioni",
+        "en": "Share premium reserve",
+        "es": "Prima de emisión"
+      }
+    ],
+    "scenarios": [
+      {
+        "tag": "Caso A · Conferimenti & Vincolo 25%",
+        "causalePn": "CS",
+        "pnDesc": "Costituzione Alfa S.p.A. — Sottoscrizione Capitale Sociale € 100.000 e vincolo 25%",
+        "dialogue": {
+          "it": "Buongiorno! Per costituire Alfa S.p.A. con € 100.000 di capitale — di cui € 60.000 in denaro e € 40.000 con un fabbricato — dobbiamo rispettare i vincoli del Codice Civile. Quanto devono versare i soci in banca prima di andare dal Notaio?",
+          "en": "Good morning! To incorporate Alfa S.p.A. with €100,000 share capital — €60,000 in cash and €40,000 via a building — we must comply with the Italian Civil Code. How much cash must shareholders deposit in the bank before meeting the Notary?",
+          "es": "¡Buenos días! Para constituir Alfa S.p.A. con 100.000 € de capital — 60.000 € en efectivo y 40.000 € con un inmueble — debemos cumplir el Código Civil. ¿Cuánto efectivo deben ingresar los socios en el banco antes de ir al Notario?"
+        },
+        "keywords": {
+          "it": [
+            "15.000",
+            "25%",
+            "denaro",
+            "vincolato",
+            "fabbricato",
+            "perizia",
+            "2343"
+          ],
+          "en": [
+            "15,000",
+            "25%",
+            "cash",
+            "blocked",
+            "building",
+            "appraisal",
+            "2343"
+          ],
+          "es": [
+            "15.000",
+            "25%",
+            "efectivo",
+            "bloqueada",
+            "inmueble",
+            "tasación",
+            "2343"
+          ]
+        },
+        "choices": [
+          {
+            "quality": "best",
+            "xp": 30,
+            "satDelta": 8,
+            "skill": "giuridico",
+            "text": {
+              "it": "Devono versare € 15.000 su c/c vincolato (il 25% dei soli € 60.000 in denaro, art. 2342 c.c.), mentre il fabbricato da € 40.000 richiede la perizia giurata ex art. 2343 c.c. ed è conferito integralmente subito.",
+              "en": "They must deposit €15,000 into a blocked bank account (25% of the €60,000 cash portion only, Art. 2342 c.c.), while the €40,000 building requires a sworn appraisal (Art. 2343 c.c.) and is transferred in full immediately.",
+              "es": "Deben ingresar 15.000 € en cuenta bloqueada (el 25% solo de los 60.000 € en efectivo, art. 2342 c.c.), mientras que el inmueble de 40.000 € requiere tasación jurada (art. 2343 c.c.) y se aporta íntegramente al suscribir."
+            },
+            "feedback": "Inquadramento perfetto! Il 25% si calcola SOLO sui conferimenti in denaro, mai sui beni in natura.",
+            "norm": "📘 Artt. 2342–2343 c.c.: 25% in denaro su c/c vincolato (100% se S.p.A. unipersonale) + stima giurata per beni in natura."
+          },
+          {
+            "quality": "mid",
+            "xp": 15,
+            "satDelta": -2,
+            "skill": "giuridico",
+            "text": {
+              "it": "Devono versare € 25.000 in banca, cioè il 25% dell'intero Capitale Sociale di € 100.000 compreso il fabbricato.",
+              "en": "They must deposit €25,000 in the bank, which is 25% of the entire €100,000 Share Capital including the building.",
+              "es": "Deben ingresar 25.000 € en el banco, es decir, el 25% de todo el Capital Social de 100.000 € incluido el inmueble."
+            },
+            "feedback": "Attenzione all'errore più classico! Il fabbricato non può essere conferito al 25%: si trasferisce per intero.",
+            "norm": "⚠️ Regola salva-errore: la base di calcolo del 25% è esclusivamente l'importo dei conferimenti in denaro (€ 60.000)."
+          },
+          {
+            "quality": "bad",
+            "xp": 5,
+            "satDelta": -14,
+            "skill": "giuridico",
+            "text": {
+              "it": "Non serve versare nulla prima dell'atto: nella S.p.A. i soci possono versare tutto entro 5 anni.",
+              "en": "Nothing needs to be deposited before the deed: in an S.p.A. shareholders can pay everything within 5 years.",
+              "es": "No hace falta ingresar nada antes de la escritura: en la S.p.A. los socios pueden pagar todo en 5 años."
+            },
+            "feedback": "Errato: senza la ricevuta bancaria del versamento del 25% il Notaio non può stipulare l'atto costitutivo!",
+            "norm": "🚨 Art. 2329 c.c.: condizione essenziale per la costituzione è il versamento del 25% dei conferimenti in denaro."
+          }
+        ]
+      },
+      {
+        "tag": "Caso B · Emissione sopra la pari",
+        "causalePn": "CS",
+        "pnDesc": "Aumento Capitale Sociale S.p.A. sopra la pari con Riserva Sovrapprezzo Azioni",
+        "dialogue": {
+          "it": "Per finanziare l'espansione, i nuovi soci sottoscrivono 5.000 azioni del Valore Nominale di € 10 al prezzo di emissione di € 12 ciascuna (sopra la pari). Quanto va versato subito in banca considerando sia il 25% del nominale sia il sovrapprezzo?",
+          "en": "To fund expansion, new investors subscribe to 5,000 shares of €10 par value at an issue price of €12 each (above par). How much must be paid immediately into the bank considering both the 25% par value and the share premium?",
+          "es": "Para financiar la expansión, nuevos socios suscriben 5.000 acciones de 10 € de valor nominal a un precio de emisión de 12 € cada una (sobre la par). ¿Cuánto debe ingresarse de inmediato considerando el 25% del nominal y la prima de emisión?"
+        },
+        "keywords": {
+          "it": [
+            "22.500",
+            "25%",
+            "sovrapprezzo",
+            "10.000",
+            "integralmente",
+            "2439"
+          ],
+          "en": [
+            "22,500",
+            "25%",
+            "premium",
+            "10,000",
+            "full",
+            "2439"
+          ],
+          "es": [
+            "22.500",
+            "25%",
+            "prima",
+            "10.000",
+            "íntegramente",
+            "2439"
+          ]
+        },
+        "choices": [
+          {
+            "quality": "best",
+            "xp": 30,
+            "satDelta": 9,
+            "skill": "giuridico",
+            "text": {
+              "it": "Vanno versati subito € 22.500: cioè il 25% del valore nominale (€ 12.500 su € 50.000) più l'intero sovrapprezzo azioni di € 10.000 (5.000 × € 2), che per legge (art. 2439 c.c.) va versato integralmente alla sottoscrizione!",
+              "en": "€22,500 must be paid immediately: 25% of par value (€12,500 on €50,000) plus the entire €10,000 share premium (5,000 × €2), which under Art. 2439 c.c. must be paid in full upon subscription!",
+              "es": "Deben ingresarse 22.500 € de inmediato: el 25% del nominal (12.500 € sobre 50.000 €) más toda la prima de emisión de 10.000 € (5.000 × 2 €), que por ley (art. 2439 c.c.) se desembolsa íntegramente al suscribir."
+            },
+            "feedback": "Eccellente! Ricordare che il sovrapprezzo azioni si versa sempre al 100% subito è una competenza da 10 e lode.",
+            "norm": "📘 Art. 2439 c.c.: alla sottoscrizione va versato almeno il 25% del valore nominale + il 100% dell'eventuale sovrapprezzo azioni."
+          },
+          {
+            "quality": "mid",
+            "xp": 15,
+            "satDelta": -1,
+            "skill": "giuridico",
+            "text": {
+              "it": "Basta versare € 15.000, cioè il 25% di € 60.000 complessivi, rinviando anche il sovrapprezzo.",
+              "en": "Paying €15,000 is enough, which is 25% of the €60,000 total, deferring the share premium too.",
+              "es": "Basta ingresar 15.000 €, el 25% de los 60.000 € totales, aplazando también la prima."
+            },
+            "feedback": "Errore tecnico: solo il valore nominale può essere versato al 25%; il sovrapprezzo va versato tutto subito.",
+            "norm": "⚠️ Regola salva-errore: Riserva sovrapprezzo azioni = 100% versata alla sottoscrizione."
+          },
+          {
+            "quality": "bad",
+            "xp": 5,
+            "satDelta": -14,
+            "skill": "giuridico",
+            "text": {
+              "it": "I € 10.000 di sovrapprezzo si registrano come ricavo straordinario nel Conto Economico.",
+              "en": "The €10,000 share premium is recorded as extraordinary revenue in the Income Statement.",
+              "es": "Los 10.000 € de prima se registran como ingreso extraordinario en la Cuenta de Resultados."
+            },
+            "feedback": "Errore grave! Il sovrapprezzo azioni è una riserva di capitale del Patrimonio Netto (AVERE SP A.II).",
+            "norm": "🚨 La Riserva sovrapprezzo azioni appartiene al Patrimonio Netto (art. 2431 c.c.), non è un ricavo d'esercizio."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "notaio",
+    "num": 2,
+    "icon": "📜",
+    "grad": "linear-gradient(135deg, #0f766e 0%, #115e59 100%)",
+    "shortTitle": "2. Notaio",
+    "title": "2. Studio Notarile (Atto Costitutivo & Costi di Impianto)",
+    "subtitle": "Stipula per atto pubblico, iscrizione al Registro delle Imprese, parcella notarile e richiamo decimi.",
+    "speakerName": "Notaio Dott. Lorenzo De Santis",
+    "voiceName": "Orus",
+    "avatar": {
+      "hair": "#475569",
+      "coat": "#0f172a",
+      "tie": "#0d9488"
+    },
+    "hotspots": [
+      {
+        "id": "n1",
+        "x": 25,
+        "y": 55,
+        "icon": "📜",
+        "label": "Atto Pubblico",
+        "hero": false,
+        "title": "📜 Forma dell'Atto Costitutivo (Art. 2328 c.c.)",
+        "body": "La S.p.A. deve essere costituita per atto pubblico notarile a pena di nullità. Con l'iscrizione nel Registro delle Imprese (art. 2331 c.c.) acquista la personalità giuridica.",
+        "tri": "🇮🇹 Atto pubblico notarile · 🇬🇧 Notarial public deed · 🇪🇸 Escritura pública notarial"
+      },
+      {
+        "id": "n2",
+        "x": 50,
+        "y": 46,
+        "icon": "🖋️",
+        "label": "Stipula & Parcella!",
+        "hero": true,
+        "title": "🖋️ Rilevazione Costi di Impianto & Ritenuta 20%",
+        "body": "L'onorario del Notaio (€ 2.000 + IVA 22%, soggetto a ritenuta d'acconto 20% = € 400) si capitalizza tra le immobilizzazioni immateriali nel conto 'Costi di impianto'.",
+        "tri": "🇮🇹 Costi di impianto · 🇬🇧 Start-up / Formation costs · 🇪🇸 Gastos de constitución"
+      },
+      {
+        "id": "n3",
+        "x": 75,
+        "y": 58,
+        "icon": "🔓",
+        "label": "Svincolo Banca",
+        "hero": false,
+        "title": "🔓 Svincolo del 25% dopo l'iscrizione",
+        "body": "Ottenuta l'iscrizione al Registro delle Imprese, gli amministratori svincolano i € 15.000: DARE Banca X c/c € 15.000 | AVERE Banca c/c vincolato € 15.000.",
+        "tri": "🇮🇹 Svincolo conto · 🇬🇧 Release of funds · 🇪🇸 Desbloqueo de fondos"
+      },
+      {
+        "id": "n4",
+        "x": 50,
+        "y": 75,
+        "icon": "🏛️",
+        "label": "Registro Imprese",
+        "hero": false,
+        "title": "🏛️ Pubblicità Costitutiva",
+        "body": "Il Notaio deposita l'atto entro 10 giorni presso l'Ufficio del Registro delle Imprese (Camera di Commercio).",
+        "tri": "🇮🇹 Registro delle Imprese · 🇬🇧 Companies Register · 🇪🇸 Registro Mercantil"
+      }
+    ],
+    "glossary": [
+      {
+        "it": "Costi di impianto (Imm. imm.)",
+        "en": "Formation / Start-up costs",
+        "es": "Gastos de constitución"
+      },
+      {
+        "it": "Ritenuta d'acconto 20%",
+        "en": "20% Withholding tax",
+        "es": "Retención fiscal 20%"
+      },
+      {
+        "it": "Azionisti c/decimi richiamati",
+        "en": "Called-up share capital",
+        "es": "Accionistas por desembolsos exigidos"
+      }
+    ],
+    "scenarios": [
+      {
+        "tag": "Caso A · Parcella Notaio & Svincolo 25%",
+        "causalePn": "CS",
+        "pnDesc": "Svincolo 25% e Parcella Notaio per Costituzione Alfa S.p.A.",
+        "dialogue": {
+          "it": "Abbiamo stipulato l'atto costitutivo di Alfa S.p.A. e iscritto la società al Registro delle Imprese! Ora dovete registrare la mia parcella notarile (onorario € 2.000 + IVA 22%, ritenuta 20%) e svincolare i € 15.000 in banca. Come procedete?",
+          "en": "We executed the deed of incorporation for Alfa S.p.A. and registered the company! Now you need to record my notary fee (fee €2,000 + 22% VAT, 20% withholding tax) and release the €15,000 from the blocked bank account. How do you record it?",
+          "es": "¡Hemos otorgado la escritura de constitución de Alfa S.p.A. e inscrito la sociedad! Ahora debéis contabilizar mi minuta notarial (honorarios 2.000 € + 22% IVA, retención 20%) y desbloquear los 15.000 € del banco. ¿Cómo lo registráis?"
+        },
+        "keywords": {
+          "it": [
+            "costi di impianto",
+            "2.000",
+            "ritenuta",
+            "400",
+            "1040",
+            "svincolo",
+            "15.000"
+          ],
+          "en": [
+            "start-up costs",
+            "2,000",
+            "withholding",
+            "400",
+            "release",
+            "15,000",
+            "bank"
+          ],
+          "es": [
+            "gastos de constitución",
+            "2.000",
+            "retención",
+            "400",
+            "desbloqueo",
+            "15.000"
+          ]
+        },
+        "choices": [
+          {
+            "quality": "best",
+            "xp": 30,
+            "satDelta": 9,
+            "skill": "costituzione",
+            "text": {
+              "it": "Rileviamo l'onorario nel conto pluriennale 'Costi di impianto' (DARE € 2.000) + IVA ns/credito (DARE € 440), trattenendo al pagamento € 400 di ritenuta d'acconto (F24 cod. 1040) e girando i € 15.000 da Banca c/c vincolato a Banca X c/c.",
+              "en": "We capitalize the fee into 'Start-up costs' (Debit €2,000) + Input VAT (Debit €440), withhold €400 tax upon payment, and transfer €15,000 from the blocked account to the regular Bank account.",
+              "es": "Registramos los honorarios en 'Gastos de constitución' (Debe 2.000 €) + IVA soportado (Debe 440 €), retenemos 400 € al pagar y traspasamos 15.000 € de la cuenta bloqueada a la cuenta corriente."
+            },
+            "feedback": "Ottimo! I costi notarili di costituzione sono costi pluriennali (Costi di impianto, B.I.1 Stato Patrimoniale).",
+            "norm": "📒 OIC 24: i costi di costituzione sono capitalizzabili in 'Costi di impianto' (ammortamento max 5 anni)."
+          },
+          {
+            "quality": "mid",
+            "xp": 15,
+            "satDelta": -1,
+            "skill": "costituzione",
+            "text": {
+              "it": "Registriamo l'onorario nei normali 'Costi per servizi' d'esercizio senza capitalizzarlo e lasciamo i € 15.000 sul conto vincolato.",
+              "en": "We expense the fee under regular operating 'Service costs' without capitalizing it and leave the €15,000 in the blocked account.",
+              "es": "Registramos los honorarios como gasto corriente de servicios sin activarlos y dejamos los 15.000 € bloqueados."
+            },
+            "feedback": "Incompleto: dopo l'iscrizione al Registro delle Imprese il conto va svincolato per renderlo operativo.",
+            "norm": "💡 Svincolo: DARE Banca X c/c | AVERE Banca c/c vincolato."
+          },
+          {
+            "quality": "bad",
+            "xp": 5,
+            "satDelta": -14,
+            "skill": "costituzione",
+            "text": {
+              "it": "Portiamo i € 2.000 del Notaio in riduzione diretta del Capitale Sociale (€ 98.000).",
+              "en": "We deduct the €2,000 notary fee directly from Share Capital (€98,000).",
+              "es": "Restamos los 2.000 € del Notario directamente del Capital Social (98.000 €)."
+            },
+            "feedback": "Errore grave! Il Capitale Sociale nominale non si riduce mai per le spese di costituzione.",
+            "norm": "🚨 Il Capitale Sociale resta € 100.000; i costi notarili si rilevano separatamente."
+          }
+        ]
+      },
+      {
+        "tag": "Caso B · Richiamo Decimi Residui",
+        "causalePn": "CS",
+        "pnDesc": "Richiamo e versamento decimi residui sui conferimenti in denaro Alfa S.p.A.",
+        "dialogue": {
+          "it": "Dopo tre mesi, il Consiglio di Amministrazione decide di richiamare il restante 75% dei conferimenti in denaro (€ 45.000) per finanziare gli investimenti. Quali due conti movimentate al momento del richiamo prima del bonifico dei soci?",
+          "en": "Three months later, the Board of Directors calls up the remaining 75% of the cash contributions (€45,000) to fund investments. Which two accounts do you post when calling up the capital before shareholders wire the funds?",
+          "es": "Tres meses después, el Consejo de Administración exige el 75% restante de las aportaciones dinerarias (45.000 €) para financiar inversiones. ¿Qué dos cuentas movéis al exigir el desembolso antes de la transferencia?"
+        },
+        "keywords": {
+          "it": [
+            "decimi richiamati",
+            "45.000",
+            "azionisti",
+            "sottoscrizione",
+            "dare",
+            "avere"
+          ],
+          "en": [
+            "called-up",
+            "45,000",
+            "shareholders",
+            "subscription",
+            "debit",
+            "credit"
+          ],
+          "es": [
+            "desembolsos exigidos",
+            "45.000",
+            "accionistas",
+            "suscripción",
+            "debe",
+            "haber"
+          ]
+        },
+        "choices": [
+          {
+            "quality": "best",
+            "xp": 30,
+            "satDelta": 9,
+            "skill": "costituzione",
+            "text": {
+              "it": "Rileviamo 'Azionisti c/decimi richiamati' in DARE per € 45.000 e 'Azionisti c/sottoscrizione' in AVERE per € 45.000; poi all'incasso giriamo Banca X c/c in DARE e Azionisti c/decimi richiamati in AVERE.",
+              "en": "We debit 'Shareholders Called-Up Capital' €45,000 and credit 'Shareholders Subscription Account' €45,000; then upon payment we debit Bank Account and credit Called-Up Capital.",
+              "es": "Cargamos 'Accionistas por desembolsos exigidos' por 45.000 € y abonamos 'Accionistas por suscripción' por 45.000 €; luego al cobro cargamos Bancos y abonamos desembolsos exigidos."
+            },
+            "feedback": "Sequenza impeccabile: 'Azionisti c/sottoscrizione' si chiude a zero e il credito diventa immediatamente esigibile.",
+            "norm": "📒 Il conto 'Azionisti c/decimi richiamati' evidenzia in bilancio la quota di capitale già richiamata dagli amministratori."
+          },
+          {
+            "quality": "mid",
+            "xp": 15,
+            "satDelta": -1,
+            "skill": "costituzione",
+            "text": {
+              "it": "Aumentiamo di nuovo il Capitale Sociale in AVERE per € 45.000.",
+              "en": "We credit Share Capital again for €45,000.",
+              "es": "Abonamos de nuevo el Capital Social por 45.000 €."
+            },
+            "feedback": "Errore: il Capitale Sociale di € 100.000 era già stato interamente sottoscritto il primo giorno!",
+            "norm": "⚠️ Il richiamo dei decimi non aumenta il Capitale Sociale, trasforma solo un credito a termine in credito esigibile."
+          },
+          {
+            "quality": "bad",
+            "xp": 5,
+            "satDelta": -12,
+            "skill": "costituzione",
+            "text": {
+              "it": "Registriamo € 45.000 come ricavo finanziario d'esercizio.",
+              "en": "We record €45,000 as financial revenue for the year.",
+              "es": "Registramos 45.000 € como ingreso financiero del ejercicio."
+            },
+            "feedback": "Sbagliato: i conferimenti dei soci sono apporti di capitale proprio, mai ricavi.",
+            "norm": "🚨 Mai confondere apporti dei soci con ricavi di gestione."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fornitore",
+    "num": 3,
+    "icon": "🏭",
+    "grad": "linear-gradient(135deg, #b45309 0%, #92400e 100%)",
+    "shortTitle": "3. Fornitori",
+    "title": "3. Ufficio Acquisti & Fornitori (Investimenti e Merci)",
+    "subtitle": "Acquisto macchinari (€ 20.000) e merci (€ 8.000) con IVA 22%, clausola FMV e note di credito.",
+    "speakerName": "Ing. Marco Ferri (Direttore Commerciale Fornitore)",
+    "voiceName": "Fenrir",
+    "avatar": {
+      "hair": "#1e293b",
+      "coat": "#92400e",
+      "tie": "#f59e0b"
+    },
+    "hotspots": [
+      {
+        "id": "f1",
+        "x": 22,
+        "y": 56,
+        "icon": "⚙️",
+        "label": "Cespite vs Merci",
+        "hero": false,
+        "title": "⚙️ Distinzione tra Immobilizzazioni e Merci",
+        "body": "Il macchinario (€ 20.000) è un bene strumentale pluriennale (Impianti e macchinari, Attivo B.II); le merci (€ 8.000) sono un costo d'esercizio (Merci c/acquisti, CE B.6).",
+        "tri": "🇮🇹 Beni strumentali · 🇬🇧 Plant & Machinery · 🇪🇸 Maquinaria"
+      },
+      {
+        "id": "f2",
+        "x": 50,
+        "y": 45,
+        "icon": "📦",
+        "label": "Offerta Fornitore!",
+        "hero": true,
+        "title": "📦 Trattativa Fornitura — Ferri Impianti S.r.l.",
+        "body": "Fornitura di un macchinario (€ 20.000) + lotto merci (€ 8.000) + IVA 22% (€ 6.160) = € 34.160, pagamento tramite bonifico a 60 giorni.",
+        "tri": "🇮🇹 Fattura di acquisto · 🇬🇧 Purchase invoice · 🇪🇸 Factura de compra"
+      },
+      {
+        "id": "f3",
+        "x": 78,
+        "y": 58,
+        "icon": "🚚",
+        "label": "Clausola FMV",
+        "hero": false,
+        "title": "🚚 Franco Magazzino Venditore (FMV)",
+        "body": "Con clausola FMV (EXW) i rischi e i costi del trasporto sono a carico del compratore; le spese di trasporto documentate in fattura aumentano la base imponibile IVA.",
+        "tri": "🇮🇹 Franco Magazzino Venditore · 🇬🇧 Ex Works (EXW) · 🇪🇸 Franco Fábrica"
+      },
+      {
+        "id": "f4",
+        "x": 48,
+        "y": 74,
+        "icon": "🧾",
+        "label": "IVA ns/credito",
+        "hero": false,
+        "title": "🧾 Detraibilità IVA sugli Acquisti",
+        "body": "L'IVA pagata ai fornitori su beni inerenti all'attività (€ 6.160) rappresenta un credito verso l'Erario: si registra in DARE nel conto 'IVA ns/credito'.",
+        "tri": "🇮🇹 IVA a credito · 🇬🇧 Input VAT · 🇪🇸 IVA soportado"
+      }
+    ],
+    "glossary": [
+      {
+        "it": "Impianti e macchinari",
+        "en": "Plant and machinery",
+        "es": "Instalaciones y maquinaria"
+      },
+      {
+        "it": "Debiti v/fornitori",
+        "en": "Accounts payable",
+        "es": "Proveedores"
+      },
+      {
+        "it": "Resi su acquisti",
+        "en": "Purchase returns",
+        "es": "Devoluciones de compras"
+      }
+    ],
+    "scenarios": [
+      {
+        "tag": "Caso A · Acquisto Macchinario & Merci",
+        "causalePn": "FA",
+        "pnDesc": "Acquisto macchinario € 20.000 e merci € 8.000 + IVA 22% da Ferri Impianti S.r.l.",
+        "dialogue": {
+          "it": "Benvenuti! Siamo pronti a consegnarvi il nuovo macchinario da € 20.000 e il primo stock di merci da € 8.000, tutto con IVA al 22% e pagamento dilazionato a 60 giorni. Come contabilizzate questa fattura nel vostro sistema?",
+          "en": "Welcome! We are ready to deliver your new €20,000 machinery and initial €8,000 merchandise stock, subject to 22% VAT and 60-day payment terms. How do you record this invoice in your ledger?",
+          "es": "¡Bienvenidos! Estamos listos para entregar la nueva maquinaria de 20.000 € y el primer lote de mercancías de 8.000 €, con IVA del 22% y pago a 60 días. ¿Cómo contabilizáis esta factura?"
+        },
+        "keywords": {
+          "it": [
+            "impianti",
+            "20.000",
+            "merci",
+            "8.000",
+            "iva",
+            "6.160",
+            "fornitori",
+            "34.160"
+          ],
+          "en": [
+            "machinery",
+            "20,000",
+            "merchandise",
+            "8,000",
+            "vat",
+            "6,160",
+            "payable",
+            "34,160"
+          ],
+          "es": [
+            "maquinaria",
+            "20.000",
+            "mercaderías",
+            "8.000",
+            "iva",
+            "6.160",
+            "proveedores",
+            "34.160"
+          ]
+        },
+        "choices": [
+          {
+            "quality": "best",
+            "xp": 30,
+            "satDelta": 9,
+            "skill": "acquisti",
+            "text": {
+              "it": "Separiamo i due conti in DARE: 'Impianti e macchinari' € 20.000, 'Merci c/acquisti' € 8.000 e 'IVA ns/credito' € 6.160, contro 'Debiti v/fornitori' in AVERE per € 34.160.",
+              "en": "We split the debits: 'Plant & Machinery' €20,000, 'Merchandise Purchases' €8,000, and 'Input VAT' €6,160, against 'Accounts Payable' credited for €34,160.",
+              "es": "Separamos las cuentas en el Debe: 'Maquinaria' 20.000 €, 'Compras de mercaderías' 8.000 € e 'IVA soportado' 6.160 €, contra 'Proveedores' en el Haber por 34.160 €."
+            },
+            "feedback": "Perfetto! Hai distinto correttamente il bene strumentale ammortizzabile dalle merci destinate alla rivendita.",
+            "norm": "📒 Regola Contabile: i cespiti vanno sempre rilevati nei conti delle Immobilizzazioni e mai in Merci c/acquisti."
+          },
+          {
+            "quality": "mid",
+            "xp": 15,
+            "satDelta": -1,
+            "skill": "acquisti",
+            "text": {
+              "it": "Registriamo tutto insieme in DARE nel conto 'Merci c/acquisti' per € 28.000 + IVA ns/credito € 6.160.",
+              "en": "We debit the whole €28,000 into 'Merchandise Purchases' plus €6,160 Input VAT.",
+              "es": "Registramos los 28.000 € juntos en 'Compras de mercaderías' más 6.160 € de IVA soportado."
+            },
+            "feedback": "Errore di classificazione: così falseresti il Conto Economico e non potresti ammortizzare il macchinario!",
+            "norm": "⚠️ Un macchinario è un investimento pluriennale (Stato Patrimoniale), non un costo d'esercizio."
+          },
+          {
+            "quality": "bad",
+            "xp": 5,
+            "satDelta": -14,
+            "skill": "acquisti",
+            "text": {
+              "it": "Registriamo subito Banca X c/c in AVERE per € 34.160 anche se il pagamento è a 60 giorni.",
+              "en": "We immediately credit Bank Account for €34,160 even though payment is due in 60 days.",
+              "es": "Abonamos inmediatamente Bancos por 34.160 € aunque el pago sea a 60 días."
+            },
+            "feedback": "Sbagliato: finché non avviene il pagamento sorge un debito commerciale verso il fornitore.",
+            "norm": "🚨 Finché la fattura non è pagata si movimenta 'Debiti v/fornitori' in AVERE."
+          }
+        ]
+      },
+      {
+        "tag": "Caso B · Reso Merci & Nota di Credito",
+        "causalePn": "FA",
+        "pnDesc": "Ricevuta Nota di Credito per reso merci difettose € 1.000 + IVA 22%",
+        "dialogue": {
+          "it": "Ci scusiamo per un lotto di merci difettose da € 1.000 + IVA 22%: abbiamo appena emesso Nota di Credito elettronica (TD04) di € 1.220 a storno della fattura precedente. Come la registrate?",
+          "en": "We apologize for a defective batch of goods worth €1,000 + 22% VAT: we just issued an electronic Credit Note (TD04) for €1,220 offsetting the prior invoice. How do you record it?",
+          "es": "Pedimos disculpas por un lote defectuoso de 1.000 € + 22% IVA: acabamos de emitir Nota de Crédito electrónica (TD04) por 1.220 € rectificando la factura anterior. ¿Cómo la registráis?"
+        },
+        "keywords": {
+          "it": [
+            "debiti",
+            "fornitori",
+            "dare",
+            "resi su acquisti",
+            "iva",
+            "avere",
+            "1.220"
+          ],
+          "en": [
+            "payable",
+            "debit",
+            "purchase returns",
+            "vat",
+            "credit",
+            "1,220"
+          ],
+          "es": [
+            "proveedores",
+            "debe",
+            "devoluciones",
+            "iva",
+            "haber",
+            "1.220"
+          ]
+        },
+        "choices": [
+          {
+            "quality": "best",
+            "xp": 30,
+            "satDelta": 9,
+            "skill": "acquisti",
+            "text": {
+              "it": "Riduciamo 'Debiti v/fornitori' in DARE per € 1.220 contro 'Resi su acquisti' in AVERE per € 1.000 (rettifica indiretta del costo) e 'IVA ns/credito' in AVERE per € 220.",
+              "en": "We debit 'Accounts Payable' €1,220 against 'Purchase Returns' credited €1,000 and 'Input VAT' credited €220.",
+              "es": "Cargamos 'Proveedores' por 1.220 € contra 'Devoluciones de compras' 1.000 € e 'IVA soportado' 220 € en el Haber."
+            },
+            "feedback": "Perfetto! I resi su acquisti si rilevano in un conto economico di rettifica in AVERE e riducono l'IVA a credito.",
+            "norm": "📒 OIC 12: i resi su acquisti vanno iscritti in un conto dedicato ('Resi su acquisti') a rettifica dei costi."
+          },
+          {
+            "quality": "mid",
+            "xp": 15,
+            "satDelta": -1,
+            "skill": "acquisti",
+            "text": {
+              "it": "Registriamo € 1.220 in AVERE in 'Merci c/vendite' come se avessimo venduto noi al fornitore.",
+              "en": "We credit €1,220 into 'Sales Revenue' as if we sold the goods back to the supplier.",
+              "es": "Abonamos 1.220 € en 'Ventas de mercaderías' como si hubiéramos vendido al proveedor."
+            },
+            "feedback": "Errore di natura del conto: un reso su acquisti rettifica un costo, non genera un ricavo di vendita!",
+            "norm": "⚠️ Usa sempre 'Resi su acquisti' in AVERE, mai 'Merci c/vendite'."
+          },
+          {
+            "quality": "bad",
+            "xp": 5,
+            "satDelta": -12,
+            "skill": "acquisti",
+            "text": {
+              "it": "Ignoriamo la Nota di Credito e paghiamo comunque tutti i € 34.160 della fattura iniziale.",
+              "en": "We ignore the Credit Note and still pay the full €34,160 of the initial invoice.",
+              "es": "Ignoramos la Nota de Crédito y pagamos igual los 34.160 € completos."
+            },
+            "feedback": "Sbagliato: il debito residuo verso il fornitore si riduce dell'importo della Nota di Credito.",
+            "norm": "🚨 La Nota di Credito TD04 riduce il saldo aperto nel partitario del fornitore."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cliente",
+    "num": 4,
+    "icon": "🤝",
+    "grad": "linear-gradient(135deg, #0369a1 0%, #0284c7 100%)",
+    "shortTitle": "4. Clienti",
+    "title": "4. Ufficio Commerciale & Clienti (Vendite B2B & Incassi)",
+    "subtitle": "Emissione fattura elettronica di vendita (€ 45.000 + IVA 22%), IVA a debito, acconti e Ri.Ba.",
+    "speakerName": "Sig.ra Laura Rossi (Buyer Cliente B2B)",
+    "voiceName": "Leda",
+    "avatar": {
+      "hair": "#5c2409",
+      "coat": "#0369a1",
+      "tie": "#e0f2fe"
+    },
+    "hotspots": [
+      {
+        "id": "v1",
+        "x": 24,
+        "y": 56,
+        "icon": "📄",
+        "label": "FatturaPA TD01",
+        "hero": false,
+        "title": "📄 Fattura Elettronica B2B (SDI)",
+        "body": "La vendita a un cliente nazionale comporta l'invio della fattura elettronica XML al Sistema di Interscambio (SDI) con addebito dell'IVA 22%.",
+        "tri": "🇮🇹 Fattura elettronica · 🇬🇧 Electronic invoice · 🇪🇸 Factura electrónica"
+      },
+      {
+        "id": "v2",
+        "x": 50,
+        "y": 45,
+        "icon": "🛍️",
+        "label": "Ordine Cliente!",
+        "hero": true,
+        "title": "🛍️ Conferma Ordine B2B — € 45.000 + IVA",
+        "body": "Il cliente acquista merci per € 45.000 + IVA 22% (€ 9.900) = € 54.900: versa il 50% subito con bonifico (€ 27.450) e il 50% a 30 giorni tramite Ri.Ba.",
+        "tri": "🇮🇹 Merci c/vendite · 🇬🇧 Sales revenue · 🇪🇸 Ventas de mercaderías"
+      },
+      {
+        "id": "v3",
+        "x": 76,
+        "y": 58,
+        "icon": "💳",
+        "label": "Bonifico & Ri.Ba.",
+        "hero": false,
+        "title": "💳 Regolamento Misto: Bonifico + Ri.Ba.",
+        "body": "La Ricevuta Bancaria (Ri.Ba.) non è un titolo di credito cambiario ma uno strumento di incasso elettronico: il credito rimane aperto in 'Crediti v/clienti' fino al buon fine.",
+        "tri": "🇮🇹 Incasso con bonifico · 🇬🇧 Bank transfer receipt · 🇪🇸 Cobro por transferencia"
+      },
+      {
+        "id": "v4",
+        "x": 48,
+        "y": 74,
+        "icon": "🏛️",
+        "label": "IVA ns/debito",
+        "hero": false,
+        "title": "🏛️ IVA sulle Vendite (Variazione Finanziaria Passiva)",
+        "body": "L'IVA incassata dal cliente (€ 9.900) non è un ricavo dell'azienda ma un debito verso lo Stato: si rileva in AVERE nel conto 'IVA ns/debito'.",
+        "tri": "🇮🇹 IVA a debito · 🇬🇧 Output VAT · 🇪🇸 IVA repercutido"
+      }
+    ],
+    "glossary": [
+      {
+        "it": "Merci c/vendite (VE+)",
+        "en": "Sales revenue",
+        "es": "Ventas de mercaderías"
+      },
+      {
+        "it": "Crediti v/clienti (VFA)",
+        "en": "Accounts receivable",
+        "es": "Clientes"
+      },
+      {
+        "it": "Clienti c/acconti",
+        "en": "Customer advances",
+        "es": "Anticipos de clientes"
+      }
+    ],
+    "scenarios": [
+      {
+        "tag": "Caso A · Fattura Vendita & Incasso 50%",
+        "causalePn": "FV",
+        "pnDesc": "Emessa fattura vendita merci € 45.000 + IVA 22% (incasso 50% bonifico, 50% Ri.Ba.)",
+        "dialogue": {
+          "it": "Confermiamo l'ordine di fornitura per € 45.000 più IVA 22%! Abbiamo appena disposto il bonifico immediato per il 50% del totale fattura e salderemo il restante 50% tramite Ri.Ba. a 30 giorni. È tutto corretto nella vostra contabilità?",
+          "en": "We confirm the supply order for €45,000 plus 22% VAT! We have just wired an immediate bank transfer for 50% of the invoice total and will settle the remaining 50% via bank collection (Ri.Ba.) in 30 days. Does everything match your accounting?",
+          "es": "¡Confirmamos el pedido por 45.000 € más 22% de IVA! Acabamos de realizar la transferencia inmediata por el 50% del total de la factura y pagaremos el 50% restante mediante recibo bancario a 30 días. ¿Está todo correcto en vuestra contabilidad?"
+        },
+        "keywords": {
+          "it": [
+            "crediti",
+            "54.900",
+            "vendite",
+            "45.000",
+            "iva",
+            "9.900",
+            "banca",
+            "27.450"
+          ],
+          "en": [
+            "receivable",
+            "54,900",
+            "sales",
+            "45,000",
+            "vat",
+            "9,900",
+            "bank",
+            "27,450"
+          ],
+          "es": [
+            "clientes",
+            "54.900",
+            "ventas",
+            "45.000",
+            "iva",
+            "9.900",
+            "bancos",
+            "27.450"
+          ]
+        },
+        "choices": [
+          {
+            "quality": "best",
+            "xp": 30,
+            "satDelta": 9,
+            "skill": "vendite",
+            "text": {
+              "it": "Sì! Rileviamo 'Crediti v/clienti' DARE € 54.900 contro 'Merci c/vendite' AVERE € 45.000 e 'IVA ns/debito' AVERE € 9.900; poi registriamo l'incasso del 50% (€ 27.450) in DARE Banca X c/c e AVERE Crediti v/clienti.",
+              "en": "Yes! We debit 'Accounts Receivable' €54,900 against 'Sales Revenue' €45,000 and 'Output VAT' €9,900; then we record the 50% receipt (€27,450) debiting Bank Account and crediting Accounts Receivable.",
+              "es": "¡Sí! Cargamos 'Clientes' por 54.900 € contra 'Ventas de mercaderías' 45.000 € e 'IVA repercutido' 9.900 €; luego registramos el cobro del 50% (27.450 €) cargando Bancos y abonando Clientes."
+            },
+            "feedback": "Chiaro e rigoroso: l'IVA sulle vendite è un debito verso l'Erario (AVERE) e non aumenta mai i ricavi!",
+            "norm": "📒 Regola Vendite: Totale fattura in DARE Crediti v/clienti; Imponibile in AVERE Ricavi; IVA in AVERE IVA ns/debito."
+          },
+          {
+            "quality": "mid",
+            "xp": 15,
+            "satDelta": -1,
+            "skill": "vendite",
+            "text": {
+              "it": "Registriamo l'intero incasso di € 54.900 subito in Banca X c/c anche per la metà a 30 giorni.",
+              "en": "We immediately debit the full €54,900 into Bank Account including the half due in 30 days.",
+              "es": "Registramos los 54.900 € completos en Bancos ahora incluso la mitad a 30 días."
+            },
+            "feedback": "Non corretto: la quota a 30 giorni resta aperta in 'Crediti v/clienti' fino all'accredito effettivo.",
+            "norm": "⚠️ La sola emissione della Ri.Ba. non estingue il credito verso il cliente."
+          },
+          {
+            "quality": "bad",
+            "xp": 5,
+            "satDelta": -14,
+            "skill": "vendite",
+            "text": {
+              "it": "Registriamo € 54.900 tutti in AVERE nel conto 'Merci c/vendite' senza separare l'IVA.",
+              "en": "We credit the entire €54,900 into 'Sales Revenue' without separating VAT.",
+              "es": "Abonamos los 54.900 € completos en 'Ventas de mercaderías' sin separar el IVA."
+            },
+            "feedback": "Errore fiscale e contabile: l'IVA è neutra per l'impresa e va rilevata separatamente in 'IVA ns/debito'.",
+            "norm": "🚨 L'IVA addebitata in fattura va sempre iscritta nel conto finanziario 'IVA ns/debito'."
+          }
+        ]
+      },
+      {
+        "tag": "Caso B · Acconto da Cliente + Fatturazione",
+        "causalePn": "IN",
+        "pnDesc": "Incasso acconto da cliente € 6.100 (IVA 22% inclusa) e fattura di acconto",
+        "dialogue": {
+          "it": "Per una nuova commessa speciale vi abbiamo versato oggi un acconto di € 6.100 (IVA 22% inclusa: € 5.000 imponibile + € 1.100 IVA). Perché dovete emettere subito fattura anche se la merce partirà tra un mese?",
+          "en": "For a new special order we paid you a €6,100 deposit today (incl. 22% VAT: €5,000 net + €1,100 VAT). Why must you issue an invoice right away even though the goods ship next month?",
+          "es": "Para un nuevo pedido especial os hemos pagado hoy un anticipo de 6.100 € (IVA 22% incl.: 5.000 € base + 1.100 € IVA). ¿Por qué debéis emitir factura ahora aunque la mercancía salga el mes próximo?"
+        },
+        "keywords": {
+          "it": [
+            "art. 6",
+            "esigibile",
+            "clienti c/acconti",
+            "5.000",
+            "iva ns/debito",
+            "1.100",
+            "fattura"
+          ],
+          "en": [
+            "vat",
+            "payable",
+            "advances",
+            "5,000",
+            "1,100",
+            "invoice",
+            "deposit"
+          ],
+          "es": [
+            "iva",
+            "devengo",
+            "anticipos",
+            "5.000",
+            "1.100",
+            "factura"
+          ]
+        },
+        "choices": [
+          {
+            "quality": "best",
+            "xp": 30,
+            "satDelta": 9,
+            "skill": "vendite",
+            "text": {
+              "it": "Per l'art. 6 DPR 633/72 l'incasso di un acconto rende subito esigibile l'IVA: emettiamo fattura di acconto rilevando 'Clienti c/acconti' in AVERE per € 5.000 (debito verso il cliente) e 'IVA ns/debito' in AVERE per € 1.100!",
+              "en": "Under Art. 6 DPR 633/72, receiving an advance makes VAT immediately due: we issue an advance invoice crediting 'Customer Advances' €5,000 (liability to customer) and 'Output VAT' €1,100!",
+              "es": "Según el art. 6 DPR 633/72, el cobro de un anticipo devenga el IVA: emitimos factura de anticipo abonando 'Anticipos de clientes' 5.000 € e 'IVA repercutido' 1.100 €."
+            },
+            "feedback": "Perfetto! 'Clienti c/acconti' è un debito finanziario verso il cliente fino alla consegna della merce.",
+            "norm": "📘 Art. 6 DPR 633/72: gli acconti vanno sempre fatturati al momento del pagamento con applicazione dell'IVA."
+          },
+          {
+            "quality": "mid",
+            "xp": 15,
+            "satDelta": -1,
+            "skill": "vendite",
+            "text": {
+              "it": "Registriamo tutti i € 6.100 subito in 'Merci c/vendite' senza aspettare la consegna.",
+              "en": "We record the entire €6,100 immediately in 'Sales Revenue' without waiting for delivery.",
+              "es": "Registramos los 6.100 € completos en 'Ventas de mercaderías' sin esperar la entrega."
+            },
+            "feedback": "Errore di competenza economica (OIC 15): finché la merce non è consegnata il ricavo non è maturato.",
+            "norm": "⚠️ Usa 'Clienti c/acconti' in AVERE; si chiuderà in DARE quando emetterai la fattura a saldo."
+          },
+          {
+            "quality": "bad",
+            "xp": 5,
+            "satDelta": -12,
+            "skill": "vendite",
+            "text": {
+              "it": "Gli acconti non sono mai soggetti a IVA e non si fatturano.",
+              "en": "Advance payments are never subject to VAT and are never invoiced.",
+              "es": "Los anticipos nunca llevan IVA y no se facturan."
+            },
+            "feedback": "Errore fiscale grave: l'omessa fatturazione di un acconto comporta sanzioni IVA.",
+            "norm": "🚨 Obbligo di fatturazione immediata all'incasso dell'acconto."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "assemblea",
+    "num": 5,
+    "icon": "📊",
+    "grad": "linear-gradient(135deg, #4338ca 0%, #312e81 100%)",
+    "shortTitle": "5. Assemblea",
+    "title": "5. Assemblea dei Soci & Riparto Utile (Art. 2430 c.c.)",
+    "subtitle": "Approvazione bilancio, Riserva Legale 5% fino al quinto del Capitale Sociale e copertura perdite.",
+    "speakerName": "Dott. Alberto Valli (Presidente Collegio Sindacale)",
+    "voiceName": "Charon",
+    "avatar": {
+      "hair": "#64748b",
+      "coat": "#312e81",
+      "tie": "#c7d2fe"
+    },
+    "hotspots": [
+      {
+        "id": "a1",
+        "x": 24,
+        "y": 56,
+        "icon": "⚖️",
+        "label": "Riserva Legale 5%",
+        "hero": false,
+        "title": "⚖️ Accantonamento Obbligatorio (Art. 2430 c.c.)",
+        "body": "Dagli utili netti annuali deve essere dedotta almeno la ventesima parte (5%) per costituire la Riserva Legale, fino al raggiungimento di 1/5 (20%) del Capitale Sociale (€ 20.000).",
+        "tri": "🇮🇹 Riserva legale · 🇬🇧 Legal reserve · 🇪🇸 Reserva legal"
+      },
+      {
+        "id": "a2",
+        "x": 50,
+        "y": 45,
+        "icon": "📈",
+        "label": "Delibera Utile!",
+        "hero": true,
+        "title": "📈 Progetto di Riparto Utile — € 20.000",
+        "body": "Utile d'esercizio € 20.000: 5% a Riserva Legale (€ 1.000), 5% a Riserva Statutaria (€ 1.000), e il residuo (€ 18.000) distribuito come dividendo (€ 1,80 × 10.000 azioni).",
+        "tri": "🇮🇹 Dividendi agli azionisti · 🇬🇧 Shareholder dividends · 🇪🇸 Dividendos"
+      },
+      {
+        "id": "a3",
+        "x": 76,
+        "y": 58,
+        "icon": "🛡️",
+        "label": "Copertura Perdite",
+        "hero": false,
+        "title": "🛡️ E se ci fosse una Perdita d'esercizio?",
+        "body": "In caso di perdita si attinge prima alle riserve disponibili (Straordinaria, Statutaria), poi alla Riserva Legale, oppure si rinvia a nuovo (art. 2446 c.c. se oltre 1/3 del capitale).",
+        "tri": "🇮🇹 Perdite a nuovo · 🇬🇧 Retained losses · 🇪🇸 Resultados negativos"
+      },
+      {
+        "id": "a4",
+        "x": 48,
+        "y": 74,
+        "icon": "🧾",
+        "label": "Ritenuta 26%",
+        "hero": false,
+        "title": "🧾 Tassazione Dividendi Persone Fisiche",
+        "body": "Al momento del pagamento dei dividendi agli azionisti persone fisiche non qualificate la società opera una ritenuta a titolo d'imposta del 26%.",
+        "tri": "🇮🇹 Ritenuta sui dividendi · 🇬🇧 Dividend withholding tax · 🇪🇸 Retención dividendos"
+      }
+    ],
+    "glossary": [
+      {
+        "it": "Utile d'esercizio",
+        "en": "Net profit for the year",
+        "es": "Resultado del ejercicio"
+      },
+      {
+        "it": "Riserva statutaria",
+        "en": "Statutory reserve",
+        "es": "Reserva estatutaria"
+      },
+      {
+        "it": "Azionisti c/dividendi",
+        "en": "Dividends payable",
+        "es": "Dividendos activos a pagar"
+      }
+    ],
+    "scenarios": [
+      {
+        "tag": "Caso A · Riparto Utile & Riserva Legale 5%",
+        "causalePn": "RU",
+        "pnDesc": "Delibera Assemblea riparto utile € 20.000 (5% Riserva Legale, 5% Statutaria, Dividendi)",
+        "dialogue": {
+          "it": "Alfa S.p.A. (Capitale Sociale € 100.000, Riserva Legale attuale € 0) chiude il primo esercizio con un Utile netto di € 20.000. Lo statuto prevede il 5% a Riserva Statutaria e il resto ai 10.000 azionisti. Come chiudete il piano di riparto?",
+          "en": "Alfa S.p.A. (Share Capital €100,000, current Legal Reserve €0) closes its first year with a €20,000 net profit. The bylaws allocate 5% to Statutory Reserve and the remainder to the 10,000 shares. How do you finalize the profit allocation?",
+          "es": "Alfa S.p.A. (Capital Social 100.000 €, Reserva Legal actual 0 €) cierra su primer ejercicio con un beneficio neto de 20.000 €. Los estatutos destinan un 5% a Reserva Estatutaria y el resto a las 10.000 acciones. ¿Cómo cerráis el reparto?"
+        },
+        "keywords": {
+          "it": [
+            "utile",
+            "dare",
+            "20.000",
+            "riserva legale",
+            "1.000",
+            "statutaria",
+            "dividendi",
+            "18.000"
+          ],
+          "en": [
+            "profit",
+            "debit",
+            "20,000",
+            "legal reserve",
+            "1,000",
+            "statutory",
+            "dividends",
+            "18,000"
+          ],
+          "es": [
+            "resultado",
+            "debe",
+            "20.000",
+            "reserva legal",
+            "1.000",
+            "estatutaria",
+            "dividendos",
+            "18.000"
+          ]
+        },
+        "choices": [
+          {
+            "quality": "best",
+            "xp": 30,
+            "satDelta": 10,
+            "skill": "bilancio",
+            "text": {
+              "it": "Chiudiamo 'Utile d'esercizio' in DARE € 20.000 contro: 'Riserva legale' € 1.000 (5% ex art. 2430 c.c.), 'Riserva statutaria' € 1.000 (5%) e 'Azionisti c/dividendi' € 18.000 (€ 1,80 per azione).",
+              "en": "We debit 'Net Profit' €20,000 against: 'Legal Reserve' €1,000 (5% Art. 2430 c.c.), 'Statutory Reserve' €1,000 (5%), and 'Dividends Payable' €18,000 (€1.80 per share).",
+              "es": "Cargamos 'Resultado del ejercicio' por 20.000 € contra: 'Reserva legal' 1.000 € (5% art. 2430 c.c.), 'Reserva estatutaria' 1.000 € (5%) y 'Dividendos a pagar' 18.000 € (1,80 € por acción)."
+            },
+            "feedback": "Delibera impeccabile! Hai rispettato l'art. 2430 c.c., lo statuto e quadrato perfettamente il Patrimonio Netto.",
+            "norm": "📘 Art. 2430 c.c.: 5% dell'utile a Riserva Legale fino a raggiungere € 20.000 (1/5 di € 100.000)."
+          },
+          {
+            "quality": "mid",
+            "xp": 15,
+            "satDelta": -1,
+            "skill": "bilancio",
+            "text": {
+              "it": "Distribuiamo tutti i € 20.000 agli azionisti perché il primo anno la Riserva Legale è facoltativa.",
+              "en": "We distribute all €20,000 to shareholders because in year one the Legal Reserve is optional.",
+              "es": "Distribuimos los 20.000 € completos porque el primer año la Reserva Legal es opcional."
+            },
+            "feedback": "Delibera annullabile! L'accantonamento del 5% a Riserva Legale è obbligatorio sin dal primo utile.",
+            "norm": "⚠️ La Riserva Legale è obbligatoria ogni anno in cui c'è utile finché non raggiunge 1/5 del Capitale Sociale."
+          },
+          {
+            "quality": "bad",
+            "xp": 5,
+            "satDelta": -14,
+            "skill": "bilancio",
+            "text": {
+              "it": "Registriamo 'Utile d'esercizio' in AVERE € 20.000 e 'Azionisti c/dividendi' in DARE € 20.000.",
+              "en": "We credit 'Net Profit' €20,000 and debit 'Dividends Payable' €20,000.",
+              "es": "Abonamos 'Resultado del ejercicio' 20.000 € y cargamos 'Dividendos a pagar' 20.000 €."
+            },
+            "feedback": "Sezioni invertite! Per chiudere l'Utile d'esercizio (che aveva saldo Avere) devi iscriverlo in DARE.",
+            "norm": "🚨 L'utile si chiude in DARE; le riserve e il debito verso gli azionisti (Azionisti c/dividendi) nascono in AVERE."
+          }
+        ]
+      },
+      {
+        "tag": "Caso B · Copertura Perdita d'Esercizio",
+        "causalePn": "RU",
+        "pnDesc": "Copertura perdita d'esercizio € 12.000 tramite utilizzo Riserva Straordinaria",
+        "dialogue": {
+          "it": "Ipotizziamo ora uno scenario di stress: la società chiude l'anno successivo con una Perdita d'esercizio di € 12.000, disponendo di una Riserva Straordinaria di € 15.000. Qual è la scrittura corretta per coprire la perdita?",
+          "en": "Now let's consider a stress scenario: the company closes the next year with a €12,000 net loss, while holding an Extraordinary Reserve of €15,000. What is the proper journal entry to cover the loss?",
+          "es": "Planteemos un escenario adverso: la sociedad cierra el año siguiente con una pérdida de 12.000 €, disponiendo de una Reserva Extraordinaria de 15.000 €. ¿Cuál es el asiento correcto para cubrir la pérdida?"
+        },
+        "keywords": {
+          "it": [
+            "riserva straordinaria",
+            "dare",
+            "12.000",
+            "perdita d'esercizio",
+            "avere",
+            "capitale"
+          ],
+          "en": [
+            "extraordinary reserve",
+            "debit",
+            "12,000",
+            "loss",
+            "credit",
+            "capital"
+          ],
+          "es": [
+            "reserva extraordinaria",
+            "debe",
+            "12.000",
+            "pérdida",
+            "haber",
+            "capital"
+          ]
+        },
+        "choices": [
+          {
+            "quality": "best",
+            "xp": 30,
+            "satDelta": 10,
+            "skill": "bilancio",
+            "text": {
+              "it": "Utilizziamo la riserva disponibile: 'Riserva straordinaria' in DARE € 12.000 e 'Perdita d'esercizio' in AVERE € 12.000, lasciando intatti Capitale Sociale e Riserva Legale.",
+              "en": "We use the available reserve: debit 'Extraordinary Reserve' €12,000 and credit 'Net Loss' €12,000, leaving Share Capital and Legal Reserve untouched.",
+              "es": "Usamos la reserva disponible: cargamos 'Reserva extraordinaria' 12.000 € y abonamos 'Resultado negativo' 12.000 €, dejando intactos Capital Social y Reserva Legal."
+            },
+            "feedback": "Ottimo! La Perdita d'esercizio (che aveva eccedenza Dare) si chiude iscrivendola in AVERE.",
+            "norm": "📘 Gerarchia copertura perdite: prima riserve disponibili (Straordinaria/Statutaria), poi Riserva Legale, infine Capitale Sociale."
+          },
+          {
+            "quality": "mid",
+            "xp": 15,
+            "satDelta": -1,
+            "skill": "bilancio",
+            "text": {
+              "it": "Riduciamo direttamente il Capitale Sociale di € 12.000 senza toccare le riserve.",
+              "en": "We directly reduce Share Capital by €12,000 without touching reserves.",
+              "es": "Reducimos directamente el Capital Social en 12.000 € sin tocar las reservas."
+            },
+            "feedback": "Errato: finché esistono riserve disponibili, il Capitale Sociale non può essere ridotto per perdite.",
+            "norm": "⚠️ Il Capitale Sociale è l'ultimo baluardo a garanzia dei creditori sociali."
+          },
+          {
+            "quality": "bad",
+            "xp": 5,
+            "satDelta": -12,
+            "skill": "bilancio",
+            "text": {
+              "it": "Registriamo 'Perdita d'esercizio' in DARE € 12.000 e 'Banca X c/c' in AVERE € 12.000.",
+              "en": "We debit 'Net Loss' €12,000 and credit 'Bank Account' €12,000.",
+              "es": "Cargamos 'Pérdida del ejercicio' 12.000 € y abonamos 'Bancos' 12.000 €."
+            },
+            "feedback": "Errore: coprire una perdita contabile non comporta un'uscita di denaro dalla banca!",
+            "norm": "🚨 La copertura con riserve è una permutazione interna al Patrimonio Netto."
+          }
+        ]
+      }
+    ]
+  }
+];
+
+      const state = {
+        lang: 'it',
+        roomIdx: 0,
+        scenIdx: 0,
+        answers: {},
+        voiceBonuses: {},
+        visitedPins: new Set(),
+        showTr: false,
+        satisfaction: 80,
+        xp: 0,
+        skills: { giuridico: 0, costituzione: 0, acquisti: 0, vendite: 0, bilancio: 0 }
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const fmtEur = (n) => '€ ' + Number(n || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const getCurrentScenario = () => ROOMS[state.roomIdx].scenarios[state.scenIdx] || ROOMS[state.roomIdx].scenarios[0];
+      const getAnswerKey = () => `${ROOMS[state.roomIdx].id}::${state.scenIdx}`;
+
+      try {
+        const udl = JSON.parse(localStorage.getItem(STORAGE_UDL_KEY) || '{}');
+        if (udl.font === 'lexend') document.body.classList.add('font-lexend');
+        if (udl.font === 'dyslexic') document.body.classList.add('font-dyslexic');
+        if (udl.theme && udl.theme !== 'light') document.body.classList.add('theme-' + udl.theme);
+        if (udl.spacing) document.body.classList.add('udl-spacing');
+      } catch (_) {}
+
+      function renderStageAndThumbs() {
+        const rm = ROOMS[state.roomIdx];
+        $('tl-stage').style.background = rm.grad;
+        $('tl-bg-icon').textContent = rm.icon;
+        $('tl-room-chip').textContent = `${rm.icon} ${rm.num}/${ROOMS.length} · ${rm.title}`;
+        $('tl-popover').classList.add('hidden');
+
+        $('tl-pins-layer').innerHTML = rm.hotspots.map((h) => {
+          const vis = state.visitedPins.has(h.id);
+          const cls = h.hero ? 'tl-pin hero' : (vis ? 'tl-pin visited' : 'tl-pin info');
+          return `
+            <button class="${cls}" data-pin="${h.id}" style="left:${h.x}%;top:${h.y}%;" title="${h.title}">
+              <span>${h.icon}</span>
+              <span class="tl-pin-label">${h.label}</span>
+            </button>`;
+        }).join('');
+
+        const visitedInRoom = rm.hotspots.filter((h) => state.visitedPins.has(h.id)).length;
+        $('tl-hotspot-hint').textContent = `📍 ${visitedInRoom}/${rm.hotspots.length} hotspot esplorati qui`;
+
+        $('tl-thumbs').innerHTML = ROOMS.map((r, idx) => {
+          const doneA = Boolean(state.answers[`${r.id}::0`]);
+          const doneB = Boolean(state.answers[`${r.id}::1`]);
+          const badge = (doneA && doneB) ? '✅✅' : ((doneA || doneB) ? '✅' : '');
+          return `
+            <button class="tl-thumb ${idx === state.roomIdx ? 'active' : ''}" data-thumb="${idx}" style="background:${r.grad};">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:16px;">
+                <span>${r.icon}</span>
+                <span>${badge}</span>
+              </div>
+              <strong style="font-size:12px;">${r.shortTitle}</strong>
+            </button>`;
+        }).join('');
+      }
+
+      function openHotspotPopover(pinId) {
+        const rm = ROOMS[state.roomIdx];
+        const h = rm.hotspots.find((x) => x.id === pinId);
+        if (!h) return;
+        const firstVisit = !state.visitedPins.has(h.id);
+        state.visitedPins.add(h.id);
+        if (firstVisit) {
+          recalcTotals();
+          renderHeaderStats();
+        }
+        $('pop-title').textContent = h.title;
+        $('pop-body').textContent = h.body;
+        $('pop-trilingual').textContent = h.tri;
+        $('pop-action-roleplay').classList.toggle('hidden', !h.hero);
+        $('tl-popover').classList.remove('hidden');
+
+        const pinBtn = document.querySelector(`[data-pin="${h.id}"]`);
+        if (pinBtn && !h.hero) { pinBtn.classList.remove('info'); pinBtn.classList.add('visited'); }
+        const visitedInRoom = rm.hotspots.filter((x) => state.visitedPins.has(x.id)).length;
+        $('tl-hotspot-hint').textContent = `📍 ${visitedInRoom}/${rm.hotspots.length} hotspot esplorati qui`;
+      }
+
+      function renderHeaderStats() {
+        const totalPins = ROOMS.reduce((s, r) => s + r.hotspots.length, 0);
+        const totalScens = ROOMS.reduce((s, r) => s + r.scenarios.length, 0);
+        $('hdr-hotspots').textContent = `${state.visitedPins.size} / ${totalPins}`;
+        $('hdr-progress').textContent = `${Object.keys(state.answers).length} / ${totalScens}`;
+        const satEl = $('hdr-sat');
+        satEl.textContent = `⭐ ${state.satisfaction}%`;
+        satEl.className = state.satisfaction >= 85 ? 'pill pill-ok' : (state.satisfaction >= 65 ? 'pill pill-warn' : 'pill pill-err');
+        $('hdr-xp').textContent = `${state.xp} XP`;
+        document.querySelectorAll('.lang-pill').forEach((b) => b.classList.toggle('active', b.dataset.lang === state.lang));
+        document.querySelectorAll('.scen-pill').forEach((b) => b.classList.toggle('active', Number(b.dataset.scen) === state.scenIdx));
+      }
+
+      function renderContabilitaLive() {
+        const rows = [];
+        let pn = 0;
+        let status = 'Fase Costituzione';
+        if (state.answers['commercialista::0'] || state.answers['commercialista::1']) {
+          rows.push({ v: '🏛️ Capitale Sociale sottoscritto (S.p.A.)', sez: 'AVERE (PN)', imp: 100000 });
+          rows.push({ v: '🏦 Banca c/c vincolato (25% denaro)', sez: 'DARE (Attivo)', imp: 15000 });
+          pn += 100000;
+          status = 'Capitale Sottoscritto';
+        }
+        if (state.answers['commercialista::1']?.quality === 'best') {
+          rows.push({ v: '📈 Aumento CS + Riserva Sovrapprezzo Azioni', sez: 'AVERE (PN)', imp: 60000 });
+          pn += 60000;
+        }
+        if (state.answers['notaio::0'] || state.answers['notaio::1']) {
+          rows.push({ v: '📜 Costi di impianto (Parcella Notaio)', sez: 'DARE (Imm. Imm.)', imp: 2000 });
+          status = 'Iscritta Reg. Imprese';
+        }
+        if (state.answers['fornitore::0'] || state.answers['fornitore::1']) {
+          rows.push({ v: '⚙️ Impianti e macchinari + Merci c/acquisti', sez: 'DARE (+ IVA 22%)', imp: 28000 });
+        }
+        if (state.answers['cliente::0'] || state.answers['cliente::1']) {
+          rows.push({ v: '🛍️ Merci c/vendite (Fattura B2B)', sez: 'AVERE (+ IVA 22%)', imp: 45000 });
+        }
+        if (state.answers['assemblea::0'] || state.answers['assemblea::1']) {
+          rows.push({ v: '⚖️ Riserva Legale (5% Art. 2430 c.c.)', sez: 'AVERE (PN)', imp: 1000 });
+          rows.push({ v: '📑 Riserva Statutaria (5%)', sez: 'AVERE (PN)', imp: 1000 });
+          pn += 2000;
+          status = '✅ Bilancio Approvato';
+        }
+
+        $('mc-status-pill').textContent = status;
+        $('mc-rows').innerHTML = rows.length
+          ? rows.map((r) => `<tr><td>${r.v}</td><td style="color:var(--muted);">${r.sez}</td><td class="num mono" style="font-weight:700;">${fmtEur(r.imp)}</td></tr>`).join('')
+          : '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:12px;">Completa la Tappa 1 (Commercialista) per avviare la costituzione di Alfa S.p.A.!</td></tr>';
+        $('mc-total').textContent = fmtEur(pn);
+      }
+
+      function renderSkills() {
+        const items = [
+          { k: 'giuridico', lbl: '⚖️ Diritto Societario (S.p.A. vs S.n.c.)' },
+          { k: 'costituzione', lbl: '📜 Atto Costitutivo & Costi di Impianto' },
+          { k: 'acquisti', lbl: '🏭 Cespiti, Merci & IVA a Credito' },
+          { k: 'vendite', lbl: '🤝 Vendite B2B, Acconti & IVA a Debito' },
+          { k: 'bilancio', lbl: '📊 Riparto Utile, Perdite & Art. 2430 c.c.' }
+        ];
+        $('skills-bars').innerHTML = items.map((it) => `
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>${it.lbl}</span><strong>${state.skills[it.k]}%</strong></div>
+            <div class="skill-bar-bg"><div class="skill-bar-fg" style="width:${state.skills[it.k]}%;"></div></div>
+          </div>`).join('');
+      }
+
+      function renderMicKeywords(matchedSet = new Set()) {
+        const sc = getCurrentScenario();
+        const kws = (sc.keywords && sc.keywords[state.lang]) || [];
+        $('mic-keywords').innerHTML = kws.map((k) => {
+          const isHit = matchedSet.has(k.toLowerCase());
+          return `<span class="kw-chip ${isHit ? 'hit' : ''}">${isHit ? '✓ ' : ''}${k}</span>`;
+        }).join('');
+      }
+
+      function renderAll() {
+        const rm = ROOMS[state.roomIdx];
+        const sc = getCurrentScenario();
+        const lInfo = LANG_INFO[state.lang];
+        const aKey = getAnswerKey();
+        const ans = state.answers[aKey];
+
+        $('room-title').textContent = rm.title;
+        $('room-subtitle').textContent = rm.subtitle;
+        $('guest-avatar-box').innerHTML = buildAvatarSvg(rm.avatar);
+        $('guest-name-lbl').textContent = rm.speakerName;
+        $('guest-lang-badge').textContent = `${lInfo.label} · Voce ${rm.voiceName}`;
+        $('guest-dialogue').textContent = `«${sc.dialogue[state.lang]}»`;
+
+        const tabs = document.querySelectorAll('.scen-pill');
+        if (tabs[0]) tabs[0].textContent = rm.scenarios[0].tag;
+        if (tabs[1]) tabs[1].textContent = rm.scenarios[1].tag;
+
+        if (state.lang === 'it') {
+          $('btn-toggle-tr').classList.add('hidden');
+          $('guest-translation').classList.add('hidden');
+        } else {
+          $('btn-toggle-tr').classList.remove('hidden');
+          $('guest-translation').textContent = `🇮🇹 Traduzione: «${sc.dialogue.it}»`;
+          $('guest-translation').classList.toggle('hidden', !state.showTr);
+        }
+
+        renderMicKeywords();
+
+        $('glossary-body').innerHTML = rm.glossary.map((g) =>
+          `<tr><td><strong>${g.it}</strong></td><td>${g.en}</td><td style="color:var(--primary);font-weight:700;">${g.es}</td></tr>`
+        ).join('');
+
+        const labels = ['A', 'B', 'C'];
+        $('choices-box').innerHTML = sc.choices.map((ch, ci) => {
+          let cls = 'rp-choice';
+          if (ans && ci === ans.choiceIdx) cls += ' ' + ch.quality;
+          return `<button data-choice="${ci}" class="${cls}"><strong>[${labels[ci]}]</strong> ${ch.text[state.lang]}</button>`;
+        }).join('');
+
+        const fb = $('feedback-box');
+        if (ans) {
+          const ch = sc.choices[ans.choiceIdx];
+          const vBonus = state.voiceBonuses[aKey] || 0;
+          fb.classList.remove('hidden');
+          fb.style.borderColor = ch.quality === 'best' ? '#16a34a' : (ch.quality === 'mid' ? '#d97706' : '#dc2626');
+          fb.style.background = ch.quality === 'best' ? '#f0fdf4' : (ch.quality === 'mid' ? '#fffbeb' : '#fef2f2');
+          const bonusTxt = vBonus > 0 ? ` + ${vBonus} XP Speaking Bonus 🎤` : '';
+          $('feedback-title').textContent = ch.quality === 'best'
+            ? `🌟 Ottima risposta giuridico-contabile! (+${ch.xp} XP${bonusTxt})`
+            : (ch.quality === 'mid' ? `⚠️ Risposta parziale (+${ch.xp} XP${bonusTxt})` : `🚨 Attenzione all'errore normativo/contabile (+${ch.xp} XP)`);
+          $('feedback-text').textContent = ch.feedback;
+          $('feedback-norm').textContent = ch.norm;
+
+          const pnQs = new URLSearchParams({ from: 'tour_spa', causale: sc.causalePn, desc: sc.pnDesc });
+          $('btn-send-pn').href = `./index.html?${pnQs.toString()}`;
+
+          if (state.scenIdx === 0 && rm.scenarios[1]) {
+            $('btn-next-room').textContent = `▶️ Passa al ${rm.scenarios[1].tag} →`;
+          } else if (state.roomIdx < ROOMS.length - 1) {
+            $('btn-next-room').textContent = `Vai a ${ROOMS[state.roomIdx + 1].shortTitle} →`;
+          } else {
+            $('btn-next-room').textContent = '🎓 Apri Attestato Finale!';
+          }
+        } else {
+          fb.classList.add('hidden');
+        }
+
+        const totalScens = ROOMS.reduce((s, r) => s + r.scenarios.length, 0);
+        const allDone = Object.keys(state.answers).length >= ROOMS.length;
+        $('diploma-panel').classList.toggle('hidden', !allDone);
+        if (allDone) {
+          const bestCount = Object.values(state.answers).filter((a) => a.quality === 'best').length;
+          $('diploma-title').textContent = `🏆 Consulente Societario ${bestCount >= 5 ? 'Senior S.p.A.' : 'Junior'} (${state.xp} XP)`;
+          $('diploma-summary').textContent = `Hai completato ${Object.keys(state.answers).length}/${totalScens} scenari della costituzione e gestione di Alfa S.p.A. in ${lInfo.label} esplorando ${state.visitedPins.size} hotspot con ${bestCount} risposte eccellenti!`;
+        }
+
+        renderStageAndThumbs();
+        renderHeaderStats();
+        renderContabilitaLive();
+        renderSkills();
+      }
+
+      function recalcTotals() {
+        let sat = 80;
+        let xp = state.visitedPins.size * 5;
+        Object.values(state.voiceBonuses).forEach((b) => { xp += Number(b || 0); });
+        const skAcc = { giuridico: [], costituzione: [], acquisti: [], vendite: [], bilancio: [] };
+
+        ROOMS.forEach((rm) => {
+          rm.scenarios.forEach((sc, si) => {
+            const a = state.answers[`${rm.id}::${si}`];
+            if (!a) return;
+            const ch = sc.choices[a.choiceIdx];
+            sat += ch.satDelta;
+            xp += ch.xp;
+            const val = ch.quality === 'best' ? 100 : (ch.quality === 'mid' ? 60 : 25);
+            skAcc[ch.skill].push(val);
+          });
+        });
+
+        const sk = {};
+        Object.keys(skAcc).forEach((k) => {
+          const arr = skAcc[k];
+          sk[k] = arr.length ? Math.round(arr.reduce((s, v) => s + v, 0) / arr.length) : 0;
+        });
+
+        state.satisfaction = Math.max(20, Math.min(100, sat));
+        state.xp = xp;
+        state.skills = sk;
+      }
+
+      // ---- RISPOSTA VOCALE STUDENTE (WEB SPEECH RECOGNITION API - PRIVACY BY DESIGN) ----
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      let isRecording = false;
+
+      function stopStudentMic() {
+        if (recognition && isRecording) {
+          try { recognition.stop(); } catch (_) {}
+        }
+        isRecording = false;
+        const btn = $('btn-mic-speak');
+        if (btn) {
+          btn.classList.remove('recording');
+          btn.textContent = '🎤 Parla ora';
+        }
+      }
+
+      function evaluateSpokenResponse(transcript) {
+        const sc = getCurrentScenario();
+        const low = transcript.toLowerCase();
+        const kws = (sc.keywords && sc.keywords[state.lang]) || [];
+        const matched = new Set();
+        kws.forEach((k) => {
+          if (low.includes(k.toLowerCase())) matched.add(k.toLowerCase());
+        });
+        renderMicKeywords(matched);
+
+        const ratio = kws.length ? (matched.size / kws.length) : 0;
+        const badge = $('mic-score-badge');
+        const box = $('mic-transcript-box');
+        $('mic-transcript-text').textContent = `«${transcript}»`;
+        box.classList.remove('hidden');
+
+        const aKey = getAnswerKey();
+        if (matched.size >= 2 || ratio >= 0.3) {
+          const bonus = matched.size >= 3 ? 15 : 10;
+          state.voiceBonuses[aKey] = Math.max(state.voiceBonuses[aKey] || 0, bonus);
+          badge.className = 'pill pill-ok';
+          badge.textContent = `✅ Ottimo Speaking! (${matched.size}/${kws.length} termini chiave · +${bonus} XP)`;
+          const bestChoiceIdx = sc.choices.findIndex((c) => c.quality === 'best');
+          const chosenIdx = bestChoiceIdx >= 0 ? bestChoiceIdx : 0;
+          const ch = sc.choices[chosenIdx];
+          state.answers[aKey] = { choiceIdx: chosenIdx, quality: ch.quality, xp: ch.xp };
+          recalcTotals();
+          renderAll();
+          $('mic-transcript-box').classList.remove('hidden');
+          renderMicKeywords(matched);
+        } else {
+          badge.className = 'pill pill-warn';
+          badge.textContent = `💡 ${matched.size}/${kws.length} termini chiave — Riprova includendo le parole evidenziate!`;
+        }
+      }
+
+      function toggleStudentMic() {
+        if (!SpeechRec) {
+          alert('Il riconoscimento vocale non è supportato in questo browser (usa Google Chrome o Microsoft Edge su PC/Android, oppure seleziona una delle risposte [A], [B], [C]).');
+          return;
+        }
+        if (isRecording) {
+          stopStudentMic();
+          return;
+        }
+        stopAudio();
+
+        recognition = new SpeechRec();
+        recognition.lang = LANG_INFO[state.lang].bcp;
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 1;
+
+        const btn = $('btn-mic-speak');
+        recognition.onstart = () => {
+          isRecording = true;
+          btn.classList.add('recording');
+          btn.textContent = '⏹ Sto ascoltando... (Clicca per inviare)';
+          $('mic-transcript-box').classList.remove('hidden');
+          $('mic-score-badge').className = 'pill pill-primary';
+          $('mic-score-badge').textContent = '🎙️ Parla al microfono...';
+          $('mic-transcript-text').textContent = '...';
+        };
+
+        let finalTranscript = '';
+        recognition.onresult = (event) => {
+          let interim = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const tr = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalTranscript += tr + ' ';
+            else interim += tr;
+          }
+          $('mic-transcript-text').textContent = `«${(finalTranscript + interim).trim()}»`;
+        };
+
+        recognition.onerror = (ev) => {
+          stopStudentMic();
+          if (ev.error === 'not-allowed') {
+            alert('Permesso microfono negato dal browser: abilita il microfono dalla barra degli indirizzi oppure usa i pulsanti [A], [B], [C].');
+          }
+        };
+
+        recognition.onend = () => {
+          const text = finalTranscript.trim();
+          stopStudentMic();
+          if (text) evaluateSpokenResponse(text);
+        };
+
+        recognition.start();
+      }
+
+      // ---- AUDIO NEURALE GEMINI (/api/tts) + FALLBACK NATURAL BROWSER + LABIALE ----
+      const audioCache = new Map();
+      let activeAudio = null;
+      let speakTimer = null;
+      let lipTimer = null;
+      let boundaryDriven = false;
+      let abortCtrl = null;
+
+      function setMouthOpen(open) {
+        const rest = $('avatar-mouth-rest');
+        const talk = $('avatar-mouth-talk');
+        const tongue = $('avatar-tongue-talk');
+        if (!rest || !talk) return;
+        if (open) {
+          rest.style.display = 'none';
+          talk.style.display = 'block';
+          if (tongue) tongue.style.display = 'block';
+          talk.setAttribute('ry', (Math.random() * 1.8 + 1.8).toFixed(2));
+        } else {
+          talk.setAttribute('ry', '0.9');
+        }
+      }
+
+      function startAvatarAnimation() {
+        stopAvatarAnimation();
+        boundaryDriven = false;
+        $('guest-avatar-box')?.classList.add('speaking');
+        $('guest-voice-bars')?.classList.add('active');
+        setMouthOpen(true);
+        lipTimer = setInterval(() => {
+          if (!boundaryDriven) setMouthOpen(Math.random() > 0.32);
+        }, 145);
+      }
+
+      function stopAvatarAnimation() {
+        if (lipTimer) { clearInterval(lipTimer); lipTimer = null; }
+        boundaryDriven = false;
+        $('guest-avatar-box')?.classList.remove('speaking');
+        $('guest-voice-bars')?.classList.remove('active');
+        const rest = $('avatar-mouth-rest');
+        const talk = $('avatar-mouth-talk');
+        const tongue = $('avatar-tongue-talk');
+        if (rest) rest.style.display = 'block';
+        if (talk) talk.style.display = 'none';
+        if (tongue) tongue.style.display = 'none';
+      }
+
+      function stopAudio() {
+        if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
+        if (abortCtrl) { try { abortCtrl.abort(); } catch (_) {} abortCtrl = null; }
+        if (activeAudio) { try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (_) {} activeAudio = null; }
+        if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+          window.speechSynthesis.cancel();
+        }
+        stopAvatarAnimation();
+      }
+
+      function speakBrowser(text, bcp, forceLocal = false) {
+        if (!('speechSynthesis' in window)) return;
+        const pref = bcp.slice(0, 2).toLowerCase();
+        const vs = (window.speechSynthesis.getVoices() || []).filter((v) => v.lang.toLowerCase().startsWith(pref));
+        const pool = forceLocal ? vs.filter((v) => v.localService) : vs;
+        const best = (pool.length ? pool : vs).slice().sort((a, b) => {
+          const sc = (v) => ((/natural|neural|online/i.test(v.name) ? 100 : 0) + (forceLocal ? (v.localService ? 80 : -50) : (/google/i.test(v.name) ? 80 : 30)));
+          return sc(b) - sc(a);
+        })[0];
+
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = bcp;
+        if (best) u.voice = best;
+        u.rate = 0.96;
+        u.onstart = () => {
+          startAvatarAnimation();
+          $('voice-status').textContent = best ? `🔊 Voce ${bcp}: ${best.name}` : `🔊 Voce ${bcp}`;
+        };
+        u.onboundary = (ev) => {
+          if (ev && ev.name === 'word') {
+            boundaryDriven = true;
+            setMouthOpen(true);
+            setTimeout(() => setMouthOpen(false), 115);
+          }
+        };
+        u.onend = stopAvatarAnimation;
+        u.onerror = () => {
+          stopAvatarAnimation();
+          if (!forceLocal) speakBrowser(text, bcp, true);
+        };
+        const run = () => {
+          try { window.speechSynthesis.resume(); } catch (_) {}
+          window.speechSynthesis.speak(u);
+        };
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+          speakTimer = setTimeout(run, 90);
+        } else {
+          run();
+        }
+      }
+
+      async function speakInterlocutore() {
+        stopStudentMic();
+        stopAudio();
+        const rm = ROOMS[state.roomIdx];
+        const sc = getCurrentScenario();
+        const lInfo = LANG_INFO[state.lang];
+        const text = sc.dialogue[state.lang];
+        const mode = $('sel-voice-mode')?.value || 'gemini';
+
+        if (mode === 'browser') {
+          speakBrowser(text, lInfo.bcp);
+          return;
+        }
+
+        const key = `${state.lang}::${rm.id}::${state.scenIdx}::${rm.voiceName}`;
+        const playUrl = (url) => {
+          const a = new Audio(url);
+          activeAudio = a;
+          a.onplay = () => {
+            startAvatarAnimation();
+            $('voice-status').textContent = `✨ Voce Neurale Gemini "${rm.voiceName}" (${lInfo.label})`;
+          };
+          a.onended = () => { stopAvatarAnimation(); activeAudio = null; };
+          a.onerror = () => { stopAvatarAnimation(); activeAudio = null; speakBrowser(text, lInfo.bcp); };
+          a.play().catch(() => speakBrowser(text, lInfo.bcp));
+        };
+
+        if (audioCache.has(key)) return playUrl(audioCache.get(key));
+
+        $('voice-status').textContent = `⏳ Genero voce naturale Gemini "${rm.voiceName}" (${lInfo.label})...`;
+        abortCtrl = new AbortController();
+        try {
+          const res = await fetch('/api/tts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text, voice: rm.voiceName, lang: lInfo.bcp }),
+            signal: abortCtrl.signal
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          audioCache.set(key, url);
+          playUrl(url);
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          speakBrowser(text, lInfo.bcp);
+        } finally {
+          abortCtrl = null;
+        }
+      }
+
+      // ---- EVENTI ----
+      $('tl-pins-layer').addEventListener('click', (e) => {
+        const pin = e.target.closest('[data-pin]');
+        if (pin) openHotspotPopover(pin.dataset.pin);
+      });
+      $('pop-close').onclick = () => $('tl-popover').classList.add('hidden');
+      $('pop-action-roleplay').onclick = () => {
+        $('tl-popover').classList.add('hidden');
+        $('roleplay-anchor').scrollIntoView({ behavior: 'smooth' });
+        speakInterlocutore();
+      };
+      $('tl-thumbs').addEventListener('click', (e) => {
+        const t = e.target.closest('[data-thumb]');
+        if (!t) return;
+        stopStudentMic();
+        stopAudio();
+        state.roomIdx = Number(t.dataset.thumb);
+        state.scenIdx = 0;
+        state.showTr = false;
+        $('mic-transcript-box').classList.add('hidden');
+        renderAll();
+      });
+      $('scenario-switcher').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-scen]');
+        if (!b) return;
+        stopStudentMic();
+        stopAudio();
+        state.scenIdx = Number(b.dataset.scen);
+        state.showTr = false;
+        $('mic-transcript-box').classList.add('hidden');
+        renderAll();
+      });
+      $('btn-prev-room').onclick = () => {
+        stopStudentMic();
+        stopAudio();
+        state.roomIdx = (state.roomIdx - 1 + ROOMS.length) % ROOMS.length;
+        state.scenIdx = 0;
+        state.showTr = false;
+        $('mic-transcript-box').classList.add('hidden');
+        renderAll();
+      };
+      $('btn-next-room-top').onclick = () => {
+        stopStudentMic();
+        stopAudio();
+        state.roomIdx = (state.roomIdx + 1) % ROOMS.length;
+        state.scenIdx = 0;
+        state.showTr = false;
+        $('mic-transcript-box').classList.add('hidden');
+        renderAll();
+      };
+      $('choices-box').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-choice]');
+        if (!btn) return;
+        const sc = getCurrentScenario();
+        const ci = Number(btn.dataset.choice);
+        const ch = sc.choices[ci];
+        state.answers[getAnswerKey()] = { choiceIdx: ci, quality: ch.quality, xp: ch.xp };
+        recalcTotals();
+        renderAll();
+      });
+      $('btn-retry-room').onclick = () => {
+        const aKey = getAnswerKey();
+        delete state.answers[aKey];
+        delete state.voiceBonuses[aKey];
+        $('mic-transcript-box').classList.add('hidden');
+        recalcTotals();
+        renderAll();
+      };
+      $('btn-next-room').onclick = () => {
+        stopStudentMic();
+        stopAudio();
+        const rm = ROOMS[state.roomIdx];
+        $('mic-transcript-box').classList.add('hidden');
+        if (state.scenIdx === 0 && rm.scenarios[1]) {
+          state.scenIdx = 1;
+          state.showTr = false;
+          renderAll();
+        } else if (state.roomIdx < ROOMS.length - 1) {
+          state.roomIdx += 1;
+          state.scenIdx = 0;
+          state.showTr = false;
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          $('diploma-panel').scrollIntoView({ behavior: 'smooth' });
+        }
+      };
+      $('lang-switcher').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-lang]');
+        if (!b) return;
+        stopStudentMic();
+        stopAudio();
+        state.lang = b.dataset.lang;
+        state.showTr = false;
+        $('mic-transcript-box').classList.add('hidden');
+        renderAll();
+      });
+      $('btn-toggle-tr').onclick = () => {
+        state.showTr = !state.showTr;
+        $('guest-translation').classList.toggle('hidden', !state.showTr);
+      };
+      $('btn-mic-speak').onclick = toggleStudentMic;
+      $('btn-speak-guest').onclick = speakInterlocutore;
+      $('btn-stop-audio').onclick = () => { stopStudentMic(); stopAudio(); };
+      $('btn-reset-tour').onclick = () => {
+        stopStudentMic();
+        stopAudio();
+        state.roomIdx = 0; state.scenIdx = 0; state.answers = {}; state.voiceBonuses = {};
+        state.visitedPins = new Set(); state.showTr = false;
+        $('mic-transcript-box').classList.add('hidden');
+        recalcTotals(); renderAll();
+      };
+      document.querySelectorAll('.replay-lang-btn').forEach((b) => {
+        b.onclick = () => {
+          stopStudentMic();
+          stopAudio();
+          state.lang = b.dataset.replayLang;
+          state.roomIdx = 0; state.scenIdx = 0; state.answers = {}; state.voiceBonuses = {}; state.showTr = false;
+          $('mic-transcript-box').classList.add('hidden');
+          recalcTotals(); renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+      });
+
+      if ('speechSynthesis' in window) { window.speechSynthesis.onvoiceschanged = () => {}; window.speechSynthesis.getVoices(); }
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
