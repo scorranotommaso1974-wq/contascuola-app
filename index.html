@@ -1925,40 +1925,46 @@
 <script>
 (function () {
   'use strict';
-  let userManualToggle = null; // null = automatico per classe/azienda, true = forzato aperto, false = forzato chiuso
+  let userManualToggle = null;
 
   function isTourismContext() {
     const bodyTxt = (document.querySelector('.topbar')?.innerText || '').toUpperCase();
     const selAz = document.querySelector('select')?.selectedOptions?.[0]?.textContent?.toUpperCase() || '';
-    const isTurClass = /\bTUR\b|TURISMO|ALBERGHIER/.test(bodyTxt);
-    const isHotelCompany = /HOTEL|RESORT|B&B|VILLAGGIO|AGRITURISMO/.test(selAz);
-    return isTurClass || isHotelCompany;
+    return /\bTUR\b|TURISMO|ALBERGHIER/.test(bodyTxt) || /HOTEL|RESORT|B&B|VILLAGGIO|AGRITURISMO/.test(selAz);
   }
 
   function applyPmsSmartVisibility() {
-    // Individua il riquadro che contiene "Documenti dal PMS da Contabilizzare"
-    const allCards = Array.from(document.querySelectorAll('.card, section, div'));
-    const pmsHeader = allCards.find((el) =>
-      el.children.length <= 4 && /Documenti dal PMS da Contabilizzare/i.test(el.textContent || '')
+    // Cerca il titolo esatto della sezione PMS senza risalire ai wrapper principali dell'app
+    const candidates = Array.from(document.querySelectorAll('h2, h3, h4, strong, div, span')).filter((el) =>
+      el.children.length === 0 && /Documenti dal PMS da Contabilizzare/i.test((el.textContent || '').trim())
     );
-    if (!pmsHeader) return;
-    const pmsBox = pmsHeader.closest('.card') || pmsHeader.parentElement;
-    if (!pmsBox) return;
+    if (!candidates.length) return;
 
-    // Crea una barra compatta di attivazione sopra il riquadro se non esiste già
+    // Risale solo fino alla singola card/riquadro dei documenti PMS, bloccandosi prima dei contenitori grandi
+    let pmsBox = candidates[0];
+    while (pmsBox.parentElement && pmsBox.parentElement !== document.body) {
+      const parent = pmsBox.parentElement;
+      if (parent.id && /app|screen|view|main|layout|shell/i.test(parent.id)) break;
+      if (parent.classList && (parent.classList.contains('main') || parent.classList.contains('content') || parent.classList.contains('app-shell'))) break;
+      if (pmsBox.classList && pmsBox.classList.contains('card')) break;
+      pmsBox = parent;
+    }
+
+    // Protezione assoluta: non nascondere mai un elemento che contiene la topbar o la sidebar
+    if (pmsBox.querySelector('.topbar, .sidebar, nav')) return;
+
     let toggleBar = document.getElementById('pms-smart-bar');
     if (!toggleBar) {
       toggleBar = document.createElement('div');
       toggleBar.id = 'pms-smart-bar';
       toggleBar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;margin-bottom:10px;border-radius:10px;border:1px solid var(--border);background:var(--surface-alt);font-size:0.8rem;';
       toggleBar.innerHTML = `
-        <span id="pms-smart-label" style="color:var(--muted);">🏨 Modulo Turismo/PMS disponibile in background</span>
-        <button id="btn-toggle-pms-box" type="button" class="btn btn-sm">Mostra documenti PMS</button>
+        <span id="pms-smart-label" style="color:var(--muted);">📘 Profilo AFM / Aziendale attivo — Coda alberghiera PMS nascosta</span>
+        <button id="btn-toggle-pms-box" type="button" class="btn btn-sm">🏨 Mostra coda PMS</button>
       `;
       pmsBox.parentNode.insertBefore(toggleBar, pmsBox);
       document.getElementById('btn-toggle-pms-box').addEventListener('click', () => {
-        const currentlyHidden = pmsBox.style.display === 'none';
-        userManualToggle = currentlyHidden;
+        userManualToggle = pmsBox.style.display === 'none';
         applyPmsSmartVisibility();
       });
     }
@@ -1966,7 +1972,6 @@
     const shouldShow = userManualToggle !== null ? userManualToggle : isTourismContext();
     pmsBox.style.display = shouldShow ? '' : 'none';
 
-    const countBadge = pmsBox.querySelector('.pill, span')?.textContent?.trim() || '';
     const lbl = document.getElementById('pms-smart-label');
     const btn = document.getElementById('btn-toggle-pms-box');
     if (shouldShow) {
@@ -1975,12 +1980,11 @@
       if (btn) btn.textContent = 'Nascondi coda PMS';
     } else {
       toggleBar.style.display = 'flex';
-      if (lbl) lbl.textContent = `📘 Profilo AFM / Aziendale attivo — Coda alberghiera PMS nascosta ${countBadge ? '(' + countBadge + ')' : ''}`;
+      if (lbl) lbl.textContent = '📘 Profilo AFM / Aziendale attivo — Coda alberghiera PMS nascosta';
       if (btn) btn.textContent = '🏨 Mostra coda PMS';
     }
   }
 
-  // Osserva cambi di azienda, classe o login per aggiornare subito la vista
   const obs = new MutationObserver(() => applyPmsSmartVisibility());
   obs.observe(document.body, { childList: true, subtree: true });
   window.addEventListener('DOMContentLoaded', applyPmsSmartVisibility);
