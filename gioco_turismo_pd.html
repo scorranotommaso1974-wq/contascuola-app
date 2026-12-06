@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hotel Check-In: La Bilancia del Direttore — Partita Doppia Turismo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --fin: #0284c7;
+      --fin-soft: #e0f2fe;
+      --eco: #7c3aed;
+      --eco-soft: #ede9fe;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --err: #b91c1c;
+      --err-soft: #fee2e2;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+    }
+
+    body.crema {
+      --bg: #fdf8ee;
+      --surface: #fffdf9;
+      --surface-alt: #f6eedc;
+      --border: #dfd3ba;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Atkinson Hyperlegible', 'Lexend', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 20px;
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .pill-xp {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #93c5fd;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: var(--surface-alt);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #1e40af;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+
+    /* Schermata Intro */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0369a1 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hero h2 {
+      margin: 0;
+      font-size: 24px;
+      font-family: 'Lexend', sans-serif;
+    }
+
+    .dual-intro {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .visor-card {
+      border-radius: 14px;
+      padding: 16px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+    }
+
+    .visor-fin {
+      border-color: #7dd3fc;
+      background: linear-gradient(180deg, var(--fin-soft) 0%, var(--surface) 45%);
+    }
+
+    .visor-eco {
+      border-color: #c4b5fd;
+      background: linear-gradient(180deg, var(--eco-soft) 0%, var(--surface) 45%);
+    }
+
+    .tag-fin {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--fin);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .tag-eco {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--eco);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    /* Progress bar */
+    .progress-track {
+      height: 10px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0284c7, #7c3aed);
+      transition: width 0.35s ease;
+    }
+
+    /* Scenario Box */
+    .scenario-box {
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: var(--surface-alt);
+      border-left: 5px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .scenario-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--primary);
+      letter-spacing: 0.05em;
+    }
+
+    .scenario-text {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Visori Interattivi */
+    .visors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .opt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--surface-alt);
+    }
+
+    .opt-btn.selected-fin {
+      border-color: var(--fin);
+      background: var(--fin-soft);
+      color: #0c4a6e;
+    }
+
+    .opt-btn.selected-eco {
+      border-color: var(--eco);
+      background: var(--eco-soft);
+      color: #4c1d95;
+    }
+
+    .opt-btn.correct {
+      border-color: var(--ok) !important;
+      background: var(--ok-soft) !important;
+      color: #14532d !important;
+    }
+
+    .opt-btn.wrong {
+      border-color: var(--err) !important;
+      background: var(--err-soft) !important;
+      color: #7f1d1d !important;
+    }
+
+    .badge-da {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.08);
+      white-space: nowrap;
+    }
+
+    /* Feedback & Mastra */
+    .feedback {
+      border-radius: 14px;
+      padding: 16px;
+      border: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .feedback.ok {
+      background: var(--ok-soft);
+      border-color: #86efac;
+    }
+
+    .feedback.err {
+      background: var(--warn-soft);
+      border-color: #fcd34d;
+    }
+
+    .journal-preview {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+    }
+
+    .journal-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+    }
+
+    .journal-table th, .journal-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .journal-table th.num, .journal-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Riepilogo Finale */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">🏨</div>
+        <div>
+          <strong style="font-size:16px;display:block;">Hotel Check-In: La Bilancia del Direttore</strong>
+          <span style="font-size:12.5px;color:var(--muted);">Laboratorio interattivo DTA / Turismo • Aspetto Finanziario vs Economico</span>
+        </div>
+      </div>
+      <div class="hud">
+        <button class="btn" onclick="document.body.classList.toggle('crema')" title="Attiva sfondo crema riposante DSA">👁️ Crema DSA</button>
+        <span id="hud-round" class="pill">Introduzione</span>
+        <span id="hud-xp" class="pill pill-xp">0 XP</span>
+        <a href="./index.html" class="btn">📒 Apri ContaScuola</a>
+      </div>
+    </header>
+
+    <!-- SCHERMATA INTRO -->
+    <section id="screen-intro" class="stack" style="display:flex;flex-direction:column;gap:16px;">
+      <div class="hero">
+        <div style="font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#93c5fd;">Missione Front Desk • Salento Blue Resort S.r.l.</div>
+        <h2>Benvenuta alla reception! Impariamo a leggere ogni operazione con due occhi.</h2>
+        <p style="margin:0;font-size:14.5px;color:#e2e8f0;max-width:780px;">
+          In contabilità alberghiera ogni fatto di gestione si osserva contemporaneamente su <strong>due visori</strong>: cosa succede ai soldi/crediti/debiti (<strong>Aspetto Finanziario</strong>) e perché si è mossa la ricchezza dell'hotel (<strong>Aspetto Economico</strong>).
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+          <button class="btn btn-primary" style="background:#fff;color:#1e3a8a;border-color:#fff;font-size:15px;padding:11px 20px;" onclick="startGame()">▶️ Inizia il Turno al Front Desk (6 Round)</button>
+          <button class="btn" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.3);" onclick="speakText('Benvenuta al Salento Blue Resort. Osserva ogni operazione su due visori: il visore finanziario misura denaro, crediti e debiti; il visore economico misura i costi e i ricavi del servizio alberghiero.')">🔊 Ascolta istruzioni</button>
+        </div>
+      </div>
+
+      <div class="dual-intro">
+        <div class="visor-card visor-fin">
+          <span class="tag-fin">VISORE 1 · ASPETTO FINANZIARIO (ORIGINARIO)</span>
+          <h3 style="margin:10px 0 6px;font-size:17px;">💶 Cassa, POS, Crediti e Debiti</h3>
+          <p style="margin:0;font-size:13.5px;color:var(--muted);">
+            Risponde alla domanda: <em>"Com'è cambiato il portafoglio dell'hotel?"</em><br/>
+            • <strong>VF+ (DARE):</strong> entrano soldi (Cassa/Banca), nasce un credito verso clienti/agenzie, oppure si estingue un debito.<br/>
+            • <strong>VF- (AVERE):</strong> escono soldi, nasce un debito verso fornitori/Stato, oppure si incassa (riduce) un credito.
+          </p>
+        </div>
+
+        <div class="visor-card visor-eco">
+          <span class="tag-eco">VISORE 2 · ASPETTO ECONOMICO (DERIVATO)</span>
+          <h3 style="margin:10px 0 6px;font-size:17px;">🛎️ Ricavi di Ospitalità e Costi di Gestione</h3>
+          <p style="margin:0;font-size:13.5px;color:var(--muted);">
+            Risponde alla domanda: <em>"Perché quei soldi si sono mossi?"</em><br/>
+            • <strong>VE- (DARE):</strong> sosteniamo un <strong>Costo</strong> (lavanderia, derrate colazioni, utenze) o rettifichiamo un ricavo.<br/>
+            • <strong>VE+ (AVERE):</strong> realizziamo un <strong>Ricavo</strong> (pernottamento, ristorante, spa) o rettifichiamo un costo.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCHERMATA DI GIOCO -->
+    <section id="screen-game" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span id="round-badge" class="pill pill-xp">Round 1 di 6</span>
+          <div style="display:flex;gap:8px;">
+            <button class="btn" onclick="speakCurrentRound()">🔊 Ascolta caso</button>
+            <button class="btn" onclick="toggleHint()">💡 Indizio del Direttore</button>
+          </div>
+        </div>
+
+        <div class="scenario-box">
+          <div id="scenario-dept" class="scenario-title">Front Desk • Check-out Ospite</div>
+          <div id="scenario-text" class="scenario-text"></div>
+        </div>
+
+        <div id="hint-box" class="hidden" style="padding:11px 14px;border-radius:10px;background:var(--warn-soft);border:1px solid #fcd34d;font-size:13px;color:#78350f;"></div>
+
+        <div class="visors-grid">
+          <!-- VISORE FINANZIARIO -->
+          <div class="visor-card visor-fin">
+            <span class="tag-fin">1. VISORE FINANZIARIO (Cassa / Crediti / Debiti)</span>
+            <div style="font-size:13px;color:var(--muted);margin-top:6px;">Seleziona cosa accade al portafoglio dell'hotel:</div>
+            <div id="fin-options" class="opt-list"></div>
+          </div>
+
+          <!-- VISORE ECONOMICO -->
+          <div class="visor-card visor-eco">
+            <span class="tag-eco">2. VISORE ECONOMICO (Costi / Ricavi / Nessuno)</span>
+            <div style="font-size:13px;color:var(--muted);margin-top:6px;">Seleziona la causa economica dell'operazione:</div>
+            <div id="eco-options" class="opt-list"></div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-top:8px;border-top:1px solid var(--border);">
+          <span id="selection-status" style="font-size:13px;color:var(--muted);">Scegli un'opzione su entrambi i visori per verificare la quadratura.</span>
+          <div style="display:flex;gap:8px;">
+            <button id="btn-verify" class="btn btn-primary" disabled onclick="verifyRound()">⚖️ Verifica sulla Bilancia</button>
+            <button id="btn-next" class="btn btn-primary hidden" onclick="nextRound()">Prossimo Round →</button>
+          </div>
+        </div>
+
+        <!-- FEEDBACK & TRADUZIONE IN PARTITA DOPPIA -->
+        <div id="feedback-box" class="feedback hidden">
+          <div id="feedback-title" style="font-size:16px;font-weight:800;"></div>
+          <div id="feedback-explain" style="font-size:13.5px;"></div>
+          <div class="journal-preview">
+            <strong style="font-size:12px;text-transform:uppercase;color:var(--primary);letter-spacing:0.04em;">📒 Traduzione automatica in Prima Nota (ContaScuola):</strong>
+            <table class="journal-table">
+              <thead>
+                <tr>
+                  <th>Conto</th>
+                  <th>Natura</th>
+                  <th class="num">DARE (€)</th>
+                  <th class="num">AVERE (€)</th>
+                </tr>
+              </thead>
+              <tbody id="journal-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCHERMATA FINALE -->
+    <section id="screen-end" class="card hidden" style="display:flex;flex-direction:column;gap:16px;">
+      <div style="text-align:center;padding:10px 0;">
+        <div style="font-size:42px;">🏆</div>
+        <h2 style="margin:6px 0;font-size:22px;">Turno Completato al Salento Blue Resort!</h2>
+        <p style="margin:0;color:var(--muted);font-size:14px;">Ora sai distinguere i movimenti finanziari (Cassa, POS, Crediti, Debiti) da quelli economici (Ricavi e Costi).</p>
+      </div>
+
+      <div class="summary-grid">
+        <div class="kpi-box">
+          <span id="end-xp" class="kpi-val">0 XP</span>
+          <span style="font-size:12.5px;color:var(--muted);">Punteggio ottenuto</span>
+        </div>
+        <div class="kpi-box">
+          <span id="end-correct" class="kpi-val">0 / 6</span>
+          <span style="font-size:12.5px;color:var(--muted);">Operazioni bilanciate al 1° colpo</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-val">DARE = AVERE</span>
+          <span style="font-size:12.5px;color:var(--muted);">Regola d'oro della Partita Doppia</span>
+        </div>
+      </div>
+
+      <div style="padding:14px;border-radius:12px;background:var(--primary-soft);border:1px solid #93c5fd;font-size:13.5px;">
+        <strong>🚀 Prossimo passo in laboratorio:</strong><br/>
+        Apri <strong>ContaScuola App</strong>, entra con il codice classe <span style="font-family:monospace;font-weight:800;">DEVITI-3ATUR</span> e contabilizza i veri documenti provenienti dal PMS alberghiero!
+      </div>
+
+      <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+        <button class="btn" onclick="startGame()">🔄 Rigioca da capo</button>
+        <a href="./index.html" class="btn btn-primary" style="font-size:14.5px;padding:11px 18px;">📒 Vai al Gestionale ContaScuola →</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const ROUNDS = [
+      {
+        dept: "Round 1 · Front Desk — Incasso immediato",
+        text: "Un ospite effettua il check-out e paga € 200,00 in contanti per un soggiorno di 2 notti in camera doppia (es. senza IVA).",
+        hint: "Guarda prima il cassetto della reception (entrano € 200) e poi chiediti: perché l'ospite ci ha dato questi soldi?",
+        finOptions: [
+          { id: "f1", label: "VF+ Entrata di denaro in Cassa (+€ 200)", da: "DARE" },
+          { id: "f2", label: "VF- Uscita di denaro dalla Cassa (-€ 200)", da: "AVERE" },
+          { id: "f3", label: "VF+ Nasce un Credito verso cliente (+€ 200)", da: "DARE" }
+        ],
+        ecoOptions: [
+          { id: "e1", label: "VE+ Ricavo per prestazioni alberghiere (+€ 200)", da: "AVERE" },
+          { id: "e2", label: "VE- Costo per servizi alberghieri (+€ 200)", da: "DARE" },
+          { id: "e3", label: "Nessun effetto economico (solo scambio soldi)", da: "—" }
+        ],
+        correctFin: "f1",
+        correctEco: "e1",
+        explain: "Perfetto! L'aspetto finanziario registra l'entrata di € 200 in Cassa (VF+ in DARE), mentre l'aspetto economico spiega la causa di quell'entrata: un Ricavo per servizi di alloggio (VE+ in AVERE).",
+        journal: [
+          { conto: "Denaro in cassa", natura: "ATTIVO (VF+)", dare: "200,00", avere: "" },
+          { conto: "Ricavi alloggio e soggiorni", natura: "RICAVO (VE+)", dare: "", avere: "200,00" }
+        ]
+      },
+      {
+        dept: "Round 2 · Housekeeping & Bar — Acquisto a dilazione",
+        text: "Ricevuta fattura dalla lavanderia industriale per il noleggio biancheria camere di € 300,00 con pagamento a 30 giorni.",
+        hint: "Oggi non escono contanti dalla cassa, ma l'hotel assume un impegno a pagare tra 30 giorni. È un debito!",
+        finOptions: [
+          { id: "f1", label: "VF- Uscita immediata dal Conto Corrente (-€ 300)", da: "AVERE" },
+          { id: "f2", label: "VF- Nasce un Debito verso fornitori (+€ 300)", da: "AVERE" },
+          { id: "f3", label: "VF+ Nasce un Credito verso fornitori (+€ 300)", da: "DARE" }
+        ],
+        ecoOptions: [
+          { id: "e1", label: "VE- Costo per servizi di lavanderia (+€ 300)", da: "DARE" },
+          { id: "e2", label: "VE+ Ricavo per servizi camere (+€ 300)", da: "AVERE" },
+          { id: "e3", label: "Nessun effetto economico finché non pago", da: "—" }
+        ],
+        correctFin: "f2",
+        correctEco: "e1",
+        explain: "Esatto! Anche senza movimento di cassa, nasce un Debito verso fornitori (VF- in AVERE) che misura il Costo del servizio di lavanderia (VE- in DARE).",
+        journal: [
+          { conto: "Costi per servizi (Lavanderia)", natura: "COSTO (VE-)", dare: "300,00", avere: "" },
+          { conto: "Debiti v/fornitori", natura: "PASSIVO (VF-)", dare: "", avere: "300,00" }
+        ]
+      },
+      {
+        dept: "Round 3 · Ufficio Prenotazioni & Agenzie — Permutazione Finanziaria",
+        text: "L'agenzia di viaggi SunTour salda con bonifico bancario € 1.200,00 relativi a una fattura emessa il mese scorso per un gruppo turistico.",
+        hint: "Attenzione trabocchetto! Il ricavo del gruppo era già stato registrato quando è stata emessa la fattura il mese scorso. Oggi cosa cambia davvero?",
+        finOptions: [
+          { id: "f1", label: "VF+ Aumenta Banca c/c (+€ 1.200) e VF- si chiude Credito v/clienti (-€ 1.200)", da: "DARE / AVERE" },
+          { id: "f2", label: "VF+ Aumenta Banca c/c (+€ 1.200) e nasce un Debito (-€ 1.200)", da: "DARE / AVERE" },
+          { id: "f3", label: "VF- Diminuisce Banca c/c (-€ 1.200)", da: "AVERE" }
+        ],
+        ecoOptions: [
+          { id: "e1", label: "VE+ Nuovo ricavo soggiorni (+€ 1.200)", da: "AVERE" },
+          { id: "e2", label: "Nessun effetto economico (permutazione puramente finanziaria)", da: "—" },
+          { id: "e3", label: "VE- Costo commissioni agenzia (+€ 1.200)", da: "DARE" }
+        ],
+        correctFin: "f1",
+        correctEco: "e2",
+        explain: "Bravissima! Questa è una permutazione finanziaria: il ricavo era già nato con la fattura. Oggi trasformi solo un Credito v/clienti (che scende in AVERE) in denaro sul Conto Corrente (che sale in DARE).",
+        journal: [
+          { conto: "Banca c/c", natura: "ATTIVO (VF+)", dare: "1.200,00", avere: "" },
+          { conto: "Crediti v/clienti (Agenzia SunTour)", natura: "ATTIVO (VF-)", dare: "", avere: "1.200,00" }
+        ]
+      },
+      {
+        dept: "Round 4 · Amministrazione — Pagamento Fornitore",
+        text: "Disposto bonifico bancario di € 300,00 per saldare la fattura della lavanderia registrata nel Round 2.",
+        hint: "Escono soldi dalla banca (VF-), ma contemporaneamente sparisce il debito verso il fornitore (VF+).",
+        finOptions: [
+          { id: "f1", label: "VF+ Estinzione Debito v/fornitori (DARE) e VF- Uscita Banca (AVERE)", da: "DARE / AVERE" },
+          { id: "f2", label: "VF+ Entrata in Banca (DARE) e VF- Nuovo Debito (AVERE)", da: "DARE / AVERE" },
+          { id: "f3", label: "VF- Uscita Banca (AVERE) senza altri movimenti finanziari", da: "AVERE" }
+        ],
+        ecoOptions: [
+          { id: "e1", label: "VE- Nuovo costo di lavanderia (+€ 300)", da: "DARE" },
+          { id: "e2", label: "Nessun effetto economico (il costo era già stato registrato in fattura)", da: "—" },
+          { id: "e3", label: "VE+ Ricavo per sconto ottenuto (+€ 300)", da: "AVERE" }
+        ],
+        correctFin: "f1",
+        correctEco: "e2",
+        explain: "Centro pieno! Pagare un debito non crea un secondo costo: è un altro scambio puramente finanziario tra meno Debiti (VF+ in DARE) e meno Banca (VF- in AVERE).",
+        journal: [
+          { conto: "Debiti v/fornitori", natura: "PASSIVO (VF+)", dare: "300,00", avere: "" },
+          { conto: "Banca c/c", natura: "ATTIVO (VF-)", dare: "", avere: "300,00" }
+        ]
+      },
+      {
+        dept: "Round 5 · Guest Relations — Rimborso / Abbuono al Cliente",
+        text: "Per un guasto all'impianto di climatizzazione, il Direttore accorda e rimborsa tramite POS € 50,00 a un ospite appena partito.",
+        hint: "Il rimborso riduce i ricavi dell'hotel (come un costo/rettifica in DARE) e fa uscire € 50 dal conto bancario (AVERE).",
+        finOptions: [
+          { id: "f1", label: "VF+ Entrata sul POS (+€ 50)", da: "DARE" },
+          { id: "f2", label: "VF- Uscita dal conto Banca / POS (-€ 50)", da: "AVERE" },
+          { id: "f3", label: "VF+ Nasce un Credito verso l'ospite (+€ 50)", da: "DARE" }
+        ],
+        ecoOptions: [
+          { id: "e1", label: "VE- Rettifica di ricavo / Abbuono passivo (+€ 50)", da: "DARE" },
+          { id: "e2", label: "VE+ Nuovo ricavo extra (+€ 50)", da: "AVERE" },
+          { id: "e3", label: "Nessun effetto economico", da: "—" }
+        ],
+        correctFin: "f2",
+        correctEco: "e1",
+        explain: "Ottimo! L'uscita di € 50 dal POS è una variazione finanziaria passiva (AVERE) che misura una rettifica dei ricavi alberghieri (VE- in DARE).",
+        journal: [
+          { conto: "Abbuoni e ribassi passivi", natura: "COSTO (VE-)", dare: "50,00", avere: "" },
+          { conto: "Banca c/c", natura: "ATTIVO (VF-)", dare: "", avere: "50,00" }
+        ]
+      },
+      {
+        dept: "Round 6 · Boss Finale Front Desk — Check-out con IVA 10% e Imposta di Soggiorno",
+        text: "Incassato con POS € 113,00 così composti: € 100,00 soggiorno camera, € 10,00 IVA 10% e € 3,00 imposta di soggiorno comunale.",
+        hint: "Sul POS entrano € 113, ma solo € 100 sono ricavo dell'hotel: IVA e imposta di soggiorno sono debiti verso Stato e Comune!",
+        finOptions: [
+          { id: "f1", label: "VF+ Banca/POS (+€ 113 DARE) e VF- Debiti IVA € 10 + Comune € 3 (AVERE)", da: "DARE / AVERE" },
+          { id: "f2", label: "VF+ Banca/POS (+€ 100 DARE) e VF+ Crediti IVA € 13 (DARE)", da: "DARE" },
+          { id: "f3", label: "VF- Uscita Banca/POS (-€ 113 AVERE)", da: "AVERE" }
+        ],
+        ecoOptions: [
+          { id: "e1", label: "VE+ Ricavo alloggio per l'intero incasso (+€ 113 AVERE)", da: "AVERE" },
+          { id: "e2", label: "VE+ Ricavo alloggio solo per l'imponibile (+€ 100 AVERE)", da: "AVERE" },
+          { id: "e3", label: "VE- Costo imposte e tasse (+€ 13 DARE)", da: "DARE" }
+        ],
+        correctFin: "f1",
+        correctEco: "e2",
+        explain: "Capolavoro contabile! Hai capito il cuore della contabilità turistica: ciò che incassi per conto dello Stato (IVA) e del Comune (Imposta di soggiorno) non è un tuo ricavo, ma un debito finanziario.",
+        journal: [
+          { conto: "Banca c/c (Incasso POS)", natura: "ATTIVO (VF+)", dare: "113,00", avere: "" },
+          { conto: "Ricavi alloggio e soggiorni", natura: "RICAVO (VE+)", dare: "", avere: "100,00" },
+          { conto: "IVA ns/debito (10%)", natura: "IVA (VF-)", dare: "", avere: "10,00" },
+          { conto: "Debiti v/Comune (Imposta soggiorno)", natura: "PASSIVO (VF-)", dare: "", avere: "3,00" }
+        ]
+      }
+    ];
+
+    let currentIdx = 0;
+    let selFin = null;
+    let selEco = null;
+    let roundSolved = false;
+    let firstTryScore = 0;
+    let hadMistakeInRound = false;
+    let xp = 0;
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'it-IT';
+      u.rate = 0.96;
+      window.speechSynthesis.speak(u);
+    }
+
+    function speakCurrentRound() {
+      const r = ROUNDS[currentIdx];
+      if (r) speakText(r.text);
+    }
+
+    function startGame() {
+      currentIdx = 0;
+      xp = 0;
+      firstTryScore = 0;
+      document.getElementById('screen-intro').classList.add('hidden');
+      document.getElementById('screen-end').classList.add('hidden');
+      document.getElementById('screen-game').classList.remove('hidden');
+      renderRound();
+    }
+
+    function renderRound() {
+      const r = ROUNDS[currentIdx];
+      selFin = null;
+      selEco = null;
+      roundSolved = false;
+      hadMistakeInRound = false;
+
+      document.getElementById('hud-round').textContent = `Round ${currentIdx + 1} / ${ROUNDS.length}`;
+      document.getElementById('hud-xp').textContent = `${xp} XP`;
+      document.getElementById('round-badge').textContent = `Round ${currentIdx + 1} di ${ROUNDS.length}`;
+      document.getElementById('progress-fill').style.width = `${(currentIdx / ROUNDS.length) * 100}%`;
+
+      document.getElementById('scenario-dept').textContent = r.dept;
+      document.getElementById('scenario-text').textContent = r.text;
+      document.getElementById('hint-box').textContent = "💡 " + r.hint;
+      document.getElementById('hint-box').classList.add('hidden');
+
+      document.getElementById('feedback-box').classList.add('hidden');
+      document.getElementById('btn-next').classList.add('hidden');
+      document.getElementById('btn-verify').disabled = true;
+      document.getElementById('selection-status').textContent = "Scegli un'opzione su entrambi i visori per verificare la quadratura.";
+
+      const finBox = document.getElementById('fin-options');
+      finBox.innerHTML = r.finOptions.map(o => `
+        <button type="button" class="opt-btn" data-fin="${o.id}" onclick="selectFin('${o.id}')">
+          <span>${o.label}</span>
+          <span class="badge-da">${o.da}</span>
+        </button>
+      `).join('');
+
+      const ecoBox = document.getElementById('eco-options');
+      ecoBox.innerHTML = r.ecoOptions.map(o => `
+        <button type="button" class="opt-btn" data-eco="${o.id}" onclick="selectEco('${o.id}')">
+          <span>${o.label}</span>
+          <span class="badge-da">${o.da}</span>
+        </button>
+      `).join('');
+    }
+
+    function toggleHint() {
+      document.getElementById('hint-box').classList.toggle('hidden');
+    }
+
+    function selectFin(id) {
+      if (roundSolved) return;
+      selFin = id;
+      document.querySelectorAll('[data-fin]').forEach(b => {
+        b.classList.remove('selected-fin', 'wrong');
+        if (b.dataset.fin === id) b.classList.add('selected-fin');
+      });
+      updateVerifyReady();
+    }
+
+    function selectEco(id) {
+      if (roundSolved) return;
+      selEco = id;
+      document.querySelectorAll('[data-eco]').forEach(b => {
+        b.classList.remove('selected-eco', 'wrong');
+        if (b.dataset.eco === id) b.classList.add('selected-eco');
+      });
+      updateVerifyReady();
+    }
+
+    function updateVerifyReady() {
+      const ready = Boolean(selFin && selEco);
+      document.getElementById('btn-verify').disabled = !ready;
+      if (ready) {
+        document.getElementById('selection-status').textContent = "Pronto! Premi 'Verifica sulla Bilancia' per controllare.";
+      }
+    }
+
+    function verifyRound() {
+      const r = ROUNDS[currentIdx];
+      const okFin = selFin === r.correctFin;
+      const okEco = selEco === r.correctEco;
+      const fb = document.getElementById('feedback-box');
+
+      if (okFin && okEco) {
+        roundSolved = true;
+        if (!hadMistakeInRound) {
+          firstTryScore++;
+          xp += 100;
+        } else {
+          xp += 50;
+        }
+        document.getElementById('hud-xp').textContent = `${xp} XP`;
+
+        document.querySelectorAll('[data-fin]').forEach(b => {
+          b.disabled = true;
+          if (b.dataset.fin === r.correctFin) b.classList.add('correct');
+        });
+        document.querySelectorAll('[data-eco]').forEach(b => {
+          b.disabled = true;
+          if (b.dataset.eco === r.correctEco) b.classList.add('correct');
+        });
+
+        fb.className = 'feedback ok';
+        fb.classList.remove('hidden');
+        document.getElementById('feedback-title').textContent = "✅ Bilancia in perfetto equilibrio! DARE = AVERE";
+        document.getElementById('feedback-explain').textContent = r.explain;
+        document.getElementById('journal-tbody').innerHTML = r.journal.map(row => `
+          <tr>
+            <td><strong>${row.conto}</strong></td>
+            <td><span class="pill" style="padding:2px 8px;font-size:11.5px;">${row.natura}</span></td>
+            <td class="num">${row.dare}</td>
+            <td class="num">${row.avere}</td>
+          </tr>
+        `).join('');
+
+        document.getElementById('btn-verify').disabled = true;
+        const btnNext = document.getElementById('btn-next');
+        btnNext.textContent = currentIdx === ROUNDS.length - 1 ? "🏁 Vedi Riepilogo Finale" : "Prossimo Round →";
+        btnNext.classList.remove('hidden');
+        document.getElementById('selection-status').textContent = "Ottimo lavoro! Guarda la scrittura in Partita Doppia qui sotto.";
+      } else {
+        hadMistakeInRound = true;
+        if (!okFin) {
+          document.querySelector(`[data-fin="${selFin}"]`)?.classList.add('wrong');
+        }
+        if (!okEco) {
+          document.querySelector(`[data-eco="${selEco}"]`)?.classList.add('wrong');
+        }
+        fb.className = 'feedback err';
+        fb.classList.remove('hidden');
+        document.getElementById('feedback-title').textContent = "⚠️ La bilancia pende da un lato — riprova!";
+        let msg = "";
+        if (!okFin && !okEco) msg = "Rivedi entrambi i visori: chiediti prima cosa entra o esce dal portafoglio/crediti/debiti, e poi se nasce un costo o un ricavo.";
+        else if (!okFin) msg = "Il Visore Economico è giusto, ma controlla il Visore Finanziario (cassa, banca, crediti o debiti).";
+        else msg = "Il Visore Finanziario è giusto! Ora verifica se c'è un vero costo/ricavo oggi oppure se è solo uno scambio di crediti/debiti.";
+        document.getElementById('feedback-explain').textContent = msg;
+        document.getElementById('journal-tbody').innerHTML = `<tr><td colspan="4" style="color:var(--muted);">La scrittura in Prima Nota si sbloccherà appena bilanci entrambi i visori.</td></tr>`;
+      }
+    }
+
+    function nextRound() {
+      if (currentIdx < ROUNDS.length - 1) {
+        currentIdx++;
+        renderRound();
+      } else {
+        document.getElementById('progress-fill').style.width = '100%';
+        document.getElementById('screen-game').classList.add('hidden');
+        document.getElementById('screen-end').classList.remove('hidden');
+        document.getElementById('hud-round').textContent = "Completato";
+        document.getElementById('end-xp').textContent = `${xp} XP`;
+        document.getElementById('end-correct').textContent = `${firstTryScore} / ${ROUNDS.length}`;
+      }
+    }
+  </script>
+</body>
+</html>
