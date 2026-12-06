@@ -1821,6 +1821,7 @@
       <a class="mob-btn" href="./sistema_solare.html" style="text-decoration:none;"><span>🪐</span><span>Cicli</span></a>
       <a class="mob-btn" href="./escape_societa.html" style="text-decoration:none;"><span>🔐</span><span>Escape</span></a>
 <a class="mob-btn" href="https://notebooklm.google.com/notebook/f0cb3b26-d9f7-44db-8c4c-92a3d1615f05" target="_blank" rel="noopener" style="text-decoration:none;"><span>🗂️</span><span>Flashcard</span></a>
+<a class="nav-btn" href="./tour_spa.html" style="text-decoration:none;">🏛️ Tour S.p.A. (IV AFM)</a>
       <button class="mob-btn" data-nav="docente" onclick="switchView('docente')"><span>🏫</span><span>Docente</span></button>
     </nav>
   </div>
@@ -1921,5 +1922,70 @@
   <script src="./moduli_operativi.js"></script>
   <script src="./chiusura_bilancio.js"></script>
   <script src="./anagrafiche_partitari.js"></script>
+<script>
+(function () {
+  'use strict';
+  let userManualToggle = null; // null = automatico per classe/azienda, true = forzato aperto, false = forzato chiuso
+
+  function isTourismContext() {
+    const bodyTxt = (document.querySelector('.topbar')?.innerText || '').toUpperCase();
+    const selAz = document.querySelector('select')?.selectedOptions?.[0]?.textContent?.toUpperCase() || '';
+    const isTurClass = /\bTUR\b|TURISMO|ALBERGHIER/.test(bodyTxt);
+    const isHotelCompany = /HOTEL|RESORT|B&B|VILLAGGIO|AGRITURISMO/.test(selAz);
+    return isTurClass || isHotelCompany;
+  }
+
+  function applyPmsSmartVisibility() {
+    // Individua il riquadro che contiene "Documenti dal PMS da Contabilizzare"
+    const allCards = Array.from(document.querySelectorAll('.card, section, div'));
+    const pmsHeader = allCards.find((el) =>
+      el.children.length <= 4 && /Documenti dal PMS da Contabilizzare/i.test(el.textContent || '')
+    );
+    if (!pmsHeader) return;
+    const pmsBox = pmsHeader.closest('.card') || pmsHeader.parentElement;
+    if (!pmsBox) return;
+
+    // Crea una barra compatta di attivazione sopra il riquadro se non esiste già
+    let toggleBar = document.getElementById('pms-smart-bar');
+    if (!toggleBar) {
+      toggleBar = document.createElement('div');
+      toggleBar.id = 'pms-smart-bar';
+      toggleBar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;margin-bottom:10px;border-radius:10px;border:1px solid var(--border);background:var(--surface-alt);font-size:0.8rem;';
+      toggleBar.innerHTML = `
+        <span id="pms-smart-label" style="color:var(--muted);">🏨 Modulo Turismo/PMS disponibile in background</span>
+        <button id="btn-toggle-pms-box" type="button" class="btn btn-sm">Mostra documenti PMS</button>
+      `;
+      pmsBox.parentNode.insertBefore(toggleBar, pmsBox);
+      document.getElementById('btn-toggle-pms-box').addEventListener('click', () => {
+        const currentlyHidden = pmsBox.style.display === 'none';
+        userManualToggle = currentlyHidden;
+        applyPmsSmartVisibility();
+      });
+    }
+
+    const shouldShow = userManualToggle !== null ? userManualToggle : isTourismContext();
+    pmsBox.style.display = shouldShow ? '' : 'none';
+
+    const countBadge = pmsBox.querySelector('.pill, span')?.textContent?.trim() || '';
+    const lbl = document.getElementById('pms-smart-label');
+    const btn = document.getElementById('btn-toggle-pms-box');
+    if (shouldShow) {
+      toggleBar.style.display = isTourismContext() && userManualToggle === null ? 'none' : 'flex';
+      if (lbl) lbl.textContent = '🏨 Coda documenti alberghieri (PMS) attiva';
+      if (btn) btn.textContent = 'Nascondi coda PMS';
+    } else {
+      toggleBar.style.display = 'flex';
+      if (lbl) lbl.textContent = `📘 Profilo AFM / Aziendale attivo — Coda alberghiera PMS nascosta ${countBadge ? '(' + countBadge + ')' : ''}`;
+      if (btn) btn.textContent = '🏨 Mostra coda PMS';
+    }
+  }
+
+  // Osserva cambi di azienda, classe o login per aggiornare subito la vista
+  const obs = new MutationObserver(() => applyPmsSmartVisibility());
+  obs.observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('DOMContentLoaded', applyPmsSmartVisibility);
+  setTimeout(applyPmsSmartVisibility, 400);
+})();
+</script>
 </body>
 </html>
