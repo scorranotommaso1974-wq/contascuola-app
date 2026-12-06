@@ -98,7 +98,7 @@
           <strong style="font-size:13px;">🔐 Laboratori Gamificati (accesso rapido senza login)</strong>
           <div class="row-wrap" style="gap:6px;">
             <a href="./escape_societa.html" class="btn btn-sm" style="text-decoration:none;background:#fff;color:#1e3a8a;font-weight:800;">🔐 Escape Room Società (6 Stanze)</a>
-<a href="./tour_spa.html" class="btn btn-sm" style="text-decoration:none;background:rgba(255,255,255,0.18);color:#fff;border-color:rgba(255,255,255,0.35);">🏛️ Tour S.p.A. (IV AFM)</a>
+            <a href="./tour_spa.html" class="btn btn-sm" style="text-decoration:none;background:rgba(255,255,255,0.18);color:#fff;border-color:rgba(255,255,255,0.35);">🏛️ Tour S.p.A. (IV AFM)</a>
             <a href="./sistema_solare.html" class="btn btn-sm" style="text-decoration:none;background:rgba(255,255,255,0.18);color:#fff;border-color:rgba(255,255,255,0.35);">🪐 Sistema Solare (Cicli)</a>
           </div>
         </div>
@@ -205,8 +205,8 @@
         <a class="nav-btn" href="./discovery3d.html" style="text-decoration:none;">🎮 Scoperta 3D (5 lingue)</a>
         <a class="nav-btn" href="./sistema_solare.html" style="text-decoration:none;">🪐 Sistema Solare (Cicli)</a>
         <a class="nav-btn" href="./escape_societa.html" style="text-decoration:none;">🔐 Escape Società (6 Stanze)</a>
-<a class="nav-btn" href="https://notebooklm.google.com/notebook/f0cb3b26-d9f7-44db-8c4c-92a3d1615f05" target="_blank" rel="noopener" style="text-decoration:none;">🗂️ Flashcard &amp; Studio (NotebookLM) ↗</a>
-
+        <a class="nav-btn" href="./tour_spa.html" style="text-decoration:none;">🏛️ Tour S.p.A. (IV AFM)</a>
+        <a class="nav-btn" href="https://notebooklm.google.com/notebook/f0cb3b26-d9f7-44db-8c4c-92a3d1615f05" target="_blank" rel="noopener" style="text-decoration:none;">🗂️ Flashcard &amp; Studio (NotebookLM) ↗</a>
         <button class="nav-btn" data-nav="docente" onclick="switchView('docente')">🏫 Console Docente</button>
 
         <div class="card non-essential" style="margin-top:auto;padding:12px;">
@@ -230,6 +230,7 @@
               <div style="font-size:12.5px;color:var(--muted);">Cerca i conti digitando codice (es. <span class="mono">20.01</span>) o parola chiave (es. <span class="mono">merci</span>, <span class="mono">iva</span>, <span class="mono">banca</span>).</div>
             </div>
             <div class="row-wrap">
+              <button id="btn-toggle-pms" class="btn btn-sm" onclick="togglePmsBoxManual()" title="Mostra o nascondi i documenti provenienti dal PMS alberghiero">🏨 Coda PMS</button>
               <button id="btn-toggle-3d" class="btn btn-sm" onclick="toggleSplit3D()">🧊 Spazio 3D</button>
               <button class="btn btn-sm" onclick="toggleIvaCalc()">🧮 Calcolatrice IVA</button>
               <button class="btn btn-sm" onclick="speakText('Inserisci data, descrizione e cerca i conti in Dare e Avere. Totale Dare deve essere sempre uguale a Totale Avere.')">🔊 Ascolta</button>
@@ -300,7 +301,7 @@
               </div>
 
               <!-- Ponte PMS Alberghiero: Documenti Attivi e Passivi da Contabilizzare -->
-              <div id="pms-inbox-card" class="card stack" style="gap:10px;border-left:4px solid var(--primary);">
+              <div id="pms-inbox-card" class="card stack hidden" style="gap:10px;border-left:4px solid var(--primary);">
                 <div class="row-between">
                   <div class="row-wrap" style="gap:8px;align-items:center;">
                     <strong style="font-size:13px;">🏨 Documenti dal PMS da Contabilizzare</strong>
@@ -308,6 +309,7 @@
                   </div>
                   <div class="row-wrap" style="gap:6px;">
                     <button class="btn btn-sm" onclick="refreshPmsInbox()">🔄 Aggiorna dal PMS</button>
+                    <button class="btn btn-sm" onclick="togglePmsBoxManual()">Nascondi ✕</button>
                   </div>
                 </div>
                 <div id="pms-inbox-list" class="stack" style="gap:8px;font-size:12.5px;color:var(--muted);">
@@ -1612,6 +1614,7 @@
             </div>
           </div>
         </section>
+
         <!-- =======================================================
              VIEW: ANAGRAFICHE CLIENTI & FORNITORI, PARTITARI & PARTITE APERTE
              ======================================================= -->
@@ -1820,8 +1823,8 @@
       <a class="mob-btn" href="./discovery3d.html" style="text-decoration:none;"><span>🎮</span><span>3D EU</span></a>
       <a class="mob-btn" href="./sistema_solare.html" style="text-decoration:none;"><span>🪐</span><span>Cicli</span></a>
       <a class="mob-btn" href="./escape_societa.html" style="text-decoration:none;"><span>🔐</span><span>Escape</span></a>
-<a class="mob-btn" href="https://notebooklm.google.com/notebook/f0cb3b26-d9f7-44db-8c4c-92a3d1615f05" target="_blank" rel="noopener" style="text-decoration:none;"><span>🗂️</span><span>Flashcard</span></a>
-<a class="nav-btn" href="./tour_spa.html" style="text-decoration:none;">🏛️ Tour S.p.A. (IV AFM)</a>
+      <a class="mob-btn" href="./tour_spa.html" style="text-decoration:none;"><span>🏛️</span><span>Tour S.p.A.</span></a>
+      <a class="mob-btn" href="https://notebooklm.google.com/notebook/f0cb3b26-d9f7-44db-8c4c-92a3d1615f05" target="_blank" rel="noopener" style="text-decoration:none;"><span>🗂️</span><span>Flashcard</span></a>
       <button class="mob-btn" data-nav="docente" onclick="switchView('docente')"><span>🏫</span><span>Docente</span></button>
     </nav>
   </div>
@@ -1922,74 +1925,33 @@
   <script src="./moduli_operativi.js"></script>
   <script src="./chiusura_bilancio.js"></script>
   <script src="./anagrafiche_partitari.js"></script>
-<script>
-(function () {
-  'use strict';
-  let userManualToggle = null;
+  <script>
+    (function () {
+      'use strict';
+      let pmsManualState = null;
 
-  function isTourismContext() {
-    const bodyTxt = (document.querySelector('.topbar')?.innerText || '').toUpperCase();
-    const selAz = document.querySelector('select')?.selectedOptions?.[0]?.textContent?.toUpperCase() || '';
-    return /\bTUR\b|TURISMO|ALBERGHIER/.test(bodyTxt) || /HOTEL|RESORT|B&B|VILLAGGIO|AGRITURISMO/.test(selAz);
-  }
+      function syncPmsBox() {
+        const card = document.getElementById('pms-inbox-card');
+        if (!card) return;
+        const az = (document.getElementById('hdr-azienda-select')?.selectedOptions?.[0]?.textContent || '').toUpperCase();
+        const cls = (document.getElementById('inp-class-code')?.value || '').toUpperCase();
+        const isTur = /\bTUR\b|TURISMO|ALBERGHIER/.test(cls) || /HOTEL|RESORT|B&B|VILLAGGIO|AGRITURISMO/.test(az);
+        const shouldShow = pmsManualState !== null ? pmsManualState : isTur;
+        card.classList.toggle('hidden', !shouldShow);
+      }
 
-  function applyPmsSmartVisibility() {
-    // Cerca il titolo esatto della sezione PMS senza risalire ai wrapper principali dell'app
-    const candidates = Array.from(document.querySelectorAll('h2, h3, h4, strong, div, span')).filter((el) =>
-      el.children.length === 0 && /Documenti dal PMS da Contabilizzare/i.test((el.textContent || '').trim())
-    );
-    if (!candidates.length) return;
+      window.togglePmsBoxManual = function () {
+        const card = document.getElementById('pms-inbox-card');
+        pmsManualState = card ? card.classList.contains('hidden') : true;
+        syncPmsBox();
+      };
 
-    // Risale solo fino alla singola card/riquadro dei documenti PMS, bloccandosi prima dei contenitori grandi
-    let pmsBox = candidates[0];
-    while (pmsBox.parentElement && pmsBox.parentElement !== document.body) {
-      const parent = pmsBox.parentElement;
-      if (parent.id && /app|screen|view|main|layout|shell/i.test(parent.id)) break;
-      if (parent.classList && (parent.classList.contains('main') || parent.classList.contains('content') || parent.classList.contains('app-shell'))) break;
-      if (pmsBox.classList && pmsBox.classList.contains('card')) break;
-      pmsBox = parent;
-    }
-
-    // Protezione assoluta: non nascondere mai un elemento che contiene la topbar o la sidebar
-    if (pmsBox.querySelector('.topbar, .sidebar, nav')) return;
-
-    let toggleBar = document.getElementById('pms-smart-bar');
-    if (!toggleBar) {
-      toggleBar = document.createElement('div');
-      toggleBar.id = 'pms-smart-bar';
-      toggleBar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;margin-bottom:10px;border-radius:10px;border:1px solid var(--border);background:var(--surface-alt);font-size:0.8rem;';
-      toggleBar.innerHTML = `
-        <span id="pms-smart-label" style="color:var(--muted);">📘 Profilo AFM / Aziendale attivo — Coda alberghiera PMS nascosta</span>
-        <button id="btn-toggle-pms-box" type="button" class="btn btn-sm">🏨 Mostra coda PMS</button>
-      `;
-      pmsBox.parentNode.insertBefore(toggleBar, pmsBox);
-      document.getElementById('btn-toggle-pms-box').addEventListener('click', () => {
-        userManualToggle = pmsBox.style.display === 'none';
-        applyPmsSmartVisibility();
+      window.addEventListener('DOMContentLoaded', syncPmsBox);
+      document.getElementById('hdr-azienda-select')?.addEventListener('change', function () {
+        pmsManualState = null;
+        syncPmsBox();
       });
-    }
-
-    const shouldShow = userManualToggle !== null ? userManualToggle : isTourismContext();
-    pmsBox.style.display = shouldShow ? '' : 'none';
-
-    const lbl = document.getElementById('pms-smart-label');
-    const btn = document.getElementById('btn-toggle-pms-box');
-    if (shouldShow) {
-      toggleBar.style.display = isTourismContext() && userManualToggle === null ? 'none' : 'flex';
-      if (lbl) lbl.textContent = '🏨 Coda documenti alberghieri (PMS) attiva';
-      if (btn) btn.textContent = 'Nascondi coda PMS';
-    } else {
-      toggleBar.style.display = 'flex';
-      if (lbl) lbl.textContent = '📘 Profilo AFM / Aziendale attivo — Coda alberghiera PMS nascosta';
-      if (btn) btn.textContent = '🏨 Mostra coda PMS';
-    }
-  }
-
-  const obs = new MutationObserver(() => applyPmsSmartVisibility());
-  obs.observe(document.body, { childList: true, subtree: true });
-  window.addEventListener('DOMContentLoaded', applyPmsSmartVisibility);
-  setTimeout(applyPmsSmartVisibility, 400);
-})();
-</script>
+    })();
+  </script>
 </body>
 </html>
