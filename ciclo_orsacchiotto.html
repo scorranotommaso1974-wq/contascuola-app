@@ -640,73 +640,78 @@
     function stopSpeak() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
 
     // Illustrazioni SVG Vettoriali Originali dell'Orsacchiotto con Grembiule Blu
-    function bearSvg(scene) {
+function bearSvg(scene) {
       const commonBear = `
-        <!-- Corpo e Testa Orsacchiotto con Grembiule Blu -->
-        <circle cx="88" cy="48" r="14" fill="#78350f"/>
-        <circle cx="132" cy="48" r="14" fill="#78350f"/>
-        <circle cx="110" cy="68" r="28" fill="#92400e"/>
-        <ellipse cx="110" cy="75" rx="13" ry="10" fill="#fde68a"/>
-        <circle cx="110" cy="71" r="4" fill="#1e293b"/>
-        <circle cx="101" cy="62" r="3" fill="#0f172a"/>
-        <circle cx="119" cy="62" r="3" fill="#0f172a"/>
-        <rect x="78" y="94" width="64" height="72" rx="22" fill="#92400e"/>
-        <path d="M88 98 H132 V162 H88 Z" fill="#1d4ed8"/>
-        <line x1="92" y1="94" x2="92" y2="104" stroke="#1e3a8a" stroke-width="5"/>
-        <line x1="128" y1="94" x2="128" y2="104" stroke="#1e3a8a" stroke-width="5"/>
+        <circle cx="72" cy="46" r="14" fill="#78350f"/>
+        <circle cx="116" cy="46" r="14" fill="#78350f"/>
+        <circle cx="94" cy="66" r="28" fill="#92400e"/>
+        <ellipse cx="94" cy="73" rx="13" ry="10" fill="#fde68a"/>
+        <circle cx="94" cy="69" r="4" fill="#1e293b"/>
+        <circle cx="85" cy="60" r="3" fill="#0f172a"/>
+        <circle cx="103" cy="60" r="3" fill="#0f172a"/>
+        <rect x="62" y="92" width="64" height="62" rx="20" fill="#92400e"/>
+        <path d="M72 96 H116 V152 H72 Z" fill="#1d4ed8"/>
+        <line x1="76" y1="92" x2="76" y2="102" stroke="#1e3a8a" stroke-width="5"/>
+        <line x1="112" y1="92" x2="112" y2="102" stroke="#1e3a8a" stroke-width="5"/>
       `;
       if (scene === 1) {
-        return `<svg viewBox="0 0 420 185" style="max-width:410px;width:100%;height:auto;">
+        return `<svg viewBox="0 0 480 205" style="max-width:460px;width:100%;height:auto;">
           ${commonBear}
-          <rect x="40" y="148" width="340" height="14" rx="5" fill="#b45309"/>
-          <!-- Cassa di mele -->
-          <rect x="175" y="112" width="76" height="36" rx="5" fill="#d97706" stroke="#78350f" stroke-width="2"/>
-          <circle cx="195" cy="108" r="11" fill="#dc2626"/><circle cx="215" cy="105" r="11" fill="#dc2626"/><circle cx="234" cy="109" r="11" fill="#16a34a"/>
-          <!-- Monete d'oro pagate -->
-          <circle cx="295" cy="134" r="12" fill="#facc15" stroke="#b45309" stroke-width="2"/><text x="295" y="138" text-anchor="middle" font-size="11" font-weight="800" fill="#78350f">€</text>
-          <circle cx="322" cy="134" r="12" fill="#facc15" stroke="#b45309" stroke-width="2"/><text x="322" y="138" text-anchor="middle" font-size="11" font-weight="800" fill="#78350f">€</text>
-          <path d="M270 112 L335 112" stroke="#b45309" stroke-width="3" marker-end="url(#arr)"/>
-          <text x="213" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">🍎 Mele Entrano (Costo)</text>
-          <text x="315" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">🪙 Monete Escono (Cassa)</text>
+          <rect x="30" y="144" width="420" height="14" rx="5" fill="#b45309"/>
+          <!-- Cassa di mele a sinistra -->
+          <rect x="165" y="108" width="82" height="36" rx="5" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+          <circle cx="186" cy="104" r="11" fill="#dc2626"/>
+          <circle cx="206" cy="101" r="11" fill="#dc2626"/>
+          <circle cx="226" cy="105" r="11" fill="#16a34a"/>
+          <!-- Monete d'oro pagate a destra -->
+          <circle cx="335" cy="130" r="13" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+          <text x="335" y="134" text-anchor="middle" font-size="11" font-weight="800" fill="#78350f">€</text>
+          <circle cx="366" cy="130" r="13" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+          <text x="366" y="134" text-anchor="middle" font-size="11" font-weight="800" fill="#78350f">€</text>
+          <path d="M312 104 L388 104" stroke="#b45309" stroke-width="3"/>
+          <polygon points="388,99 398,104 388,109" fill="#b45309"/>
+          <!-- Etichette ben distanziate -->
+          <text x="195" y="178" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">🍎 Mele Entrano (Costo)</text>
+          <text x="365" y="178" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">🪙 Monete Escono (Cassa)</text>
         </svg>`;
       }
       if (scene === 2) {
-        return `<svg viewBox="0 0 420 185" style="max-width:410px;width:100%;height:auto;">
+        return `<svg viewBox="0 0 480 205" style="max-width:460px;width:100%;height:auto;">
           ${commonBear}
-          <rect x="40" y="148" width="340" height="14" rx="5" fill="#b45309"/>
-          <!-- Barattolo trasparente Rimanenze -->
-          <rect x="215" y="76" width="84" height="72" rx="14" fill="#dbeafe" fill-opacity="0.7" stroke="#1d4ed8" stroke-width="3"/>
-          <rect x="210" y="68" width="94" height="10" rx="4" fill="#92400e"/>
-          <circle cx="240" cy="130" r="11" fill="#dc2626"/><circle cx="268" cy="130" r="11" fill="#dc2626"/><circle cx="254" cy="112" r="11" fill="#16a34a"/>
-          <text x="257" y="56" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">🫙 DISPENSA RIMANENZE (03.02)</text>
-          <text x="257" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">Le mele non usate restano in magazzino per il futuro</text>
+          <rect x="30" y="144" width="420" height="14" rx="5" fill="#b45309"/>
+          <rect x="235" y="72" width="90" height="72" rx="14" fill="#dbeafe" fill-opacity="0.75" stroke="#1d4ed8" stroke-width="3"/>
+          <rect x="230" y="64" width="100" height="10" rx="4" fill="#92400e"/>
+          <circle cx="262" cy="126" r="11" fill="#dc2626"/>
+          <circle cx="294" cy="126" r="11" fill="#dc2626"/>
+          <circle cx="278" cy="108" r="11" fill="#16a34a"/>
+          <text x="280" y="50" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">🫙 DISPENSA RIMANENZE (03.02)</text>
+          <text x="250" y="178" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">Le mele non usate restano in magazzino per il futuro</text>
         </svg>`;
       }
       if (scene === 3) {
-        return `<svg viewBox="0 0 420 185" style="max-width:410px;width:100%;height:auto;">
+        return `<svg viewBox="0 0 480 205" style="max-width:460px;width:100%;height:auto;">
           ${commonBear}
-          <rect x="40" y="148" width="340" height="14" rx="5" fill="#b45309"/>
-          <!-- Vasetti di Miele Dorato -->
-          <rect x="190" y="102" width="38" height="46" rx="8" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
-          <rect x="187" y="96" width="44" height="7" rx="3" fill="#fef3c7" stroke="#92400e"/>
-          <rect x="242" y="102" width="38" height="46" rx="8" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
-          <rect x="239" y="96" width="44" height="7" rx="3" fill="#fef3c7" stroke="#92400e"/>
-          <rect x="294" y="102" width="38" height="46" rx="8" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
-          <rect x="291" y="96" width="44" height="7" rx="3" fill="#fef3c7" stroke="#92400e"/>
-          <text x="260" y="82" text-anchor="middle" font-size="12" font-weight="800" fill="#c2410c">🍯 VASETTI DI MIELE VENDUTI (30.02)</text>
-          <text x="260" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#c2410c">Il miele esce verso il cliente → Nasce un RICAVO</text>
+          <rect x="30" y="144" width="420" height="14" rx="5" fill="#b45309"/>
+          <rect x="195" y="98" width="42" height="46" rx="8" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+          <rect x="192" y="92" width="48" height="7" rx="3" fill="#fef3c7" stroke="#92400e"/>
+          <rect x="255" y="98" width="42" height="46" rx="8" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+          <rect x="252" y="92" width="48" height="7" rx="3" fill="#fef3c7" stroke="#92400e"/>
+          <rect x="315" y="98" width="42" height="46" rx="8" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+          <rect x="312" y="92" width="48" height="7" rx="3" fill="#fef3c7" stroke="#92400e"/>
+          <text x="276" y="76" text-anchor="middle" font-size="12" font-weight="800" fill="#c2410c">🍯 VASETTI DI MIELE VENDUTI (30.02)</text>
+          <text x="250" y="178" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c2410c">Il miele esce verso il cliente → Nasce un RICAVO</text>
         </svg>`;
       }
-      return `<svg viewBox="0 0 420 185" style="max-width:410px;width:100%;height:auto;">
+      return `<svg viewBox="0 0 480 205" style="max-width:460px;width:100%;height:auto;">
         ${commonBear}
-        <rect x="40" y="148" width="340" height="14" rx="5" fill="#b45309"/>
-        <!-- Salvadanaio Cassa con Monete -->
-        <rect x="215" y="76" width="84" height="72" rx="16" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
-        <circle cx="240" cy="132" r="10" fill="#facc15" stroke="#b45309" stroke-width="2"/>
-        <circle cx="265" cy="132" r="10" fill="#facc15" stroke="#b45309" stroke-width="2"/>
-        <circle cx="252" cy="114" r="10" fill="#facc15" stroke="#b45309" stroke-width="2"/>
-        <circle cx="257" cy="54" r="12" fill="#facc15" stroke="#b45309" stroke-width="2"/><text x="257" y="58" text-anchor="middle" font-size="11" font-weight="800" fill="#78350f">+€</text>
-        <text x="257" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">🪙 Le monete incassate entrano in Cassa (06.03)</text>
+        <rect x="30" y="144" width="420" height="14" rx="5" fill="#b45309"/>
+        <rect x="235" y="72" width="90" height="72" rx="16" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+        <circle cx="262" cy="128" r="10" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+        <circle cx="290" cy="128" r="10" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+        <circle cx="276" cy="110" r="10" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+        <circle cx="280" cy="48" r="13" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+        <text x="280" y="52" text-anchor="middle" font-size="11" font-weight="800" fill="#78350f">+€</text>
+        <text x="250" y="178" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">🪙 Le monete incassate entrano in Cassa (06.03)</text>
       </svg>`;
     }
 
