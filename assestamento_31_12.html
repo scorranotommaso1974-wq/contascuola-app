@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>Mister New Year &amp; il Gufo del 31/12 — Scritture di Assestamento | ContaScuola</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/opendyslexic" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1e3a8a;
+      --primary-soft: #dbeafe;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --rose: #be123c;
+      --rose-soft: #ffe4e6;
+      --font-main: 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
+    }
+    body[data-theme="crema"] {
+      --bg: #fdf6e3;
+      --surface: #fffbf0;
+      --surface-alt: #f5ebd6;
+      --border: #d6c7a9;
+      --text: #2b2118;
+      --muted: #5c4b3b;
+      --primary: #1e40af;
+      --primary-soft: #e0e7ff;
+    }
+    body[data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #334155;
+      --border: #475569;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --primary: #60a5fa;
+      --primary-soft: #1e3a8a;
+      --success: #4ade80;
+      --success-soft: #14532d;
+      --warning: #fbbf24;
+      --warning-soft: #78350f;
+      --purple: #c4b5fd;
+      --purple-soft: #3b0764;
+      --teal: #5eead4;
+      --teal-soft: #134e4a;
+      --rose: #fda4af;
+      --rose-soft: #881337;
+    }
+    body[data-theme="contrast"] {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-alt: #171717;
+      --border: #facc15;
+      --text: #ffffff;
+      --muted: #fde047;
+      --primary: #facc15;
+      --primary-soft: #27272a;
+    }
+    body[data-font="lexend"] { --font-main: 'Lexend', sans-serif; }
+    body[data-font="dyslexic"] { --font-main: 'OpenDyslexic', sans-serif; }
+    body.udl-spacing { letter-spacing: 0.04em; word-spacing: 0.1em; line-height: 1.75; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-main);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    #reading-ruler {
+      position: fixed;
+      left: 0; right: 0; height: 36px;
+      background: rgba(250, 204, 21, 0.24);
+      border-top: 2px solid var(--primary);
+      border-bottom: 2px solid var(--primary);
+      pointer-events: none;
+      z-index: 9999;
+      display: none;
+    }
+    body.udl-ruler #reading-ruler { display: block; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+    }
+    .topbar-inner {
+      max-width: 1240px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: linear-gradient(135deg, #1e3a8a, #4338ca);
+      color: #fde047;
+      font-weight: 800; display: grid; place-items: center; font-size: 20px;
+    }
+
+    .udl-bar {
+      max-width: 1240px; margin: 10px auto 0;
+      padding: 10px 12px; border-radius: 10px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; font-size: 12.5px;
+    }
+
+    .container { max-width: 1240px; margin: 18px auto 60px; padding: 0 18px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .btn {
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      padding: 8px 13px; border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    body[data-theme="contrast"] .btn-primary { color: #000; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+    .select, .input {
+      font-family: inherit; font-size: 13.5px;
+      padding: 8px 10px; border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+    }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700;
+      background: var(--surface-alt); border: 1px solid var(--border);
+    }
+    .pill-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+    .pill-ok { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+    .pill-warn { background: var(--warning-soft); color: var(--warning); border-color: var(--warning); }
+    .pill-purple { background: var(--purple-soft); color: var(--purple); border-color: var(--purple); }
+    .pill-teal { background: var(--teal-soft); color: var(--teal); border-color: var(--teal); }
+    .pill-rose { background: var(--rose-soft); color: var(--rose); border-color: var(--rose); }
+
+    /* Station Nav */
+    .station-nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 8px;
+    }
+    .station-btn {
+      justify-content: flex-start;
+      padding: 11px 12px;
+      text-align: left;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+    }
+
+    /* Visual Stage */
+    .scene-box {
+      background: #eef2ff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    body[data-theme="dark"] .scene-box { background: #1e293b; }
+
+    /* Timeline Bar 31/12 */
+    .timeline-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .timeline-bar {
+      display: flex;
+      height: 36px;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 2px solid #1e3a8a;
+      margin: 8px 0;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .tl-seg-curr {
+      background: #1d4ed8;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+    }
+    .tl-wall {
+      width: 5px;
+      background: #facc15;
+      flex-shrink: 0;
+    }
+    .tl-seg-next {
+      background: #e2e8f0;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+    }
+
+    /* Tokens & Scale */
+    .token-tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px dashed var(--border);
+    }
+    .token {
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 2px solid;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 215px;
+      flex: 1;
+      transition: transform 0.1s;
+    }
+    .token:hover { transform: translateY(-2px); }
+    .tok-purple { background: #ede9fe; border-color: #6d28d9; color: #4c1d95; }
+    .tok-teal   { background: #ccfbf1; border-color: #0f766e; color: #134e4a; }
+    .tok-amber  { background: #fef3c7; border-color: #d97706; color: #78350f; }
+    .tok-rose   { background: #ffe4e6; border-color: #be123c; color: #881337; }
+    .tok-blue   { background: #dbeafe; border-color: #1d4ed8; color: #1e3a8a; }
+    .tok-green  { background: #dcfce7; border-color: #15803d; color: #14532d; }
+
+    .scale-pans {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 680px) { .scale-pans { grid-template-columns: 1fr; } }
+    .pan-box {
+      border: 2px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
+      min-height: 150px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pan-dare { border-color: #1d4ed8; }
+    .pan-avere { border-color: #b45309; }
+
+    .table-wrap { overflow-x: auto; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .tbl th, .tbl td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; }
+    .tbl th { background: var(--surface-alt); font-size: 11.5px; text-transform: uppercase; color: var(--muted); }
+    .tbl td.num, .tbl th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body data-theme="light" data-font="atkinson">
+  <div id="reading-ruler" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">🦉</div>
+        <div>
+          <div class="row-wrap" style="gap:6px;">
+            <strong style="font-size:15px;">Mister New Year &amp; il Gufo del 31/12 — Scritture di Assestamento</strong>
+            <span class="pill pill-primary">III &amp; IV AFM</span>
+            <span class="pill pill-ok">UDL / Linea del Tempo</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);">La dogana di Mezzanotte tra Anno Vecchio e Anno Nuovo: Ratei, Risconti, Ammortamenti e Fatture da ricevere</div>
+        </div>
+      </div>
+      <div class="row-wrap">
+        <a href="./index.html" class="btn btn-sm">← Torna a ContaScuola</a>
+        <button class="btn btn-sm" onclick="toggleUdlBar()">👁️ Accessibilità UDL / DSA</button>
+      </div>
+    </div>
+
+    <div id="udl-bar" class="udl-bar hidden">
+      <div class="row-wrap">
+        <strong>Profilo Sensoriale:</strong>
+        <button class="btn btn-sm" onclick="applyPreset('dsa')">Lettura DSA (Crema + OpenDyslexic)</button>
+        <button class="btn btn-sm" onclick="applyPreset('dark')">Calma Scura</button>
+        <button class="btn btn-sm" onclick="applyPreset('contrast')">Alto Contrasto</button>
+        <button class="btn btn-sm" onclick="applyPreset('reset')">Standard</button>
+      </div>
+      <div class="row-wrap">
+        <select id="sel-font" class="select" style="width:auto;padding:4px 8px;font-size:12px;" onchange="document.body.dataset.font=this.value">
+          <option value="atkinson">Font: Atkinson</option>
+          <option value="lexend">Font: Lexend</option>
+          <option value="dyslexic">Font: OpenDyslexic</option>
+        </select>
+        <select id="sel-theme" class="select" style="width:auto;padding:4px 8px;font-size:12px;" onchange="document.body.dataset.theme=this.value">
+          <option value="light">Tema: Chiaro</option>
+          <option value="crema">Tema: Crema DSA</option>
+          <option value="dark">Tema: Scuro</option>
+          <option value="contrast">Tema: Alto Contrasto</option>
+        </select>
+        <select id="sel-rate" class="select" style="width:auto;padding:4px 8px;font-size:12px;">
+          <option value="0.85">Voce: 0.85x (Lenta)</option>
+          <option value="1" selected>Voce: 1.0x</option>
+        </select>
+        <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-spacing" onchange="document.body.classList.toggle('udl-spacing', this.checked)" /> Spaziatura</label>
+        <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-ruler" onchange="document.body.classList.toggle('udl-ruler', this.checked)" /> Riga guida</label>
+        <button class="btn btn-sm" onclick="stopSpeak()">🔇 Stop voce</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container stack">
+    <!-- Regola d'Oro del Gufo del 31/12 -->
+    <div class="card row-between" style="padding:11px 15px;border-left:5px solid #d97706;">
+      <strong style="font-size:12.5px;">🦉 La Bussola del 31/12:</strong>
+      <div class="row-wrap">
+        <span class="pill pill-purple">🌉 Ponte Ratei = AGGIUNGO quota maturata (pagamento futuro)</span>
+        <span class="pill pill-teal">✂️ Forbice Risconti = TOLGO quota già pagata/incassata per l'anno dopo</span>
+        <span class="pill pill-amber">⏳ Clessidra Ammortamento = Consumo annuale bene pluriennale</span>
+        <span class="pill pill-rose">📦 Pacco Fatture da ricevere = Merce già arrivata senza fattura</span>
+      </div>
+    </div>
+
+    <!-- 5 Stazioni lungo il Muro di Mezzanotte -->
+    <nav class="station-nav" aria-label="Stazioni di assestamento al 31/12">
+      <button id="st-btn-1" class="btn btn-primary station-btn" onclick="selectStation(1)">
+        <span>1. Il Ponte del Rateo Passivo</span>
+        <small style="font-weight:400;opacity:0.85;">Interessi mutuo pagati posticipati</small>
+      </button>
+      <button id="st-btn-2" class="btn station-btn" onclick="selectStation(2)">
+        <span>2. Il Ponte del Rateo Attivo</span>
+        <small style="font-weight:400;opacity:0.85;">Affitto attivo incassato a primavera</small>
+      </button>
+      <button id="st-btn-3" class="btn station-btn" onclick="selectStation(3)">
+        <span>3. La Forbice del Risconto Attivo</span>
+        <small style="font-weight:400;opacity:0.85;">Assicurazione pagata in anticipo</small>
+      </button>
+      <button id="st-btn-4" class="btn station-btn" onclick="selectStation(4)">
+        <span>4. La Clessidra dell'Ammortamento</span>
+        <small style="font-weight:400;opacity:0.85;">Consumo annuale impianti (20%)</small>
+      </button>
+      <button id="st-btn-5" class="btn station-btn" onclick="selectStation(5)">
+        <span>5. Il Pacco senza Fattura</span>
+        <small style="font-weight:400;opacity:0.85;">Merci arrivate a dicembre (Fatt. da ric.)</small>
+      </button>
+    </nav>
+
+    <!-- Area Interattiva Principale -->
+    <section class="grid-2">
+      <!-- Colonna Sinistra: Scena Animata SVG + Linea del Tempo + Storia -->
+      <div class="card stack">
+        <div class="row-between">
+          <h2 id="st-title" style="margin:0;font-size:18px;">Stazione 1 — Il Ponte del Rateo Passivo</h2>
+          <button class="btn btn-sm" onclick="speakStation()">🔊 Ascolta il Gufo</button>
+        </div>
+
+        <div id="st-svg-stage" class="scene-box"></div>
+
+        <!-- Linea del Tempo Visiva a Cavallo del 31/12 -->
+        <div class="timeline-box">
+          <div class="row-between" style="font-size:12px;font-weight:700;">
+            <span id="tl-left-lbl" style="color:var(--primary);">Anno 2026 (Competenza)</span>
+            <span style="background:#facc15;color:#0f172a;padding:2px 8px;border-radius:6px;">🕛 Muro 31/12</span>
+            <span id="tl-right-lbl" style="color:var(--muted);">Anno 2027 (Futuro)</span>
+          </div>
+          <div class="timeline-bar">
+            <div id="tl-bar-curr" class="tl-seg-curr" style="width:50%;">3 mesi · € 300</div>
+            <div class="tl-wall" title="Mezzanotte 31/12"></div>
+            <div id="tl-bar-next" class="tl-seg-next" style="width:50%;">3 mesi · € 300</div>
+          </div>
+          <div id="tl-caption" style="font-size:12px;color:var(--muted);"></div>
+        </div>
+
+        <div id="st-story" style="padding:12px 14px;border-radius:11px;background:var(--surface-alt);border-left:4px solid var(--primary);font-size:14px;"></div>
+
+        <!-- Selettore di Caso Pratico nella Stazione -->
+        <div class="row-between" style="background:var(--surface-alt);padding:9px 12px;border-radius:10px;border:1px solid var(--border);">
+          <span style="font-size:12.5px;font-weight:700;">Cambia importo / durata contratto:</span>
+          <select id="st-variant" class="select" style="width:auto;padding:5px 9px;font-size:12.5px;" onchange="selectStation(currentStation, Number(this.value))"></select>
+        </div>
+      </div>
+
+      <!-- Colonna Destra: Gettoni & Bilancia Dare / Avere -->
+      <div class="card stack">
+        <div>
+          <strong style="font-size:14.5px;">Passo 1: Metti i gettoni del 31/12 sui piatti della bilancia</strong>
+          <div style="font-size:12.5px;color:var(--muted);">
+            <strong>Sinistra (DARE):</strong> Costi dell'anno, Risconti attivi, Ratei attivi •
+            <strong>Destra (AVERE):</strong> Ricavi dell'anno, Ratei passivi, Fondi amm.to, Fatture da ricevere.
+          </div>
+        </div>
+
+        <div id="token-tray" class="token-tray"></div>
+
+        <!-- Bilancia SVG Inclinabile -->
+        <div style="text-align:center;padding:4px 0;">
+          <svg id="scale-svg" viewBox="0 0 360 115" style="max-width:340px;width:100%;height:auto;">
+            <rect x="145" y="98" width="70" height="10" rx="4" fill="#64748b" />
+            <rect x="175" y="34" width="10" height="66" fill="#64748b" />
+            <g id="scale-beam" transform="rotate(0 180 36)">
+              <rect x="45" y="32" width="270" height="8" rx="4" fill="#1e3a8a" />
+              <circle cx="180" cy="36" r="8" fill="#0f172a" />
+              <line x1="65" y1="36" x2="65" y2="70" stroke="#475569" stroke-width="2" />
+              <ellipse cx="65" cy="72" rx="42" ry="8" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2" />
+              <line x1="295" y1="36" x2="295" y2="70" stroke="#475569" stroke-width="2" />
+              <ellipse cx="295" cy="72" rx="42" ry="8" fill="#fde68a" stroke="#b45309" stroke-width="2" />
+            </g>
+          </svg>
+          <div id="scale-status" class="pill">Sposta i gettoni nei piatti</div>
+        </div>
+
+        <!-- Piatti DARE / AVERE -->
+        <div class="scale-pans">
+          <div class="pan-box pan-dare">
+            <div class="row-between">
+              <strong style="color:#1d4ed8;">⬅️ Piatto DARE (Sinistra)</strong>
+              <strong id="tot-dare" class="tabular-nums">€ 0,00</strong>
+            </div>
+            <div id="pan-dare-list" class="stack" style="gap:6px;"></div>
+          </div>
+          <div class="pan-box pan-avere">
+            <div class="row-between">
+              <strong style="color:#b45309;">➡️ Piatto AVERE (Destra)</strong>
+              <strong id="tot-avere" class="tabular-nums">€ 0,00</strong>
+            </div>
+            <div id="pan-avere-list" class="stack" style="gap:6px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scrittura in Partita Doppia pronta per ContaScuola -->
+    <section id="journal-box" class="card stack hidden" style="border:2px solid var(--success);">
+      <div class="row-between">
+        <div>
+          <span class="pill pill-ok">⚖️ Assestamento al 31/12 in perfetto equilibrio!</span>
+          <h3 style="margin:6px 0 0;font-size:16.5px;">Traduzione nel Libro Giornale di ContaScuola (Piano Conti ITE)</h3>
+        </div>
+        <button class="btn btn-primary" onclick="sendToContaScuola()">📤 Invia scrittura a ContaScuola</button>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Codice</th>
+              <th>Conto Ufficiale ContaScuola</th>
+              <th>Ruolo nel 31/12</th>
+              <th class="num">DARE (€)</th>
+              <th class="num">AVERE (€)</th>
+            </tr>
+          </thead>
+          <tbody id="journal-tbody"></tbody>
+        </table>
+      </div>
+      <div id="send-toast" class="hidden" style="padding:10px 12px;border-radius:10px;background:var(--success-soft);color:var(--success);font-weight:700;font-size:13px;"></div>
+    </section>
+  </main>
+
+  <script src="./piano_conti_ite.js" onerror="console.info('Uso piano conti interno allineato.')"></script>
+  <script>
+    const FALLBACK_CONTI = {
+      '01.02': { codice: '01.02', nome: 'Fondo amm.to impianti e macchinari', nat: 'PASSIVO' },
+      '05.12': { codice: '05.12', nome: 'Ratei attivi', nat: 'ATTIVO' },
+      '05.13': { codice: '05.13', nome: 'Risconti attivi', nat: 'ATTIVO' },
+      '14.02': { codice: '14.02', nome: 'Fatture da ricevere', nat: 'PASSIVO' },
+      '14.12': { codice: '14.12', nome: 'Ratei passivi', nat: 'PASSIVO' },
+      '14.13': { codice: '14.13', nome: 'Risconti passivi', nat: 'PASSIVO' },
+      '20.01': { codice: '20.01', nome: 'Merci c/acquisti', nat: 'COSTO' },
+      '21.02': { codice: '21.02', nome: 'Premi di assicurazione', nat: 'COSTO' },
+      '24.01': { codice: '24.01', nome: 'Ammortamento impianti e macchinari', nat: 'COSTO' },
+      '26.01': { codice: '26.01', nome: 'Interessi passivi su mutui', nat: 'COSTO' },
+      '31.01': { codice: '31.01', nome: 'Fitti attivi', nat: 'RICAVO' }
+    };
+
+    function getConto(cod) {
+      if (Array.isArray(window.PIANO_CONTI_ITE)) {
+        const f = window.PIANO_CONTI_ITE.find(c => c.codice === cod);
+        if (f) return f;
+      }
+      return FALLBACK_CONTI[cod] || { codice: cod, nome: 'Conto ' + cod, nat: 'ATTIVO' };
+    }
+    const fmt = (n) => '€ ' + Number(n || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    // UDL & Sintesi Vocale
+    window.addEventListener('mousemove', (e) => {
+      const r = document.getElementById('reading-ruler');
+      if (r && document.body.classList.contains('udl-ruler')) r.style.top = (e.clientY - 18) + 'px';
+    });
+    function toggleUdlBar() { document.getElementById('udl-bar').classList.toggle('hidden'); }
+    function applyPreset(m) {
+      if (m === 'dsa') {
+        document.body.dataset.theme = 'crema'; document.body.dataset.font = 'dyslexic';
+        document.body.classList.add('udl-spacing', 'udl-ruler');
+        document.getElementById('sel-theme').value = 'crema'; document.getElementById('sel-font').value = 'dyslexic';
+        document.getElementById('chk-spacing').checked = true; document.getElementById('chk-ruler').checked = true;
+      } else if (m === 'dark') {
+        document.body.dataset.theme = 'dark'; document.getElementById('sel-theme').value = 'dark';
+      } else if (m === 'contrast') {
+        document.body.dataset.theme = 'contrast'; document.getElementById('sel-theme').value = 'contrast';
+      } else {
+        document.body.dataset.theme = 'light'; document.body.dataset.font = 'atkinson';
+        document.body.classList.remove('udl-spacing', 'udl-ruler');
+        document.getElementById('sel-theme').value = 'light'; document.getElementById('sel-font').value = 'atkinson';
+        document.getElementById('chk-spacing').checked = false; document.getElementById('chk-ruler').checked = false;
+      }
+    }
+    function speakText(txt) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim());
+      u.lang = 'it-IT';
+      u.rate = parseFloat(document.getElementById('sel-rate')?.value || '1');
+      window.speechSynthesis.speak(u);
+    }
+    function stopSpeak() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+
+    // Illustrazioni SVG Originali: Mister New Year (Cilindro Oro & Orologio) + Il Gufo Saggio del 31/12
+    function stageSvg(station) {
+      const characters = `
+        <!-- Sfondo Cielo Stellato / Dogana di Mezzanotte -->
+        <rect x="14" y="12" width="452" height="178" rx="14" fill="#1e1b4b"/>
+        <circle cx="38" cy="32" r="2.5" fill="#fde047"/><circle cx="145" cy="26" r="2" fill="#fde047"/>
+        <circle cx="330" cy="28" r="2.5" fill="#fde047"/><circle cx="442" cy="36" r="2" fill="#fde047"/>
+        <!-- Muro Centrale della Mezzanotte 31/12 -->
+        <rect x="234" y="20" width="12" height="156" rx="4" fill="#facc15"/>
+        <rect x="210" y="16" width="60" height="20" rx="6" fill="#facc15"/>
+        <text x="240" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">31 / 12</text>
+
+        <!-- MISTER NEW YEAR (a sinistra, con cilindro blu/oro e fascia dorata) -->
+        <rect x="52" y="26" width="36" height="22" rx="3" fill="#1d4ed8" stroke="#facc15" stroke-width="2"/>
+        <rect x="44" y="46" width="52" height="6" rx="3" fill="#facc15"/>
+        <circle cx="70" cy="68" r="18" fill="#fed7aa"/>
+        <circle cx="64" cy="65" r="2.5" fill="#0f172a"/><circle cx="76" cy="65" r="2.5" fill="#0f172a"/>
+        <path d="M64 74 Q70 79 76 74" stroke="#0f172a" stroke-width="2" fill="none"/>
+        <rect x="50" y="88" width="40" height="58" rx="12" fill="#1e3a8a"/>
+        <line x1="54" y1="90" x2="86" y2="144" stroke="#facc15" stroke-width="6"/>
+        <text x="70" y="164" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fde047">Mister New Year</text>
+
+        <!-- IL GUFO DEL 31/12 (appollaiato a destra con occhiali tondi e libro mastro) -->
+        <ellipse cx="412" cy="108" rx="24" ry="30" fill="#92400e"/>
+        <ellipse cx="412" cy="114" rx="15" ry="20" fill="#fde68a"/>
+        <circle cx="412" cy="74" r="21" fill="#78350f"/>
+        <polygon points="394,58 402,64 398,50" fill="#78350f"/>
+        <polygon points="430,58 422,64 426,50" fill="#78350f"/>
+        <circle cx="404" cy="73" r="7" fill="#fff" stroke="#facc15" stroke-width="2"/>
+        <circle cx="420" cy="73" r="7" fill="#fff" stroke="#facc15" stroke-width="2"/>
+        <circle cx="404" cy="73" r="3" fill="#0f172a"/><circle cx="420" cy="73" r="3" fill="#0f172a"/>
+        <polygon points="409,79 415,79 412,85" fill="#f59e0b"/>
+        <text x="412" y="164" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fde047">Gufo del 31/12</text>
+      `;
+
+      if (station === 1 || station === 2) {
+        const isPass = (station === 1);
+        const col = isPass ? "#a855f7" : "#14b8a6";
+        const lbl = isPass ? "🌉 PONTE RATEO PASSIVO" : "🌉 PONTE RATEO ATTIVO";
+        return `<svg viewBox="0 0 480 198" style="max-width:460px;width:100%;height:auto;">
+          ${characters}
+          <!-- Ponte luminoso che attraversa il muro del 31/12 -->
+          <path d="M120 124 Q240 76 360 124" stroke="${col}" stroke-width="12" fill="none" stroke-linecap="round"/>
+          <path d="M120 124 Q240 76 360 124" stroke="#fde047" stroke-width="2" stroke-dasharray="6,6" fill="none"/>
+          <rect x="135" y="54" width="210" height="22" rx="8" fill="${col}"/>
+          <text x="240" y="69" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${lbl}</text>
+          <text x="165" y="144" text-anchor="middle" font-size="10.5" font-weight="700" fill="#93c5fd">Quota già maturata</text>
+          <text x="315" y="144" text-anchor="middle" font-size="10.5" font-weight="700" fill="#cbd5e1">Pagamento futuro</text>
+        </svg>`;
+      }
+      if (station === 3) {
+        return `<svg viewBox="0 0 480 198" style="max-width:460px;width:100%;height:auto;">
+          ${characters}
+          <!-- Nastro contratto tagliato dalle forbici al 31/12 -->
+          <rect x="115" y="96" width="115" height="26" rx="6" fill="#1d4ed8"/>
+          <text x="172" y="113" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">Anno 2026</text>
+          <rect x="250" y="96" width="115" height="26" rx="6" fill="#0d9488" stroke="#fde047" stroke-width="2"/>
+          <text x="307" y="113" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">Risconto 2027</text>
+          <text x="240" y="84" text-anchor="middle" font-size="22">✂️</text>
+          <text x="240" y="144" text-anchor="middle" font-size="11" font-weight="800" fill="#5eead4">Taglio la parte già pagata che appartiene al 2027</text>
+        </svg>`;
+      }
+      if (station === 4) {
+        return `<svg viewBox="0 0 480 198" style="max-width:460px;width:100%;height:auto;">
+          ${characters}
+          <!-- Impianto diviso in 5 tacche annuali -->
+          <rect x="125" y="74" width="90" height="58" rx="10" fill="#3b82f6" stroke="#fde047" stroke-width="2"/>
+          <text x="170" y="100" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">IMPIANTO</text>
+          <text x="170" y="116" text-anchor="middle" font-size="10" font-weight="700" fill="#fde047">1 tacca = 20%</text>
+          <!-- Salvadanaio Fondo Ammortamento a destra -->
+          <rect x="265" y="74" width="95" height="58" rx="12" fill="#d97706" stroke="#fde047" stroke-width="2"/>
+          <text x="312" y="100" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">FONDO AMM.TO</text>
+          <text x="312" y="116" text-anchor="middle" font-size="10" font-weight="700" fill="#fef3c7">Salvadanaio (01.02)</text>
+          <text x="240" y="152" text-anchor="middle" font-size="11" font-weight="800" fill="#fde047">⏳ La quota consumata nel 2026 passa nel Fondo</text>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 480 198" style="max-width:460px;width:100%;height:auto;">
+        ${characters}
+        <!-- Pacco merci consegnato prima del 31/12 -->
+        <rect x="130" y="76" width="84" height="56" rx="8" fill="#be123c" stroke="#fde047" stroke-width="2"/>
+        <text x="172" y="102" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">📦 MERCI ARRIVATE</text>
+        <text x="172" y="118" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffe4e6">Consegna 28/12</text>
+        <!-- Busta Fattura in arrivo nel 2027 -->
+        <rect x="266" y="76" width="92" height="56" rx="8" fill="#334155" stroke="#94a3b8" stroke-dasharray="4,4" stroke-width="2"/>
+        <text x="312" y="102" text-anchor="middle" font-size="10.5" font-weight="800" fill="#f8fafc">📄 FATTURA</text>
+        <text x="312" y="118" text-anchor="middle" font-size="9.5" font-weight="700" fill="#cbd5e1">Arriva a Gennaio</text>
+        <text x="240" y="152" text-anchor="middle" font-size="11" font-weight="800" fill="#fda4af">Il costo è del 2026 anche se la fattura arriva dopo!</text>
+      </svg>`;
+    }
+
+    const STATIONS_DATA = {
+      1: {
+        title: "Stazione 1 — Il Ponte del Rateo Passivo (Integrazione)",
+        variants: [
+          {
+            label: "Mutuo semestrale € 600 (3 mesi nel 2026 + 3 mesi nel 2027)",
+            currPct: 50, currTxt: "3 mesi (Ott–Dic) · € 300", nextTxt: "3 mesi (Gen–Mar) · € 300",
+            caption: "Interessi posticipati di € 600 pagati il 1° aprile 2027: metà (3 mesi = € 300) è già maturata nel 2026.",
+            story: "Il Gufo del 31/12 ferma Mister New Year sul ponte: gli interessi semestrali di <strong>€ 600,00</strong> si pagheranno solo ad aprile 2027, ma <strong>3 mesi (€ 300,00)</strong> sono già maturati nel 2026. Dobbiamo <strong>AGGIUNGERE</strong> questo costo al 2026 usando il ponte del <strong>Rateo passivo (14.12)</strong>.",
+            tokens: [
+              { id: "t1", side: "dare", cod: "26.01", label: "📉 Quota interessi maturati nel 2026", sub: "26.01 Interessi passivi su mutui (Costo)", amount: 300, cls: "tok-blue", pan: null },
+              { id: "t2", side: "avere", cod: "14.12", label: "🌉 Ponte verso il pagamento 2027", sub: "14.12 Ratei passivi (Debito presuntivo)", amount: 300, cls: "tok-purple", pan: null }
+            ]
+          },
+          {
+            label: "Mutuo trimestrale € 450 (2 mesi nel 2026 + 1 mese nel 2027)",
+            currPct: 67, currTxt: "2 mesi (Nov–Dic) · € 300", nextTxt: "1 mese (Gen) · € 150",
+            caption: "Interessi trimestrali di € 450 pagati il 1° febbraio 2027: 2 mesi su 3 (€ 300) appartengono al 2026.",
+            story: "Su un trimestre di interessi da <strong>€ 450,00</strong> che sarà pagato a febbraio 2027, ben <strong>2 mesi (€ 300,00)</strong> appartengono all'anno 2026. Registriamo il costo di competenza e accendiamo il <strong>Rateo passivo</strong>.",
+            tokens: [
+              { id: "t1", side: "dare", cod: "26.01", label: "📉 Quota interessi 2 mesi (Nov–Dic)", sub: "26.01 Interessi passivi su mutui (Costo)", amount: 300, cls: "tok-blue", pan: null },
+              { id: "t2", side: "avere", cod: "14.12", label: "🌉 Ponte verso febbraio 2027", sub: "14.12 Ratei passivi", amount: 300, cls: "tok-purple", pan: null }
+            ]
+          }
+        ]
+      },
+      2: {
+        title: "Stazione 2 — Il Ponte del Rateo Attivo (Integrazione)",
+        variants: [
+          {
+            label: "Fitto attivo semestrale € 1.200 (2 mesi nel 2026 + 4 mesi nel 2027)",
+            currPct: 34, currTxt: "2 mesi (Nov–Dic) · € 400", nextTxt: "4 mesi (Gen–Apr) · € 800",
+            caption: "Affitto attivo di € 1.200 incassato posticipato a maggio 2027: 2 mesi (€ 400) sono già maturati nel 2026.",
+            story: "L'azienda ha concesso in affitto un magazzino dal 1° novembre 2026: l'inquilino pagherà <strong>€ 1.200,00</strong> solo a maggio 2027. Il Gufo ricorda a Mister New Year che <strong>2 mesi (€ 400,00)</strong> sono già un ricavo del 2026: costruiamo il ponte del <strong>Rateo attivo (05.12)</strong>!",
+            tokens: [
+              { id: "t1", side: "dare", cod: "05.12", label: "🌉 Ponte credito maturato nel 2026", sub: "05.12 Ratei attivi (Credito presuntivo)", amount: 400, cls: "tok-purple", pan: null },
+              { id: "t2", side: "avere", cod: "31.01", label: "📈 Quota affitto maturato nel 2026", sub: "31.01 Fitti attivi (Ricavo)", amount: 400, cls: "tok-green", pan: null }
+            ]
+          },
+          {
+            label: "Fitto attivo semestrale € 1.800 (3 mesi nel 2026 + 3 mesi nel 2027)",
+            currPct: 50, currTxt: "3 mesi (Ott–Dic) · € 900", nextTxt: "3 mesi (Gen–Mar) · € 900",
+            caption: "Affitto attivo di € 1.800 incassato il 1° aprile 2027: metà (€ 900) è di competenza 2026.",
+            story: "Metà del canone semestrale di <strong>€ 1.800,00</strong> (cioè <strong>€ 900,00</strong>) è già maturata negli ultimi tre mesi del 2026 anche se l'incasso avverrà ad aprile 2027.",
+            tokens: [
+              { id: "t1", side: "dare", cod: "05.12", label: "🌉 Ponte credito maturato nel 2026", sub: "05.12 Ratei attivi", amount: 900, cls: "tok-purple", pan: null },
+              { id: "t2", side: "avere", cod: "31.01", label: "📈 Quota affitto 3 mesi (Ott–Dic)", sub: "31.01 Fitti attivi (Ricavo)", amount: 900, cls: "tok-green", pan: null }
+            ]
+          }
+        ]
+      },
+      3: {
+        title: "Stazione 3 — La Forbice del Risconto Attivo (Storno)",
+        variants: [
+          {
+            label: "Polizza assicurativa annuale € 1.200 pagata il 1° ottobre (9 mesi nel 2027)",
+            currPct: 25, currTxt: "3 mesi (Ott–Dic) · € 300", nextTxt: "9 mesi (Gen–Set) · € 900",
+            caption: "Polizza di € 1.200 già pagata interamente nel 2026: i 9 mesi del 2027 (€ 900) vanno tagliati e rinviati!",
+            story: "Mister New Year ha già pagato tutta l'assicurazione annuale di <strong>€ 1.200,00</strong> a ottobre 2026. Ma <strong>9 mesi (€ 900,00)</strong> proteggeranno l'azienda nel 2027! Con la forbice del 31/12 tagliamo via quei € 900 dai costi del 2026 e li parcheggiamo nei <strong>Risconti attivi (05.13)</strong>.",
+            tokens: [
+              { id: "t1", side: "dare", cod: "05.13", label: "✂️ Costo rinviato al 2027 (Parcheggio)", sub: "05.13 Risconti attivi", amount: 900, cls: "tok-teal", pan: null },
+              { id: "t2", side: "avere", cod: "21.02", label: "📉 Riduco il costo assicurazione 2026", sub: "21.02 Premi di assicurazione (Storno)", amount: 900, cls: "tok-blue", pan: null }
+            ]
+          },
+          {
+            label: "Polizza semestrale € 600 pagata il 1° novembre (4 mesi nel 2027)",
+            currPct: 33, currTxt: "2 mesi (Nov–Dic) · € 200", nextTxt: "4 mesi (Gen–Apr) · € 400",
+            caption: "Polizza di € 600 già pagata a novembre 2026: 4 mesi (€ 400) appartengono al 2027.",
+            story: "Su <strong>€ 600,00</strong> pagati in anticipo a novembre, solo 2 mesi spettano al 2026: tagliamo i <strong>4 mesi (€ 400,00)</strong> del 2027 sospendendoli nel conto <strong>Risconti attivi</strong>.",
+            tokens: [
+              { id: "t1", side: "dare", cod: "05.13", label: "✂️ Quota sospesa per il 2027", sub: "05.13 Risconti attivi", amount: 400, cls: "tok-teal", pan: null },
+              { id: "t2", side: "avere", cod: "21.02", label: "📉 Storno costo non di competenza", sub: "21.02 Premi di assicurazione", amount: 400, cls: "tok-blue", pan: null }
+            ]
+          }
+        ]
+      },
+      4: {
+        title: "Stazione 4 — La Clessidra dell'Ammortamento (Beni Pluriennali)",
+        variants: [
+          {
+            label: "Impianto da € 10.000 · Aliquota ammortamento 20% (€ 2.000/anno)",
+            currPct: 20, currTxt: "Quota 2026 (20%) · € 2.000", nextTxt: "Valore residuo (80%) · € 8.000",
+            caption: "Un impianto da € 10.000 dura 5 anni: nel 2026 si consuma una tacca del 20% pari a € 2.000.",
+            story: "Un macchinario da <strong>€ 10.000,00</strong> non si consuma tutto in un solo anno. Il Gufo capovolge la clessidra al 31/12: per il 2026 imputiamo la quota di consumo del <strong>20% (€ 2.000,00)</strong> come costo d'esercizio e la accumuliamo nel salvadanaio <strong>Fondo amm.to impianti e macchinari (01.02)</strong>.",
+            tokens: [
+              { id: "t1", side: "dare", cod: "24.01", label: "⏳ Consumo annuale impianto (Costo)", sub: "24.01 Ammortamento impianti e macchinari", amount: 2000, cls: "tok-amber", pan: null },
+              { id: "t2", side: "avere", cod: "01.02", label: "🏦 Salvadanaio rettificativo del bene", sub: "01.02 Fondo amm.to impianti e macchinari", amount: 2000, cls: "tok-blue", pan: null }
+            ]
+          },
+          {
+            label: "Impianto da € 25.000 · Aliquota ammortamento 10% (€ 2.500/anno)",
+            currPct: 10, currTxt: "Quota 2026 (10%) · € 2.500", nextTxt: "Valore residuo (90%) · € 22.500",
+            caption: "Su un impianto da € 25.000 al 10% annuo, la quota di competenza 2026 è € 2.500.",
+            story: "Registriamo la quota di ammortamento del <strong>10% su € 25.000,00</strong>, pari a <strong>€ 2.500,00</strong>, rilevando il costo in Dare e l'incremento del Fondo in Avere.",
+            tokens: [
+              { id: "t1", side: "dare", cod: "24.01", label: "⏳ Quota consumo 2026 (10%)", sub: "24.01 Ammortamento impianti e macchinari", amount: 2500, cls: "tok-amber", pan: null },
+              { id: "t2", side: "avere", cod: "01.02", label: "🏦 Incremento Fondo ammortamento", sub: "01.02 Fondo amm.to impianti e macchinari", amount: 2500, cls: "tok-blue", pan: null }
+            ]
+          }
+        ]
+      },
+      5: {
+        title: "Stazione 5 — Il Pacco senza Fattura (Fatture da ricevere)",
+        variants: [
+          {
+            label: "Merci ricevute il 28 dicembre per € 1.500 (fattura in arrivo a gennaio)",
+            currPct: 100, currTxt: "Consegna 28/12 · € 1.500 (100% 2026)", nextTxt: "Fattura a Gennaio",
+            caption: "La merce è già entrata in magazzino prima del 31/12: il costo appartiene tutto al 2026.",
+            story: "Il corriere ha consegnato merci per <strong>€ 1.500,00</strong> il 28 dicembre, ma la fattura arriverà solo a gennaio 2027. Per il principio di competenza economica, Mister New Year registra subito il costo nel 2026 usando il conto provvisorio <strong>Fatture da ricevere (14.02)</strong> (l'IVA si registrerà solo all'arrivo della fattura).",
+            tokens: [
+              { id: "t1", side: "dare", cod: "20.01", label: "📦 Costo merci consegnate a dicembre", sub: "20.01 Merci c/acquisti (Costo 2026)", amount: 1500, cls: "tok-rose", pan: null },
+              { id: "t2", side: "avere", cod: "14.02", label: "📄 Debito in attesa della fattura", sub: "14.02 Fatture da ricevere (Passivo)", amount: 1500, cls: "tok-amber", pan: null }
+            ]
+          },
+          {
+            label: "Merci ricevute il 30 dicembre per € 800 (fattura in arrivo a gennaio)",
+            currPct: 100, currTxt: "Consegna 30/12 · € 800 (100% 2026)", nextTxt: "Fattura a Gennaio",
+            caption: "Consegna avvenuta il 30/12: costo di € 800 da imputare interamente al 2026.",
+            story: "Anche se il documento fiscale non è ancora arrivato, le merci da <strong>€ 800,00</strong> sono già in azienda al 31/12: rileviamo il costo e il debito presuntivo verso il fornitore.",
+            tokens: [
+              { id: "t1", side: "dare", cod: "20.01", label: "📦 Costo merci consegnate il 30/12", sub: "20.01 Merci c/acquisti", amount: 800, cls: "tok-rose", pan: null },
+              { id: "t2", side: "avere", cod: "14.02", label: "📄 Debito per fattura in arrivo", sub: "14.02 Fatture da ricevere", amount: 800, cls: "tok-amber", pan: null }
+            ]
+          }
+        ]
+      }
+    };
+
+    let currentStation = 1;
+    let currentVariant = 0;
+    let tokensState = [];
+
+    function selectStation(stNum, varIdx = 0) {
+      currentStation = stNum;
+      currentVariant = varIdx;
+
+      [1, 2, 3, 4, 5].forEach(i => {
+        document.getElementById("st-btn-" + i).classList.toggle("btn-primary", i === stNum);
+      });
+
+      const st = STATIONS_DATA[stNum];
+      const v = st.variants[varIdx] || st.variants[0];
+
+      document.getElementById("st-title").textContent = st.title;
+      document.getElementById("st-svg-stage").innerHTML = stageSvg(stNum);
+      document.getElementById("st-story").innerHTML = v.story;
+
+      // Aggiorna Barra Linea del Tempo 31/12
+      const barCurr = document.getElementById("tl-bar-curr");
+      const barNext = document.getElementById("tl-bar-next");
+      barCurr.style.width = v.currPct + "%";
+      barCurr.textContent = v.currTxt;
+      barNext.style.width = (100 - v.currPct) + "%";
+      barNext.textContent = v.nextTxt;
+      document.getElementById("tl-caption").textContent = v.caption;
+
+      // Popola varianti contratto
+      const selVar = document.getElementById("st-variant");
+      selVar.innerHTML = st.variants.map((item, idx) =>
+        `<option value="${idx}" ${idx === varIdx ? "selected" : ""}>${item.label}</option>`
+      ).join("");
+
+      tokensState = v.tokens.map(t => ({ ...t, pan: null }));
+      renderTokensAndScale();
+    }
+
+    function moveToken(id, targetPan) {
+      const t = tokensState.find(x => x.id === id);
+      if (!t) return;
+      t.pan = targetPan;
+      renderTokensAndScale();
+    }
+
+    function renderTokensAndScale() {
+      const tray = document.getElementById("token-tray");
+      const dareList = document.getElementById("pan-dare-list");
+      const avereList = document.getElementById("pan-avere-list");
+
+      const unplaced = tokensState.filter(t => t.pan === null);
+      tray.innerHTML = unplaced.length === 0
+        ? '<span style="font-size:12.5px;color:var(--muted);">Tutti i gettoni sono sui piatti della bilancia. Clicca su un gettone nei piatti per spostarlo o rimuoverlo.</span>'
+        : unplaced.map(t => `
+          <div class="token ${t.cls}">
+            <div class="row-between"><span>${t.label}</span><strong>${fmt(t.amount)}</strong></div>
+            <small style="font-weight:400;opacity:0.9;">${t.sub}</small>
+            <div class="row-wrap" style="margin-top:4px;">
+              <button class="btn btn-sm" style="background:#fff;color:#1d4ed8;" onclick="moveToken('${t.id}','dare')">⬅️ Metti in DARE</button>
+              <button class="btn btn-sm" style="background:#fff;color:#b45309;" onclick="moveToken('${t.id}','avere')">Metti in AVERE ➡️</button>
+            </div>
+          </div>
+        `).join("");
+
+      let sumD = 0, sumA = 0;
+      dareList.innerHTML = "";
+      avereList.innerHTML = "";
+
+      tokensState.forEach(t => {
+        if (t.pan === "dare") {
+          sumD += t.amount;
+          dareList.innerHTML += `
+            <div class="token ${t.cls}" style="min-width:0;" onclick="moveToken('${t.id}', null)" title="Clicca per togliere dal piatto">
+              <div class="row-between"><span>${t.label}</span><strong>${fmt(t.amount)}</strong></div>
+              <small style="font-weight:400;">${t.sub} (clicca per rimuovere)</small>
+            </div>`;
+        } else if (t.pan === "avere") {
+          sumA += t.amount;
+          avereList.innerHTML += `
+            <div class="token ${t.cls}" style="min-width:0;" onclick="moveToken('${t.id}', null)" title="Clicca per togliere dal piatto">
+              <div class="row-between"><span>${t.label}</span><strong>${fmt(t.amount)}</strong></div>
+              <small style="font-weight:400;">${t.sub} (clicca per rimuovere)</small>
+            </div>`;
+        }
+      });
+
+      document.getElementById("tot-dare").textContent = fmt(sumD);
+      document.getElementById("tot-avere").textContent = fmt(sumA);
+
+      const diff = sumA - sumD;
+      const angle = Math.max(-14, Math.min(14, diff * 0.015));
+      document.getElementById("scale-beam").setAttribute("transform", `rotate(${angle} 180 36)`);
+
+      const status = document.getElementById("scale-status");
+      const jBox = document.getElementById("journal-box");
+      const allPlaced = tokensState.every(t => t.pan !== null);
+      const correctSides = tokensState.every(t => t.pan === t.side);
+
+      if (allPlaced && sumD === sumA && sumD > 0 && correctSides) {
+        status.className = "pill pill-ok";
+        status.textContent = "⚖️ Bilancia al 31/12 in pari! Scrittura corretta";
+        jBox.classList.remove("hidden");
+        document.getElementById("journal-tbody").innerHTML = tokensState.map(t => {
+          const c = getConto(t.cod);
+          return `<tr>
+            <td class="mono"><strong>${c.codice}</strong></td>
+            <td><strong>${c.nome}</strong></td>
+            <td style="font-size:12.5px;color:var(--muted);">${t.label}</td>
+            <td class="num">${t.pan === "dare" ? fmt(t.amount) : "—"}</td>
+            <td class="num">${t.pan === "avere" ? fmt(t.amount) : "—"}</td>
+          </tr>`;
+        }).join("");
+      } else {
+        jBox.classList.add("hidden");
+        if (sumD === 0 && sumA === 0) {
+          status.className = "pill";
+          status.textContent = "Sposta i gettoni nei piatti";
+        } else if (sumD !== sumA) {
+          status.className = "pill pill-warn";
+          status.textContent = `Bilancia inclinata: Dare ${fmt(sumD)} ≠ Avere ${fmt(sumA)}`;
+        } else {
+          status.className = "pill pill-warn";
+          status.textContent = "Controlla quale gettone va in DARE (Sinistra) e quale in AVERE (Destra)";
+        }
+      }
+    }
+
+    function speakStation() {
+      const t = document.getElementById("st-title").textContent;
+      const s = document.getElementById("st-story").innerText;
+      speakText(t + ". " + s);
+    }
+
+    function sendToContaScuola() {
+      const payload = {
+        source: "assestamento_31_12",
+        causale: currentStation === 4 ? "AM" : "AS",
+        descrizione: document.getElementById("st-title").textContent + " (31/12)",
+        righe: tokensState.map(t => {
+          const c = getConto(t.cod);
+          return {
+            codice: c.codice,
+            conto: c.nome,
+            nat: c.nat,
+            dare: t.pan === "dare" ? t.amount : 0,
+            avere: t.pan === "avere" ? t.amount : 0
+          };
+        })
+      };
+      try { localStorage.setItem("contascuola_pending_spa_entry", JSON.stringify(payload)); } catch (e) {}
+      const toast = document.getElementById("send-toast");
+      toast.classList.remove("hidden");
+      toast.innerHTML = `✅ Scrittura di assestamento salvata per ContaScuola! Apri <a href="./index.html" style="color:inherit;">Prima Nota</a> per completare la registrazione.`;
+    }
+
+    selectStation(1, 0);
+  </script>
+</body>
+</html>
