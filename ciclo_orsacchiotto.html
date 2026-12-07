@@ -726,15 +726,15 @@
           list.splice(1, 0, { id: 't3', side: 'dare', cod: '16.01', label: '🏛️ IVA 4% anticipata allo Stato', sub: '16.01 IVA ns/credito', amount: iva, cls: 'tok-purple', pan: null });
         }
         return {
-          title: 'Tappa 1 — L'Orsacchiotto compra le mele e paga',
+          title: "Tappa 1 — L'Orsacchiotto compra le mele e paga",
           story: `L'Orsacchiotto riceve una cassa di mele del valore di <strong>€ 100,00</strong>${withIva ? ' più <strong>€ 4,00 di IVA (4%)</strong>' : ''} e consegna <strong>${fmt(tot)}</strong> in monete d'oro. La merce entra (Costo in Dare), le monete escono dalla cassa (Avere).`,
           tokens: list
         };
       }
       if (step === 2) {
         return {
-          title: 'Tappa 2 — L'Orsacchiotto ripone le mele rimaste nel recipiente (Rimanenze)',
-          story: 'A fine anno, nel grande barattolo di vetro della dispensa restano mele non ancora usate per <strong>€ 30,00</strong>. Non sono state consumate: diventano <strong>Rimanenze di magazzino (03.02)</strong> che sospendono il costo per l'anno prossimo.',
+          title: "Tappa 2 — L'Orsacchiotto ripone le mele rimaste nel recipiente (Rimanenze)",
+          story: "A fine anno, nel grande barattolo di vetro della dispensa restano mele non ancora usate per <strong>€ 30,00</strong>. Non sono state consumate: diventano <strong>Rimanenze di magazzino (03.02)</strong> che sospendono il costo per l'anno prossimo.",
           tokens: [
             { id: 't1', side: 'dare', cod: '03.02', label: '🫙 Mele nel barattolo (Attivo)', sub: '03.02 Materie prime (Magazzino)', amount: 30, cls: 'tok-blue', pan: null },
             { id: 't2', side: 'avere', cod: '30.08', label: '📋 Costo rinviato al futuro', sub: '30.08 Merci c/rimanenze finali', amount: 30, cls: 'tok-green', pan: null }
@@ -753,14 +753,14 @@
           list.push({ id: 't3', side: 'avere', cod: '16.02', label: '🏛️ IVA 10% da dare allo Stato', sub: '16.02 IVA ns/debito', amount: iva, cls: 'tok-purple', pan: null });
         }
         return {
-          title: 'Tappa 3 — L'Orsacchiotto vende i vasetti di miele (Ricavo)',
+          title: "Tappa 3 — L'Orsacchiotto vende i vasetti di miele (Ricavo)",
           story: `Con le mele lavorate, l'Orsacchiotto vende vasetti di miele per <strong>€ 150,00</strong>${withIva ? ' più <strong>€ 15,00 di IVA (10%)</strong>' : ''}. Nasce un <strong>Ricavo</strong> per il miele ceduto (Avere) e un credito verso il cliente per <strong>${fmt(tot)}</strong> (Dare).`,
           tokens: list
         };
       }
       const inc = withIva ? 165 : 150;
       return {
-        title: 'Tappa 4 — L'Orsacchiotto incassa le monete nel salvadanaio',
+        title: "Tappa 4 — L'Orsacchiotto incassa le monete nel salvadanaio",
         story: `Il cliente paga i vasetti di miele consegnando <strong>${fmt(inc)}</strong> in monete d'oro. Le monete entrano nel salvadanaio della Cassa (Dare) e il credito verso il cliente si chiude (Avere).`,
         tokens: [
           { id: 't1', side: 'dare', cod: '06.03', label: '🪙 Monete nel salvadanaio', sub: '06.03 Denaro in cassa (Entrata)', amount: inc, cls: 'tok-gold', pan: null },
