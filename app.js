@@ -927,12 +927,13 @@ async function doLogin(role) {
   document.getElementById('screen-login').classList.add('hidden');
   document.getElementById('screen-app').classList.remove('hidden');
   initPrimaNotaRows();
-  renderAll();
-  switchView(role === 'docente' ? 'docente' : 'primanota');
-  initTutorWelcome();
-  if (typeof applyPending3DDeepLink === 'function') applyPending3DDeepLink();
-  if (state.supabase.connected) await syncFromSupabase();
-}
+renderAll();
+switchView(role === 'docente' ? 'docente' : 'primanota');
+initTutorWelcome();
+if (typeof applyPending3DDeepLink === 'function') applyPending3DDeepLink();
+applyPendingLabEntry();
+if (state.supabase.connected) await syncFromSupabase();
+  }
 
 function logoutToLogin() {
   stopTTS();
