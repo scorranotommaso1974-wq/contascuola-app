@@ -1300,7 +1300,39 @@ function loadScenario(idx) {
   sc.righe.forEach(r => addPnRow(r));
   showPnFeedback('Scenario caricato! Verifica causale, conti e bilancia, poi registra.', 'info');
 }
+function applyPendingLabEntry() {
+  try {
+    const raw = localStorage.getItem('contascuola_pending_spa_entry');
+    if (!raw) return;
+    localStorage.removeItem('contascuola_pending_spa_entry');
+    const payload = JSON.parse(raw);
+    if (!payload || !Array.isArray(payload.righe) || !payload.righe.length) return;
 
+    const causaleEl = document.getElementById('pn-causale');
+    const descEl = document.getElementById('pn-desc');
+    const docEl = document.getElementById('pn-doc');
+    const box = document.getElementById('pn-rows');
+
+    if (causaleEl && payload.causale) causaleEl.value = payload.causale;
+    if (descEl && payload.descrizione) descEl.value = payload.descrizione;
+    if (docEl) docEl.value = 'Lab. Didattico';
+
+    if (box) {
+      box.innerHTML = '';
+      payload.righe.forEach(r => {
+        addPnRow({
+          conto: r.conto || '',
+          dare: r.dare > 0 ? r.dare : '',
+          avere: r.avere > 0 ? r.avere : ''
+        });
+      });
+    }
+    updateBalance();
+    showPnFeedback('📥 Scrittura importata dal laboratorio didattico! Verifica i conti e clicca "Registra in Prima Nota".', 'info');
+  } catch (err) {
+    console.warn('[ContaScuola] applyPendingLabEntry:', err);
+  }
+}
 function showPnFeedback(msg, kind) {
   const el = document.getElementById('pn-feedback');
   el.classList.remove('hidden');

@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <title>Tour S.p.A. — Finanza, Fundraising &amp; Credito Bancario | ContaScuola</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/opendyslexic" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & TEMI ACCESSIBILITÀ UDL / DSA (COERENTI CON CONTASCUOLA)
+       ========================================================================= */
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #dbeafe;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --error: #b91c1c;
+      --error-soft: #fee2e2;
+      --accent-bank: #0f766e;
+      --accent-bank-soft: #ccfbf1;
+      --accent-prof: #4338ca;
+      --accent-prof-soft: #e0e7ff;
+      --accent-inv: #9333ea;
+      --accent-inv-soft: #f3e8ff;
+      --font-main: 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    body[data-theme="crema"] {
+      --bg: #f6efe2;
+      --surface: #fdf9f0;
+      --surface-alt: #f2e8d5;
+      --border: #d6c7a9;
+      --text: #271e15;
+      --muted: #5c4b3b;
+      --primary: #1e40af;
+      --primary-soft: #e0e7ff;
+    }
+
+    body[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-alt: #0f172a;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --primary: #60a5fa;
+      --primary-hover: #3b82f6;
+      --primary-soft: #1e3a8a;
+      --success: #4ade80;
+      --success-soft: #14532d;
+      --warning: #fbbf24;
+      --warning-soft: #78350f;
+      --error: #f87171;
+      --error-soft: #7f1d1d;
+      --accent-bank: #2dd4bf;
+      --accent-bank-soft: #134e4a;
+      --accent-prof: #818cf8;
+      --accent-prof-soft: #312e81;
+      --accent-inv: #c084fc;
+      --accent-inv-soft: #581c87;
+    }
+
+    body[data-theme="contrast"] {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-alt: #171717;
+      --border: #facc15;
+      --text: #ffffff;
+      --muted: #fde047;
+      --primary: #facc15;
+      --primary-hover: #eab308;
+      --primary-soft: #27272a;
+      --success: #4ade80;
+      --success-soft: #052e16;
+      --warning: #fb923c;
+      --warning-soft: #271a00;
+      --error: #ff6b6b;
+      --error-soft: #2d0000;
+    }
+
+    body[data-font="lexend"] { --font-main: 'Lexend', sans-serif; }
+    body[data-font="dyslexic"] { --font-main: 'OpenDyslexic', sans-serif; }
+    body.udl-spacing {
+      letter-spacing: 0.045em;
+      word-spacing: 0.12em;
+      line-height: 1.8;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-main);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* Riga Guida Reading Ruler per DSA */
+    #reading-ruler {
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 38px;
+      background: rgba(250, 204, 21, 0.25);
+      border-top: 2px solid var(--primary);
+      border-bottom: 2px solid var(--primary);
+      pointer-events: none;
+      z-index: 9999;
+      display: none;
+    }
+    body.udl-ruler #reading-ruler { display: block; }
+
+    /* Topbar & UDL Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    .topbar-inner {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #1d4ed8, #4338ca);
+      color: #fff;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    body[data-theme="contrast"] .brand-logo { background: #facc15; color: #000; }
+
+    .udl-bar {
+      max-width: 1300px;
+      margin: 10px auto 0;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+
+    /* Layout Container & Cards */
+    .container { max-width: 1300px; margin: 18px auto 70px; padding: 0 18px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Buttons, Inputs, Pills */
+    .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.08s, background 0.15s, border-color 0.15s;
+      min-height: 38px;
+    }
+    .btn:hover { background: var(--surface-alt); border-color: var(--primary); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    body[data-theme="contrast"] .btn-primary { color: #000; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; min-height: 32px; }
+
+    .btn-mic {
+      background: var(--error-soft);
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn-mic.listening {
+      background: var(--error);
+      color: #fff;
+      animation: pulseMic 1.2s infinite;
+    }
+    @keyframes pulseMic {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    .input, .select {
+      font-family: inherit;
+      font-size: 13.5px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      width: 100%;
+    }
+    .label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .pill-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+    .pill-ok { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+    .pill-warn { background: var(--warning-soft); color: var(--warning); border-color: var(--warning); }
+    .pill-err { background: var(--error-soft); color: var(--error); border-color: var(--error); }
+
+    /* =========================================================================
+       TOUR STEPPER & PALCOSCENICO AVATAR PARLANTE
+       ========================================================================= */
+    .tour-stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 820px) {
+      .tour-stepper { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .tour-stepper { grid-template-columns: 1fr; }
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: transform 0.12s, border-color 0.2s, background 0.2s;
+    }
+    .step-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .step-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.15);
+    }
+
+    .step-mini-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid var(--border);
+      background: #fff;
+    }
+
+    /* Avatar Stage Card */
+    .avatar-stage {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 18px;
+      align-items: stretch;
+      border-width: 2px;
+    }
+    @media (max-width: 860px) {
+      .avatar-stage { grid-template-columns: 1fr; }
+    }
+
+    .avatar-booth {
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    .avatar-svg-wrap {
+      width: 146px;
+      height: 146px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid currentColor;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+      overflow: hidden;
+      position: relative;
+      margin: 4px auto 8px;
+    }
+
+    /* Animazione labbra avatar mentre parla */
+    .avatar-mouth {
+      transform-origin: center 116px;
+      transition: transform 0.08s ease;
+    }
+    .is-speaking .avatar-mouth {
+      animation: mouthTalk 0.26s infinite alternate ease-in-out;
+    }
+    @keyframes mouthTalk {
+      0% { transform: scaleY(0.45) scaleX(1.05); }
+      50% { transform: scaleY(1.35) scaleX(0.92); }
+      100% { transform: scaleY(0.85) scaleX(1.0); }
+    }
+
+    /* Onde sonore animate accanto all'avatar */
+    .sound-waves {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 22px;
+      margin: 4px 0;
+    }
+    .sound-waves span {
+      display: block;
+      width: 4px;
+      height: 6px;
+      border-radius: 99px;
+      background: currentColor;
+      opacity: 0.35;
+    }
+    .is-speaking .sound-waves span {
+      opacity: 1;
+      animation: waveBounce 0.45s infinite alternate ease-in-out;
+    }
+    .is-speaking .sound-waves span:nth-child(2) { animation-delay: 0.1s; }
+    .is-speaking .sound-waves span:nth-child(3) { animation-delay: 0.2s; }
+    .is-speaking .sound-waves span:nth-child(4) { animation-delay: 0.3s; }
+    .is-speaking .sound-waves span:nth-child(5) { animation-delay: 0.15s; }
+    @keyframes waveBounce {
+      from { height: 5px; }
+      to { height: 20px; }
+    }
+
+    /* Fumetto dialogo & Chat vocale con l'Avatar */
+    .dialogue-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .speech-bubble {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 14.5px;
+      position: relative;
+    }
+    .chat-log {
+      max-height: 155px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px dashed var(--border);
+      font-size: 13px;
+    }
+    .chat-user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #fff;
+      padding: 6px 11px;
+      border-radius: 12px 12px 2px 12px;
+      max-width: 82%;
+    }
+    body[data-theme="contrast"] .chat-user { color: #000; }
+    .chat-avatar {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 12px 12px 12px 2px;
+      max-width: 88%;
+    }
+
+    /* Visualizzatore Quote vs Azioni */
+    .quota-bar {
+      display: flex;
+      height: 54px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      margin: 10px 0;
+    }
+    .quota-piece {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px;
+      border-right: 2px solid rgba(255, 255, 255, 0.45);
+    }
+    .azioni-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+      gap: 6px;
+      margin: 10px 0;
+      max-height: 175px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+    .azione-tile {
+      border: 1px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-radius: 8px;
+      padding: 6px 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+    }
+    .azione-tile:hover { transform: translateY(-2px); }
+    .azione-tile.traded {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    /* Barre & Tabelle */
+    .mix-bar {
+      height: 26px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .mix-eq { background: #1d4ed8; color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; transition: width 0.2s; }
+    .mix-db { background: #d97706; color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; transition: width 0.2s; }
+
+    .table-wrap { overflow-x: auto; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .tbl th, .tbl td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .tbl th { background: var(--surface-alt); font-size: 11.5px; text-transform: uppercase; color: var(--muted); }
+    .tbl td.num, .tbl th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    /* Quiz Cards */
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      justify-content: flex-start;
+      padding: 11px 14px;
+      font-weight: 600;
+    }
+    .quiz-opt.correct { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+    .quiz-opt.wrong { background: var(--error-soft); border-color: var(--error); color: var(--error); }
+  </style>
+</head>
+<body data-theme="light" data-font="atkinson">
+  <div id="reading-ruler" aria-hidden="true"></div>
+
+  <!-- =======================================================================
+       TOPBAR & BARRA ACCESSIBILITÀ UDL / DSA
+       ======================================================================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">S.p.A.</div>
+        <div>
+          <div class="row-wrap" style="gap:6px;">
+            <strong style="font-size:15.5px;">Tour S.p.A. — Finanza, Fundraising &amp; Credito Bancario</strong>
+            <span class="pill pill-primary">IV AFM</span>
+            <span id="xp-badge" class="pill pill-ok">🏆 0 / 100 pt</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);">Percorso interattivo con Avatar parlanti, Simulatore TAN/TAEG e Piano dei Conti ITE</div>
+        </div>
+      </div>
+      <div class="row-wrap">
+        <a href="./index.html" class="btn btn-sm">← Torna a ContaScuola</a>
+        <button class="btn btn-sm" onclick="toggleUdlBar()">👁️ Accessibilità UDL / DSA</button>
+        <button class="btn btn-sm" onclick="stopSpeak()">🔇 Stop Voce</button>
+      </div>
+    </div>
+
+    <div id="udl-bar" class="udl-bar hidden">
+      <div class="row-wrap">
+        <strong>Preset DSA:</strong>
+        <button class="btn btn-sm" onclick="applyPreset('dsa')">Lettura DSA (Crema + OpenDyslexic)</button>
+        <button class="btn btn-sm" onclick="applyPreset('dark')">Calma Scura</button>
+        <button class="btn btn-sm" onclick="applyPreset('contrast')">Alto Contrasto</button>
+        <button class="btn btn-sm" onclick="applyPreset('reset')">Standard</button>
+      </div>
+      <div class="row-wrap">
+        <select id="sel-font" class="select" style="width:auto;padding:4px 8px;font-size:12px;" onchange="document.body.dataset.font=this.value">
+          <option value="atkinson">Font: Atkinson</option>
+          <option value="lexend">Font: Lexend</option>
+          <option value="dyslexic">Font: OpenDyslexic</option>
+        </select>
+        <select id="sel-theme" class="select" style="width:auto;padding:4px 8px;font-size:12px;" onchange="document.body.dataset.theme=this.value">
+          <option value="light">Tema: Chiaro</option>
+          <option value="crema">Tema: Crema DSA</option>
+          <option value="dark">Tema: Scuro</option>
+          <option value="contrast">Tema: Alto Contrasto</option>
+        </select>
+        <select id="sel-voice" class="select" style="width:auto;padding:4px 8px;font-size:12px;" title="Voce Sintesi Vocale"></select>
+        <select id="sel-rate" class="select" style="width:auto;padding:4px 8px;font-size:12px;">
+          <option value="0.85">Velocità: 0.85x (DSA)</option>
+          <option value="1" selected>Velocità: 1.0x</option>
+          <option value="1.15">Velocità: 1.15x</option>
+        </select>
+        <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-spacing" onchange="document.body.classList.toggle('udl-spacing', this.checked)" /> Spaziatura</label>
+        <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-ruler" onchange="document.body.classList.toggle('udl-ruler', this.checked)" /> Riga guida</label>
+      </div>
+    </div>
+  </header>
+
+  <main class="container stack">
+    <!-- =====================================================================
+         NAVIGAZIONE TAPPE DEL TOUR (4 AVATAR)
+         ===================================================================== -->
+    <section class="tour-stepper" aria-label="Tappe del Tour S.p.A.">
+      <button id="step-btn-1" class="step-card active" onclick="goToStage(1)">
+        <div class="step-mini-avatar" id="mini-av-1"></div>
+        <div>
+          <div style="font-size:11px;font-weight:800;color:var(--primary);">TAPPA 1 • DIREZIONE CFO</div>
+          <strong style="font-size:13.5px;display:block;">Dott.ssa Chiara Valenti</strong>
+          <span style="font-size:11.5px;color:var(--muted);">Quote vs Azioni &amp; Fundraising</span>
+        </div>
+      </button>
+
+      <button id="step-btn-2" class="step-card" onclick="goToStage(2)">
+        <div class="step-mini-avatar" id="mini-av-2"></div>
+        <div>
+          <div style="font-size:11px;font-weight:800;color:var(--accent-bank);">TAPPA 2 • BANCA &amp; CREDITO</div>
+          <strong style="font-size:13.5px;display:block;">Ing. Marco Ferri</strong>
+          <span style="font-size:11.5px;color:var(--muted);">Fido, Fatture, Mutuo &amp; TAN/TAEG</span>
+        </div>
+      </button>
+
+      <button id="step-btn-3" class="step-card" onclick="goToStage(3)">
+        <div class="step-mini-avatar" id="mini-av-3"></div>
+        <div>
+          <div style="font-size:11px;font-weight:800;color:var(--accent-prof);">TAPPA 3 • PARTITA DOPPIA</div>
+          <strong style="font-size:13.5px;display:block;">Prof. Luca De Viti</strong>
+          <span style="font-size:11.5px;color:var(--muted);">Scritture ITE &amp; Dividendi</span>
+        </div>
+      </button>
+
+      <button id="step-btn-4" class="step-card" onclick="goToStage(4)">
+        <div class="step-mini-avatar" id="mini-av-4"></div>
+        <div>
+          <div style="font-size:11px;font-weight:800;color:var(--accent-inv);">TAPPA 4 • RISPARMIATORI</div>
+          <strong style="font-size:13.5px;display:block;">Elena Riva</strong>
+          <span style="font-size:11.5px;color:var(--muted);">Rischio, Cedole &amp; Sfida Finale</span>
+        </div>
+      </button>
+    </section>
+
+    <!-- =====================================================================
+         PALCOSCENICO AVATAR PARLANTE INTERATTIVO (DINAMICO PER OGNI TAPPA)
+         ===================================================================== -->
+    <section id="avatar-stage-card" class="card avatar-stage" style="border-color: var(--primary);">
+      <div id="avatar-booth" class="avatar-booth" style="background: var(--primary-soft); color: var(--primary);">
+        <div>
+          <span id="av-badge" class="pill pill-primary">Tappa 1 di 4</span>
+          <div id="av-svg-container" class="avatar-svg-wrap"></div>
+          <strong id="av-name" style="font-size:16px;display:block;color:var(--text);">Dott.ssa Chiara Valenti</strong>
+          <span id="av-role" style="font-size:12px;color:var(--muted);display:block;">Direttrice Finanziaria (CFO) • Salento Tech S.p.A.</span>
+        </div>
+
+        <div class="sound-waves" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="row-wrap" style="justify-content:center;width:100%;">
+          <button class="btn btn-primary btn-sm" onclick="speakAvatarIntro()">🔊 Ascolta</button>
+          <button id="btn-mic-talk" class="btn btn-mic btn-sm" onclick="startVoiceRecognition()">🎤 Parla con lei</button>
+        </div>
+      </div>
+
+      <div class="dialogue-box">
+        <div class="speech-bubble">
+          <div class="row-between" style="margin-bottom:6px;">
+            <strong id="av-topic-title" style="font-size:14.5px;color:var(--primary);">Benvenuti nella sala consiglio di Salento Tech S.p.A.!</strong>
+            <span id="mic-status-pill" class="pill hidden">🎙️ Ti ascolto...</span>
+          </div>
+          <div id="av-speech-text" style="font-size:14px;"></div>
+        </div>
+
+        <!-- Mini Chat Vocale/Testuale contestuale all'Avatar -->
+        <div id="av-chat-log" class="chat-log"></div>
+
+        <div class="stack" style="gap:8px;">
+          <div id="av-quick-prompts" class="row-wrap"></div>
+          <div style="display:flex;gap:8px;">
+            <input id="av-chat-input" class="input" placeholder="Fai una domanda all'avatar o usa il microfono 🎤..." onkeydown="if(event.key==='Enter') sendAvatarQuestion()" />
+            <button class="btn btn-primary" onclick="sendAvatarQuestion()">Invia</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         CONTENUTO INTERATTIVO TAPPA 1: QUOTE VS AZIONI & FUNDRAISING S.P.A.
+         ===================================================================== -->
+    <section id="stage-content-1" class="stack">
+      <div class="card stack">
+        <div class="row-between">
+          <div>
+            <h2 style="margin:0;font-size:18px;">1A. Perché si chiamano "Azioni" e non "Quote"? (Art. 2346 c.c.)</h2>
+            <p style="margin:4px 0 0;font-size:13.5px;color:var(--muted);">
+              Nella <strong>S.r.l.</strong> il capitale è diviso in base al <strong>numero dei soci</strong> (criterio personalistico); nella <strong>S.p.A.</strong> è diviso a priori in <strong>frazioni matematiche identiche e fungibili</strong> pensate per circolare rapidamente.
+            </p>
+          </div>
+          <button class="btn btn-sm" onclick="speakCustom('Nella S.r.l. ci sono tante quote quanti sono i soci, ciascuna legata alla persona e con importo diverso. Nella S.p.A. invece il capitale viene diviso in tante azioni tutte identiche e standardizzate, che possono essere vendute sul mercato in un istante senza cambiare lo statuto.')">🔊 Spiegazione rapida</button>
+        </div>
+
+        <div class="grid-3" style="align-items:end;background:var(--surface-alt);padding:12px;border-radius:11px;border:1px solid var(--border);">
+          <div>
+            <label class="label">Capitale Sociale da suddividere (€)</label>
+            <input id="cap-tot" type="number" step="10000" min="50000" max="500000" value="100000" class="input tabular-nums" oninput="renderQuoteVsAzioni()" />
+          </div>
+          <div>
+            <label class="label">Valore Nominale singola Azione (€)</label>
+            <select id="val-nom" class="select" onchange="renderQuoteVsAzioni()">
+              <option value="1000">€ 1.000 (100 azioni)</option>
+              <option value="2000" selected>€ 2.000 (50 azioni)</option>
+              <option value="5000">€ 5.000 (20 azioni)</option>
+            </select>
+          </div>
+          <div style="font-size:12.5px;color:var(--muted);">
+            💡 <strong>Clicca sulle singole azioni</strong> a destra per simularne lo scambio immediato sul mercato secondario!
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card" style="background:var(--surface-alt);">
+            <div class="row-between">
+              <strong style="font-size:15px;">🔒 S.r.l. — Divisione per QUOTE</strong>
+              <span class="pill pill-warn">Criterio Personalistico</span>
+            </div>
+            <div id="quota-visual" class="quota-bar"></div>
+            <ul style="margin:8px 0 0;padding-left:18px;font-size:12.5px;">
+              <li><strong>Uniche e diseguali:</strong> ogni socio possiede una sola quota proporzionale al conferimento.</li>
+              <li><strong>Trasferimento formale:</strong> richiede atto notarile o firma digitale e deposito al Registro Imprese.</li>
+            </ul>
+          </div>
+
+          <div class="card" style="background:var(--surface-alt);">
+            <div class="row-between">
+              <strong style="font-size:15px;">🔓 S.p.A. — Divisione in AZIONI</strong>
+              <span class="pill pill-ok">Criterio Matematico</span>
+            </div>
+            <div id="azioni-visual" class="azioni-grid"></div>
+            <div class="row-between" style="font-size:12px;">
+              <span id="lbl-traded-count" class="pill pill-ok">0 azioni scambiate sul mercato</span>
+              <button class="btn btn-sm" onclick="tradedSet.clear();renderQuoteVsAzioni()">↺ Ripristina</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Categorie di Azioni -->
+        <div class="grid-4">
+          <div class="card" style="background:var(--surface-alt);">
+            <span class="pill pill-primary">Base</span>
+            <h4 style="margin:8px 0 4px;font-size:14px;">Azioni Ordinarie</h4>
+            <p style="margin:0;font-size:12.5px;">Danno pieno diritto di voto in assemblea ordinaria e straordinaria e dividendo ordinario.</p>
+          </div>
+          <div class="card" style="background:var(--surface-alt);">
+            <span class="pill pill-ok">Priorità Utili</span>
+            <h4 style="margin:8px 0 4px;font-size:14px;">Azioni Privilegiate</h4>
+            <p style="margin:0;font-size:12.5px;">Hanno precedenza nella distribuzione degli utili e nel rimborso del capitale, con voto limitato alle assemblee straordinarie.</p>
+          </div>
+          <div class="card" style="background:var(--surface-alt);">
+            <span class="pill pill-warn">Solo Quotate</span>
+            <h4 style="margin:8px 0 4px;font-size:14px;">Azioni di Risparmio</h4>
+            <p style="margin:0;font-size:12.5px;">Prive del diritto di voto, ma dotate di privilegi patrimoniali rafforzati per attrarre i piccoli risparmiatori.</p>
+          </div>
+          <div class="card" style="background:var(--surface-alt);">
+            <span class="pill">Riduzione Cap.</span>
+            <h4 style="margin:8px 0 4px;font-size:14px;">Azioni di Godimento</h4>
+            <p style="margin:0;font-size:12.5px;">Assegnate ai soci rimborsati al valore nominale; partecipano agli utili solo dopo che alle altre azioni è stato pagato l'interesse legale.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Simulatore Fundraising -->
+      <div class="card stack">
+        <div class="row-between">
+          <div>
+            <h2 style="margin:0;font-size:18px;">1B. Simulatore Fundraising S.p.A. (Investimento € 300.000)</h2>
+            <p style="margin:4px 0 0;font-size:13px;color:var(--muted);">Bilancia <strong>Nuove Azioni</strong> (Capitale Proprio) e <strong>Prestito Obbligazionario</strong> (Capitale di Debito).</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="goToStage(2)">Vai alla Tappa 2: Banca &amp; Credito →</button>
+        </div>
+
+        <div class="grid-3" style="background:var(--surface-alt);padding:14px;border-radius:12px;border:1px solid var(--border);">
+          <div>
+            <label class="label">Mix Raccolta — Azioni: <span id="lbl-eq-pct" style="color:var(--primary);">50%</span></label>
+            <input id="rng-mix" type="range" min="0" max="100" step="10" value="50" style="width:100%;" oninput="updateFundraising()" />
+          </div>
+          <div>
+            <label class="label">Tasso Cedolare Obbligazioni (%)</label>
+            <input id="inp-tasso-obb" type="number" step="0.5" min="1" max="12" value="4.5" class="input tabular-nums" oninput="updateFundraising()" />
+          </div>
+          <div>
+            <label class="label">Andamento Economico</label>
+            <select id="sel-scenario-utile" class="select" onchange="updateFundraising()">
+              <option value="alto">Anno con Utile elevato</option>
+              <option value="basso">Anno di crisi (Utile zero)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mix-bar">
+          <div id="bar-eq" class="mix-eq" style="width:50%;">Azioni: € 150.000</div>
+          <div id="bar-db" class="mix-db" style="width:50%;">Obbligazioni: € 150.000</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card" style="background:var(--surface-alt);">
+            <strong style="color:var(--primary);">🏢 Effetti sulla S.p.A. (Bilancio e Controllo)</strong>
+            <div id="out-azienda" style="margin-top:8px;font-size:13px;" class="stack"></div>
+          </div>
+          <div class="card" style="background:var(--surface-alt);">
+            <strong style="color:var(--success);">💼 Effetti sui Risparmiatori / Investitori</strong>
+            <div id="out-investitore" style="margin-top:8px;font-size:13px;" class="stack"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         CONTENUTO INTERATTIVO TAPPA 2: CREDITO BANCARIO, LEASING & TAN/TAEG
+         ===================================================================== -->
+    <section id="stage-content-2" class="stack hidden">
+      <div class="card stack">
+        <div class="row-between">
+          <div>
+            <h2 style="margin:0;font-size:18px;">2A. I Prodotti del Credito Bancario &amp; Finanziario</h2>
+            <p style="margin:4px 0 0;font-size:13px;color:var(--muted);">
+              Regola d'oro della finanza aziendale: <strong>fabbisogni a breve termine</strong> si coprono con fidi e anticipi; <strong>investimenti pluriennali</strong> con mutui, leasing o obbligazioni.
+            </p>
+          </div>
+          <button class="btn btn-sm" onclick="speakCustom('I tre principali strumenti del credito bancario sono: primo, l apertura di credito in conto corrente o affidamento, per la flessibilità di cassa giornaliera; secondo, l anticipo su fatture salvo buon fine, per trasformare subito in liquidità i crediti verso clienti; terzo, il mutuo bancario, un prestito a medio lungo termine rimborsato a rate per finanziare impianti e fabbricati.')">🔊 Ascolta sintesi</button>
+        </div>
+
+        <div class="grid-4">
+          <div class="card" style="background:var(--surface-alt);">
+            <span class="pill pill-primary">Breve Termine • Cassa</span>
+            <h4 style="margin:8px 0 4px;font-size:14.5px;">1. Affidamento (Fido c/c)</h4>
+            <p style="margin:0;font-size:12.5px;">La banca mette a disposizione una somma massima (es. € 50.000) su <span class="mono">06.01 Banca X c/c</span>. L'azienda paga interessi (<span class="mono">40.03</span>) <strong>solo sulle somme effettivamente utilizzate</strong> e per i giorni di scoperto, oltre alla commissione sull'accordato (<span class="mono">40.05</span>).</p>
+          </div>
+
+          <div class="card" style="background:var(--surface-alt);">
+            <span class="pill pill-ok">Breve Termine • Smobilizzo</span>
+            <h4 style="margin:8px 0 4px;font-size:14.5px;">2. Anticipo su Fatture (s.b.f.)</h4>
+            <p style="margin:0;font-size:12.5px;">La banca anticipa subito (di regola l'<strong>80%</strong>) delle fatture emesse a 60/90 giorni (<span class="mono">05.01 Crediti v/clienti</span>). Alla scadenza, se il cliente paga, il debito si estingue; se non paga (<em>salvo buon fine</em>), la banca riaddebita l'importo all'azienda.</p>
+          </div>
+
+          <div class="card" style="background:var(--surface-alt);">
+            <span class="pill pill-warn">Medio-Lungo Termine</span>
+            <h4 style="margin:8px 0 4px;font-size:14.5px;">3. Mutuo Bancario</h4>
+            <p style="margin:0;font-size:12.5px;">Finanziamento pluriennale (<span class="mono">14.05 Mutui passivi</span>) erogato in un'unica soluzione e rimborsato con un <strong>piano di ammortamento a rate</strong> (quota capitale + interessi <span class="mono">40.02</span>). Quasi sempre richiede una garanzia reale (<strong>ipoteca</strong>).</p>
+          </div>
+
+          <div class="card" style="background:var(--surface-alt);">
+            <span class="pill">Beni Strumentali</span>
+            <h4 style="margin:8px 0 4px;font-size:14.5px;">4. Leasing Finanziario</h4>
+            <p style="margin:0;font-size:12.5px;">La società di leasing acquista il bene e lo cede in uso dietro pagamento di un <strong>maxicanone iniziale</strong> e canoni periodici deducibili. La <strong>proprietà resta alla società di leasing</strong> fino al pagamento del prezzo di riscatto finale.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Simulatore TAN vs TAEG & Piano Ammortamento Mutuo -->
+      <div class="card stack">
+        <div class="row-between">
+          <div>
+            <h2 style="margin:0;font-size:18px;">2B. Simulatore TAN vs. TAEG &amp; Piano di Ammortamento Mutuo</h2>
+            <p style="margin:4px 0 0;font-size:13px;color:var(--muted);">
+              Scopri perché il <strong>TAN</strong> (Tasso Annuo Nominale) non basta: il <strong>TAEG</strong> (Tasso Annuo Effettivo Globale) include spese di istruttoria, perizia, incasso rata e polizze obbligatorie!
+            </p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="goToStage(3)">Vai alla Tappa 3: Scritture Contabili →</button>
+        </div>
+
+        <div class="grid-4" style="background:var(--surface-alt);padding:14px;border-radius:12px;border:1px solid var(--border);">
+          <div>
+            <label class="label">Importo Finanziamento (€)</label>
+            <input id="sim-mut-cap" type="number" step="5000" min="10000" value="100000" class="input tabular-nums" oninput="calcMutuoTaeg()" />
+          </div>
+          <div>
+            <label class="label">Durata (Anni)</label>
+            <select id="sim-mut-anni" class="select" onchange="calcMutuoTaeg()">
+              <option value="3">3 anni (36 rate mensili)</option>
+              <option value="5" selected>5 anni (60 rate mensili)</option>
+              <option value="10">10 anni (120 rate mensili)</option>
+            </select>
+          </div>
+          <div>
+            <label class="label">TAN — Tasso Nominale (%)</label>
+            <input id="sim-mut-tan" type="number" step="0.25" min="0.5" max="15" value="4.50" class="input tabular-nums" oninput="calcMutuoTaeg()" />
+          </div>
+          <div>
+            <label class="label">Spese Istruttoria + Perizia (€)</label>
+            <input id="sim-mut-spese" type="number" step="100" min="0" value="1800" class="input tabular-nums" oninput="calcMutuoTaeg()" />
+          </div>
+          <div>
+            <label class="label">Spese Incasso Rata Mensile (€)</label>
+            <input id="sim-mut-incasso" type="number" step="0.5" min="0" value="4.00" class="input tabular-nums" oninput="calcMutuoTaeg()" />
+          </div>
+          <div>
+            <label class="label">Assicurazione Obbligatoria (€)</label>
+            <input id="sim-mut-ass" type="number" step="100" min="0" value="900" class="input tabular-nums" oninput="calcMutuoTaeg()" />
+          </div>
+          <div>
+            <label class="label">Tipo Piano Ammortamento</label>
+            <select id="sim-mut-piano" class="select" onchange="calcMutuoTaeg()">
+              <option value="francese" selected>Francese (Rata costante)</option>
+              <option value="italiana">Italiana (Quota capitale costante)</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:end;">
+            <button class="btn btn-sm" style="width:100%;" onclick="speakTaegExplanation()">🔊 Spiega TAN vs TAEG</button>
+          </div>
+        </div>
+
+        <!-- KPI TAN vs TAEG -->
+        <div class="grid-4">
+          <div class="card" style="background:var(--surface-alt);">
+            <span class="label">TAN (Solo Interessi)</span>
+            <strong id="kpi-tan" class="tabular-nums" style="font-size:21px;color:var(--primary);">4,50%</strong>
+            <div style="font-size:11.5px;color:var(--muted);">Tasso puro usato per calcolare la rata</div>
+          </div>
+          <div class="card" style="background:var(--warning-soft);border-color:var(--warning);">
+            <span class="label" style="color:var(--warning);">TAEG (Costo Reale Globale)</span>
+            <strong id="kpi-taeg" class="tabular-nums" style="font-size:21px;color:var(--warning);">5,78%</strong>
+            <div id="kpi-spread" style="font-size:11.5px;font-weight:700;">+1,28% di costi accessori nascosti</div>
+          </div>
+          <div class="card" style="background:var(--surface-alt);">
+            <span class="label">Prima Rata Mensile</span>
+            <strong id="kpi-rata" class="tabular-nums" style="font-size:21px;">€ 1.864,30</strong>
+            <div id="kpi-netto-erog" style="font-size:11.5px;color:var(--muted);">Netto erogato in banca: € 97.300</div>
+          </div>
+          <div class="card" style="background:var(--surface-alt);">
+            <span class="label">Costo Totale del Credito</span>
+            <strong id="kpi-costo-tot" class="tabular-nums" style="font-size:21px;color:var(--error);">€ 14.798,00</strong>
+            <div style="font-size:11.5px;color:var(--muted);">Interessi totali + tutte le spese</div>
+          </div>
+        </div>
+
+        <!-- Tabella Prime 6 Rate Piano di Ammortamento -->
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Rata n.</th>
+                <th class="num">Rata Totale (€)</th>
+                <th class="num">Quota Capitale (riduce 14.05)</th>
+                <th class="num">Quota Interessi (costo 40.02)</th>
+                <th class="num">Debito Residuo (€)</th>
+              </tr>
+            </thead>
+            <tbody id="mutuo-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         CONTENUTO INTERATTIVO TAPPA 3: SCRITTURE CONTABILI PIANO CONTI ITE
+         ===================================================================== -->
+    <section id="stage-content-3" class="stack hidden">
+      <div class="card stack">
+        <div class="row-between">
+          <div>
+            <h2 style="margin:0;font-size:18px;">3. Scritture in Partita Doppia — S.p.A. &amp; Credito Bancario</h2>
+            <p style="margin:4px 0 0;font-size:13px;color:var(--muted);">
+              Tutte le scritture utilizzano i codici ufficiali di <strong>ContaScuola (<span class="mono">piano_conti_ite.js</span>)</strong> e possono essere esportate direttamente in Prima Nota.
+            </p>
+          </div>
+          <div class="row-wrap">
+            <button class="btn btn-sm" onclick="speakCurrentEntry()">🔊 Spiega scrittura</button>
+            <button class="btn btn-primary btn-sm" onclick="exportToContaScuola()">📤 Esporta in Prima Nota ContaScuola</button>
+          </div>
+        </div>
+
+        <div class="row-wrap">
+          <button id="sc-btn-cap-sovra" class="btn btn-primary btn-sm" onclick="selectCase('cap-sovra')">1. Aumento Capitale Sopra la Pari</button>
+          <button id="sc-btn-obb-disaggio" class="btn btn-sm" onclick="selectCase('obb-disaggio')">2. Obbligazioni con Disaggio + Cedola</button>
+          <button id="sc-btn-dividendi" class="btn btn-sm" onclick="selectCase('dividendi')">3. Riparto Utile &amp; Dividendi (26%)</button>
+          <button id="sc-btn-mutuo" class="btn btn-sm" onclick="selectCase('mutuo')">4. Ottenimento &amp; Rata Mutuo</button>
+          <button id="sc-btn-anticipo" class="btn btn-sm" onclick="selectCase('anticipo')">5. Anticipo Fatture s.b.f. &amp; Incasso</button>
+          <button id="sc-btn-fido" class="btn btn-sm" onclick="selectCase('fido')">6. Competenze Fido Bancario (31/12)</button>
+        </div>
+
+        <div id="case-inputs" class="grid-4" style="background:var(--surface-alt);padding:12px;border-radius:11px;border:1px solid var(--border);"></div>
+        <div id="case-theory" style="padding:12px 14px;border-radius:11px;background:var(--accent-prof-soft);border-left:4px solid var(--accent-prof);font-size:13.5px;"></div>
+
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th style="width:95px;">Data</th>
+                <th style="width:85px;">Codice</th>
+                <th>Conto (Piano Conti ITE)</th>
+                <th>Analisi VF / VE</th>
+                <th class="num" style="width:130px;">DARE (€)</th>
+                <th class="num" style="width:130px;">AVERE (€)</th>
+              </tr>
+            </thead>
+            <tbody id="journal-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="row-between">
+          <div id="export-toast" class="hidden" style="padding:9px 12px;border-radius:10px;background:var(--success-soft);color:var(--success);font-size:13px;font-weight:700;"></div>
+          <button class="btn btn-primary btn-sm" onclick="goToStage(4)">Vai alla Tappa 4: Investitori &amp; Quiz →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         CONTENUTO INTERATTIVO TAPPA 4: RISPARMIATORI & SFIDA FINALE
+         ===================================================================== -->
+    <section id="stage-content-4" class="stack hidden">
+      <div class="card stack">
+        <div class="row-between">
+          <div>
+            <h2 style="margin:0;font-size:18px;">4A. Il Punto di Vista del Risparmiatore: Azioni vs. Obbligazioni</h2>
+            <p style="margin:4px 0 0;font-size:13px;color:var(--muted);">Confronta cosa cambia per una famiglia o un investitore che decide di impiegare € 10.000 nei titoli emessi da una S.p.A.</p>
+          </div>
+          <button class="btn btn-sm" onclick="speakCustom('Chi acquista azioni diventa socio e punta sulla crescita dell azienda, accettando il rischio che il dividendo possa mancare o il prezzo scendere. Chi acquista obbligazioni diventa creditore: rinuncia al voto in assemblea ma incassa cedole periodiche certe e ha diritto al rimborso prima degli azionisti.')">🔊 Ascolta confronto</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="card" style="background:var(--primary-soft);border-color:var(--primary);">
+            <strong style="font-size:15px;color:var(--primary);">📈 Investire in AZIONI (Capitale di Rischio)</strong>
+            <ul style="margin:8px 0 0;padding-left:18px;font-size:13px;">
+              <li><strong>Status:</strong> Socio comproprietario della S.p.A.</li>
+              <li><strong>Remunerazione:</strong> Dividendo variabile (dipende dagli utili e dalla delibera assembleare) + eventuale <em>capital gain</em> (guadagno in conto capitale se il prezzo sale).</li>
+              <li><strong>Tassazione:</strong> Ritenuta a titolo d'imposta del <strong>26%</strong> sui dividendi e sulle plusvalenze.</li>
+              <li><strong>Rischio:</strong> Elevato — in caso di fallimento gli azionisti sono rimborsati per ultimi.</li>
+            </ul>
+          </div>
+          <div class="card" style="background:var(--warning-soft);border-color:var(--warning);">
+            <strong style="font-size:15px;color:var(--warning);">🛡️ Investire in OBBLIGAZIONI (Capitale di Credito)</strong>
+            <ul style="margin:8px 0 0;padding-left:18px;font-size:13px;">
+              <li><strong>Status:</strong> Creditore della S.p.A.</li>
+              <li><strong>Remunerazione:</strong> Cedola di interessi periodica (fissa o indicizzata) dovuta anche se la società chiude in perdita.</li>
+              <li><strong>Scadenza:</strong> Rimborso integrale del Valore Nominale alla data stabilita.</li>
+              <li><strong>Tutela:</strong> Priorità rispetto agli azionisti; possibilità di <em>obbligazioni convertibili</em> in azioni.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz Rapido di Verifica -->
+      <div class="card stack">
+        <div class="row-between">
+          <div>
+            <h2 style="margin:0;font-size:18px;">4B. Verifica Finale con Elena Riva (4 Domande • +100 Punti)</h2>
+            <p style="margin:4px 0 0;font-size:13px;color:var(--muted);">Metti alla prova ciò che hai imparato nel tour. Ogni risposta esatta vale 25 punti e riceve il commento vocale dell'avatar!</p>
+          </div>
+          <button class="btn btn-sm" onclick="resetQuiz()">↺ Ricomincia Quiz</button>
+        </div>
+        <div id="quiz-container" class="stack"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Piano dei Conti ufficiale ContaScuola -->
+  <script src="./piano_conti_ite.js" onerror="console.info('Uso copia interna allineata a piano_conti_ite.js')"></script>
+  <script>
+    // =========================================================================
+    // 1. DATABASE CONTI ALLINEATO A piano_conti_ite.js
+    // =========================================================================
+    const CONTI_ITE_MAP = {
+      '04.03': { codice: '04.03', nome: 'Disaggio su prestiti', nat: 'ATTIVO', sez: 'D' },
+      '05.01': { codice: '05.01', nome: 'Crediti v/clienti', nat: 'ATTIVO', sez: 'D' },
+      '05.30': { codice: '05.30', nome: 'Azionisti c/sottoscrizione', nat: 'ATTIVO', sez: 'D' },
+      '05.31': { codice: '05.31', nome: 'Azionisti c/decimi richiamati', nat: 'ATTIVO', sez: 'D' },
+      '05.33': { codice: '05.33', nome: 'Obbligazionisti c/sottoscrizione', nat: 'ATTIVO', sez: 'D' },
+      '06.01': { codice: '06.01', nome: 'Banca X c/c', nat: 'ATTIVO', sez: 'D' },
+      '10.01': { codice: '10.01', nome: 'Capitale sociale', nat: 'PASSIVO', sez: 'A' },
+      '10.03': { codice: '10.03', nome: 'Riserva legale', nat: 'PASSIVO', sez: 'A' },
+      '10.04': { codice: '10.04', nome: "Utile d'esercizio", nat: 'PASSIVO', sez: 'A' },
+      '10.21': { codice: '10.21', nome: 'Riserva straordinaria', nat: 'PASSIVO', sez: 'A' },
+      '10.30': { codice: '10.30', nome: 'Riserva sovrapprezzo azioni', nat: 'PASSIVO', sez: 'A' },
+      '14.05': { codice: '14.05', nome: 'Mutui passivi', nat: 'PASSIVO', sez: 'A' },
+      '14.09': { codice: '14.09', nome: 'Debiti per ritenute da versare', nat: 'PASSIVO', sez: 'A' },
+      '14.40': { codice: '14.40', nome: 'Azionisti c/dividendi', nat: 'PASSIVO', sez: 'A' },
+      '14.41': { codice: '14.41', nome: 'Prestiti obbligazionari', nat: 'PASSIVO', sez: 'A' },
+      '14.43': { codice: '14.43', nome: 'Obbligazionisti c/interessi', nat: 'PASSIVO', sez: 'A' },
+      '14.46': { codice: '14.46', nome: 'Aggio su prestiti', nat: 'PASSIVO', sez: 'A' },
+      '40.02': { codice: '40.02', nome: 'Interessi passivi su mutui', nat: 'COSTO', sez: 'D' },
+      '40.03': { codice: '40.03', nome: 'Interessi passivi bancari', nat: 'COSTO', sez: 'D' },
+      '40.05': { codice: '40.05', nome: 'Commissioni bancarie', nat: 'COSTO', sez: 'D' },
+      '40.06': { codice: '40.06', nome: 'Interessi passivi su obbligazioni', nat: 'COSTO', sez: 'D' }
+    };
+
+    function getConto(codice) {
+      if (Array.isArray(window.PIANO_CONTI_ITE)) {
+        const found = window.PIANO_CONTI_ITE.find(c => c.codice === codice);
+        if (found) return found;
+      }
+      return CONTI_ITE_MAP[codice] || { codice, nome: 'Conto ' + codice, nat: 'ATTIVO', sez: 'D' };
+    }
+
+    const fmtEur = (n) => '€ ' + Number(n || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    // =========================================================================
+    // 2. AVATAR SVG ESPRESSIVI CON LABBRA ANIMATE & PERSONALITÀ VOCALE
+    // =========================================================================
+    function buildAvatarSvg(type) {
+      if (type === 1) {
+        // Dott.ssa Chiara Valenti (CFO)
+        return `<svg viewBox="0 0 160 160" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <rect width="160" height="160" fill="#dbeafe"/>
+          <path d="M35 82 C35 30, 125 30, 125 82 L130 135 L30 135 Z" fill="#312e81"/>
+          <path d="M25 160 C32 126, 128 126, 135 160 Z" fill="#1d4ed8"/>
+          <polygon points="80,128 66,160 94,160" fill="#ffffff"/>
+          <rect x="70" y="108" width="20" height="22" rx="8" fill="#fed7aa"/>
+          <ellipse cx="80" cy="76" rx="33" ry="39" fill="#fed7aa"/>
+          <path d="M47 70 C52 38, 108 38, 113 70 C102 52, 65 52, 47 70 Z" fill="#1e1b4b"/>
+          <circle cx="67" cy="75" r="4" fill="#0f172a"/>
+          <circle cx="93" cy="75" r="4" fill="#0f172a"/>
+          <rect x="57" y="68" width="20" height="14" rx="4" fill="none" stroke="#1e3a8a" stroke-width="2.5"/>
+          <rect x="83" y="68" width="20" height="14" rx="4" fill="none" stroke="#1e3a8a" stroke-width="2.5"/>
+          <line x1="77" y1="74" x2="83" y2="74" stroke="#1e3a8a" stroke-width="2.5"/>
+          <path d="M77 82 L80 90 L83 82" fill="none" stroke="#c2410c" stroke-width="2" stroke-linecap="round"/>
+          <ellipse class="avatar-mouth" cx="80" cy="100" rx="10" ry="5" fill="#be123c"/>
+        </svg>`;
+      }
+      if (type === 2) {
+        // Ing. Marco Ferri (Direttore Banca & Credito)
+        return `<svg viewBox="0 0 160 160" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <rect width="160" height="160" fill="#ccfbf1"/>
+          <path d="M22 160 C30 124, 130 124, 138 160 Z" fill="#0f766e"/>
+          <polygon points="80,126 73,160 87,160" fill="#f59e0b"/>
+          <rect x="70" y="108" width="20" height="22" rx="8" fill="#fdba74"/>
+          <ellipse cx="80" cy="76" rx="33" ry="38" fill="#fdba74"/>
+          <path d="M47 68 C47 34, 113 34, 113 68 C108 50, 52 50, 47 68 Z" fill="#334155"/>
+          <circle cx="67" cy="75" r="4" fill="#0f172a"/>
+          <circle cx="93" cy="75" r="4" fill="#0f172a"/>
+          <path d="M60 66 L73 67" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+          <path d="M87 67 L100 66" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+          <path d="M77 82 L80 90 L83 82" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
+          <ellipse class="avatar-mouth" cx="80" cy="100" rx="11" ry="5" fill="#9f1239"/>
+        </svg>`;
+      }
+      if (type === 3) {
+        // Prof. Luca De Viti (Docente Economia Aziendale)
+        return `<svg viewBox="0 0 160 160" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <rect width="160" height="160" fill="#e0e7ff"/>
+          <path d="M22 160 C30 124, 130 124, 138 160 Z" fill="#3730a3"/>
+          <path d="M68 128 L80 142 L92 128" fill="#ffffff"/>
+          <rect x="70" y="108" width="20" height="22" rx="8" fill="#fed7aa"/>
+          <ellipse cx="80" cy="76" rx="33" ry="38" fill="#fed7aa"/>
+          <path d="M46 66 C48 36, 112 36, 114 66 C105 46, 55 46, 46 66 Z" fill="#64748b"/>
+          <path d="M52 92 C54 114, 106 114, 108 92 C100 106, 60 106, 52 92 Z" fill="#64748b" opacity="0.75"/>
+          <circle cx="67" cy="75" r="4" fill="#0f172a"/>
+          <circle cx="93" cy="75" r="4" fill="#0f172a"/>
+          <circle cx="67" cy="75" r="10" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+          <circle cx="93" cy="75" r="10" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+          <line x1="77" y1="75" x2="83" y2="75" stroke="#1e293b" stroke-width="2.2"/>
+          <ellipse class="avatar-mouth" cx="80" cy="100" rx="10" ry="5" fill="#be123c"/>
+        </svg>`;
+      }
+      // Elena Riva (Risparmiatrice & Investitrice)
+      return `<svg viewBox="0 0 160 160" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="160" height="160" fill="#f3e8ff"/>
+        <path d="M36 78 C36 28, 124 28, 124 78 L128 122 L32 122 Z" fill="#7c2d12"/>
+        <path d="M24 160 C32 125, 128 125, 136 160 Z" fill="#9333ea"/>
+        <rect x="70" y="108" width="20" height="22" rx="8" fill="#ffedd5"/>
+        <ellipse cx="80" cy="76" rx="32" ry="38" fill="#ffedd5"/>
+        <path d="M48 68 C58 40, 106 42, 112 68 C96 52, 68 54, 48 68 Z" fill="#9a3412"/>
+        <circle cx="67" cy="75" r="4" fill="#0f172a"/>
+        <circle cx="93" cy="75" r="4" fill="#0f172a"/>
+        <circle cx="57" cy="84" r="4" fill="#fda4af" opacity="0.6"/>
+        <circle cx="103" cy="84" r="4" fill="#fda4af" opacity="0.6"/>
+        <ellipse class="avatar-mouth" cx="80" cy="100" rx="10" ry="5" fill="#e11d48"/>
+      </svg>`;
+    }
+
+    const STAGES_DATA = {
+      1: {
+        badge: 'Tappa 1 di 4 • Governance & Capitali',
+        name: 'Dott.ssa Chiara Valenti',
+        role: 'Direttrice Finanziaria (CFO) • Salento Tech S.p.A.',
+        color: 'var(--primary)',
+        soft: 'var(--primary-soft)',
+        pitch: 1.08,
+        genderHint: 'female',
+        topic: 'Perché nelle S.p.A. il capitale è diviso in Azioni e come raccogliamo capitali',
+        intro: 'Benvenuti in Salento Tech S.p.A.! A differenza di una S.r.l., dove ogni socio ha una quota personale, qui il capitale è diviso in migliaia di azioni identiche. Questo ci permette di raccogliere grandi capitali sul mercato, scegliendo tra nuove azioni o prestiti obbligazionari.',
+        prompts: [
+          'Perché non si chiamano quote?',
+          'Cosa sono le azioni di risparmio?',
+          'Meglio azioni o obbligazioni per la S.p.A.?'
+        ],
+        qa: [
+          { keys: ['quote', 'azioni', 'perché'], ans: 'Perché nella S.p.A. conta il capitale e la sua rapida circolazione: le azioni sono tutte uguali e fungibili, quindi si possono vendere in Borsa in un secondo senza cambiare lo statuto.' },
+          { keys: ['risparmio', 'categorie', 'privilegiate', 'godimento'], ans: 'Le azioni di risparmio non hanno diritto di voto ma offrono un dividendo privilegiato: servono ad attirare i piccoli risparmiatori che non sono interessati a partecipare alle assemblee.' },
+          { keys: ['meglio', 'fundraising', 'obbligazioni'], ans: 'Le nuove azioni aumentano il patrimonio netto senza creare debiti, ma diluiscono il controllo dei vecchi soci. Le obbligazioni lasciano il controllo intatto, ma ci obbligano a pagare cedole fisse.' }
+        ]
+      },
+      2: {
+        badge: 'Tappa 2 di 4 • Banca & Finanziamenti',
+        name: 'Ing. Marco Ferri',
+        role: 'Direttore Corporate Banking • Banca del Salento',
+        color: 'var(--accent-bank)',
+        soft: 'var(--accent-bank-soft)',
+        pitch: 0.94,
+        genderHint: 'male',
+        topic: 'Affidamento, Anticipo Fatture, Mutuo e la differenza tra TAN e TAEG',
+        intro: 'Buongiorno ragazzi! Oltre a emettere titoli sul mercato, un’impresa collabora ogni giorno con la banca. Vi spiegherò quando usare il fido di cassa, l’anticipo su fatture salvo buon fine o il mutuo, e perché dovete sempre controllare il TAEG e non solo il TAN!',
+        prompts: [
+          'Che differenza c’è tra TAN e TAEG?',
+          'Come funziona l’anticipo su fatture?',
+          'Quando conviene il leasing rispetto al mutuo?'
+        ],
+        qa: [
+          { keys: ['tan', 'taeg', 'tasso', 'costo'], ans: 'Il TAN è il tasso annuo nominale puro con cui calcoliamo gli interessi della rata. Il TAEG è il tasso annuo effettivo globale: include spese di istruttoria, perizia, incasso rata e polizze, mostrando il vero costo del prestito.' },
+          { keys: ['fatture', 'anticipo', 'sbf', 'fido'], ans: 'Con l’anticipo su fatture salvo buon fine la banca anticipa subito circa l’ottanta percento dei crediti verso clienti a 60 o 90 giorni, trasformando i crediti commerciali in liquidità immediata.' },
+          { keys: ['leasing', 'mutuo'], ans: 'Con il mutuo l’azienda diventa subito proprietaria del bene e paga rate periodiche. Con il leasing la proprietà resta alla società di leasing fino al riscatto finale, riducendo l’esborso iniziale.' }
+        ]
+      },
+      3: {
+        badge: 'Tappa 3 di 4 • Ragioneria ITE / AFM',
+        name: 'Prof. Luca De Viti',
+        role: 'Docente di Economia Aziendale • ContaScuola Lab',
+        color: 'var(--accent-prof)',
+        soft: 'var(--accent-prof-soft)',
+        pitch: 0.98,
+        genderHint: 'male',
+        topic: 'Registrazione in Partita Doppia sul Piano dei Conti ITE',
+        intro: 'Eccoci in laboratorio contabile! Qui trasformiamo tutte le decisioni finanziarie in scritture in Partita Doppia usando i codici ufficiali di ContaScuola: dal sovrapprezzo azioni al disaggio su prestiti, fino al riparto dividendi con ritenuta del 26% e ai finanziamenti bancari.',
+        prompts: [
+          'Come si registra il sovrapprezzo azioni?',
+          'Cos’è il disaggio su prestiti?',
+          'Come funziona la ritenuta del 26% sui dividendi?'
+        ],
+        qa: [
+          { keys: ['sovrapprezzo', 'pari', 'capitale'], ans: 'Il valore nominale va in 10.01 Capitale sociale, mentre il sovrapprezzo va in 10.30 Riserva sovrapprezzo azioni. Ricorda: alla sottoscrizione si versa subito il 25% del nominale più il 100% del sovrapprezzo!' },
+          { keys: ['disaggio', 'aggio', 'obbligazioni'], ans: 'Quando emetti obbligazioni sotto la pari incassi meno del valore nominale di rimborso: la differenza è un costo pluriennale rilevato nel conto 04.03 Disaggio su prestiti.' },
+          { keys: ['dividendi', 'ritenuta', '26', 'riserva'], ans: 'Prima si accantona il 5% dell’utile a 10.03 Riserva legale; poi sul dividendo assegnato a 14.40 Azionisti c/dividendi si trattiene il 26% di imposta sostitutiva nel conto 14.09 Debiti per ritenute da versare.' }
+        ]
+      },
+      4: {
+        badge: 'Tappa 4 di 4 • Risparmio & Verifica',
+        name: 'Elena Riva',
+        role: 'Risparmiatrice & Consulente Finanziaria',
+        color: 'var(--accent-inv)',
+        soft: 'var(--accent-inv-soft)',
+        pitch: 1.12,
+        genderHint: 'female',
+        topic: 'Il punto di vista di chi investe i propri risparmi e la sfida finale',
+        intro: 'Ciao! Io rappresento le famiglie e i risparmiatori che comprano i titoli delle S.p.A. Prima di investire guardo sempre il rapporto tra rischio e rendimento: voglio diventare socia con le azioni o preferisco la sicurezza della cedola obbligazionaria? Mettiamoci alla prova con il quiz finale!',
+        prompts: [
+          'Chi viene rimborsato per primo in caso di crisi?',
+          'Cos’è una obbligazione convertibile?',
+          'Qual è la differenza tra dividendo e cedola?'
+        ],
+        qa: [
+          { keys: ['primo', 'crisi', 'liquidazione', 'fallimento'], ans: 'In caso di liquidazione della società vengono rimborsati prima tutti i creditori, inclusi gli obbligazionisti. Gli azionisti sono rimborsati per ultimi solo con ciò che eventualmente avanza.' },
+          { keys: ['convertibile', 'convertibili'], ans: 'L’obbligazione convertibile nasce come titolo di debito con cedola, ma dà al risparmiatore la facoltà a una certa data di trasformarla in azioni della società diventando socio.' },
+          { keys: ['dividendo', 'cedola'], ans: 'La cedola è l’interesse periodico certo spettante all’obbligazionista; il dividendo è la quota di utile assegnata all’azionista, quindi è variabile e incerto.' }
+        ]
+      }
+    };
+
+    let currentStage = 1;
+
+    // =========================================================================
+    // 3. SINTESI VOCALE NATURALE (TTS) & RICONOSCIMENTO VOCALE (STT MICROFONO)
+    // =========================================================================
+    let italianVoices = [];
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const all = window.speechSynthesis.getVoices();
+      italianVoices = all.filter(v => v.lang && v.lang.toLowerCase().startsWith('it'));
+      italianVoices.sort((a, b) => {
+        const score = (v) => (v.name.includes('Natural') || v.name.includes('Google') ? 3 : 0);
+        return score(b) - score(a);
+      });
+      const sel = document.getElementById('sel-voice');
+      sel.innerHTML = '';
+      if (italianVoices.length === 0) {
+        sel.innerHTML = '<option value="">Voce predefinita browser</option>';
+      } else {
+        italianVoices.forEach((v, i) => {
+          const opt = document.createElement('option');
+          opt.value = i;
+          opt.textContent = '🎙️ ' + v.name.replace(/Microsoft |Google /g, '');
+          sel.appendChild(opt);
+        });
+      }
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function setSpeakingVisual(active) {
+      const booth = document.getElementById('avatar-booth');
+      if (booth) booth.classList.toggle('is-speaking', active);
+    }
+
+    function speakCustom(text, pitchOverride = null) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const clean = text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = 'it-IT';
+      u.rate = parseFloat(document.getElementById('sel-rate')?.value || '1');
+      u.pitch = pitchOverride || STAGES_DATA[currentStage]?.pitch || 1.0;
+
+      const idx = document.getElementById('sel-voice')?.value;
+      if (idx !== '' && italianVoices[idx]) {
+        u.voice = italianVoices[idx];
+      }
+
+      u.onstart = () => setSpeakingVisual(true);
+      u.onend = () => setSpeakingVisual(false);
+      u.onerror = () => setSpeakingVisual(false);
+      window.speechSynthesis.speak(u);
+    }
+
+    function speakAvatarIntro() {
+      const data = STAGES_DATA[currentStage];
+      if (data) speakCustom(data.intro, data.pitch);
+    }
+
+    function stopSpeak() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      setSpeakingVisual(false);
+    }
+
+    // Riconoscimento vocale dal microfono per parlare direttamente con gli avatar
+    let recognition = null;
+    function startVoiceRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const btn = document.getElementById('btn-mic-talk');
+      const statusPill = document.getElementById('mic-status-pill');
+
+      if (!SpeechRec) {
+        appendChat('avatar', 'Il tuo browser non supporta il riconoscimento vocale diretto dal microfono: puoi scrivere la tua domanda nella casella qui sotto e ti risponderò a voce!');
+        return;
+      }
+
+      stopSpeak();
+      if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+      }
+
+      recognition = new SpeechRec();
+      recognition.lang = 'it-IT';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        btn.classList.add('listening');
+        btn.textContent = '⏹ Sto ascoltando...';
+        statusPill.classList.remove('hidden');
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('av-chat-input').value = transcript;
+        sendAvatarQuestion();
+      };
+
+      recognition.onerror = () => {
+        btn.classList.remove('listening');
+        btn.textContent = '🎤 Parla con lei';
+        statusPill.classList.add('hidden');
+      };
+
+      recognition.onend = () => {
+        btn.classList.remove('listening');
+        btn.textContent = currentStage === 1 || currentStage === 4 ? '🎤 Parla con lei' : '🎤 Parla con lui';
+        statusPill.classList.add('hidden');
+      };
+
+      recognition.start();
+    }
+
+    // =========================================================================
+    // 4. NAVIGAZIONE TAPPE DEL TOUR & CHAT AVATAR
+    // =========================================================================
+    function goToStage(stageNum, autoSpeak = true) {
+      currentStage = stageNum;
+      const data = STAGES_DATA[stageNum];
+
+      [1, 2, 3, 4].forEach(i => {
+        document.getElementById('step-btn-' + i).classList.toggle('active', i === stageNum);
+        document.getElementById('stage-content-' + i).classList.toggle('hidden', i !== stageNum);
+      });
+
+      const stageCard = document.getElementById('avatar-stage-card');
+      const booth = document.getElementById('avatar-booth');
+      stageCard.style.borderColor = data.color;
+      booth.style.background = data.soft;
+      booth.style.color = data.color;
+
+      document.getElementById('av-badge').textContent = data.badge;
+      document.getElementById('av-svg-container').innerHTML = buildAvatarSvg(stageNum);
+      document.getElementById('av-name').textContent = data.name;
+      document.getElementById('av-role').textContent = data.role;
+      document.getElementById('av-topic-title').textContent = data.topic;
+      document.getElementById('av-topic-title').style.color = data.color;
+      document.getElementById('av-speech-text').textContent = data.intro;
+      document.getElementById('btn-mic-talk').textContent = data.genderHint === 'female' ? '🎤 Parla con lei' : '🎤 Parla con lui';
+
+      const promptsBox = document.getElementById('av-quick-prompts');
+      promptsBox.innerHTML = data.prompts.map(p =>
+        `<button class="btn btn-sm" onclick="askAvatarPrompt('${p.replace(/'/g, "\\'")}')">${p}</button>`
+      ).join('');
+
+      document.getElementById('av-chat-log').innerHTML = '';
+      if (autoSpeak) speakAvatarIntro();
+    }
+
+    function appendChat(who, text) {
+      const log = document.getElementById('av-chat-log');
+      const div = document.createElement('div');
+      div.className = who === 'user' ? 'chat-user' : 'chat-avatar';
+      div.innerHTML = who === 'user' ? text : `<strong>${STAGES_DATA[currentStage].name.split(' ')[1]}:</strong> ${text}`;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function askAvatarPrompt(q) {
+      document.getElementById('av-chat-input').value = q;
+      sendAvatarQuestion();
+    }
+
+    function sendAvatarQuestion() {
+      const inp = document.getElementById('av-chat-input');
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = '';
+      appendChat('user', q);
+
+      const low = q.toLowerCase();
+      const stageData = STAGES_DATA[currentStage];
+      let reply = null;
+
+      // Cerca prima nelle risposte dell'avatar corrente, poi negli altri avatar
+      for (const item of stageData.qa) {
+        if (item.keys.some(k => low.includes(k))) {
+          reply = item.ans;
+          break;
+        }
+      }
+      if (!reply) {
+        for (const sKey of Object.keys(STAGES_DATA)) {
+          for (const item of STAGES_DATA[sKey].qa) {
+            if (item.keys.some(k => low.includes(k))) {
+              reply = item.ans;
+              break;
+            }
+          }
+          if (reply) break;
+        }
+      }
+      if (!reply) {
+        reply = 'Ottima osservazione! Prova a esplorare i parametri interattivi qui sotto nella scheda: puoi modificare gli importi e osservare subito come cambiano i numeri in bilancio e in Partita Doppia.';
+      }
+
+      appendChat('avatar', reply);
+      speakCustom(reply, stageData.pitch);
+    }
+
+    // =========================================================================
+    // 5. ACCESSIBILITÀ UDL / DSA
+    // =========================================================================
+    window.addEventListener('mousemove', (e) => {
+      const ruler = document.getElementById('reading-ruler');
+      if (ruler && document.body.classList.contains('udl-ruler')) {
+        ruler.style.top = (e.clientY - 19) + 'px';
+      }
+    });
+
+    function toggleUdlBar() {
+      document.getElementById('udl-bar').classList.toggle('hidden');
+    }
+
+    function applyPreset(mode) {
+      if (mode === 'dsa') {
+        document.body.dataset.theme = 'crema';
+        document.body.dataset.font = 'dyslexic';
+        document.body.classList.add('udl-spacing', 'udl-ruler');
+        document.getElementById('sel-theme').value = 'crema';
+        document.getElementById('sel-font').value = 'dyslexic';
+        document.getElementById('sel-rate').value = '0.85';
+        document.getElementById('chk-spacing').checked = true;
+        document.getElementById('chk-ruler').checked = true;
+      } else if (mode === 'dark') {
+        document.body.dataset.theme = 'dark';
+        document.getElementById('sel-theme').value = 'dark';
+      } else if (mode === 'contrast') {
+        document.body.dataset.theme = 'contrast';
+        document.getElementById('sel-theme').value = 'contrast';
+      } else {
+        document.body.dataset.theme = 'light';
+        document.body.dataset.font = 'atkinson';
+        document.body.classList.remove('udl-spacing', 'udl-ruler');
+        document.getElementById('sel-theme').value = 'light';
+        document.getElementById('sel-font').value = 'atkinson';
+        document.getElementById('sel-rate').value = '1';
+        document.getElementById('chk-spacing').checked = false;
+        document.getElementById('chk-ruler').checked = false;
+      }
+    }
+
+    // =========================================================================
+    // 6. LOGICA INTERATTIVA TAPPA 1 (QUOTE VS AZIONI & FUNDRAISING)
+    // =========================================================================
+    let tradedSet = new Set();
+    function renderQuoteVsAzioni() {
+      const cap = Math.max(50000, Number(document.getElementById('cap-tot').value) || 100000);
+      const vn = Number(document.getElementById('val-nom').value) || 2000;
+      const numAzioni = Math.floor(cap / vn);
+
+      document.getElementById('quota-visual').innerHTML = `
+        <div class="quota-piece" style="width:50%;background:#1e3a8a;">Socio Rossi 50%<br/>${fmtEur(cap * 0.5)}</div>
+        <div class="quota-piece" style="width:30%;background:#0369a1;">Socio Bianchi 30%<br/>${fmtEur(cap * 0.3)}</div>
+        <div class="quota-piece" style="width:20%;background:#0f766e;border-right:none;">Socio Verdi 20%<br/>${fmtEur(cap * 0.2)}</div>
+      `;
+
+      const grid = document.getElementById('azioni-visual');
+      grid.innerHTML = '';
+      for (let i = 1; i <= numAzioni; i++) {
+        const tile = document.createElement('div');
+        tile.className = 'azione-tile' + (tradedSet.has(i) ? ' traded' : '');
+        tile.innerHTML = `#${i}<br/>${fmtEur(vn)}`;
+        tile.onclick = () => {
+          if (tradedSet.has(i)) tradedSet.delete(i);
+          else tradedSet.add(i);
+          renderQuoteVsAzioni();
+        };
+        grid.appendChild(tile);
+      }
+      document.getElementById('lbl-traded-count').textContent = `${tradedSet.size} azioni scambiate sul mercato`;
+    }
+
+    function updateFundraising() {
+      const totInv = 300000;
+      const eqPct = Number(document.getElementById('rng-mix').value);
+      const dbPct = 100 - eqPct;
+      const eqAmt = totInv * (eqPct / 100);
+      const dbAmt = totInv * (dbPct / 100);
+      const tasso = Number(document.getElementById('inp-tasso-obb').value) || 4.5;
+      const scenario = document.getElementById('sel-scenario-utile').value;
+
+      document.getElementById('lbl-eq-pct').textContent = eqPct + '%';
+      const barEq = document.getElementById('bar-eq');
+      const barDb = document.getElementById('bar-db');
+      barEq.style.width = eqPct + '%';
+      barEq.textContent = eqPct >= 20 ? `Azioni: ${fmtEur(eqAmt)}` : '';
+      barDb.style.width = dbPct + '%';
+      barDb.textContent = dbPct >= 20 ? `Obbligazioni: ${fmtEur(dbAmt)}` : '';
+
+      const cedolaAnnua = dbAmt * (tasso / 100);
+
+      document.getElementById('out-azienda').innerHTML = `
+        <div>• <strong>Patrimonio Netto (<span class="mono">10.01</span>):</strong> +<strong>${fmtEur(eqAmt)}</strong> (nessuna scadenza).</div>
+        <div>• <strong>Debiti Obbligazionari (<span class="mono">14.41</span>):</strong> +<strong>${fmtEur(dbAmt)}</strong> (da rimborsare).</div>
+        <div>• <strong>Cedole passive annue (<span class="mono">40.06</span>):</strong> <strong>${fmtEur(cedolaAnnua)}</strong> ${scenario === 'basso' && dbAmt > 0 ? '<span class="pill pill-err">Costo fisso anche in perdita!</span>' : ''}</div>
+      `;
+
+      document.getElementById('out-investitore').innerHTML = `
+        <div>• <strong>Azionisti (${fmtEur(eqAmt)}):</strong> ${scenario === 'alto' ? 'incassano un <strong>dividendo elevato</strong> e votano.' : '<strong>zero dividendo</strong> perché l’azienda non ha utili.'}</div>
+        <div>• <strong>Obbligazionisti (${fmtEur(dbAmt)}):</strong> incassano <strong>${fmtEur(cedolaAnnua)}</strong> lordi annui anche se la S.p.A. è in perdita.</div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. LOGICA INTERATTIVA TAPPA 2 (SIMULATORE TAN VS TAEG & MUTUO)
+    // =========================================================================
+    function calcMutuoTaeg() {
+      const cap = Math.max(1000, Number(document.getElementById('sim-mut-cap').value) || 100000);
+      const anni = Number(document.getElementById('sim-mut-anni').value) || 5;
+      const nRate = anni * 12;
+      const tan = Math.max(0.1, Number(document.getElementById('sim-mut-tan').value) || 4.5);
+      const speseIniziali = (Number(document.getElementById('sim-mut-spese').value) || 0) + (Number(document.getElementById('sim-mut-ass').value) || 0);
+      const incassoRata = Number(document.getElementById('sim-mut-incasso').value) || 0;
+      const tipoPiano = document.getElementById('sim-mut-piano').value;
+
+      const iMensile = (tan / 100) / 12;
+      let debitoResiduo = cap;
+      let totInteressi = 0;
+      const schedule = [];
+
+      const rataFrancese = cap * (iMensile * Math.pow(1 + iMensile, nRate)) / (Math.pow(1 + iMensile, nRate) - 1);
+      const quotaCapItaliana = cap / nRate;
+
+      for (let m = 1; m <= nRate; m++) {
+        const qInt = debitoResiduo * iMensile;
+        const qCap = tipoPiano === 'francese' ? (rataFrancese - qInt) : quotaCapItaliana;
+        const rataBase = qCap + qInt;
+        debitoResiduo = Math.max(0, debitoResiduo - qCap);
+        totInteressi += qInt;
+        if (m <= 6) {
+          schedule.push({ m, rata: rataBase, qCap, qInt, residuo: debitoResiduo });
+        }
+      }
+
+      // Calcolo TAEG effettivo con metodo di bisezione sul flusso di cassa netto
+      const nettoErogato = Math.max(100, cap - speseIniziali);
+      let low = 0, high = 1.5;
+      for (let iter = 0; iter < 50; iter++) {
+        const mid = (low + high) / 2;
+        const rM = Math.pow(1 + mid, 1 / 12) - 1;
+        let pv = 0;
+        let dRes = cap;
+        for (let m = 1; m <= nRate; m++) {
+          const qI = dRes * iMensile;
+          const qC = tipoPiano === 'francese' ? (rataFrancese - qI) : quotaCapItaliana;
+          dRes -= qC;
+          const flussM = qC + qI + incassoRata;
+          pv += flussM / Math.pow(1 + rM, m);
+        }
+        if (pv > nettoErogato) low = mid;
+        else high = mid;
+      }
+      const taeg = ((low + high) / 2) * 100;
+      const costoTotale = totInteressi + speseIniziali + (incassoRata * nRate);
+
+      document.getElementById('kpi-tan').textContent = tan.toFixed(2).replace('.', ',') + '%';
+      document.getElementById('kpi-taeg').textContent = taeg.toFixed(2).replace('.', ',') + '%';
+      document.getElementById('kpi-spread').textContent = `+${Math.max(0, taeg - tan).toFixed(2).replace('.', ',')}% dovuto a spese accessorie`;
+      document.getElementById('kpi-rata').textContent = fmtEur(schedule[0].rata);
+      document.getElementById('kpi-netto-erog').textContent = `Netto erogato in banca: ${fmtEur(nettoErogato)}`;
+      document.getElementById('kpi-costo-tot').textContent = fmtEur(costoTotale);
+
+      document.getElementById('mutuo-tbody').innerHTML = schedule.map(r => `
+        <tr>
+          <td class="mono">Rata #${r.m}</td>
+          <td class="num"><strong>${fmtEur(r.rata)}</strong></td>
+          <td class="num">${fmtEur(r.qCap)}</td>
+          <td class="num">${fmtEur(r.qInt)}</td>
+          <td class="num">${fmtEur(r.residuo)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function speakTaegExplanation() {
+      const tan = document.getElementById('kpi-tan').textContent;
+      const taeg = document.getElementById('kpi-taeg').textContent;
+      speakCustom(`In questa simulazione il TAN è pari al ${tan}, ma aggiungendo spese di istruttoria, assicurazione e incasso rata il TAEG sale al ${taeg}. Per confrontare due offerte bancarie bisogna sempre guardare il TAEG.`);
+    }
+
+    // =========================================================================
+    // 8. LOGICA INTERATTIVA TAPPA 3 (SCRITTURE CONTABILI PIANO CONTI ITE)
+    // =========================================================================
+    let currentCase = 'cap-sovra';
+    let lastGeneratedRows = [];
+    let lastGeneratedDesc = '';
+
+    const CASES = {
+      'cap-sovra': {
+        theory: '<strong>1. Aumento Capitale Sopra la Pari (Art. 2431 e 2439 c.c.):</strong> Alla sottoscrizione i soci versano subito su <span class="mono">06.01 Banca X c/c</span> il <strong>25% del valore nominale + il 100% del sovrapprezzo</strong> (<span class="mono">10.30 Riserva sovrapprezzo azioni</span>).',
+        fields: [
+          { id: 'c-num', label: 'Nuove azioni', val: 10000, step: 1000 },
+          { id: 'c-vn', label: 'Valore Nominale (€)', val: 10, step: 1 },
+          { id: 'c-sov', label: 'Sovrapprezzo (€)', val: 3, step: 0.5 }
+        ]
+      },
+      'obb-disaggio': {
+        theory: '<strong>2. Prestito Obbligazionario Sotto la Pari (Disaggio) + Cedola:</strong> La differenza tra valore nominale di rimborso (<span class="mono">14.41</span>) e prezzo incassato va in <span class="mono">04.03 Disaggio su prestiti</span>. Sulla cedola (<span class="mono">40.06</span>) si applica la ritenuta fiscale del 26% (<span class="mono">14.09</span>).',
+        fields: [
+          { id: 'c-nom', label: 'Valore Nominale (€)', val: 200000, step: 10000 },
+          { id: 'c-pe', label: 'Prezzo Emissione (su 100)', val: 97, step: 0.5 },
+          { id: 'c-tasso', label: 'Tasso cedola annuo (%)', val: 4, step: 0.5 }
+        ]
+      },
+      'dividendi': {
+        theory: '<strong>3. Riparto Utile S.p.A. &amp; Dividendi (Art. 2430 c.c.):</strong> Almeno il 5% dell’utile (<span class="mono">10.04</span>) va a <span class="mono">10.03 Riserva legale</span>. Sul dividendo assegnato a <span class="mono">14.40 Azionisti c/dividendi</span> si trattiene il 26% (<span class="mono">14.09</span>).',
+        fields: [
+          { id: 'c-ut', label: "Utile d'esercizio (€)", val: 80000, step: 5000 },
+          { id: 'c-div', label: 'Dividendo lordo deliberato (€)', val: 60000, step: 5000 }
+        ]
+      },
+      'mutuo': {
+        theory: '<strong>4. Ottenimento Mutuo Bancario &amp; Pagamento Prima Rata:</strong> L’erogazione del mutuo rileva il debito in <span class="mono">14.05 Mutui passivi</span> (al netto di eventuali spese di istruttoria in <span class="mono">40.05</span>). Ogni rata riduce il mutuo per la quota capitale e rileva gli interessi in <span class="mono">40.02</span>.',
+        fields: [
+          { id: 'c-mut', label: 'Importo Mutuo (€)', val: 100000, step: 10000 },
+          { id: 'c-sp', label: 'Spese istruttoria (€)', val: 1000, step: 100 },
+          { id: 'c-qcap', label: 'Quota Capitale 1ª rata (€)', val: 1500, step: 100 },
+          { id: 'c-qint', label: 'Quota Interessi 1ª rata (€)', val: 375, step: 25 }
+        ]
+      },
+      'anticipo': {
+        theory: '<strong>5. Anticipo su Fatture s.b.f. e Successivo Incasso dal Cliente:</strong> La banca anticipa l’80% della fattura (<span class="mono">05.01 Crediti v/clienti</span>) accreditando <span class="mono">06.01 Banca X c/c</span>. All’incasso dal cliente, la banca trattiene il rimborso dell’anticipo e accredita il saldo residuo.',
+        fields: [
+          { id: 'c-fat', label: 'Importo Fattura Cliente (€)', val: 12200, step: 1000 },
+          { id: 'c-perc', label: '% Anticipata dalla banca', val: 80, step: 5 },
+          { id: 'c-comm', label: 'Commissioni incasso (€)', val: 25, step: 5 }
+        ]
+      },
+      'fido': {
+        theory: '<strong>6. Liquidazione Competenze Fido Bancario al 31/12:</strong> Gli interessi passivi maturati sugli utilizzi del fido vengono rilevati in <span class="mono">40.03 Interessi passivi bancari</span> e le commissioni sull’accordato in <span class="mono">40.05 Commissioni bancarie</span>.',
+        fields: [
+          { id: 'c-int', label: 'Interessi passivi maturati (€)', val: 420, step: 20 },
+          { id: 'c-com', label: 'Commissioni affidamento (€)', val: 85, step: 5 }
+        ]
+      }
+    };
+
+    function selectCase(key) {
+      currentCase = key;
+      Object.keys(CASES).forEach(k => {
+        document.getElementById('sc-btn-' + k).classList.toggle('btn-primary', k === key);
+      });
+      const cfg = CASES[key];
+      document.getElementById('case-theory').innerHTML = cfg.theory;
+      document.getElementById('case-inputs').innerHTML = cfg.fields.map(f => `
+        <div>
+          <label class="label" for="${f.id}">${f.label}</label>
+          <input id="${f.id}" type="number" step="${f.step}" value="${f.val}" class="input tabular-nums" oninput="computeCase()" />
+        </div>
+      `).join('');
+      computeCase();
+    }
+
+    function rowObj(data, codice, analisi, dare, avere) {
+      const c = getConto(codice);
+      return { data, codice: c.codice, nome: c.nome, nat: c.nat, analisi, dare, avere };
+    }
+
+    function computeCase() {
+      const rows = [];
+      const dt = '18/03/2026';
+
+      if (currentCase === 'cap-sovra') {
+        const num = Number(document.getElementById('c-num').value) || 0;
+        const vn = Number(document.getElementById('c-vn').value) || 0;
+        const sov = Number(document.getElementById('c-sov').value) || 0;
+        const capNom = num * vn;
+        const totSov = num * sov;
+        const totSott = capNom + totSov;
+        const vers = capNom * 0.25 + totSov;
+        lastGeneratedDesc = `Aumento capitale sopra la pari (${num} azioni, VN ${fmtEur(vn)} + sovrapprezzo ${fmtEur(sov)})`;
+        rows.push(rowObj(dt, '05.30', 'VF+ (+ crediti v/azionisti)', totSott, 0));
+        rows.push(rowObj(dt, '10.01', 'VE+ (+ capitale sociale)', 0, capNom));
+        rows.push(rowObj(dt, '10.30', 'VE+ (+ riserva sovrapprezzo)', 0, totSov));
+        rows.push(rowObj(dt, '06.01', 'VF+ (+ banca: 25% VN + 100% sovr.)', vers, 0));
+        rows.push(rowObj(dt, '05.30', 'VF- (- crediti v/azionisti)', 0, vers));
+      } else if (currentCase === 'obb-disaggio') {
+        const nom = Number(document.getElementById('c-nom').value) || 0;
+        const pe = Number(document.getElementById('c-pe').value) || 97;
+        const tasso = Number(document.getElementById('c-tasso').value) || 4;
+        const inc = nom * (pe / 100);
+        const dis = Math.max(0, nom - inc);
+        const ced = nom * (tasso / 100) * 0.5;
+        const rit = ced * 0.26;
+        lastGeneratedDesc = `Prestito obbligazionario sotto la pari a ${pe} su 100 e cedola`;
+        rows.push(rowObj(dt, '05.33', 'VF+ (+ crediti v/obbligazionisti)', inc, 0));
+        rows.push(rowObj(dt, '04.03', 'VE- (costo pluriennale disaggio)', dis, 0));
+        rows.push(rowObj(dt, '14.41', 'VF- (+ debito nominale rimborso)', 0, nom));
+        rows.push(rowObj(dt, '06.01', 'VF+ (+ banca incasso emissione)', inc, 0));
+        rows.push(rowObj(dt, '05.33', 'VF- (- crediti v/obbligazionisti)', 0, inc));
+        rows.push(rowObj('01/09/2026', '40.06', 'VE- (costo interessi semestrali)', ced, 0));
+        rows.push(rowObj('01/09/2026', '14.43', 'VF- (+ debiti v/obbligazionisti)', 0, ced));
+        rows.push(rowObj('01/09/2026', '14.43', 'VF+ (- debiti v/obbligazionisti)', ced, 0));
+        rows.push(rowObj('01/09/2026', '14.09', 'VF- (+ ritenute 26% da versare)', 0, rit));
+        rows.push(rowObj('01/09/2026', '06.01', 'VF- (- banca cedola netta)', 0, ced - rit));
+      } else if (currentCase === 'dividendi') {
+        const ut = Number(document.getElementById('c-ut').value) || 0;
+        const div = Number(document.getElementById('c-div').value) || 0;
+        const risLeg = ut * 0.05;
+        const risStr = Math.max(0, ut - risLeg - div);
+        const rit = div * 0.26;
+        lastGeneratedDesc = `Riparto utile ${fmtEur(ut)} e pagamento dividendi ${fmtEur(div)}`;
+        rows.push(rowObj('30/04/2026', '10.04', 'VE- (destinazione utile)', ut, 0));
+        rows.push(rowObj('30/04/2026', '10.03', 'VE+ (+ riserva legale 5%)', 0, risLeg));
+        if (risStr > 0) rows.push(rowObj('30/04/2026', '10.21', 'VE+ (+ riserva straordinaria)', 0, risStr));
+        rows.push(rowObj('30/04/2026', '14.40', 'VF- (+ debiti v/azionisti)', 0, div));
+        rows.push(rowObj('15/05/2026', '14.40', 'VF+ (- debiti v/azionisti)', div, 0));
+        rows.push(rowObj('15/05/2026', '14.09', 'VF- (+ ritenute 26% da versare)', 0, rit));
+        rows.push(rowObj('15/05/2026', '06.01', 'VF- (- banca dividendi netti)', 0, div - rit));
+      } else if (currentCase === 'mutuo') {
+        const mut = Number(document.getElementById('c-mut').value) || 0;
+        const sp = Number(document.getElementById('c-sp').value) || 0;
+        const qcap = Number(document.getElementById('c-qcap').value) || 0;
+        const qint = Number(document.getElementById('c-qint').value) || 0;
+        lastGeneratedDesc = `Erogazione mutuo ${fmtEur(mut)} e pagamento prima rata`;
+        rows.push(rowObj(dt, '06.01', 'VF+ (+ banca netto erogato)', mut - sp, 0));
+        if (sp > 0) rows.push(rowObj(dt, '40.05', 'VE- (commissioni istruttoria)', sp, 0));
+        rows.push(rowObj(dt, '14.05', 'VF- (+ debiti per mutui passivi)', 0, mut));
+        rows.push(rowObj('18/04/2026', '14.05', 'VF+ (- debito mutuo quota cap.)', qcap, 0));
+        rows.push(rowObj('18/04/2026', '40.02', 'VE- (costo interessi su mutuo)', qint, 0));
+        rows.push(rowObj('18/04/2026', '06.01', 'VF- (- banca addebito rata)', 0, qcap + qint));
+      } else if (currentCase === 'anticipo') {
+        const fat = Number(document.getElementById('c-fat').value) || 0;
+        const perc = Number(document.getElementById('c-perc').value) || 80;
+        const comm = Number(document.getElementById('c-comm').value) || 0;
+        const ant = fat * (perc / 100);
+        const saldo = fat - ant;
+        lastGeneratedDesc = `Incasso fattura anticipata s.b.f. ${fmtEur(fat)} (anticipo ${perc}%)`;
+        rows.push(rowObj('18/05/2026', '06.01', 'VF+ (+ banca accredito saldo - comm.)', saldo - comm, 0));
+        if (comm > 0) rows.push(rowObj('18/05/2026', '40.05', 'VE- (commissioni bancarie incasso)', comm, 0));
+        rows.push(rowObj('18/05/2026', '05.01', 'VF- (- crediti v/clienti incassati)', 0, fat));
+      } else if (currentCase === 'fido') {
+        const intB = Number(document.getElementById('c-int').value) || 0;
+        const comB = Number(document.getElementById('c-com').value) || 0;
+        lastGeneratedDesc = `Addebito interessi e commissioni fido bancario al 31/12`;
+        rows.push(rowObj('31/12/2026', '40.03', 'VE- (interessi passivi bancari)', intB, 0));
+        rows.push(rowObj('31/12/2026', '40.05', 'VE- (commissioni affidamento)', comB, 0));
+        rows.push(rowObj('31/12/2026', '06.01', 'VF- (- banca addebito competenze)', 0, intB + comB));
+      }
+
+      lastGeneratedRows = rows;
+      document.getElementById('journal-tbody').innerHTML = rows.map(r => `
+        <tr>
+          <td class="mono">${r.data}</td>
+          <td class="mono"><strong>${r.codice}</strong></td>
+          <td><strong>${r.nome}</strong></td>
+          <td style="font-size:12px;color:var(--muted);">${r.analisi}</td>
+          <td class="num">${r.dare > 0 ? fmtEur(r.dare) : '—'}</td>
+          <td class="num">${r.avere > 0 ? fmtEur(r.avere) : '—'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function speakCurrentEntry() {
+      speakCustom(document.getElementById('case-theory').innerText, STAGES_DATA[3].pitch);
+    }
+
+    function exportToContaScuola() {
+      const payload = {
+        source: 'tour_spa',
+        causale: currentCase.startsWith('obb') ? 'OB' : (currentCase === 'dividendi' ? 'RU' : (currentCase === 'cap-sovra' ? 'CS' : 'VR')),
+        descrizione: lastGeneratedDesc,
+        righe: lastGeneratedRows.map(r => ({
+          codice: r.codice,
+          conto: r.nome,
+          nat: r.nat,
+          dare: r.dare,
+          avere: r.avere
+        }))
+      };
+      try {
+        localStorage.setItem('contascuola_pending_spa_entry', JSON.stringify(payload));
+      } catch (e) {}
+      const toast = document.getElementById('export-toast');
+      toast.classList.remove('hidden');
+      toast.innerHTML = `✅ Scrittura esportata con i codici ITE (<span class="mono">${payload.righe.map(x => x.codice).join(', ')}</span>). Apri <a href="./index.html" style="color:inherit;font-weight:800;">ContaScuola → Prima Nota</a>!`;
+    }
+
+    // =========================================================================
+    // 9. QUIZ FINALE CON PUNTEGGIO & FEEDBACK VOCALE
+    // =========================================================================
+    const QUIZ_QUESTIONS = [
+      {
+        q: '1. Perché nella S.p.A. le frazioni del capitale si chiamano "azioni" anziché "quote"?',
+        opts: [
+          'Perché sono frazioni matematiche tutte uguali e fungibili, scambiabili rapidamente sul mercato senza modificare l’atto costitutivo',
+          'Perché ogni socio può possedere al massimo una sola azione nominativa',
+          'Perché non danno mai diritto al voto in assemblea'
+        ],
+        correct: 0,
+        feedback: 'Esatto! La standardizzazione e fungibilità delle azioni permette la rapida circolazione dei capitali sui mercati finanziari.'
+      },
+      {
+        q: '2. Quando una S.p.A. emette nuove azioni "sopra la pari", quanto devono versare subito gli azionisti?',
+        opts: [
+          'Solo il 25% del valore nominale',
+          'Il 25% del valore nominale più il 100% del sovrapprezzo azioni (conto 10.30)',
+          'Nulla fino al richiamo degli amministratori'
+        ],
+        correct: 1,
+        feedback: 'Perfetto! Per l’art. 2439 c.c. il sovrapprezzo va versato integralmente al momento della sottoscrizione.'
+      },
+      {
+        q: '3. Quale indicatore mostra il vero costo complessivo di un mutuo bancario includendo istruttoria, perizia e incasso rata?',
+        opts: [
+          'Il TAN (Tasso Annuo Nominale)',
+          'Il TAEG (Tasso Annuo Effettivo Globale)',
+          'Il Valore Nominale del prestito'
+        ],
+        correct: 1,
+        feedback: 'Bravissimo! Il TAEG include tutte le spese accessorie obbligatorie oltre agli interessi nominali.'
+      },
+      {
+        q: '4. Quale conto del Piano dei Conti ITE si movimenta in AVERE per la ritenuta fiscale del 26% sui dividendi e sulle cedole?',
+        opts: [
+          '14.09 Debiti per ritenute da versare',
+          '10.03 Riserva legale',
+          '04.03 Disaggio su prestiti'
+        ],
+        correct: 0,
+        feedback: 'Ottimo! La società opera come sostituto d’imposta e rileva il debito verso l’Erario nel conto 14.09.'
+      }
+    ];
+
+    let quizScore = 0;
+    let answeredSet = new Set();
+
+    function renderQuiz() {
+      const box = document.getElementById('quiz-container');
+      box.innerHTML = QUIZ_QUESTIONS.map((item, qIdx) => `
+        <div class="card" style="background:var(--surface-alt);">
+          <strong style="display:block;margin-bottom:8px;font-size:14px;">${item.q}</strong>
+          <div class="stack" style="gap:7px;">
+            ${item.opts.map((opt, oIdx) => `
+              <button id="qopt-${qIdx}-${oIdx}" class="btn quiz-opt" onclick="answerQuiz(${qIdx}, ${oIdx})">${opt}</button>
+            `).join('')}
+          </div>
+          <div id="qfb-${qIdx}" class="hidden" style="margin-top:8px;font-size:13px;font-weight:700;"></div>
+        </div>
+      `).join('');
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      if (answeredSet.has(qIdx)) return;
+      answeredSet.add(qIdx);
+      const item = QUIZ_QUESTIONS[qIdx];
+      const isOk = oIdx === item.correct;
+      const btn = document.getElementById(`qopt-${qIdx}-${oIdx}`);
+      const fb = document.getElementById(`qfb-${qIdx}`);
+
+      btn.classList.add(isOk ? 'correct' : 'wrong');
+      if (!isOk) {
+        document.getElementById(`qopt-${qIdx}-${item.correct}`).classList.add('correct');
+      } else {
+        quizScore += 25;
+        document.getElementById('xp-badge').textContent = `🏆 ${quizScore} / 100 pt`;
+      }
+
+      fb.classList.remove('hidden');
+      fb.style.color = isOk ? 'var(--success)' : 'var(--error)';
+      fb.textContent = (isOk ? '✅ ' : '❌ Non esattamente. ') + item.feedback;
+      speakCustom(item.feedback, STAGES_DATA[4].pitch);
+    }
+
+    function resetQuiz() {
+      quizScore = 0;
+      answeredSet.clear();
+      document.getElementById('xp-badge').textContent = '🏆 0 / 100 pt';
+      renderQuiz();
+    }
+
+    // =========================================================================
+    // INIZIALIZZAZIONE
+    // =========================================================================
+    [1, 2, 3, 4].forEach(i => {
+      document.getElementById('mini-av-' + i).innerHTML = buildAvatarSvg(i);
+    });
+    goToStage(1, false);
+    renderQuoteVsAzioni();
+    updateFundraising();
+    calcMutuoTaeg();
+    selectCase('cap-sovra');
+    renderQuiz();
+  </script>
+</body>
+</html>

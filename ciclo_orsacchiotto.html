@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <title>Il Ciclo dell'Orsacchiotto — Partita Doppia Concreta &amp; IVA | ContaScuola</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/opendyslexic" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --orange: #c2410c;
+      --orange-soft: #ffedd5;
+      --font-main: 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
+    }
+    body[data-theme="crema"] {
+      --bg: #fdf6e3;
+      --surface: #fffbf0;
+      --surface-alt: #f5ebd6;
+      --border: #d6c7a9;
+      --text: #2b2118;
+      --muted: #5c4b3b;
+      --primary: #1e40af;
+      --primary-soft: #e0e7ff;
+    }
+    body[data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #334155;
+      --border: #475569;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --primary: #60a5fa;
+      --primary-soft: #1e3a8a;
+      --success: #4ade80;
+      --success-soft: #14532d;
+      --warning: #fbbf24;
+      --warning-soft: #78350f;
+      --purple: #c4b5fd;
+      --purple-soft: #3b0764;
+      --orange: #fdba74;
+      --orange-soft: #7c2d12;
+    }
+    body[data-theme="contrast"] {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-alt: #171717;
+      --border: #facc15;
+      --text: #ffffff;
+      --muted: #fde047;
+      --primary: #facc15;
+      --primary-soft: #27272a;
+    }
+    body[data-font="lexend"] { --font-main: 'Lexend', sans-serif; }
+    body[data-font="dyslexic"] { --font-main: 'OpenDyslexic', sans-serif; }
+    body.udl-spacing { letter-spacing: 0.04em; word-spacing: 0.1em; line-height: 1.75; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-main);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    #reading-ruler {
+      position: fixed;
+      left: 0; right: 0; height: 36px;
+      background: rgba(250, 204, 21, 0.24);
+      border-top: 2px solid var(--primary);
+      border-bottom: 2px solid var(--primary);
+      pointer-events: none;
+      z-index: 9999;
+      display: none;
+    }
+    body.udl-ruler #reading-ruler { display: block; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+    }
+    .topbar-inner {
+      max-width: 1220px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--primary); color: #fff;
+      font-weight: 800; display: grid; place-items: center; font-size: 16px;
+    }
+    body[data-theme="contrast"] .brand-logo { color: #000; }
+
+    .udl-bar {
+      max-width: 1220px; margin: 10px auto 0;
+      padding: 10px 12px; border-radius: 10px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; font-size: 12.5px;
+    }
+
+    .container { max-width: 1220px; margin: 18px auto 60px; padding: 0 18px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .btn {
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      padding: 8px 13px; border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    body[data-theme="contrast"] .btn-primary { color: #000; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+    .input, .select {
+      font-family: inherit; font-size: 13.5px;
+      padding: 8px 10px; border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); width: 100%;
+    }
+    .label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700;
+      background: var(--surface-alt); border: 1px solid var(--border);
+    }
+    .pill-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+    .pill-ok { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+    .pill-warn { background: var(--warning-soft); color: var(--warning); border-color: var(--warning); }
+    .pill-purple { background: var(--purple-soft); color: var(--purple); border-color: var(--purple); }
+    .pill-orange { background: var(--orange-soft); color: var(--orange); border-color: var(--orange); }
+
+    /* Step Selector */
+    .step-nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 8px;
+    }
+    .step-btn {
+      justify-content: flex-start;
+      padding: 11px 12px;
+      text-align: left;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+    }
+
+    /* Visual Stage Card */
+    .scene-box {
+      background: #faf7f0;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    body[data-theme="dark"] .scene-box { background: #263142; }
+
+    /* Color-coded Tokens */
+    .token-tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px dashed var(--border);
+    }
+    .token {
+      padding: 10px 14px;
+      border-radius: 11px;
+      border: 2px solid;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 195px;
+      transition: transform 0.1s;
+    }
+    .token:hover { transform: translateY(-2px); }
+    .tok-gold   { background: #fef3c7; border-color: #d97706; color: #78350f; }
+    .tok-green  { background: #dcfce7; border-color: #15803d; color: #14532d; }
+    .tok-blue   { background: #dbeafe; border-color: #1d4ed8; color: #1e3a8a; }
+    .tok-amber  { background: #ffedd5; border-color: #c2410c; color: #7c2d12; }
+    .tok-purple { background: #ede9fe; border-color: #6d28d9; color: #4c1d95; }
+
+    /* Balance Scale & Containers */
+    .scale-pans {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 680px) { .scale-pans { grid-template-columns: 1fr; } }
+    .pan-box {
+      border: 2px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
+      min-height: 155px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pan-dare { border-color: #1d4ed8; }
+    .pan-avere { border-color: #b45309; }
+
+    /* IVA Jars (Tappa 5) */
+    .jar-card {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .jar-visual {
+      height: 110px;
+      width: 96px;
+      margin: 4px auto;
+      border: 3px solid;
+      border-top: 8px solid #854d0e;
+      border-radius: 8px 8px 18px 18px;
+      position: relative;
+      overflow: hidden;
+      background: rgba(255,255,255,0.55);
+      display: flex;
+      align-items: flex-end;
+    }
+    .jar-fill {
+      width: 100%;
+      transition: height 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .tbl th, .tbl td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; }
+    .tbl th { background: var(--surface-alt); font-size: 11.5px; text-transform: uppercase; color: var(--muted); }
+    .tbl td.num, .tbl th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body data-theme="light" data-font="atkinson">
+  <div id="reading-ruler" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">🐻</div>
+        <div>
+          <div class="row-wrap" style="gap:6px;">
+            <strong style="font-size:15px;">Il Ciclo dell'Orsacchiotto — Partita Doppia Concreta &amp; IVA</strong>
+            <span class="pill pill-primary">Classe II AFM</span>
+            <span class="pill pill-ok">UDL / Visivo</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);">Dagli oggetti fisici ai contenitori contabili di ContaScuola (100% originale senza copyright)</div>
+        </div>
+      </div>
+      <div class="row-wrap">
+        <a href="./index.html" class="btn btn-sm">← Torna a ContaScuola</a>
+        <button class="btn btn-sm" onclick="toggleUdlBar()">👁️ Accessibilità UDL / DSA</button>
+      </div>
+    </div>
+
+    <div id="udl-bar" class="udl-bar hidden">
+      <div class="row-wrap">
+        <strong>Profilo Sensoriale:</strong>
+        <button class="btn btn-sm" onclick="applyPreset('dsa')">Lettura DSA (Crema + OpenDyslexic)</button>
+        <button class="btn btn-sm" onclick="applyPreset('dark')">Calma Scura</button>
+        <button class="btn btn-sm" onclick="applyPreset('contrast')">Alto Contrasto</button>
+        <button class="btn btn-sm" onclick="applyPreset('reset')">Standard</button>
+      </div>
+      <div class="row-wrap">
+        <select id="sel-font" class="select" style="width:auto;padding:4px 8px;font-size:12px;" onchange="document.body.dataset.font=this.value">
+          <option value="atkinson">Font: Atkinson</option>
+          <option value="lexend">Font: Lexend</option>
+          <option value="dyslexic">Font: OpenDyslexic</option>
+        </select>
+        <select id="sel-theme" class="select" style="width:auto;padding:4px 8px;font-size:12px;" onchange="document.body.dataset.theme=this.value">
+          <option value="light">Tema: Chiaro</option>
+          <option value="crema">Tema: Crema DSA</option>
+          <option value="dark">Tema: Scuro</option>
+          <option value="contrast">Tema: Alto Contrasto</option>
+        </select>
+        <select id="sel-rate" class="select" style="width:auto;padding:4px 8px;font-size:12px;">
+          <option value="0.85">Voce: 0.85x (Lenta)</option>
+          <option value="1" selected>Voce: 1.0x</option>
+        </select>
+        <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-spacing" onchange="document.body.classList.toggle('udl-spacing', this.checked)" /> Spaziatura</label>
+        <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-ruler" onchange="document.body.classList.toggle('udl-ruler', this.checked)" /> Riga guida</label>
+        <button class="btn btn-sm" onclick="stopSpeak()">🔇 Stop voce</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container stack">
+    <!-- Legenda Fissa Colori -->
+    <div class="card row-between" style="padding:11px 15px;">
+      <strong style="font-size:12.5px;">Codice Colore Fisso:</strong>
+      <div class="row-wrap">
+        <span class="pill" style="background:#fef3c7;border-color:#d97706;color:#78350f;">🪙 Oro = Denaro in Cassa (06.03)</span>
+        <span class="pill" style="background:#dcfce7;border-color:#15803d;color:#14532d;">🍎 Verde = Mele / Acquisti (20.02)</span>
+        <span class="pill" style="background:#dbeafe;border-color:#1d4ed8;color:#1e3a8a;">🫙 Azzurro = Rimanenze in Dispensa (03.02)</span>
+        <span class="pill" style="background:#ffedd5;border-color:#c2410c;color:#7c2d12;">🍯 Arancio = Miele Venduto / Ricavi (30.02)</span>
+        <span class="pill" style="background:#ede9fe;border-color:#6d28d9;color:#4c1d95;">🏛️ Viola = IVA Stato (16.01 / 16.02)</span>
+      </div>
+    </div>
+
+    <!-- Navigazione 5 Tappe -->
+    <nav class="step-nav" aria-label="Tappe del laboratorio">
+      <button id="step-btn-1" class="btn btn-primary step-btn" onclick="selectStep(1)">
+        <span>Tappa 1 · Acquisto</span>
+        <small style="font-weight:400;opacity:0.85;">Compra mele e paga monete</small>
+      </button>
+      <button id="step-btn-2" class="btn step-btn" onclick="selectStep(2)">
+        <span>Tappa 2 · Rimanenze</span>
+        <small style="font-weight:400;opacity:0.85;">Ripone le mele nel recipiente</small>
+      </button>
+      <button id="step-btn-3" class="btn step-btn" onclick="selectStep(3)">
+        <span>Tappa 3 · Vendita Miele</span>
+        <small style="font-weight:400;opacity:0.85;">Vende vasetti di miele (Ricavo)</small>
+      </button>
+      <button id="step-btn-4" class="btn step-btn" onclick="selectStep(4)">
+        <span>Tappa 4 · Incasso</span>
+        <small style="font-weight:400;opacity:0.85;">Mette le monete nel salvadanaio</small>
+      </button>
+      <button id="step-btn-5" class="btn step-btn" onclick="selectStep(5)">
+        <span>Tappa 5 · L'IVA &amp; i Barattoli</span>
+        <small style="font-weight:400;opacity:0.85;">Aliquote 4%, 10%, 22% e F24</small>
+      </button>
+    </nav>
+
+    <!-- ===================================================================
+         TAPPE 1–4: LABORATORIO CONCRETO CON BILANCIA FISICA
+         =================================================================== -->
+    <section id="lab-steps-1-4" class="stack">
+      <div class="grid-2">
+        <!-- Colonna Sinistra: Scena Illustrata + Spiegazione Letterale -->
+        <div class="card stack">
+          <div class="row-between">
+            <h2 id="step-title" style="margin:0;font-size:18px;">Tappa 1 — L'Orsacchiotto compra le mele</h2>
+            <button class="btn btn-sm" onclick="speakStep()">🔊 Ascolta tappa</button>
+          </div>
+
+          <div id="step-svg-stage" class="scene-box"></div>
+
+          <div id="step-story" style="padding:12px 14px;border-radius:11px;background:var(--surface-alt);border-left:4px solid var(--primary);font-size:14px;"></div>
+
+          <div class="row-between" style="background:var(--surface-alt);padding:10px 12px;border-radius:10px;border:1px solid var(--border);">
+            <label class="row-wrap" style="gap:6px;cursor:pointer;font-size:13px;font-weight:700;">
+              <input type="checkbox" id="chk-iva-step" onchange="selectStep(currentStep)" />
+              Aggiungi anche l'IVA (4% sulle mele / 10% sul miele)
+            </label>
+            <span class="pill pill-primary">1 Moneta = € 10,00</span>
+          </div>
+        </div>
+
+        <!-- Colonna Destra: Gettoni Fisici + Bilancia Dare/Avere -->
+        <div class="card stack">
+          <div>
+            <strong style="font-size:14.5px;">Passo 1: Clicca sui gettoni qui sotto per metterli sui piatti della bilancia</strong>
+            <div style="font-size:12.5px;color:var(--muted);">Regola fissa: <strong>Sinistra (DARE)</strong> = ciò che entra o il costo • <strong>Destra (AVERE)</strong> = ciò che esce o il ricavo.</div>
+          </div>
+
+          <div id="token-tray" class="token-tray"></div>
+
+          <!-- Bilancia SVG Inclinabile -->
+          <div style="text-align:center;padding:4px 0;">
+            <svg id="scale-svg" viewBox="0 0 360 115" style="max-width:340px;width:100%;height:auto;">
+              <rect x="145" y="98" width="70" height="10" rx="4" fill="#64748b" />
+              <rect x="175" y="34" width="10" height="66" fill="#64748b" />
+              <g id="scale-beam" transform="rotate(0 180 36)">
+                <rect x="45" y="32" width="270" height="8" rx="4" fill="#1d4ed8" />
+                <circle cx="180" cy="36" r="8" fill="#0f172a" />
+                <line x1="65" y1="36" x2="65" y2="70" stroke="#475569" stroke-width="2" />
+                <ellipse cx="65" cy="72" rx="42" ry="8" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2" />
+                <line x1="295" y1="36" x2="295" y2="70" stroke="#475569" stroke-width="2" />
+                <ellipse cx="295" cy="72" rx="42" ry="8" fill="#fde68a" stroke="#b45309" stroke-width="2" />
+              </g>
+            </svg>
+            <div id="scale-status" class="pill">Sposta i gettoni nei piatti</div>
+          </div>
+
+          <!-- Due Piatti (DARE / AVERE) -->
+          <div class="scale-pans">
+            <div class="pan-box pan-dare">
+              <div class="row-between">
+                <strong style="color:#1d4ed8;">⬅️ Piatto DARE (Sinistra)</strong>
+                <strong id="tot-dare" class="tabular-nums">€ 0,00</strong>
+              </div>
+              <div id="pan-dare-list" class="stack" style="gap:6px;"></div>
+            </div>
+            <div class="pan-box pan-avere">
+              <div class="row-between">
+                <strong style="color:#b45309;">➡️ Piatto AVERE (Destra)</strong>
+                <strong id="tot-avere" class="tabular-nums">€ 0,00</strong>
+              </div>
+              <div id="pan-avere-list" class="stack" style="gap:6px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Traduzione Automatica in Partita Doppia ContaScuola -->
+      <div id="journal-box" class="card stack hidden" style="border:2px solid var(--success);">
+        <div class="row-between">
+          <div>
+            <span class="pill pill-ok">⚖️ Bilancia in perfetto equilibrio!</span>
+            <h3 style="margin:6px 0 0;font-size:16.5px;">Traduzione nel Libro Giornale di ContaScuola (Piano Conti ITE)</h3>
+          </div>
+          <button class="btn btn-primary" onclick="sendToContaScuola()">📤 Invia scrittura a ContaScuola</button>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Codice</th>
+                <th>Conto Ufficiale ContaScuola</th>
+                <th>Cosa rappresenta nella storia</th>
+                <th class="num">DARE (€)</th>
+                <th class="num">AVERE (€)</th>
+              </tr>
+            </thead>
+            <tbody id="journal-tbody"></tbody>
+          </table>
+        </div>
+        <div id="send-toast" class="hidden" style="padding:10px 12px;border-radius:10px;background:var(--success-soft);color:var(--success);font-weight:700;font-size:13px;"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAPPA 5: LABORATORIO VISIVO IVA (ALIQUOTE 4%, 10%, 22% & BARATTOLI)
+         =================================================================== -->
+    <section id="lab-step-5" class="stack hidden">
+      <div class="card stack">
+        <div class="row-between">
+          <div>
+            <h2 style="margin:0;font-size:18.5px;">Tappa 5 — L'IVA spiegata con i Barattoli dell'Orsacchiotto</h2>
+            <p style="margin:4px 0 0;font-size:13.5px;color:var(--muted);">
+              L'IVA (Imposta sul Valore Aggiunto) non è un guadagno e non è un costo per l'Orsacchiotto: è denaro dello Stato che passa temporaneamente in due barattoli separati.
+            </p>
+          </div>
+          <button class="btn btn-sm" onclick="speakIvaLesson()">🔊 Ascolta spiegazione IVA</button>
+        </div>
+
+        <!-- Le 3 Aliquote IVA in Italia -->
+        <div class="grid-3">
+          <div class="card" style="background:var(--success-soft);border-color:var(--success);">
+            <span class="pill pill-ok">Aliquota Super-Ridotta</span>
+            <h3 style="margin:8px 0 4px;font-size:22px;color:var(--success);">4%</h3>
+            <p style="margin:0;font-size:13px;"><strong>Beni di prima necessità:</strong> pane, latte, pasta, frutta e verdura fresca (come le <strong>mele</strong> fresche dell'Orsacchiotto!).</p>
+          </div>
+          <div class="card" style="background:var(--warning-soft);border-color:var(--warning);">
+            <span class="pill pill-warn">Aliquota Ridotta</span>
+            <h3 style="margin:8px 0 4px;font-size:22px;color:var(--warning);">10%</h3>
+            <p style="margin:0;font-size:13px;"><strong>Alimentari trasformati e Turismo:</strong> miele confezionato, bar, ristoranti, alberghi ed energia domestica.</p>
+          </div>
+          <div class="card" style="background:var(--primary-soft);border-color:var(--primary);">
+            <span class="pill pill-primary">Aliquota Ordinaria</span>
+            <h3 style="margin:8px 0 4px;font-size:22px;color:var(--primary);">22%</h3>
+            <p style="margin:0;font-size:13px;"><strong>Tutti gli altri beni e servizi:</strong> barattoli di vetro, bilance, computer, abbigliamento e consulenze.</p>
+          </div>
+        </div>
+
+        <!-- Simulatore Interattivo Barattoli IVA -->
+        <div class="grid-2" style="background:var(--surface-alt);padding:14px;border-radius:12px;border:1px solid var(--border);">
+          <div>
+            <label class="label">1. Acquisti dell'Orsacchiotto (Imponibile €)</label>
+            <div class="row-wrap">
+              <input id="iva-acq-imp" type="number" step="10" min="0" value="100" class="input tabular-nums" style="max-width:140px;" oninput="updateIvaJars()" />
+              <select id="iva-acq-aliq" class="select" style="max-width:210px;" onchange="updateIvaJars()">
+                <option value="4" selected>4% (Mele / Frutta fresca)</option>
+                <option value="10">10% (Ingredienti trasformati)</option>
+                <option value="22">22% (Barattoli vetro / Attrezz.)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="label">2. Vendite di Miele dell'Orsacchiotto (Imponibile €)</label>
+            <div class="row-wrap">
+              <input id="iva-ven-imp" type="number" step="10" min="0" value="200" class="input tabular-nums" style="max-width:140px;" oninput="updateIvaJars()" />
+              <select id="iva-ven-aliq" class="select" style="max-width:210px;" onchange="updateIvaJars()">
+                <option value="10" selected>10% (Vasetti di miele)</option>
+                <option value="22">22% (Confezioni regalo)</option>
+                <option value="4">4% (Prodotti prima necessità)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- I 3 Barattoli Fisici -->
+        <div class="grid-3">
+          <div class="jar-card">
+            <strong style="color:var(--purple);text-align:center;">🫙 Barattolo 1: IVA ns/credito (16.01)</strong>
+            <div class="jar-visual" style="border-color:#6d28d9;">
+              <div id="jar-cred-fill" class="jar-fill" style="height:25%;background:#7c3aed;">€ 4,00</div>
+            </div>
+            <div id="jar-cred-txt" style="font-size:12.5px;text-align:center;"></div>
+          </div>
+
+          <div class="jar-card">
+            <strong style="color:var(--orange);text-align:center;">🫙 Barattolo 2: IVA ns/debito (16.02)</strong>
+            <div class="jar-visual" style="border-color:#c2410c;">
+              <div id="jar-deb-fill" class="jar-fill" style="height:50%;background:#ea580c;">€ 20,00</div>
+            </div>
+            <div id="jar-deb-txt" style="font-size:12.5px;text-align:center;"></div>
+          </div>
+
+          <div class="jar-card" style="border-color:var(--primary);">
+            <strong style="color:var(--primary);text-align:center;">🏛️ Barattolo 3: Risultato Fine Mese</strong>
+            <div id="jar-res-box" style="padding:12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);font-size:13px;margin-top:6px;"></div>
+            <button class="btn btn-primary btn-sm" style="margin-top:auto;" onclick="exportIvaToContaScuola()">📤 Invia Liquidazione IVA a ContaScuola</button>
+          </div>
+        </div>
+
+        <!-- Scrittura di Liquidazione IVA -->
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Codice</th>
+                <th>Conto Ufficiale ContaScuola</th>
+                <th>Significato</th>
+                <th class="num">DARE (€)</th>
+                <th class="num">AVERE (€)</th>
+              </tr>
+            </thead>
+            <tbody id="iva-journal-tbody"></tbody>
+          </table>
+        </div>
+        <div id="iva-toast" class="hidden" style="padding:10px 12px;border-radius:10px;background:var(--success-soft);color:var(--success);font-weight:700;font-size:13px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./piano_conti_ite.js" onerror="console.info('Uso piano conti interno allineato.')"></script>
+  <script>
+    const FALLBACK_CONTI = {
+      '03.02': { codice: '03.02', nome: 'Materie prime', nat: 'ATTIVO' },
+      '05.01': { codice: '05.01', nome: 'Crediti v/clienti', nat: 'ATTIVO' },
+      '06.03': { codice: '06.03', nome: 'Denaro in cassa', nat: 'ATTIVO' },
+      '14.01': { codice: '14.01', nome: 'Debiti v/fornitori', nat: 'PASSIVO' },
+      '16.01': { codice: '16.01', nome: 'IVA ns/credito', nat: 'IVA' },
+      '16.02': { codice: '16.02', nome: 'IVA ns/debito', nat: 'IVA' },
+      '16.03': { codice: '16.03', nome: 'Erario c/IVA (debito)', nat: 'IVA' },
+      '16.04': { codice: '16.04', nome: 'Erario c/IVA (credito)', nat: 'IVA' },
+      '20.02': { codice: '20.02', nome: 'Materie prime c/acquisti', nat: 'COSTO' },
+      '30.02': { codice: '30.02', nome: 'Prodotti finiti c/vendite', nat: 'RICAVO' },
+      '30.08': { codice: '30.08', nome: 'Merci c/rimanenze finali', nat: 'RICAVO' }
+    };
+
+    function getConto(cod) {
+      if (Array.isArray(window.PIANO_CONTI_ITE)) {
+        const f = window.PIANO_CONTI_ITE.find(c => c.codice === cod);
+        if (f) return f;
+      }
+      return FALLBACK_CONTI[cod] || { codice: cod, nome: 'Conto ' + cod, nat: 'ATTIVO' };
+    }
+    const fmt = (n) => '€ ' + Number(n || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    // UDL & Sintesi Vocale
+    window.addEventListener('mousemove', (e) => {
+      const r = document.getElementById('reading-ruler');
+      if (r && document.body.classList.contains('udl-ruler')) r.style.top = (e.clientY - 18) + 'px';
+    });
+    function toggleUdlBar() { document.getElementById('udl-bar').classList.toggle('hidden'); }
+    function applyPreset(m) {
+      if (m === 'dsa') {
+        document.body.dataset.theme = 'crema'; document.body.dataset.font = 'dyslexic';
+        document.body.classList.add('udl-spacing', 'udl-ruler');
+        document.getElementById('sel-theme').value = 'crema'; document.getElementById('sel-font').value = 'dyslexic';
+        document.getElementById('chk-spacing').checked = true; document.getElementById('chk-ruler').checked = true;
+      } else if (m === 'dark') {
+        document.body.dataset.theme = 'dark'; document.getElementById('sel-theme').value = 'dark';
+      } else if (m === 'contrast') {
+        document.body.dataset.theme = 'contrast'; document.getElementById('sel-theme').value = 'contrast';
+      } else {
+        document.body.dataset.theme = 'light'; document.body.dataset.font = 'atkinson';
+        document.body.classList.remove('udl-spacing', 'udl-ruler');
+        document.getElementById('sel-theme').value = 'light'; document.getElementById('sel-font').value = 'atkinson';
+        document.getElementById('chk-spacing').checked = false; document.getElementById('chk-ruler').checked = false;
+      }
+    }
+    function speakText(txt) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim());
+      u.lang = 'it-IT';
+      u.rate = parseFloat(document.getElementById('sel-rate')?.value || '1');
+      window.speechSynthesis.speak(u);
+    }
+    function stopSpeak() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+
+    // Illustrazioni SVG Vettoriali Originali dell'Orsacchiotto con Grembiule Blu
+    function bearSvg(scene) {
+      const commonBear = `
+        <!-- Corpo e Testa Orsacchiotto con Grembiule Blu -->
+        <circle cx="88" cy="48" r="14" fill="#78350f"/>
+        <circle cx="132" cy="48" r="14" fill="#78350f"/>
+        <circle cx="110" cy="68" r="28" fill="#92400e"/>
+        <ellipse cx="110" cy="75" rx="13" ry="10" fill="#fde68a"/>
+        <circle cx="110" cy="71" r="4" fill="#1e293b"/>
+        <circle cx="101" cy="62" r="3" fill="#0f172a"/>
+        <circle cx="119" cy="62" r="3" fill="#0f172a"/>
+        <rect x="78" y="94" width="64" height="72" rx="22" fill="#92400e"/>
+        <path d="M88 98 H132 V162 H88 Z" fill="#1d4ed8"/>
+        <line x1="92" y1="94" x2="92" y2="104" stroke="#1e3a8a" stroke-width="5"/>
+        <line x1="128" y1="94" x2="128" y2="104" stroke="#1e3a8a" stroke-width="5"/>
+      `;
+      if (scene === 1) {
+        return `<svg viewBox="0 0 420 185" style="max-width:410px;width:100%;height:auto;">
+          ${commonBear}
+          <rect x="40" y="148" width="340" height="14" rx="5" fill="#b45309"/>
+          <!-- Cassa di mele -->
+          <rect x="175" y="112" width="76" height="36" rx="5" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+          <circle cx="195" cy="108" r="11" fill="#dc2626"/><circle cx="215" cy="105" r="11" fill="#dc2626"/><circle cx="234" cy="109" r="11" fill="#16a34a"/>
+          <!-- Monete d'oro pagate -->
+          <circle cx="295" cy="134" r="12" fill="#facc15" stroke="#b45309" stroke-width="2"/><text x="295" y="138" text-anchor="middle" font-size="11" font-weight="800" fill="#78350f">€</text>
+          <circle cx="322" cy="134" r="12" fill="#facc15" stroke="#b45309" stroke-width="2"/><text x="322" y="138" text-anchor="middle" font-size="11" font-weight="800" fill="#78350f">€</text>
+          <path d="M270 112 L335 112" stroke="#b45309" stroke-width="3" marker-end="url(#arr)"/>
+          <text x="213" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">🍎 Mele Entrano (Costo)</text>
+          <text x="315" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">🪙 Monete Escono (Cassa)</text>
+        </svg>`;
+      }
+      if (scene === 2) {
+        return `<svg viewBox="0 0 420 185" style="max-width:410px;width:100%;height:auto;">
+          ${commonBear}
+          <rect x="40" y="148" width="340" height="14" rx="5" fill="#b45309"/>
+          <!-- Barattolo trasparente Rimanenze -->
+          <rect x="215" y="76" width="84" height="72" rx="14" fill="#dbeafe" fill-opacity="0.7" stroke="#1d4ed8" stroke-width="3"/>
+          <rect x="210" y="68" width="94" height="10" rx="4" fill="#92400e"/>
+          <circle cx="240" cy="130" r="11" fill="#dc2626"/><circle cx="268" cy="130" r="11" fill="#dc2626"/><circle cx="254" cy="112" r="11" fill="#16a34a"/>
+          <text x="257" y="56" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">🫙 DISPENSA RIMANENZE (03.02)</text>
+          <text x="257" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">Le mele non usate restano in magazzino per il futuro</text>
+        </svg>`;
+      }
+      if (scene === 3) {
+        return `<svg viewBox="0 0 420 185" style="max-width:410px;width:100%;height:auto;">
+          ${commonBear}
+          <rect x="40" y="148" width="340" height="14" rx="5" fill="#b45309"/>
+          <!-- Vasetti di Miele Dorato -->
+          <rect x="190" y="102" width="38" height="46" rx="8" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+          <rect x="187" y="96" width="44" height="7" rx="3" fill="#fef3c7" stroke="#92400e"/>
+          <rect x="242" y="102" width="38" height="46" rx="8" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+          <rect x="239" y="96" width="44" height="7" rx="3" fill="#fef3c7" stroke="#92400e"/>
+          <rect x="294" y="102" width="38" height="46" rx="8" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+          <rect x="291" y="96" width="44" height="7" rx="3" fill="#fef3c7" stroke="#92400e"/>
+          <text x="260" y="82" text-anchor="middle" font-size="12" font-weight="800" fill="#c2410c">🍯 VASETTI DI MIELE VENDUTI (30.02)</text>
+          <text x="260" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#c2410c">Il miele esce verso il cliente → Nasce un RICAVO</text>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 420 185" style="max-width:410px;width:100%;height:auto;">
+        ${commonBear}
+        <rect x="40" y="148" width="340" height="14" rx="5" fill="#b45309"/>
+        <!-- Salvadanaio Cassa con Monete -->
+        <rect x="215" y="76" width="84" height="72" rx="16" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+        <circle cx="240" cy="132" r="10" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+        <circle cx="265" cy="132" r="10" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+        <circle cx="252" cy="114" r="10" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+        <circle cx="257" cy="54" r="12" fill="#facc15" stroke="#b45309" stroke-width="2"/><text x="257" y="58" text-anchor="middle" font-size="11" font-weight="800" fill="#78350f">+€</text>
+        <text x="257" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">🪙 Le monete incassate entrano in Cassa (06.03)</text>
+      </svg>`;
+    }
+
+    let currentStep = 1;
+    let tokensState = [];
+
+    function buildStepData(step, withIva) {
+      if (step === 1) {
+        const imp = 100;
+        const iva = withIva ? 4 : 0; // 4% frutta fresca
+        const tot = imp + iva;
+        const list = [
+          { id: 't1', side: 'dare', cod: '20.02', label: '🍎 Cassa di Mele (Costo)', sub: '20.02 Materie prime c/acquisti', amount: imp, cls: 'tok-green', pan: null },
+          { id: 't2', side: 'avere', cod: '06.03', label: '🪙 Monete Pagate (Cassa)', sub: '06.03 Denaro in cassa (Uscita)', amount: tot, cls: 'tok-gold', pan: null }
+        ];
+        if (withIva) {
+          list.splice(1, 0, { id: 't3', side: 'dare', cod: '16.01', label: '🏛️ IVA 4% anticipata allo Stato', sub: '16.01 IVA ns/credito', amount: iva, cls: 'tok-purple', pan: null });
+        }
+        return {
+          title: 'Tappa 1 — L'Orsacchiotto compra le mele e paga',
+          story: `L'Orsacchiotto riceve una cassa di mele del valore di <strong>€ 100,00</strong>${withIva ? ' più <strong>€ 4,00 di IVA (4%)</strong>' : ''} e consegna <strong>${fmt(tot)}</strong> in monete d'oro. La merce entra (Costo in Dare), le monete escono dalla cassa (Avere).`,
+          tokens: list
+        };
+      }
+      if (step === 2) {
+        return {
+          title: 'Tappa 2 — L'Orsacchiotto ripone le mele rimaste nel recipiente (Rimanenze)',
+          story: 'A fine anno, nel grande barattolo di vetro della dispensa restano mele non ancora usate per <strong>€ 30,00</strong>. Non sono state consumate: diventano <strong>Rimanenze di magazzino (03.02)</strong> che sospendono il costo per l'anno prossimo.',
+          tokens: [
+            { id: 't1', side: 'dare', cod: '03.02', label: '🫙 Mele nel barattolo (Attivo)', sub: '03.02 Materie prime (Magazzino)', amount: 30, cls: 'tok-blue', pan: null },
+            { id: 't2', side: 'avere', cod: '30.08', label: '📋 Costo rinviato al futuro', sub: '30.08 Merci c/rimanenze finali', amount: 30, cls: 'tok-green', pan: null }
+          ]
+        };
+      }
+      if (step === 3) {
+        const imp = 150;
+        const iva = withIva ? 15 : 0; // 10% miele
+        const tot = imp + iva;
+        const list = [
+          { id: 't1', side: 'dare', cod: '05.01', label: '🧾 Fattura al cliente (Credito)', sub: '05.01 Crediti v/clienti', amount: tot, cls: 'tok-blue', pan: null },
+          { id: 't2', side: 'avere', cod: '30.02', label: '🍯 Vasetti di Miele venduti', sub: '30.02 Prodotti finiti c/vendite (Ricavo)', amount: imp, cls: 'tok-amber', pan: null }
+        ];
+        if (withIva) {
+          list.push({ id: 't3', side: 'avere', cod: '16.02', label: '🏛️ IVA 10% da dare allo Stato', sub: '16.02 IVA ns/debito', amount: iva, cls: 'tok-purple', pan: null });
+        }
+        return {
+          title: 'Tappa 3 — L'Orsacchiotto vende i vasetti di miele (Ricavo)',
+          story: `Con le mele lavorate, l'Orsacchiotto vende vasetti di miele per <strong>€ 150,00</strong>${withIva ? ' più <strong>€ 15,00 di IVA (10%)</strong>' : ''}. Nasce un <strong>Ricavo</strong> per il miele ceduto (Avere) e un credito verso il cliente per <strong>${fmt(tot)}</strong> (Dare).`,
+          tokens: list
+        };
+      }
+      const inc = withIva ? 165 : 150;
+      return {
+        title: 'Tappa 4 — L'Orsacchiotto incassa le monete nel salvadanaio',
+        story: `Il cliente paga i vasetti di miele consegnando <strong>${fmt(inc)}</strong> in monete d'oro. Le monete entrano nel salvadanaio della Cassa (Dare) e il credito verso il cliente si chiude (Avere).`,
+        tokens: [
+          { id: 't1', side: 'dare', cod: '06.03', label: '🪙 Monete nel salvadanaio', sub: '06.03 Denaro in cassa (Entrata)', amount: inc, cls: 'tok-gold', pan: null },
+          { id: 't2', side: 'avere', cod: '05.01', label: '✅ Credito cliente saldato', sub: '05.01 Crediti v/clienti', amount: inc, cls: 'tok-blue', pan: null }
+        ]
+      };
+    }
+
+    function selectStep(n) {
+      currentStep = n;
+      [1, 2, 3, 4, 5].forEach(i => {
+        document.getElementById('step-btn-' + i).classList.toggle('btn-primary', i === n);
+      });
+
+      const isStep5 = (n === 5);
+      document.getElementById('lab-steps-1-4').classList.toggle('hidden', isStep5);
+      document.getElementById('lab-step-5').classList.toggle('hidden', !isStep5);
+
+      if (isStep5) {
+        updateIvaJars();
+        return;
+      }
+
+      const withIva = document.getElementById('chk-iva-step').checked;
+      const data = buildStepData(n, withIva);
+      document.getElementById('step-title').textContent = data.title;
+      document.getElementById('step-story').innerHTML = data.story;
+      document.getElementById('step-svg-stage').innerHTML = bearSvg(n);
+      tokensState = data.tokens;
+      renderTokensAndScale();
+    }
+
+    function moveToken(id, targetPan) {
+      const t = tokensState.find(x => x.id === id);
+      if (!t) return;
+      t.pan = targetPan;
+      renderTokensAndScale();
+    }
+
+    function renderTokensAndScale() {
+      const tray = document.getElementById('token-tray');
+      const dareList = document.getElementById('pan-dare-list');
+      const avereList = document.getElementById('pan-avere-list');
+
+      const unplaced = tokensState.filter(t => t.pan === null);
+      tray.innerHTML = unplaced.length === 0
+        ? '<span style="font-size:12.5px;color:var(--muted);">Tutti i gettoni sono sui piatti della bilancia. Clicca su un gettone nei piatti per spostarlo o toglierlo.</span>'
+        : unplaced.map(t => `
+          <div class="token ${t.cls}">
+            <div class="row-between"><span>${t.label}</span><strong>${fmt(t.amount)}</strong></div>
+            <small style="font-weight:400;opacity:0.9;">${t.sub}</small>
+            <div class="row-wrap" style="margin-top:4px;">
+              <button class="btn btn-sm" style="background:#fff;color:#1d4ed8;" onclick="moveToken('${t.id}','dare')">⬅️ Metti in DARE</button>
+              <button class="btn btn-sm" style="background:#fff;color:#b45309;" onclick="moveToken('${t.id}','avere')">Metti in AVERE ➡️</button>
+            </div>
+          </div>
+        `).join('');
+
+      let sumD = 0, sumA = 0;
+      dareList.innerHTML = '';
+      avereList.innerHTML = '';
+
+      tokensState.forEach(t => {
+        if (t.pan === 'dare') {
+          sumD += t.amount;
+          dareList.innerHTML += `
+            <div class="token ${t.cls}" style="min-width:0;" onclick="moveToken('${t.id}', null)" title="Clicca per togliere dal piatto">
+              <div class="row-between"><span>${t.label}</span><strong>${fmt(t.amount)}</strong></div>
+              <small style="font-weight:400;">${t.sub} (clicca per rimuovere)</small>
+            </div>`;
+        } else if (t.pan === 'avere') {
+          sumA += t.amount;
+          avereList.innerHTML += `
+            <div class="token ${t.cls}" style="min-width:0;" onclick="moveToken('${t.id}', null)" title="Clicca per togliere dal piatto">
+              <div class="row-between"><span>${t.label}</span><strong>${fmt(t.amount)}</strong></div>
+              <small style="font-weight:400;">${t.sub} (clicca per rimuovere)</small>
+            </div>`;
+        }
+      });
+
+      document.getElementById('tot-dare').textContent = fmt(sumD);
+      document.getElementById('tot-avere').textContent = fmt(sumA);
+
+      // Inclinazione asta bilancia
+      const diff = sumA - sumD;
+      const angle = Math.max(-14, Math.min(14, diff * 0.12));
+      document.getElementById('scale-beam').setAttribute('transform', `rotate(${angle} 180 36)`);
+
+      const status = document.getElementById('scale-status');
+      const jBox = document.getElementById('journal-box');
+      const allPlaced = tokensState.every(t => t.pan !== null);
+      const correctSides = tokensState.every(t => t.pan === t.side);
+
+      if (allPlaced && sumD === sumA && sumD > 0 && correctSides) {
+        status.className = 'pill pill-ok';
+        status.textContent = '⚖️ Bilancia in pari! Scrittura corretta';
+        jBox.classList.remove('hidden');
+        document.getElementById('journal-tbody').innerHTML = tokensState.map(t => {
+          const c = getConto(t.cod);
+          return `<tr>
+            <td class="mono"><strong>${c.codice}</strong></td>
+            <td><strong>${c.nome}</strong></td>
+            <td style="font-size:12.5px;color:var(--muted);">${t.label}</td>
+            <td class="num">${t.pan === 'dare' ? fmt(t.amount) : '—'}</td>
+            <td class="num">${t.pan === 'avere' ? fmt(t.amount) : '—'}</td>
+          </tr>`;
+        }).join('');
+      } else {
+        jBox.classList.add('hidden');
+        if (sumD === 0 && sumA === 0) {
+          status.className = 'pill';
+          status.textContent = 'Sposta i gettoni nei piatti';
+        } else if (sumD !== sumA) {
+          status.className = 'pill pill-warn';
+          status.textContent = `Bilancia inclinata: Dare ${fmt(sumD)} ≠ Avere ${fmt(sumA)}`;
+        } else {
+          status.className = 'pill pill-warn';
+          status.textContent = 'Controlla quale gettone va a Sinistra (Dare) e quale a Destra (Avere)';
+        }
+      }
+    }
+
+    function speakStep() {
+      const t = document.getElementById('step-title').textContent;
+      const s = document.getElementById('step-story').innerText;
+      speakText(t + '. ' + s);
+    }
+
+    function sendToContaScuola() {
+      const payload = {
+        source: 'ciclo_orsacchiotto',
+        causale: currentStep === 1 ? 'FA' : (currentStep === 3 ? 'FV' : (currentStep === 4 ? 'IN' : 'AS')),
+        descrizione: document.getElementById('step-title').textContent,
+        righe: tokensState.map(t => {
+          const c = getConto(t.cod);
+          return {
+            codice: c.codice,
+            conto: c.nome,
+            nat: c.nat,
+            dare: t.pan === 'dare' ? t.amount : 0,
+            avere: t.pan === 'avere' ? t.amount : 0
+          };
+        })
+      };
+      try { localStorage.setItem('contascuola_pending_spa_entry', JSON.stringify(payload)); } catch (e) {}
+      const toast = document.getElementById('send-toast');
+      toast.classList.remove('hidden');
+      toast.innerHTML = `✅ Scrittura salvata per ContaScuola! Vai su <a href="./index.html" style="color:inherit;">Prima Nota</a> per completare la registrazione.`;
+    }
+
+    // =========================================================================
+    // TAPPA 5: LOGICA BARATTOLI IVA (4%, 10%, 22%)
+    // =========================================================================
+    let lastIvaRows = [];
+    function updateIvaJars() {
+      const acqImp = Math.max(0, Number(document.getElementById('iva-acq-imp').value) || 0);
+      const acqAliq = Number(document.getElementById('iva-acq-aliq').value) || 4;
+      const venImp = Math.max(0, Number(document.getElementById('iva-ven-imp').value) || 0);
+      const venAliq = Number(document.getElementById('iva-ven-aliq').value) || 10;
+
+      const ivaCred = +(acqImp * (acqAliq / 100)).toFixed(2);
+      const ivaDeb = +(venImp * (venAliq / 100)).toFixed(2);
+      const maxVal = Math.max(ivaCred, ivaDeb, 20);
+
+      const hCred = Math.min(100, Math.max(14, (ivaCred / maxVal) * 100));
+      const hDeb = Math.min(100, Math.max(14, (ivaDeb / maxVal) * 100));
+
+      const fCred = document.getElementById('jar-cred-fill');
+      fCred.style.height = hCred + '%';
+      fCred.textContent = fmt(ivaCred);
+      document.getElementById('jar-cred-txt').innerHTML = `Sugli acquisti di ${fmt(acqImp)} (IVA ${acqAliq}%), l'Orsacchiotto ha già anticipato <strong>${fmt(ivaCred)}</strong> allo Stato.`;
+
+      const fDeb = document.getElementById('jar-deb-fill');
+      fDeb.style.height = hDeb + '%';
+      fDeb.textContent = fmt(ivaDeb);
+      document.getElementById('jar-deb-txt').innerHTML = `Sulle vendite di ${fmt(venImp)} (IVA ${venAliq}%), l'Orsacchiotto ha incassato <strong>${fmt(ivaDeb)}</strong> da versare allo Stato.`;
+
+      const diff = +(ivaDeb - ivaCred).toFixed(2);
+      const resBox = document.getElementById('jar-res-box');
+      const rows = [];
+
+      if (diff >= 0) {
+        resBox.innerHTML = `<strong>IVA a Debito da versare: <span style="color:var(--orange);">${fmt(diff)}</span></strong><br/><small>Il barattolo Debito (${fmt(ivaDeb)}) è più pieno del barattolo Credito (${fmt(ivaCred)}): la differenza si versa con F24.</small>`;
+        if (ivaDeb > 0) rows.push({ cod: '16.02', desc: 'Svuota barattolo IVA a debito', d: ivaDeb, a: 0 });
+        if (ivaCred > 0) rows.push({ cod: '16.01', desc: 'Usa credito IVA anticipato', d: 0, a: ivaCred });
+        if (diff > 0) rows.push({ cod: '16.03', desc: 'Differenza da versare allo Stato (F24)', d: 0, a: diff });
+      } else {
+        const credRes = Math.abs(diff);
+        resBox.innerHTML = `<strong>IVA a Credito per il mese dopo: <span style="color:var(--purple);">${fmt(credRes)}</span></strong><br/><small>L'Orsacchiotto ha anticipato più IVA di quanta ne ha incassata: non paga nulla e tiene il credito!</small>`;
+        if (ivaDeb > 0) rows.push({ cod: '16.02', desc: 'Svuota barattolo IVA a debito', d: ivaDeb, a: 0 });
+        rows.push({ cod: '16.04', desc: 'Credito IVA residuo per il mese successivo', d: credRes, a: 0 });
+        if (ivaCred > 0) rows.push({ cod: '16.01', desc: 'Chiude barattolo IVA a credito', d: 0, a: ivaCred });
+      }
+
+      lastIvaRows = rows;
+      document.getElementById('iva-journal-tbody').innerHTML = rows.map(r => {
+        const c = getConto(r.cod);
+        return `<tr>
+          <td class="mono"><strong>${c.codice}</strong></td>
+          <td><strong>${c.nome}</strong></td>
+          <td style="font-size:12.5px;color:var(--muted);">${r.desc}</td>
+          <td class="num">${r.d > 0 ? fmt(r.d) : '—'}</td>
+          <td class="num">${r.a > 0 ? fmt(r.a) : '—'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function speakIvaLesson() {
+      speakText("In Italia abbiamo tre aliquote IVA principali: il 4 percento per i beni di prima necessità come pane, latte e frutta fresca; il 10 percento per i prodotti alimentari trasformati e il turismo; il 22 percento per tutti gli altri beni e servizi. L'IVA sugli acquisti va nel barattolo IVA a credito, quella sulle vendite nel barattolo IVA a debito. A fine mese si fa la differenza.");
+    }
+
+    function exportIvaToContaScuola() {
+      const payload = {
+        source: 'ciclo_orsacchiotto_iva',
+        causale: 'IV',
+        descrizione: 'Liquidazione periodica IVA (Laboratorio Orsacchiotto)',
+        righe: lastIvaRows.map(r => {
+          const c = getConto(r.cod);
+          return { codice: c.codice, conto: c.nome, nat: c.nat, dare: r.d, avere: r.a };
+        })
+      };
+      try { localStorage.setItem('contascuola_pending_spa_entry', JSON.stringify(payload)); } catch (e) {}
+      const toast = document.getElementById('iva-toast');
+      toast.classList.remove('hidden');
+      toast.innerHTML = `✅ Liquidazione IVA esportata con i codici 16.01 / 16.02 / 16.03! Apri <a href="./index.html" style="color:inherit;">ContaScuola → Prima Nota</a>.`;
+    }
+
+    // Avvio
+    selectStep(1);
+  </script>
+</body>
+</html>
