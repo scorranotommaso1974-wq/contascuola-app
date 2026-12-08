@@ -15,9 +15,12 @@ const LANG_STYLES = {
   'de-DE': 'warm, natürlich, klar, ruhig und ermutigend wie ein deutscher Schultutor'
 };
 
-// Rate limit leggero in memoria per singola istanza warm
+// Rate limit leggero + cache audio in memoria per singola istanza warm
+// Evita di consumare quota Gemini quando 25 studenti aprono le stesse stanze VR!
 const ttsBuckets = new Map();
-const MAX_TTS_PER_HOUR = 80;
+const audioCache = new Map();
+const MAX_TTS_PER_HOUR = 120;
+const MAX_CACHED_CLIPS = 60;
 
 function checkTtsLimit(key) {
   const now = Date.now();
@@ -70,18 +73,13 @@ module.exports = async function handler(req, res) {
   const model = process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts';
 
   if (req.method === 'GET') {
-    return res.status(200).json({ ok: true, model, configured: Boolean(apiKey), langs: Array.from(ALLOWED_LANGS) });
+    return res.status(200).json({ ok: true, model, configured: Boolean(apiKey), langs: Array.from(ALLOWED_LANGS), cachedClips: audioCache.size });
   }
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Metodo non consentito' });
   }
   if (!apiKey) {
     return res.status(503).json({ error: 'GEMINI_API_KEY non configurata' });
-  }
-
-  const ip = (req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'anon').toString().split(',')[0].trim();
-  if (!checkTtsLimit(ip)) {
-    return res.status(429).json({ error: 'Limite orario sintesi vocale raggiunto' });
   }
 
   try {
@@ -93,6 +91,19 @@ module.exports = async function handler(req, res) {
     const speechStyle = LANG_STYLES[languageCode] || LANG_STYLES['it-IT'];
 
     if (!text) return res.status(400).json({ error: 'Testo vuoto' });
+
+    const cacheKey = `${languageCode}|${voice}|${text}`;
+    if (audioCache.has(cacheKey)) {
+      res.setHeader('Content-Type', 'audio/wav');
+      res.setHeader('X-TTS-Cache', 'HIT');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      return res.status(200).send(audioCache.get(cacheKey));
+    }
+
+    const ip = (req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'anon').toString().split(',')[0].trim();
+    if (!checkTtsLimit(ip)) {
+      return res.status(429).json({ error: 'Limite orario sintesi vocale raggiunto' });
+    }
 
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
@@ -142,8 +153,15 @@ module.exports = async function handler(req, res) {
     const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
     const wavBuf = ensureWavBuffer(rawBuf, sampleRate);
 
+    if (audioCache.size >= MAX_CACHED_CLIPS) {
+      const oldestKey = audioCache.keys().next().value;
+      if (oldestKey) audioCache.delete(oldestKey);
+    }
+    audioCache.set(cacheKey, wavBuf);
+
     res.setHeader('Content-Type', 'audio/wav');
-    res.setHeader('Cache-Control', 'private, max-age=3600');
+    res.setHeader('X-TTS-Cache', 'MISS');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
     return res.status(200).send(wavBuf);
   } catch (err) {
     return res.status(500).json({ error: 'Errore /api/tts: ' + (err?.message || String(err)) });
