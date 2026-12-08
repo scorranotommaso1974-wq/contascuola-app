@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>Partita Doppia Arcade (VF / VE) — ContaScuola App</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/opendyslexic" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1e3a8a;
+      --primary-soft: #dbeafe;
+      --dare: #0369a1;
+      --dare-soft: #e0f2fe;
+      --avere: #6d28d9;
+      --avere-soft: #ede9fe;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --err: #b91c1c;
+      --err-soft: #fee2e2;
+      --font-main: 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
+    }
+    body[data-theme="crema"] {
+      --bg: #fdf6e3; --surface: #fffbf0; --surface-alt: #f5ebd6; --border: #d6c7a9;
+      --text: #2b2118; --muted: #5c4b3b; --primary: #1e40af; --primary-soft: #e0e7ff;
+    }
+    body[data-theme="dark"] {
+      --bg: #0f172a; --surface: #1e293b; --surface-alt: #334155; --border: #475569;
+      --text: #f8fafc; --muted: #cbd5e1; --primary: #60a5fa; --primary-soft: #1e3a8a;
+      --dare: #38bdf8; --dare-soft: #0c4a6e; --avere: #c4b5fd; --avere-soft: #3b0764;
+      --ok: #4ade80; --ok-soft: #14532d; --warn: #fbbf24; --warn-soft: #78350f;
+      --err: #fca5a5; --err-soft: #7f1d1d;
+    }
+    body[data-theme="contrast"] {
+      --bg: #000000; --surface: #0a0a0a; --surface-alt: #171717; --border: #facc15;
+      --text: #ffffff; --muted: #fde047; --primary: #facc15; --primary-soft: #27272a;
+      --dare: #38bdf8; --dare-soft: #082f49; --avere: #f0abfc; --avere-soft: #3b0764;
+      --ok: #4ade80; --ok-soft: #052e16; --warn: #fde047; --warn-soft: #27272a;
+      --err: #f87171; --err-soft: #450a0a;
+    }
+    body[data-font="lexend"] { --font-main: 'Lexend', sans-serif; }
+    body[data-font="dyslexic"] { --font-main: 'OpenDyslexic', sans-serif; }
+    body.udl-spacing { letter-spacing: 0.04em; word-spacing: 0.1em; line-height: 1.7; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--font-main);
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    #reading-ruler {
+      position: fixed; left: 0; right: 0; height: 36px;
+      background: rgba(250, 204, 21, 0.24);
+      border-top: 2px solid var(--primary); border-bottom: 2px solid var(--primary);
+      pointer-events: none; z-index: 9999; display: none;
+    }
+    body.udl-ruler #reading-ruler { display: block; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 16px;
+    }
+    .topbar-inner {
+      max-width: 1120px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .udl-bar {
+      max-width: 1120px; margin: 10px auto 0; padding: 10px 12px; border-radius: 10px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12.5px;
+    }
+    .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+    .btn {
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    body[data-theme="contrast"] .btn-primary { color: #000; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .select {
+      font-family: inherit; font-size: 12.5px; padding: 6px 9px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; background: var(--surface-alt); border: 1px solid var(--border);
+    }
+    .pill-dare { background: var(--dare-soft); color: var(--dare); border-color: var(--dare); }
+    .pill-avere { background: var(--avere-soft); color: var(--avere); border-color: var(--avere); }
+    .pill-ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+
+    .container { max-width: 1120px; margin: 18px auto 48px; padding: 0 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px;
+    }
+
+    /* Start Screen */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #4c1d95 100%);
+      color: #fff; border-radius: 18px; padding: 24px; text-align: center;
+    }
+    .mode-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px; margin-top: 16px; text-align: left;
+    }
+    .mode-card {
+      background: var(--surface); color: var(--text); border: 2px solid var(--border);
+      border-radius: 14px; padding: 14px; cursor: pointer; transition: transform 0.12s, border-color 0.12s;
+    }
+    .mode-card:hover { transform: translateY(-2px); }
+    .mode-card.active { border-color: var(--primary); background: var(--primary-soft); }
+    .rules-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px; margin-top: 14px;
+    }
+    .rule-box {
+      padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-alt); font-size: 13px;
+    }
+
+    /* Arena */
+    .hud-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      padding: 10px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .tx-banner {
+      background: linear-gradient(135deg, #1e3a8a, #312e81); color: #fff;
+      border-radius: 14px; padding: 14px 18px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .arena-layout {
+      display: grid; grid-template-columns: 1fr minmax(260px, 340px) 1fr; gap: 12px; align-items: stretch;
+    }
+    @media (max-width: 860px) {
+      .arena-layout { grid-template-columns: 1fr; }
+    }
+    .column-box {
+      background: var(--surface); border: 2px solid var(--border); border-radius: 14px;
+      padding: 12px; display: flex; flex-direction: column; justify-content: space-between; min-height: 290px;
+    }
+    .column-box.dare { border-color: var(--dare); }
+    .column-box.avere { border-color: var(--avere); }
+    .col-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 8px; border-bottom: 1px solid var(--border); font-weight: 800;
+    }
+    .col-entries { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; flex: 1; }
+    .entry-chip {
+      padding: 8px 10px; border-radius: 10px; font-size: 12.5px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      animation: popIn 0.2s ease-out;
+    }
+    .entry-chip.dare { background: var(--dare-soft); border: 1px solid var(--dare); }
+    .entry-chip.avere { background: var(--avere-soft); border: 1px solid var(--avere); }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+
+    .drop-stage {
+      background: var(--surface-alt); border: 2px dashed var(--border); border-radius: 14px;
+      padding: 14px; position: relative; min-height: 290px; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .fall-track {
+      position: relative; flex: 1; min-height: 195px; margin: 6px 0;
+    }
+    .falling-card {
+      position: absolute; left: 0; right: 0; top: 0;
+      background: var(--surface); border: 2px solid var(--primary);
+      border-radius: 14px; padding: 14px; text-align: center;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+      transition: transform 0.08s linear;
+    }
+    .falling-card.zen { position: relative; top: 18px !important; }
+    .timer-bar-wrap {
+      height: 8px; border-radius: 99px; background: var(--border); overflow: hidden;
+    }
+    .timer-bar-fill {
+      height: 100%; width: 100%; background: var(--ok); transition: width 0.08s linear;
+    }
+
+    .controls-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px;
+    }
+    .choice-btn {
+      font-family: inherit; font-size: 16px; font-weight: 800; padding: 15px 14px;
+      border-radius: 14px; cursor: pointer; border: 2px solid transparent;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      transition: transform 0.1s;
+    }
+    .choice-btn:active { transform: scale(0.97); }
+    .choice-btn.dare { background: var(--dare); color: #fff; }
+    .choice-btn.avere { background: var(--avere); color: #fff; }
+
+    .feedback-box {
+      margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 700;
+      border: 1px solid var(--border);
+    }
+    .feedback-ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+    .feedback-err { background: var(--err-soft); color: var(--err); border-color: var(--err); }
+    .feedback-info { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+
+    .balance-meter {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      padding: 8px 12px; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--border);
+      font-size: 12.5px; margin-top: 8px;
+    }
+  </style>
+</head>
+<body data-theme="light" data-font="atkinson">
+  <div id="reading-ruler" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="row-wrap">
+        <strong style="font-size:15px;">🕹️ Partita Doppia Arcade (VF / VE)</strong>
+        <span class="pill pill-dare">DARE = AVERE</span>
+        <span class="pill pill-ok">UDL / Zen DSA</span>
+      </div>
+      <div class="row-wrap">
+        <a href="./laboratori.html" class="btn btn-sm">← Tutti i Laboratori</a>
+        <a href="./index.html" class="btn btn-primary btn-sm">📒 Prima Nota</a>
+        <button class="btn btn-sm" onclick="toggleUdlBar()">👁️ UDL / DSA</button>
+        <button id="btn-mute" class="btn btn-sm" onclick="toggleMute()">🔊 Audio ON</button>
+      </div>
+    </div>
+
+    <div id="udl-bar" class="udl-bar hidden">
+      <div class="row-wrap">
+        <strong>Profilo Sensoriale:</strong>
+        <button class="btn btn-sm" onclick="applyPreset('dsa')">Lettura DSA</button>
+        <button class="btn btn-sm" onclick="applyPreset('dark')">Scuro</button>
+        <button class="btn btn-sm" onclick="applyPreset('contrast')">Alto Contrasto</button>
+        <button class="btn btn-sm" onclick="applyPreset('reset')">Standard</button>
+      </div>
+      <div class="row-wrap">
+        <select id="sel-font" class="select" onchange="document.body.dataset.font=this.value">
+          <option value="atkinson">Font: Atkinson</option>
+          <option value="lexend">Font: Lexend</option>
+          <option value="dyslexic">Font: OpenDyslexic</option>
+        </select>
+        <select id="sel-theme" class="select" onchange="document.body.dataset.theme=this.value">
+          <option value="light">Tema: Chiaro</option>
+          <option value="crema">Tema: Crema DSA</option>
+          <option value="dark">Tema: Scuro</option>
+          <option value="contrast">Tema: Alto Contrasto</option>
+        </select>
+        <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-spacing" onchange="document.body.classList.toggle('udl-spacing', this.checked)" /> Spaziatura</label>
+        <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-ruler" onchange="document.body.classList.toggle('udl-ruler', this.checked)" /> Riga guida</label>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- SCHERMATA INIZIALE -->
+    <section id="screen-start" class="card">
+      <div class="hero">
+        <span class="pill" style="background:rgba(255,255,255,0.16);color:#fde047;border-color:rgba(253,224,71,0.45);">🇮🇹 Piano dei Conti ITE · Variazioni Finanziarie &amp; Economiche</span>
+        <h1 style="margin:8px 0 4px;font-size:28px;">Partita Doppia Arcade</h1>
+        <p style="margin:0 auto;max-width:680px;color:#e0e7ff;font-size:14.5px;">
+          Smista ogni conto in <strong>◀ DARE</strong> o <strong>AVERE ▶</strong> fino a chiudere ogni operazione in <strong>pareggio esatto (Σ Dare = Σ Avere)</strong>.
+          3 livelli progressivi (2, 3 e 4 voci con IVA, Turismo, Personale e Societario) e modalità inclusiva <strong>Zen / DSA</strong> senza cronometro!
+        </p>
+      </div>
+
+      <h2 style="margin:18px 0 6px;font-size:16px;">1. Scegli la modalità di ritmo</h2>
+      <div class="mode-grid">
+        <div id="mode-zen" class="mode-card" onclick="selectMode('zen')">
+          <div class="row-between"><strong>🧘 Zen / DSA (Senza fretta)</strong><span class="pill pill-ok">Consigliata</span></div>
+          <p style="margin:6px 0 0;font-size:12.5px;color:var(--muted);">Nessun timer che scorre: ragiona con calma su VF+/VF− e VE−/VE+, leggi la spiegazione dopo ogni mossa.</p>
+        </div>
+        <div id="mode-classic" class="mode-card active" onclick="selectMode('classic')">
+          <div class="row-between"><strong>🎯 Didattica (Ritmo dolce)</strong><span class="pill pill-dare">12s → 7s</span></div>
+          <p style="margin:6px 0 0;font-size:12.5px;color:var(--muted);">Caduta progressiva con pulsante Pausa, 4 vite e spiegazione automatica in caso di errore.</p>
+        </div>
+        <div id="mode-turbo" class="mode-card" onclick="selectMode('turbo')">
+          <div class="row-between"><strong>⚡ Sfida LIM (Arcade Veloce)</strong><span class="pill pill-warn">7s → 4s</span></div>
+          <p style="margin:6px 0 0;font-size:12.5px;color:var(--muted);">Ritmo da gara in classe sulla LIM con moltiplicatore combo e classifica locale anonima.</p>
+        </div>
+      </div>
+
+      <div class="row-between" style="margin-top:16px;padding:12px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);">
+        <div class="row-wrap">
+          <label for="sel-level" style="font-weight:700;font-size:13px;">Livello di partenza:</label>
+          <select id="sel-level" class="select">
+            <option value="1" selected>Livello 1 — Biennio (Scritture semplici a 2 voci)</option>
+            <option value="2">Livello 2 — III AFM / Turismo (3 voci: IVA 10/22%, Hotel, INPS)</option>
+            <option value="3">Livello 3 — IV AFM (4 voci: Miste, Sconti, Dividendi 26%)</option>
+          </select>
+          <input id="inp-player" type="text" maxlength="16" placeholder="Codice anonimo (es. 3A-07)" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-family:inherit;font-size:13px;" />
+        </div>
+        <button class="btn btn-primary" style="padding:11px 22px;font-size:15px;" onclick="startGame()">▶ Inizia Partita</button>
+      </div>
+
+      <div class="rules-grid">
+        <div class="rule-box" style="border-left:4px solid var(--dare);">
+          <strong style="color:var(--dare);">◀ In DARE (a sinistra)</strong>
+          <div style="margin-top:4px;">• <strong>VF+</strong> (Variazioni Finanziarie Attive): + Cassa, + Banca, + Crediti, + IVA ns/credito, − Debiti</div>
+          <div>• <strong>VE−</strong> (Variazioni Economiche Negative): + Costi, − Ricavi, − Patrimonio Netto</div>
+        </div>
+        <div class="rule-box" style="border-left:4px solid var(--avere);">
+          <strong style="color:var(--avere);">In AVERE (a destra) ▶</strong>
+          <div style="margin-top:4px;">• <strong>VF−</strong> (Variazioni Finanziarie Passive): − Cassa, − Banca, − Crediti, + Debiti, + IVA ns/debito</div>
+          <div>• <strong>VE+</strong> (Variazioni Economiche Positive): + Ricavi, − Costi, + Patrimonio Netto</div>
+        </div>
+      </div>
+
+      <div id="start-scores" style="margin-top:14px;font-size:12.5px;color:var(--muted);"></div>
+    </section>
+
+    <!-- SCHERMATA DI GIOCO -->
+    <section id="screen-play" class="hidden">
+      <div class="hud-bar">
+        <div class="row-wrap">
+          <span class="pill pill-dare" id="hud-level">Livello 1</span>
+          <span class="pill pill-ok" id="hud-score">Punti: 0</span>
+          <span class="pill" id="hud-combo">Combo ×1</span>
+          <span class="pill pill-warn" id="hud-closed">Pareggi chiusi: 0</span>
+        </div>
+        <div class="row-wrap">
+          <span id="hud-lives" style="font-size:16px;letter-spacing:2px;" title="Vite rimanenti">❤️❤️❤️❤️</span>
+          <button id="btn-pause" class="btn btn-sm" onclick="togglePause()">⏸️ Pausa</button>
+          <button class="btn btn-sm" onclick="endGame(false)">🏁 Termina</button>
+        </div>
+      </div>
+
+      <div class="tx-banner">
+        <div>
+          <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em;color:#fde047;font-weight:700;" id="tx-badge">Operazione in corso</div>
+          <div style="font-size:18px;font-weight:800;margin-top:2px;" id="tx-title">...</div>
+        </div>
+        <div class="row-wrap">
+          <span class="pill" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.35);" id="tx-progress">Voce 1 / 2</span>
+        </div>
+      </div>
+
+      <div class="arena-layout">
+        <!-- COLONNA DARE -->
+        <div class="column-box dare">
+          <div>
+            <div class="col-header" style="color:var(--dare);">
+              <span>◀ DARE</span>
+              <span class="pill pill-dare">VF+ · VE−</span>
+            </div>
+            <div id="col-dare" class="col-entries"></div>
+          </div>
+          <div class="balance-meter">
+            <span>Totale Dare:</span>
+            <strong class="mono" style="color:var(--dare);font-size:15px;" id="tot-dare">€ 0,00</strong>
+          </div>
+        </div>
+
+        <!-- ZONA DI CADUTA CENTRALE -->
+        <div class="drop-stage">
+          <div class="row-between" style="font-size:12px;color:var(--muted);">
+            <span id="stage-hint">Usa <strong>← / A</strong> per Dare · <strong>→ / D</strong> per Avere</span>
+            <span id="stage-timer-lbl" class="mono"></span>
+          </div>
+          <div class="fall-track" id="fall-track">
+            <div id="falling-card" class="falling-card">
+              <div class="row-between" style="margin-bottom:6px;">
+                <span class="pill" id="card-var-pill">VF+</span>
+                <span class="mono" style="font-weight:800;font-size:15px;color:var(--primary);" id="card-amount">€ 0,00</span>
+              </div>
+              <div style="font-size:18px;font-weight:800;" id="card-account">Conto</div>
+              <div style="font-size:12.5px;color:var(--muted);margin-top:4px;" id="card-clue">Variazione</div>
+            </div>
+          </div>
+          <div id="timer-bar-wrap" class="timer-bar-wrap">
+            <div id="timer-bar-fill" class="timer-bar-fill"></div>
+          </div>
+        </div>
+
+        <!-- COLONNA AVERE -->
+        <div class="column-box avere">
+          <div>
+            <div class="col-header" style="color:var(--avere);">
+              <span>AVERE ▶</span>
+              <span class="pill pill-avere">VF− · VE+</span>
+            </div>
+            <div id="col-avere" class="col-entries"></div>
+          </div>
+          <div class="balance-meter">
+            <span>Totale Avere:</span>
+            <strong class="mono" style="color:var(--avere);font-size:15px;" id="tot-avere">€ 0,00</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <button class="choice-btn dare" onclick="chooseSide('D')">
+          <span>◀ DARE</span>
+          <span style="font-size:11.5px;opacity:0.9;font-weight:600;">Tasto ← o A (VF+ / VE−)</span>
+        </button>
+        <button class="choice-btn avere" onclick="chooseSide('A')">
+          <span>AVERE ▶</span>
+          <span style="font-size:11.5px;opacity:0.9;font-weight:600;">Tasto → o D (VF− / VE+)</span>
+        </button>
+      </div>
+
+      <div id="play-feedback" class="feedback-box feedback-info">
+        Leggi l'operazione in alto, osserva il conto al centro e smistalo in <strong>DARE</strong> o <strong>AVERE</strong>!
+      </div>
+
+      <div id="bridge-row" class="row-between hidden" style="margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--ok-soft);border:1px solid var(--ok);">
+        <span style="font-size:13px;font-weight:700;color:var(--ok);" id="bridge-label">✅ Scrittura chiusa in pareggio!</span>
+        <button class="btn btn-primary btn-sm" onclick="sendLastToPrimaNota()">📤 Invia questa scrittura alla Prima Nota →</button>
+      </div>
+    </section>
+
+    <!-- SCHERMATA FINE PARTITA -->
+    <section id="screen-over" class="card hidden" style="text-align:center;">
+      <div style="font-size:44px;" id="over-emoji">🏆</div>
+      <h2 style="margin:6px 0;" id="over-title">Partita completata!</h2>
+      <p style="margin:0 0 14px;color:var(--muted);" id="over-sub"></p>
+      <div class="row-wrap" style="justify-content:center;gap:12px;margin-bottom:16px;">
+        <span class="pill pill-ok" style="font-size:14px;padding:6px 14px;" id="over-score">Punti: 0</span>
+        <span class="pill pill-dare" style="font-size:14px;padding:6px 14px;" id="over-closed">Pareggi: 0</span>
+        <span class="pill pill-avere" style="font-size:14px;padding:6px 14px;" id="over-acc">Precisione: 100%</span>
+      </div>
+      <div id="over-mistakes" style="text-align:left;max-width:740px;margin:0 auto 16px;"></div>
+      <div class="row-wrap" style="justify-content:center;">
+        <button class="btn btn-primary" onclick="startGame()">🔁 Gioca ancora</button>
+        <button class="btn" onclick="backToStart()">⚙️ Cambia modalità / livello</button>
+        <a href="./index.html" class="btn">📒 Vai alla Prima Nota</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // PARTITA DOPPIA ARCADE (VF+ / VF- / VE- / VE+) — 34 SCRITTURE CERTIFICATE
+    // Tutte verificate matematicamente: somma Dare === somma Avere!
+    // =========================================================================
+    const VAR_INFO = {
+      'VF+': { side: 'D', label: 'VF+ (Finanziaria Attiva)', explain: 'Le variazioni finanziarie attive (+Cassa, +Banca, +Crediti, +IVA ns/credito, −Debiti) si registrano in DARE.' },
+      'VF-': { side: 'A', label: 'VF− (Finanziaria Passiva)', explain: 'Le variazioni finanziarie passive (−Cassa, −Banca, −Crediti, +Debiti, +IVA ns/debito) si registrano in AVERE.' },
+      'VE-': { side: 'D', label: 'VE− (Economica Negativa)', explain: 'Le variazioni economiche negative (+Costi d’esercizio o pluriennali, −Ricavi, −Patrimonio Netto) si registrano in DARE.' },
+      'VE+': { side: 'A', label: 'VE+ (Economica Positiva)', explain: 'Le variazioni economiche positive (+Ricavi, −Costi, +Patrimonio Netto) si registrano in AVERE.' }
+    };
+
+    const mk = (conto, variazione, indizio, importo) => ({
+      conto, variazione, indizio, importo, side: VAR_INFO[variazione].side
+    });
+    const tx = (causale, testo, ...righe) => ({ causale, testo, righe });
+
+    // LIVELLO 1: Biennio (2 voci)
+    const LEVEL1 = [
+      tx('CS', 'I soci versano € 10.000 di capitale sociale sul c/c bancario',
+        mk('Banca c/c', 'VF+', '+ Disponibilità liquide in banca', 10000),
+        mk('Capitale sociale', 'VE+', '+ Patrimonio Netto dei soci', 10000)),
+      tx('VR', 'Acquisti merci per € 500 pagando subito in contanti (esente/sempl.)',
+        mk('Merci c/acquisti', 'VE-', '+ Costo d’esercizio', 500),
+        mk('Denaro in cassa', 'VF-', '− Denaro in cassa', 500)),
+      tx('VR', 'Vendi merci incassando € 800 in contanti',
+        mk('Denaro in cassa', 'VF+', '+ Denaro in cassa', 800),
+        mk('Merci c/vendite', 'VE+', '+ Ricavo d’esercizio', 800)),
+      tx('VR', 'Versi € 600 dalla cassa sul conto corrente bancario',
+        mk('Banca c/c', 'VF+', '+ Denaro in banca', 600),
+        mk('Denaro in cassa', 'VF-', '− Denaro in cassa', 600)),
+      tx('VR', 'Prelevi € 400 dalla banca per rifornire la cassa',
+        mk('Denaro in cassa', 'VF+', '+ Denaro in cassa', 400),
+        mk('Banca c/c', 'VF-', '− Denaro in banca', 400)),
+      tx('VR', 'Paghi un fornitore per € 900 con bonifico bancario',
+        mk('Debiti v/fornitori', 'VF+', '− Debito verso fornitori', 900),
+        mk('Banca c/c', 'VF-', '− Denaro in banca', 900)),
+      tx('VR', 'Un cliente salda una fattura da € 1.500 con bonifico',
+        mk('Banca c/c', 'VF+', '+ Denaro in banca', 1500),
+        mk('Crediti v/clienti', 'VF-', '− Credito verso clienti', 1500)),
+      tx('VR', 'Paghi l’affitto del negozio di € 700 con bonifico',
+        mk('Fitti passivi', 'VE-', '+ Costo per godimento beni di terzi', 700),
+        mk('Banca c/c', 'VF-', '− Denaro in banca', 700)),
+      tx('VR', 'Ottieni un mutuo bancario di € 20.000 accreditato sul c/c',
+        mk('Banca c/c', 'VF+', '+ Denaro in banca', 20000),
+        mk('Mutui passivi', 'VF-', '+ Debito di finanziamento', 20000)),
+      tx('VR', 'La banca accredita € 120 di interessi attivi sul conto',
+        mk('Banca c/c', 'VF+', '+ Denaro in banca', 120),
+        mk('Interessi attivi bancari', 'VE+', '+ Ricavo finanziario', 120)),
+      tx('VR', 'La banca addebita € 85 di interessi passivi e commissioni',
+        mk('Interessi passivi bancari', 'VE-', '+ Costo finanziario', 85),
+        mk('Banca c/c', 'VF-', '− Denaro in banca', 85)),
+      tx('VR', 'Incassi un canone d’affitto attivo di € 900 su c/c bancario',
+        mk('Banca c/c', 'VF+', '+ Denaro in banca', 900),
+        mk('Fitti attivi', 'VE+', '+ Ricavo accessorio', 900)),
+      tx('VR', 'Liquidazione quota ammortamento macchinari al 31/12 (€ 3.000)',
+        mk('Ammortamento macchinari', 'VE-', '+ Costo d’esercizio di competenza', 3000),
+        mk('Fondo amm.to macchinari', 'VE+', 'Rettifica indiretta costo pluriennale', 3000)),
+      tx('VR', 'Accantonamento quota TFR dell’esercizio al 31/12 (€ 2.400)',
+        mk('TFR (quota esercizio)', 'VE-', '+ Costo del personale', 2400),
+        mk('Debiti per TFR', 'VF-', '+ Debito verso dipendenti', 2400))
+    ];
+
+    // LIVELLO 2: III AFM & Turismo (3 voci: IVA, Hotel, Personale, Mutui)
+    const LEVEL2 = [
+      tx('FV', 'Fattura vendita merci a cliente: € 1.000 + IVA 22%',
+        mk('Crediti v/clienti', 'VF+', '+ Credito commerciale totale', 1220),
+        mk('Merci c/vendite', 'VE+', '+ Ricavo di vendita', 1000),
+        mk('IVA ns/debito', 'VF-', '+ Debito IVA verso l’Erario', 220)),
+      tx('FA', 'Fattura acquisto merci da fornitore: € 500 + IVA 22%',
+        mk('Merci c/acquisti', 'VE-', '+ Costo d’esercizio', 500),
+        mk('IVA ns/credito', 'VF+', '+ Credito IVA verso l’Erario', 110),
+        mk('Debiti v/fornitori', 'VF-', '+ Debito commerciale totale', 610)),
+      tx('FV', 'Hotel — Fattura soggiorno ospite: € 400 + IVA 10% (€ 40)',
+        mk('Crediti v/clienti', 'VF+', '+ Credito verso ospite/agenzia', 440),
+        mk('Ricavi camere', 'VE+', '+ Ricavo tipico alberghiero', 400),
+        mk('IVA ns/debito', 'VF-', '+ Debito IVA 10% alberghiera', 40)),
+      tx('FA', 'Hotel Economato — Acquisto derrate colazione: € 300 + IVA 10%',
+        mk('Merci c/acquisti', 'VE-', '+ Costo materie prime F&B', 300),
+        mk('IVA ns/credito', 'VF+', '+ Credito IVA 10%', 30),
+        mk('Debiti v/fornitori', 'VF-', '+ Debito verso fornitore F&B', 330)),
+      tx('VR', 'Paghi un fornitore per € 600: € 200 in cassa e € 400 in banca',
+        mk('Debiti v/fornitori', 'VF+', '− Debito verso fornitori', 600),
+        mk('Denaro in cassa', 'VF-', '− Denaro in cassa', 200),
+        mk('Banca c/c', 'VF-', '− Denaro in banca', 400)),
+      tx('VR', 'Il cliente salda € 1.000: € 300 in contanti e € 700 con bonifico',
+        mk('Denaro in cassa', 'VF+', '+ Denaro in cassa', 300),
+        mk('Banca c/c', 'VF+', '+ Denaro in banca', 700),
+        mk('Crediti v/clienti', 'VF-', '− Credito verso clienti', 1000)),
+      tx('VR', 'Versamento saldo liquidazione IVA: € 220 debito vs € 110 credito',
+        mk('IVA ns/debito', 'VF+', 'Chiusura IVA a debito del periodo', 220),
+        mk('IVA ns/credito', 'VF-', 'Chiusura IVA a credito del periodo', 110),
+        mk('Banca c/c', 'VF-', '− Uscita banca Modello F24', 110)),
+      tx('VR', 'Pagamento rata mutuo: € 800 quota capitale + € 100 interessi',
+        mk('Mutui passivi', 'VF+', '− Debito residuo mutuo', 800),
+        mk('Interessi passivi su mutui', 'VE-', '+ Costo finanziario interessi', 100),
+        mk('Banca c/c', 'VF-', '− Addebito totale rata in banca', 900)),
+      tx('VR', 'Pagamento stipendi € 2.000: € 1.500 netti in banca, € 500 ritenute IRPEF',
+        mk('Dipendenti c/retribuzioni', 'VF+', '− Debito verso dipendenti', 2000),
+        mk('Banca c/c', 'VF-', '− Bonifico netto in busta', 1500),
+        mk('Erario c/ritenute da versare', 'VF-', '+ Debito fiscale IRPEF', 500)),
+      tx('VR', 'Versamento F24 contributi INPS (€ 620) e ritenute IRPEF (€ 500)',
+        mk('Istituti previdenziali', 'VF+', '− Debito verso INPS', 620),
+        mk('Erario c/ritenute da versare', 'VF+', '− Debito verso Erario', 500),
+        mk('Banca c/c', 'VF-', '− Uscita totale F24', 1120)),
+      tx('CS', 'I soci conferiscono € 4.000 in banca e € 1.000 in cassa',
+        mk('Banca c/c', 'VF+', '+ Denaro in banca', 4000),
+        mk('Denaro in cassa', 'VF+', '+ Denaro in cassa', 1000),
+        mk('Capitale sociale', 'VE+', '+ Patrimonio Netto', 5000)),
+      tx('FA', 'Acquisto impianti € 3.000 + IVA 22% (€ 660) con fattura fornitore',
+        mk('Impianti e macchinari', 'VE-', '+ Costo pluriennale (Immobilizzazione)', 3000),
+        mk('IVA ns/credito', 'VF+', '+ Credito IVA 22%', 660),
+        mk('Debiti v/fornitori', 'VF-', '+ Debito fornitore impianti', 3660))
+    ];
+
+    // LIVELLO 3: IV AFM (4 voci: Miste, Sconti, Hotel Art. 15, Dividendi S.p.A.)
+    const LEVEL3 = [
+      tx('FV', 'Hotel — Fattura soggiorno € 500 + IVA 10% (€ 50) + Tassa soggiorno € 12 (Art. 15)',
+        mk('Crediti v/clienti', 'VF+', '+ Totale conto ospite', 562),
+        mk('Ricavi camere', 'VE+', '+ Ricavo soggiorno imponibile', 500),
+        mk('IVA ns/debito', 'VF-', '+ Debito IVA 10%', 50),
+        mk('Debiti per imposta di soggiorno', 'VF-', '+ Debito verso il Comune (escluso Art. 15)', 12)),
+      tx('FV', 'Vendita merci € 1.000 + IVA 22%: € 420 subito in cassa, € 800 a credito',
+        mk('Denaro in cassa', 'VF+', '+ Incasso immediato in contanti', 420),
+        mk('Crediti v/clienti', 'VF+', '+ Credito residuo su fattura', 800),
+        mk('Merci c/vendite', 'VE+', '+ Ricavo di vendita', 1000),
+        mk('IVA ns/debito', 'VF-', '+ Debito IVA 22%', 220)),
+      tx('FA', 'Acquisto merci € 500 + IVA 22%: € 300 subito in banca, € 310 a debito',
+        mk('Merci c/acquisti', 'VE-', '+ Costo acquisto merci', 500),
+        mk('IVA ns/credito', 'VF+', '+ Credito IVA 22%', 110),
+        mk('Banca c/c', 'VF-', '− Pagamento immediato', 300),
+        mk('Debiti v/fornitori', 'VF-', '+ Debito residuo', 310)),
+      tx('VR', 'Saldo debito fornitore € 1.550: € 500 cassa, € 1.000 banca, € 50 abbuono attivo',
+        mk('Debiti v/fornitori', 'VF+', '− Estinzione totale debito', 1550),
+        mk('Denaro in cassa', 'VF-', '− Contanti', 500),
+        mk('Banca c/c', 'VF-', '− Bonifico bancario', 1000),
+        mk('Abbuoni e ribassi attivi', 'VE+', '+ Rettifica di costo / provento', 50)),
+      tx('RU', 'S.p.A. — Riparto utile € 10.000: 5% Riserva legale, 5% Statutaria, € 9.000 dividendi',
+        mk('Utile d’esercizio', 'VE-', 'Destinazione utile conseguito', 10000),
+        mk('Riserva legale', 'VE+', '+ Riserva obbligatoria Art. 2430 c.c.', 500),
+        mk('Riserva statutaria', 'VE+', '+ Riserva da statuto', 500),
+        mk('Azionisti c/dividendi', 'VF-', '+ Debito verso azionisti', 9000)),
+      tx('RU', 'S.p.A. — Pagamento dividendi € 1.000 con ritenuta fiscale 26% (€ 260)',
+        mk('Azionisti c/dividendi', 'VF+', '− Estinzione debito verso azionisti', 1000),
+        mk('Erario c/ritenute da versare', 'VF-', '+ Ritenuta 26% da versare F24', 260),
+        mk('Banca c/c', 'VF-', '− Netto accreditato agli azionisti', 740)),
+      tx('VR', 'Acquisto macchinario € 4.500: € 1.000 banca, € 2.000 cassa, € 1.500 a debito',
+        mk('Impianti e macchinari', 'VE-', '+ Costo pluriennale', 4500),
+        mk('Banca c/c', 'VF-', '− Uscita banca', 1000),
+        mk('Denaro in cassa', 'VF-', '− Uscita cassa', 2000),
+        mk('Debiti v/fornitori', 'VF-', '+ Debito residuo', 1500)),
+      tx('CS', 'S.p.A. — Aumento capitale con sovrapprezzo: € 10.000 CS + € 2.000 sovrapprezzo',
+        mk('Azionisti c/sottoscrizione', 'VF+', '+ Credito verso soci sottoscrittori', 12000),
+        mk('Capitale sociale', 'VE+', '+ Valore nominale nuove azioni', 10000),
+        mk('Riserva sovrapprezzo azioni', 'VE+', '+ Riserva di capitale (Art. 2431 c.c.)', 2000))
+    ];
+
+    const LEVELS = { 1: LEVEL1, 2: LEVEL2, 3: LEVEL3 };
+    const SCORE_KEY = 'contascuola_arcade_pd_scores_v1';
+
+    let mode = 'classic';
+    let muted = false;
+    let paused = false;
+    let running = false;
+    let rafId = null;
+
+    let state = {
+      level: 1,
+      score: 0,
+      combo: 1,
+      lives: 4,
+      closed: 0,
+      right: 0,
+      wrong: 0,
+      mistakes: [],
+      pool: [],
+      currentTx: null,
+      lastClosedTx: null,
+      lineQueue: [],
+      currentLine: null,
+      dareLines: [],
+      avereLines: [],
+      fallStart: 0,
+      fallDurationMs: 11000,
+      elapsedBeforePause: 0,
+      locked: false
+    };
+
+    // Audio WebAudio leggero (zero asset esterni)
+    let audioCtx = null;
+    function beep(freq, dur = 0.12, type = 'sine', gainVal = 0.12) {
+      if (muted) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    function eur(v) {
+      return '€ ' + Number(v || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function toggleUdlBar() { document.getElementById('udl-bar').classList.toggle('hidden'); }
+    function applyPreset(m) {
+      if (m === 'dsa') {
+        document.body.dataset.theme = 'crema'; document.body.dataset.font = 'dyslexic';
+        document.body.classList.add('udl-spacing', 'udl-ruler');
+        document.getElementById('sel-theme').value = 'crema'; document.getElementById('sel-font').value = 'dyslexic';
+        document.getElementById('chk-spacing').checked = true; document.getElementById('chk-ruler').checked = true;
+      } else if (m === 'dark') {
+        document.body.dataset.theme = 'dark'; document.getElementById('sel-theme').value = 'dark';
+      } else if (m === 'contrast') {
+        document.body.dataset.theme = 'contrast'; document.getElementById('sel-theme').value = 'contrast';
+      } else {
+        document.body.dataset.theme = 'light'; document.body.dataset.font = 'atkinson';
+        document.body.classList.remove('udl-spacing', 'udl-ruler');
+        document.getElementById('sel-theme').value = 'light'; document.getElementById('sel-font').value = 'atkinson';
+        document.getElementById('chk-spacing').checked = false; document.getElementById('chk-ruler').checked = false;
+      }
+    }
+    window.addEventListener('mousemove', (e) => {
+      const r = document.getElementById('reading-ruler');
+      if (r && document.body.classList.contains('udl-ruler')) r.style.top = (e.clientY - 18) + 'px';
+    });
+
+    function toggleMute() {
+      muted = !muted;
+      document.getElementById('btn-mute').textContent = muted ? '🔇 Audio OFF' : '🔊 Audio ON';
+    }
+
+    function selectMode(m) {
+      mode = m;
+      ['zen', 'classic', 'turbo'].forEach(k => {
+        document.getElementById('mode-' + k).classList.toggle('active', k === m);
+      });
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getDurationMs() {
+      if (mode === 'zen') return 0;
+      const base = mode === 'turbo' ? 7200 : 12000;
+      const min = mode === 'turbo' ? 3800 : 6800;
+      return Math.max(min, base - state.closed * 260);
+    }
+
+    function renderScores() {
+      try {
+        const list = JSON.parse(localStorage.getItem(SCORE_KEY) || '[]');
+        if (!list.length) {
+          document.getElementById('start-scores').textContent = 'Nessun record salvato ancora su questo dispositivo.';
+          return;
+        }
+        document.getElementById('start-scores').innerHTML =
+          '🏆 <strong>Migliori punteggi locali (anonimi):</strong> ' +
+          list.slice(0, 5).map((s, i) => `${i + 1}. <strong>${s.player}</strong> (${s.score} pt · ${s.closed} pareggi · ${s.mode})`).join(' · ');
+      } catch (_) {}
+    }
+
+    function saveScore() {
+      try {
+        const player = (document.getElementById('inp-player').value || 'Studente').trim().slice(0, 16) || 'Studente';
+        const list = JSON.parse(localStorage.getItem(SCORE_KEY) || '[]');
+        list.push({ player, score: state.score, closed: state.closed, mode: mode.toUpperCase() });
+        list.sort((a, b) => b.score - a.score);
+        localStorage.setItem(SCORE_KEY, JSON.stringify(list.slice(0, 10)));
+      } catch (_) {}
+    }
+
+    function startGame() {
+      const startLvl = Number(document.getElementById('sel-level').value) || 1;
+      state = {
+        level: startLvl,
+        score: 0,
+        combo: 1,
+        lives: mode === 'zen' ? 5 : 4,
+        closed: 0,
+        right: 0,
+        wrong: 0,
+        mistakes: [],
+        pool: [],
+        currentTx: null,
+        lastClosedTx: null,
+        lineQueue: [],
+        currentLine: null,
+        dareLines: [],
+        avereLines: [],
+        fallStart: 0,
+        fallDurationMs: 12000,
+        elapsedBeforePause: 0,
+        locked: false
+      };
+      paused = false;
+      running = true;
+
+      document.getElementById('screen-start').classList.add('hidden');
+      document.getElementById('screen-over').classList.add('hidden');
+      document.getElementById('screen-play').classList.remove('hidden');
+      document.getElementById('bridge-row').classList.add('hidden');
+      document.getElementById('btn-pause').textContent = '⏸️ Pausa';
+      document.getElementById('timer-bar-wrap').classList.toggle('hidden', mode === 'zen');
+      document.getElementById('falling-card').classList.toggle('zen', mode === 'zen');
+
+      refillPool();
+      nextTx();
+      updateHud();
+    }
+
+    function refillPool() {
+      const src = LEVELS[state.level] || LEVEL1;
+      state.pool = shuffle(src);
+    }
+
+    function nextTx() {
+      if (!state.pool.length) {
+        if (state.level < 3 && state.closed >= 4 * state.level) {
+          state.level += 1;
+          setFeedback(`🚀 Avanzamento al Livello ${state.level}! Preparati a scritture più ricche.`, 'info');
+        }
+        refillPool();
+      }
+      state.currentTx = state.pool.pop();
+      state.lineQueue = shuffle(state.currentTx.righe);
+      state.dareLines = [];
+      state.avereLines = [];
+      renderColumns();
+      nextLine();
+    }
+
+    function nextLine() {
+      if (!state.lineQueue.length) {
+        // Scrittura completata in pareggio!
+        state.closed += 1;
+        state.score += 150 * state.level;
+        state.lastClosedTx = state.currentTx;
+        beep(660, 0.1); setTimeout(() => beep(880, 0.16), 90);
+        setFeedback(`✅ PAREGGIO CHIUSO! Totale Dare = Totale Avere (${eur(sumSide(state.dareLines))}). +${150 * state.level} pt!`, 'ok');
+        const br = document.getElementById('bridge-row');
+        document.getElementById('bridge-label').textContent = `✅ Chiusa: "${state.currentTx.testo}"`;
+        br.classList.remove('hidden');
+        updateHud();
+        state.locked = true;
+        setTimeout(() => {
+          state.locked = false;
+          if (running) nextTx();
+        }, mode === 'zen' ? 1200 : 850);
+        return;
+      }
+
+      state.currentLine = state.lineQueue.shift();
+      const total = state.currentTx.righe.length;
+      const idx = total - state.lineQueue.length;
+      document.getElementById('tx-badge').textContent = `Livello ${state.level} · Operazione #${state.closed + 1}`;
+      document.getElementById('tx-title').textContent = state.currentTx.testo;
+      document.getElementById('tx-progress').textContent = `Voce ${idx} / ${total}`;
+
+      const l = state.currentLine;
+      const vp = document.getElementById('card-var-pill');
+      vp.textContent = l.variazione;
+      vp.className = 'pill ' + (l.variazione.startsWith('VF') ? 'pill-dare' : 'pill-avere');
+      document.getElementById('card-account').textContent = l.conto;
+      document.getElementById('card-clue').textContent = l.indizio;
+      document.getElementById('card-amount').textContent = eur(l.importo);
+
+      const card = document.getElementById('falling-card');
+      card.style.top = mode === 'zen' ? '18px' : '0px';
+
+      state.fallDurationMs = getDurationMs();
+      state.fallStart = performance.now();
+      state.elapsedBeforePause = 0;
+
+      if (rafId) cancelAnimationFrame(rafId);
+      if (mode !== 'zen') {
+        rafId = requestAnimationFrame(tickFall);
+      } else {
+        document.getElementById('stage-timer-lbl').textContent = '🧘 Senza timer';
+      }
+    }
+
+    function tickFall(now) {
+      if (!running || paused || state.locked || mode === 'zen') return;
+      const elapsed = (now - state.fallStart) + state.elapsedBeforePause;
+      const ratio = Math.min(1, elapsed / state.fallDurationMs);
+      const track = document.getElementById('fall-track');
+      const card = document.getElementById('falling-card');
+      const maxTop = Math.max(0, track.clientHeight - card.offsetHeight);
+      card.style.top = Math.round(ratio * maxTop) + 'px';
+
+      const remSec = Math.max(0, (state.fallDurationMs - elapsed) / 1000);
+      document.getElementById('stage-timer-lbl').textContent = remSec.toFixed(1) + 's';
+      const fill = document.getElementById('timer-bar-fill');
+      fill.style.width = Math.round((1 - ratio) * 100) + '%';
+      fill.style.background = ratio > 0.72 ? 'var(--err)' : (ratio > 0.45 ? 'var(--warn)' : 'var(--ok)');
+
+      if (ratio >= 1) {
+        handleMistake('Tempo scaduto!');
+        return;
+      }
+      rafId = requestAnimationFrame(tickFall);
+    }
+
+    function chooseSide(side) {
+      if (!running || paused || state.locked || !state.currentLine) return;
+      if (rafId) cancelAnimationFrame(rafId);
+      const l = state.currentLine;
+      const ok = side === l.side;
+
+      if (ok) {
+        state.right += 1;
+        state.score += 50 * state.combo;
+        state.combo = Math.min(5, state.combo + 1);
+        beep(520 + state.combo * 45, 0.09);
+        placeLine(l);
+        setFeedback(`✅ Esatto! "${l.conto}" (${l.variazione}) → ${l.side === 'D' ? 'DARE' : 'AVERE'}. ${VAR_INFO[l.variazione].explain}`, 'ok');
+        updateHud();
+        nextLine();
+      } else {
+        handleMistake(`Hai scelto ${side === 'D' ? 'DARE' : 'AVERE'}, ma andava in ${l.side === 'D' ? 'AVERE' : 'DARE'}!`);
+      }
+    }
+
+    function handleMistake(reason) {
+      const l = state.currentLine;
+      state.wrong += 1;
+      state.combo = 1;
+      state.lives -= 1;
+      beep(190, 0.22, 'sawtooth', 0.1);
+      state.mistakes.push({
+        tx: state.currentTx.testo,
+        conto: l.conto,
+        variazione: l.variazione,
+        side: l.side === 'D' ? 'DARE' : 'AVERE',
+        explain: VAR_INFO[l.variazione].explain
+      });
+      placeLine(l);
+      setFeedback(`❌ ${reason} "${l.conto}" è ${VAR_INFO[l.variazione].label}: ${VAR_INFO[l.variazione].explain}`, 'err');
+      updateHud();
+
+      if (state.lives <= 0) {
+        state.locked = true;
+        setTimeout(() => endGame(true), 1200);
+        return;
+      }
+      state.locked = true;
+      setTimeout(() => {
+        state.locked = false;
+        if (running) nextLine();
+      }, mode === 'zen' ? 1400 : 1250);
+    }
+
+    function placeLine(l) {
+      if (l.side === 'D') state.dareLines.push(l);
+      else state.avereLines.push(l);
+      renderColumns();
+    }
+
+    function sumSide(arr) {
+      return arr.reduce((s, x) => s + Number(x.importo || 0), 0);
+    }
+
+    function renderColumns() {
+      const renderItem = (l, cls) => `
+        <div class="entry-chip ${cls}">
+          <div>
+            <strong>${l.conto}</strong>
+            <div style="font-size:11px;opacity:0.85;">${l.variazione} · ${l.indizio}</div>
+          </div>
+          <strong class="mono">${eur(l.importo)}</strong>
+        </div>`;
+      document.getElementById('col-dare').innerHTML = state.dareLines.map(l => renderItem(l, 'dare')).join('');
+      document.getElementById('col-avere').innerHTML = state.avereLines.map(l => renderItem(l, 'avere')).join('');
+      document.getElementById('tot-dare').textContent = eur(sumSide(state.dareLines));
+      document.getElementById('tot-avere').textContent = eur(sumSide(state.avereLines));
+    }
+
+    function updateHud() {
+      document.getElementById('hud-level').textContent = `Livello ${state.level}`;
+      document.getElementById('hud-score').textContent = `Punti: ${state.score}`;
+      document.getElementById('hud-combo').textContent = `Combo ×${state.combo}`;
+      document.getElementById('hud-closed').textContent = `Pareggi chiusi: ${state.closed}`;
+      document.getElementById('hud-lives').textContent = '❤️'.repeat(Math.max(0, state.lives)) + '🖤'.repeat(Math.max(0, (mode === 'zen' ? 5 : 4) - state.lives));
+    }
+
+    function setFeedback(msg, kind) {
+      const el = document.getElementById('play-feedback');
+      el.className = 'feedback-box ' + (kind === 'ok' ? 'feedback-ok' : kind === 'err' ? 'feedback-err' : 'feedback-info');
+      el.innerHTML = msg;
+    }
+
+    function togglePause() {
+      if (!running) return;
+      paused = !paused;
+      document.getElementById('btn-pause').textContent = paused ? '▶ Riprendi' : '⏸️ Pausa';
+      if (paused) {
+        if (rafId) cancelAnimationFrame(rafId);
+        state.elapsedBeforePause += (performance.now() - state.fallStart);
+        setFeedback('⏸️ Gioco in pausa. Premi Riprendi quando sei pronto.', 'info');
+      } else {
+        state.fallStart = performance.now();
+        if (mode !== 'zen') rafId = requestAnimationFrame(tickFall);
+      }
+    }
+
+    function sendLastToPrimaNota() {
+      const t = state.lastClosedTx;
+      if (!t) return;
+      const payload = {
+        causale: t.causale || 'VR',
+        descrizione: `[Arcade PD] ${t.testo}`,
+        righe: t.righe.map(r => ({
+          conto: r.conto,
+          dare: r.side === 'D' ? r.importo : 0,
+          avere: r.side === 'A' ? r.importo : 0
+        }))
+      };
+      try {
+        localStorage.setItem('contascuola_pending_spa_entry', JSON.stringify(payload));
+        window.location.href = './index.html';
+      } catch (_) {
+        window.location.href = './index.html';
+      }
+    }
+
+    function endGame(outOfLives) {
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      saveScore();
+      renderScores();
+
+      const total = state.right + state.wrong;
+      const acc = total ? Math.round((state.right / total) * 100) : 100;
+      document.getElementById('over-emoji').textContent = acc >= 85 ? '🏆' : (acc >= 60 ? '🎯' : '📚');
+      document.getElementById('over-title').textContent = outOfLives ? 'Vite esaurite — Ottimo allenamento!' : 'Sessione completata!';
+      document.getElementById('over-sub').textContent = `Modalità ${mode.toUpperCase()} · Livello raggiunto: ${state.level}`;
+      document.getElementById('over-score').textContent = `Punti: ${state.score}`;
+      document.getElementById('over-closed').textContent = `Pareggi chiusi: ${state.closed}`;
+      document.getElementById('over-acc').textContent = `Precisione: ${acc}%`;
+
+      const mBox = document.getElementById('over-mistakes');
+      if (state.mistakes.length) {
+        mBox.innerHTML = `<div class="rule-box"><strong>📝 Riepilogo rapido degli errori da ripassare (${state.mistakes.length}):</strong><ul style="margin:6px 0 0;padding-left:18px;">` +
+          state.mistakes.slice(0, 6).map(m => `<li><strong>${m.conto}</strong> (${m.variazione} → <strong>${m.side}</strong>) in <em>"${m.tx}"</em>: ${m.explain}</li>`).join('') +
+          '</ul></div>';
+      } else {
+        mBox.innerHTML = '<div class="feedback-box feedback-ok">🌟 Zero errori! Padroneggi alla perfezione le Variazioni Finanziarie ed Economiche!</div>';
+      }
+
+      document.getElementById('screen-play').classList.add('hidden');
+      document.getElementById('screen-over').classList.remove('hidden');
+    }
+
+    function backToStart() {
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      document.getElementById('screen-play').classList.add('hidden');
+      document.getElementById('screen-over').classList.add('hidden');
+      document.getElementById('screen-start').classList.remove('hidden');
+      renderScores();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (!running || paused || state.locked) return;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); chooseSide('D'); }
+      else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); chooseSide('A'); }
+      else if (e.key === ' ') { e.preventDefault(); togglePause(); }
+    });
+
+    renderScores();
+  </script>
+  <script src="./udl_sync.js"></script>
+</body>
+</html>

@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Galleria VR della Partita Doppia (Meta Quest / WebXR) — ContaScuola</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #0f172a; }
+    #hud-top {
+      position: fixed; top: 10px; left: 10px; right: 10px; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      pointer-events: none;
+    }
+    .hud-group {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: rgba(15, 23, 42, 0.86); backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 12px;
+      padding: 7px 10px; color: #f8fafc; pointer-events: auto;
+    }
+    .hud-btn {
+      font-family: inherit; font-size: 12.5px; font-weight: 700;
+      padding: 6px 11px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.45);
+      background: rgba(30, 41, 59, 0.9); color: #f8fafc; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .hud-btn:hover { background: #1e3a8a; border-color: #60a5fa; }
+    .hud-btn.primary { background: #2563eb; border-color: #60a5fa; color: #fff; }
+    .hud-btn.active { background: #0d9488; border-color: #5eead4; color: #fff; }
+    #hud-bottom {
+      position: fixed; bottom: 14px; left: 10px; right: 90px; z-index: 20;
+      display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+    }
+    #station-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto;
+      background: rgba(15, 23, 42, 0.84); backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 12px;
+      padding: 7px 10px; width: fit-content; max-width: 100%;
+    }
+    #vr-tip {
+      background: rgba(15, 23, 42, 0.82); color: #cbd5e1; font-size: 12px;
+      padding: 6px 11px; border-radius: 9px; width: fit-content; pointer-events: auto;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    body.in-vr #hud-top, body.in-vr #hud-bottom { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- HUD OVERLAY (PC / LIM / Smartphone — si nasconde automaticamente dentro il visore VR) -->
+  <div id="hud-top">
+    <div class="hud-group">
+      <strong style="font-size:13.5px;">🥽 Galleria VR Partita Doppia</strong>
+      <span style="font-size:11.5px;color:#fde047;font-weight:700;">Meta Quest WebXR + 3D LIM</span>
+    </div>
+    <div class="hud-group">
+      <button class="hud-btn" onclick="speakCurrentStation()">🔊 Voce AI Guida</button>
+      <button class="hud-btn" onclick="stopVrSpeech()">🔇 Stop</button>
+      <button class="hud-btn primary" onclick="sendStationToPrimaNota()">📤 Invia in Prima Nota</button>
+      <a href="./laboratori.html" class="hud-btn">← Laboratori</a>
+      <a href="./index.html" class="hud-btn">📒 Prima Nota</a>
+    </div>
+  </div>
+
+  <div id="hud-bottom">
+    <div id="station-bar">
+      <button class="hud-btn active" id="st-btn-0" onclick="teleportTo(0)">0. Bilancia</button>
+      <button class="hud-btn" id="st-btn-1" onclick="teleportTo(1)">1. Costituzione</button>
+      <button class="hud-btn" id="st-btn-2" onclick="teleportTo(2)">2. Acquisti &amp; IVA</button>
+      <button class="hud-btn" id="st-btn-3" onclick="teleportTo(3)">3. Vendite &amp; Hotel</button>
+      <button class="hud-btn" id="st-btn-4" onclick="teleportTo(4)">4. Banca &amp; Mutui</button>
+      <button class="hud-btn" id="st-btn-5" onclick="teleportTo(5)">5. Sfida VR 31/12</button>
+    </div>
+    <div id="vr-tip">
+      <strong>Meta Quest:</strong> premi il tasto <strong>VR</strong> in basso a destra · punta i <strong>dischi verdi a terra</strong> per teletrasportarti senza nausea e clicca i quadri o i pulsanti <strong>DARE / AVERE</strong> con il grilletto! <strong>PC/LIM:</strong> trascina per guardarti intorno + clicca i pulsanti qui sopra.
+    </div>
+  </div>
+
+  <!-- SCENA WEBXR A-FRAME -->
+  <a-scene
+    id="vr-scene"
+    renderer="antialias: true; colorManagement: true;"
+    background="color: #0b1220"
+    webxr="optionalFeatures: local-floor, bounded-floor, hand-tracking;"
+    cursor="rayOrigin: mouse"
+    raycaster="objects: .clickable"
+  >
+    <a-assets>
+      <canvas id="tex-intro" width="1024" height="640"></canvas>
+      <canvas id="tex-st1" width="1024" height="640"></canvas>
+      <canvas id="tex-st2" width="1024" height="640"></canvas>
+      <canvas id="tex-st3" width="1024" height="640"></canvas>
+      <canvas id="tex-st4" width="1024" height="640"></canvas>
+      <canvas id="tex-st5-info" width="1024" height="640"></canvas>
+      <canvas id="tex-quiz" width="1024" height="640"></canvas>
+      <canvas id="tex-btn-dare" width="512" height="192"></canvas>
+      <canvas id="tex-btn-avere" width="512" height="192"></canvas>
+      <canvas id="tex-btn-next" width="512" height="140"></canvas>
+    </a-assets>
+
+    <!-- RIG GIOCATORE + CONTROLLER META QUEST (SINISTRO E DESTRO) -->
+    <a-entity id="player-rig" position="0 0 12.5" rotation="0 0 0">
+      <a-camera id="main-cam" position="0 1.65 0" look-controls="pointerLockEnabled: false" wasd-controls="acceleration: 22">
+      </a-camera>
+      <a-entity id="left-hand" laser-controls="hand: left" raycaster="objects: .clickable; far: 22" line="color: #38bdf8; opacity: 0.85"></a-entity>
+      <a-entity id="right-hand" laser-controls="hand: right" raycaster="objects: .clickable; far: 22" line="color: #fde047; opacity: 0.85"></a-entity>
+    </a-entity>
+
+    <!-- LUCI MUSEALI CALDE E UNIFORMI -->
+    <a-entity light="type: ambient; color: #dbeafe; intensity: 0.9"></a-entity>
+    <a-entity light="type: hemisphere; color: #ffffff; groundColor: #1e293b; intensity: 0.7"></a-entity>
+    <a-entity light="type: point; color: #fffbeb; intensity: 0.85; distance: 26" position="0 5.2 10"></a-entity>
+    <a-entity light="type: point; color: #fffbeb; intensity: 0.85; distance: 26" position="0 5.2 -2"></a-entity>
+    <a-entity light="type: point; color: #fffbeb; intensity: 0.95; distance: 28" position="0 5.2 -16"></a-entity>
+
+    <!-- ARCHITETTURA GALLERIA (lunghezza 40m, larghezza 11m, altezza 6m) -->
+    <a-entity id="gallery-architecture">
+      <!-- Pavimento marmo scuro + corsia luminosa centrale -->
+      <a-plane position="0 0 -4" rotation="-90 0 0" width="12" height="44" color="#1e293b" material="roughness: 0.65; metalness: 0.15"></a-plane>
+      <a-plane position="0 0.01 -4" rotation="-90 0 0" width="2.2" height="40" color="#0f172a"></a-plane>
+      <a-plane position="-1.15 0.015 -4" rotation="-90 0 0" width="0.08" height="40" color="#38bdf8" material="emissive: #0284c7; emissiveIntensity: 0.6"></a-plane>
+      <a-plane position="1.15 0.015 -4" rotation="-90 0 0" width="0.08" height="40" color="#a78bfa" material="emissive: #7c3aed; emissiveIntensity: 0.6"></a-plane>
+
+      <!-- Pareti laterali e di fondo -->
+      <a-box position="-6 3 -4" width="0.3" height="6" depth="44" color="#f1f5f9"></a-box>
+      <a-box position="6 3 -4" width="0.3" height="6" depth="44" color="#f1f5f9"></a-box>
+      <a-box position="0 3 18" width="12.3" height="6" depth="0.3" color="#1e3a8a"></a-box>
+      <a-box position="0 3 -26" width="12.3" height="6" depth="0.3" color="#0f172a"></a-box>
+
+      <!-- Soffitto con lucernari -->
+      <a-plane position="0 6 -4" rotation="90 0 0" width="12" height="44" color="#0f172a"></a-plane>
+      <a-plane position="0 5.95 8" rotation="90 0 0" width="5" height="6" color="#e0f2fe" material="emissive: #bae6fd; emissiveIntensity: 0.7"></a-plane>
+      <a-plane position="0 5.95 -4" rotation="90 0 0" width="5" height="6" color="#e0f2fe" material="emissive: #bae6fd; emissiveIntensity: 0.7"></a-plane>
+      <a-plane position="0 5.95 -16" rotation="90 0 0" width="5" height="6" color="#fef3c7" material="emissive: #fde68a; emissiveIntensity: 0.75"></a-plane>
+
+      <!-- Colonne architettoniche laterali -->
+      <a-cylinder position="-5.4 3 12" radius="0.22" height="6" color="#cbd5e1"></a-cylinder>
+      <a-cylinder position="5.4 3 12" radius="0.22" height="6" color="#cbd5e1"></a-cylinder>
+      <a-cylinder position="-5.4 3 2" radius="0.22" height="6" color="#cbd5e1"></a-cylinder>
+      <a-cylinder position="5.4 3 2" radius="0.22" height="6" color="#cbd5e1"></a-cylinder>
+      <a-cylinder position="-5.4 3 -8" radius="0.22" height="6" color="#cbd5e1"></a-cylinder>
+      <a-cylinder position="5.4 3 -8" radius="0.22" height="6" color="#cbd5e1"></a-cylinder>
+      <a-cylinder position="-5.4 3 -18" radius="0.22" height="6" color="#cbd5e1"></a-cylinder>
+      <a-cylinder position="5.4 3 -18" radius="0.22" height="6" color="#cbd5e1"></a-cylinder>
+    </a-entity>
+
+    <!-- ==================================================================
+         STAZIONE 0: HALL DELLA BILANCIA 3D ANIMATA (DARE = AVERE)
+         ================================================================== -->
+    <a-entity id="scale-3d" position="0 0 8.5">
+      <!-- Piedistallo -->
+      <a-cylinder position="0 0.45 0" radius="0.7" height="0.9" color="#1e3a8a"></a-cylinder>
+      <a-cylinder position="0 1.45 0" radius="0.09" height="1.3" color="#f59e0b" material="metalness: 0.6; roughness: 0.25"></a-cylinder>
+      <!-- Braccio oscillante -->
+      <a-entity id="scale-beam" position="0 2.08 0" animation="property: rotation; from: 0 0 -4; to: 0 0 4; dir: alternate; dur: 2400; easing: easeInOutSine; loop: true">
+        <a-box width="2.4" height="0.08" depth="0.08" color="#fbbf24" material="metalness: 0.65; roughness: 0.2"></a-box>
+        <!-- Piatto DARE (Sinistra - Blu) -->
+        <a-entity position="-1.1 -0.55 0">
+          <a-cylinder radius="0.45" height="0.06" color="#0284c7" material="emissive: #0369a1; emissiveIntensity: 0.35"></a-cylinder>
+          <a-cylinder position="0 0.28 0" radius="0.015" height="0.56" color="#fde047"></a-cylinder>
+          <a-box position="0 0.14 0" width="0.28" height="0.18" depth="0.28" color="#38bdf8"></a-box>
+        </a-entity>
+        <!-- Piatto AVERE (Destra - Viola) -->
+        <a-entity position="1.1 -0.55 0">
+          <a-cylinder radius="0.45" height="0.06" color="#7c3aed" material="emissive: #6d28d9; emissiveIntensity: 0.35"></a-cylinder>
+          <a-cylinder position="0 0.28 0" radius="0.015" height="0.56" color="#fde047"></a-cylinder>
+          <a-box position="0 0.14 0" width="0.28" height="0.18" depth="0.28" color="#c4b5fd"></a-box>
+        </a-entity>
+      </a-entity>
+    </a-entity>
+
+    <!-- Quadro Hall (Parete sinistra z=10) -->
+    <a-entity position="-5.8 2.4 9.5" rotation="0 90 0">
+      <a-box width="4.4" height="2.8" depth="0.1" color="#1e3a8a"></a-box>
+      <a-plane class="clickable" data-station="0" position="0 0 0.06" width="4.15" height="2.55" material="src: #tex-intro; shader: flat"></a-plane>
+    </a-entity>
+
+    <!-- ==================================================================
+         STAZIONE 1: COSTITUZIONE & CAPITALE (Parete destra z=4)
+         ================================================================== -->
+    <a-entity position="5.8 2.4 4" rotation="0 -90 0">
+      <a-box width="4.4" height="2.8" depth="0.1" color="#0f766e"></a-box>
+      <a-plane class="clickable" data-station="1" position="0 0 0.06" width="4.15" height="2.55" material="src: #tex-st1; shader: flat"></a-plane>
+    </a-entity>
+
+    <!-- ==================================================================
+         STAZIONE 2: ACQUISTI & IVA NS/CREDITO (Parete sinistra z=-1.5)
+         ================================================================== -->
+    <a-entity position="-5.8 2.4 -1.5" rotation="0 90 0">
+      <a-box width="4.4" height="2.8" depth="0.1" color="#0369a1"></a-box>
+      <a-plane class="clickable" data-station="2" position="0 0 0.06" width="4.15" height="2.55" material="src: #tex-st2; shader: flat"></a-plane>
+    </a-entity>
+
+    <!-- ==================================================================
+         STAZIONE 3: VENDITE, HOTEL & ART. 15 (Parete destra z=-7)
+         ================================================================== -->
+    <a-entity position="5.8 2.4 -7" rotation="0 -90 0">
+      <a-box width="4.4" height="2.8" depth="0.1" color="#6d28d9"></a-box>
+      <a-plane class="clickable" data-station="3" position="0 0 0.06" width="4.15" height="2.55" material="src: #tex-st3; shader: flat"></a-plane>
+    </a-entity>
+
+    <!-- ==================================================================
+         STAZIONE 4: BANCA, MUTUI & PERSONALE (Parete sinistra z=-13)
+         ================================================================== -->
+    <a-entity position="-5.8 2.4 -13" rotation="0 90 0">
+      <a-box width="4.4" height="2.8" depth="0.1" color="#b45309"></a-box>
+      <a-plane class="clickable" data-station="4" position="0 0 0.06" width="4.15" height="2.55" material="src: #tex-st4; shader: flat"></a-plane>
+    </a-entity>
+
+    <!-- ==================================================================
+         STAZIONE 5: PATRIMONIO VS REDDITO + SFIDA INTERATTIVA VR (z=-25)
+         ================================================================== -->
+    <!-- Pannello Patrimonio vs Reddito (Parete destra z=-17.5) -->
+    <a-entity position="5.8 2.4 -17.5" rotation="0 -90 0">
+      <a-box width="4.4" height="2.8" depth="0.1" color="#15803d"></a-box>
+      <a-plane class="clickable" data-station="5" position="0 0 0.06" width="4.15" height="2.55" material="src: #tex-st5-info; shader: flat"></a-plane>
+    </a-entity>
+
+    <!-- Parete Finale: SFIDA VR DARE / AVERE (z=-25.7) -->
+    <a-entity id="vr-quiz-wall" position="0 2.75 -25.7">
+      <a-box width="6.4" height="4.0" depth="0.14" color="#1e3a8a"></a-box>
+      <a-plane id="quiz-screen" position="0 0.35 0.08" width="5.9" height="3.1" material="src: #tex-quiz; shader: flat"></a-plane>
+
+      <!-- Pulsanti 3D cliccabili con controller Meta Quest o mouse -->
+      <a-plane id="vr-btn-dare" class="clickable" data-vr-answer="D" position="-1.55 -1.62 0.12" width="2.4" height="0.88" material="src: #tex-btn-dare; shader: flat"></a-plane>
+      <a-plane id="vr-btn-avere" class="clickable" data-vr-answer="A" position="1.55 -1.62 0.12" width="2.4" height="0.88" material="src: #tex-btn-avere; shader: flat"></a-plane>
+      <a-plane id="vr-btn-next" class="clickable" data-vr-next="1" position="0 -2.35 0.12" width="2.6" height="0.58" material="src: #tex-btn-next; shader: flat"></a-plane>
+    </a-entity>
+
+    <!-- ==================================================================
+         PAD DI TELETRASPORTO A TERRA (ANTI-NAUSEA PER META QUEST)
+         ================================================================== -->
+    <a-entity id="teleport-pads">
+      <a-ring class="clickable" data-tp="0" position="0 0.04 12.5" rotation="-90 0 0" radius-inner="0.45" radius-outer="0.68" color="#10b981" material="emissive: #059669; emissiveIntensity: 0.7"></a-ring>
+      <a-ring class="clickable" data-tp="1" position="0 0.04 4" rotation="-90 0 0" radius-inner="0.45" radius-outer="0.68" color="#10b981" material="emissive: #059669; emissiveIntensity: 0.7"></a-ring>
+      <a-ring class="clickable" data-tp="2" position="0 0.04 -1.5" rotation="-90 0 0" radius-inner="0.45" radius-outer="0.68" color="#10b981" material="emissive: #059669; emissiveIntensity: 0.7"></a-ring>
+      <a-ring class="clickable" data-tp="3" position="0 0.04 -7" rotation="-90 0 0" radius-inner="0.45" radius-outer="0.68" color="#10b981" material="emissive: #059669; emissiveIntensity: 0.7"></a-ring>
+      <a-ring class="clickable" data-tp="4" position="0 0.04 -13" rotation="-90 0 0" radius-inner="0.45" radius-outer="0.68" color="#10b981" material="emissive: #059669; emissiveIntensity: 0.7"></a-ring>
+      <a-ring class="clickable" data-tp="5" position="0 0.04 -20.5" rotation="-90 0 0" radius-inner="0.45" radius-outer="0.68" color="#f59e0b" material="emissive: #d97706; emissiveIntensity: 0.85"></a-ring>
+    </a-entity>
+  </a-scene>
+
+  <script>
+    // =========================================================================
+    // DATI DELLE 6 STAZIONI + CANVAS TEXTURE HD (ACCENTI ITALIANI & € PERFETTI)
+    // =========================================================================
+    const STATIONS = [
+      {
+        id: 0,
+        pos: '0 0 12.5',
+        rot: '0 0 0',
+        title: 'HALL 0 — LA BILANCIA DELLA PARTITA DOPPIA',
+        speech: 'Benvenuto nella Galleria VR di ContaScuola! Davanti a te vedi la Bilancia della Partita Doppia: in ogni scrittura il Totale Dare a sinistra deve essere sempre uguale al Totale Avere a destra. Punta i dischi verdi a terra per visitare le cinque sale o premi i pulsanti in basso.',
+        entry: null
+      },
+      {
+        id: 1,
+        pos: '0 0 4',
+        rot: '0 -75 0',
+        title: 'SALA 1 — COSTITUZIONE & CAPITALE SOCIALE',
+        speech: 'Sala 1: Costituzione dell’azienda. I soci versano diecimila euro sul conto corrente bancario. Banca conto corrente è una variazione finanziaria attiva e va in Dare; Capitale sociale è una variazione economica positiva di Patrimonio Netto e va in Avere.',
+        entry: {
+          causale: 'CS',
+          descrizione: '[Galleria VR] Costituzione società — Versamento capitale in banca',
+          righe: [
+            { conto: 'Banca c/c', dare: 10000, avere: 0 },
+            { conto: 'Capitale sociale', dare: 0, avere: 10000 }
+          ]
+        }
+      },
+      {
+        id: 2,
+        pos: '0 0 -1.5',
+        rot: '0 75 0',
+        title: 'SALA 2 — CICLO PASSIVO: ACQUISTI & IVA 22%',
+        speech: 'Sala 2: Acquisto merci da fornitore per mille euro più IVA al ventidue percento. Merci conto acquisti va in Dare come costo, IVA nostro credito va in Dare come credito verso l’Erario, e Debiti verso fornitori va in Avere per milleduecentoventi euro.',
+        entry: {
+          causale: 'FA',
+          descrizione: '[Galleria VR] Fattura acquisto merci € 1.000 + IVA 22%',
+          righe: [
+            { conto: 'Merci c/acquisti', dare: 1000, avere: 0 },
+            { conto: 'IVA ns/credito', dare: 220, avere: 0 },
+            { conto: 'Debiti v/fornitori', dare: 0, avere: 1220 }
+          ]
+        }
+      },
+      {
+        id: 3,
+        pos: '0 0 -7',
+        rot: '0 -75 0',
+        title: 'SALA 3 — CICLO ATTIVO: HOTEL, IVA 10% & ART. 15',
+        speech: 'Sala 3: Fattura di soggiorno in hotel per cinquecento euro più IVA dieci percento e dodici euro di imposta di soggiorno esclusa articolo quindici. Crediti verso clienti va in Dare per cinquecentosessantadue euro; Ricavi camere, IVA nostro debito e Debiti per imposta di soggiorno vanno in Avere.',
+        entry: {
+          causale: 'FV',
+          descrizione: '[Galleria VR] Fattura Hotel € 500 + IVA 10% + Imposta soggiorno € 12',
+          righe: [
+            { conto: 'Crediti v/clienti', dare: 562, avere: 0 },
+            { conto: 'Ricavi camere', dare: 0, avere: 500 },
+            { conto: 'IVA ns/debito', dare: 0, avere: 50 },
+            { conto: 'Debiti per imposta di soggiorno', dare: 0, avere: 12 }
+          ]
+        }
+      },
+      {
+        id: 4,
+        pos: '0 0 -13',
+        rot: '0 75 0',
+        title: 'SALA 4 — BANCA, RATA MUTUO & PERSONALE',
+        speech: 'Sala 4: Pagamento della rata del mutuo bancario. Ottocento euro riducono il debito Mutui passivi in Dare, cento euro di interessi passivi sono un costo finanziario in Dare, e novecento euro escono da Banca conto corrente in Avere.',
+        entry: {
+          causale: 'VR',
+          descrizione: '[Galleria VR] Pagamento rata mutuo: € 800 capitale + € 100 interessi',
+          righe: [
+            { conto: 'Mutui passivi', dare: 800, avere: 0 },
+            { conto: 'Interessi passivi su mutui', dare: 100, avere: 0 },
+            { conto: 'Banca c/c', dare: 0, avere: 900 }
+          ]
+        }
+      },
+      {
+        id: 5,
+        pos: '0 0 -20.5',
+        rot: '0 0 0',
+        title: 'SALA 5 — CHIUSURA 31/12 & SFIDA INTERATTIVA VR',
+        speech: 'Sei arrivato nella Sala Finale! A destra trovi lo schema Patrimonio Fotografia contro Reddito Filmato. Davanti a te c’è la Sfida VR: rispondi alle cinque domande cliccando direttamente i grandi pulsanti blu Dare o viola Avere!',
+        entry: {
+          causale: 'VR',
+          descrizione: '[Galleria VR] Ammortamento macchinari al 31/12 (€ 3.000)',
+          righe: [
+            { conto: 'Ammortamento macchinari', dare: 3000, avere: 0 },
+            { conto: 'Fondo amm.to macchinari', dare: 0, avere: 3000 }
+          ]
+        }
+      }
+    ];
+
+    const VR_QUIZ = [
+      {
+        op: '1/5 · Versamento € 10.000 dei soci in banca',
+        conto: 'Banca c/c  (€ 10.000)',
+        variazione: 'VF+ · Aumenta la liquidità aziendale',
+        side: 'D',
+        explain: 'Esatto! Banca c/c è una Variazione Finanziaria Attiva (VF+) → DARE.'
+      },
+      {
+        op: '2/5 · Fattura acquisto merci € 1.000 + IVA 22%',
+        conto: 'Debiti v/fornitori  (€ 1.220)',
+        variazione: 'VF− · Sorge un debito commerciale',
+        side: 'A',
+        explain: 'Esatto! L’aumento dei debiti verso fornitori è VF− → AVERE.'
+      },
+      {
+        op: '3/5 · Fattura acquisto merci € 1.000 + IVA 22%',
+        conto: 'IVA ns/credito  (€ 220)',
+        variazione: 'VF+ · Credito IVA verso l’Erario',
+        side: 'D',
+        explain: 'Esatto! IVA ns/credito è un credito verso lo Stato (VF+) → DARE.'
+      },
+      {
+        op: '4/5 · Fattura soggiorno hotel € 500 + IVA 10%',
+        conto: 'Ricavi camere  (€ 500)',
+        variazione: 'VE+ · Ricavo d’esercizio alberghiero',
+        side: 'A',
+        explain: 'Esatto! I ricavi d’esercizio sono Variazioni Economiche Positive (VE+) → AVERE.'
+      },
+      {
+        op: '5/5 · Pagamento rata mutuo (€ 800 cap. + € 100 int.)',
+        conto: 'Interessi passivi su mutui  (€ 100)',
+        variazione: 'VE− · Costo finanziario dell’esercizio',
+        side: 'D',
+        explain: 'Esatto! Tutti i costi d’esercizio sono Variazioni Economiche Negative (VE−) → DARE.'
+      }
+    ];
+
+    let currentStation = 0;
+    let quizIdx = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+    let quizFeedback = 'Punta il controller (o clicca) su DARE o AVERE qui sotto!';
+    let quizFeedbackColor = '#e0f2fe';
+    let currentAudio = null;
+    let activeUtterance = null;
+
+    function drawPanel(canvasId, headerBg, tag, title, subtitle, rows, footerNote) {
+      const c = document.getElementById(canvasId);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      // Header
+      ctx.fillStyle = headerBg;
+      ctx.fillRect(0, 0, c.width, 138);
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 22px system-ui, sans-serif';
+      ctx.fillText(tag, 38, 42);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 34px system-ui, sans-serif';
+      ctx.fillText(title, 38, 92);
+      ctx.fillStyle = '#e0e7ff';
+      ctx.font = '20px system-ui, sans-serif';
+      ctx.fillText(subtitle, 38, 124);
+
+      // Righe scrittura / contenuto
+      let y = 186;
+      rows.forEach((r) => {
+        ctx.fillStyle = r.bg || '#f1f5f9';
+        ctx.fillRect(36, y - 34, c.width - 72, 68);
+        ctx.strokeStyle = r.border || '#cbd5e1';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(36, y - 34, c.width - 72, 68);
+
+        ctx.fillStyle = r.badgeBg || '#1e3a8a';
+        ctx.fillRect(48, y - 22, 136, 44);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 21px system-ui, sans-serif';
+        ctx.fillText(r.badge, 62, y + 7);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 26px system-ui, sans-serif';
+        ctx.fillText(r.conto, 204, y + 2);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '18px system-ui, sans-serif';
+        ctx.fillText(r.note || '', 204, y + 26);
+
+        ctx.fillStyle = r.amtColor || '#0f172a';
+        ctx.font = 'bold 27px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(r.importo || '', c.width - 54, y + 8);
+        ctx.textAlign = 'left';
+        y += 84;
+      });
+
+      // Footer
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, c.height - 70, c.width, 70);
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 22px system-ui, sans-serif';
+      ctx.fillText(footerNote, 38, c.height - 28);
+    }
+
+    function drawButtonCanvas(canvasId, bg, label, sub) {
+      const c = document.getElementById(canvasId);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(6, 6, c.width - 12, c.height - 12);
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 48px system-ui, sans-serif';
+      ctx.fillText(label, c.width / 2, sub ? 88 : 84);
+      if (sub) {
+        ctx.fillStyle = '#fde047';
+        ctx.font = 'bold 26px system-ui, sans-serif';
+        ctx.fillText(sub, c.width / 2, 146);
+      }
+      ctx.textAlign = 'left';
+    }
+
+    function renderAllStaticCanvases() {
+      drawPanel('tex-intro', '#1e3a8a', 'STAZIONE 0 · LA REGOLA D’ORO', 'La Bilancia della Partita Doppia',
+        'In ogni scrittura contabile: Totale DARE (sinistra) = Totale AVERE (destra)', [
+          { badge: 'DARE · VF+', badgeBg: '#0369a1', bg: '#e0f2fe', border: '#0369a1', conto: 'Variazioni Finanziarie Attive', note: '+ Cassa, + Banca, + Crediti, + IVA ns/credito, − Debiti', importo: '◀ SX', amtColor: '#0369a1' },
+          { badge: 'DARE · VE−', badgeBg: '#0284c7', bg: '#f0f9ff', border: '#0284c7', conto: 'Variazioni Economiche Negative', note: '+ Costi d’esercizio o pluriennali, − Ricavi, − PN', importo: '◀ SX', amtColor: '#0284c7' },
+          { badge: 'AVERE · VF−', badgeBg: '#6d28d9', bg: '#ede9fe', border: '#6d28d9', conto: 'Variazioni Finanziarie Passive', note: '− Cassa, − Banca, − Crediti, + Debiti, + IVA ns/debito', importo: 'DX ▶', amtColor: '#6d28d9' },
+          { badge: 'AVERE · VE+', badgeBg: '#7c3aed', bg: '#f5f3ff', border: '#7c3aed', conto: 'Variazioni Economiche Positive', note: '+ Ricavi d’esercizio, − Costi, + Patrimonio Netto', importo: 'DX ▶', amtColor: '#7c3aed' }
+        ], '👆 Clicca qualsiasi quadro per ascoltare la spiegazione vocale AI!');
+
+      drawPanel('tex-st1', '#0f766e', 'SALA 1 · COSTITUZIONE AZIENDALE', 'Apporto di Capitale Sociale in Banca',
+        'I soci costituiscono la società versando € 10.000 sul c/c bancario', [
+          { badge: 'DARE · VF+', badgeBg: '#0369a1', bg: '#e0f2fe', border: '#0369a1', conto: 'Banca c/c', note: 'Aumenta la disponibilità liquida sul conto corrente', importo: '€ 10.000,00', amtColor: '#0369a1' },
+          { badge: 'AVERE · VE+', badgeBg: '#6d28d9', bg: '#ede9fe', border: '#6d28d9', conto: 'Capitale sociale', note: 'Nasce il Patrimonio Netto (capitale proprio dei soci)', importo: '€ 10.000,00', amtColor: '#6d28d9' }
+        ], '✅ Verifica Pareggio: DARE € 10.000,00 = AVERE € 10.000,00');
+
+      drawPanel('tex-st2', '#0369a1', 'SALA 2 · CICLO PASSIVO & IVA', 'Fattura Acquisto Merci (€ 1.000 + IVA 22%)',
+        'Acquisto merci con fattura differita dal fornitore (aliquota ordinaria 22%)', [
+          { badge: 'DARE · VE−', badgeBg: '#0284c7', bg: '#e0f2fe', border: '#0284c7', conto: 'Merci c/acquisti', note: 'Costo d’esercizio (imponibile della fattura)', importo: '€ 1.000,00', amtColor: '#0369a1' },
+          { badge: 'DARE · VF+', badgeBg: '#0369a1', bg: '#f0f9ff', border: '#0369a1', conto: 'IVA ns/credito', note: 'Credito IVA 22% verso lo Stato (detraibile)', importo: '€ 220,00', amtColor: '#0369a1' },
+          { badge: 'AVERE · VF−', badgeBg: '#6d28d9', bg: '#ede9fe', border: '#6d28d9', conto: 'Debiti v/fornitori', note: 'Debito totale da pagare al fornitore', importo: '€ 1.220,00', amtColor: '#6d28d9' }
+        ], '✅ Verifica Pareggio: DARE € 1.220,00 = AVERE € 1.220,00');
+
+      drawPanel('tex-st3', '#6d28d9', 'SALA 3 · CICLO ATTIVO & TURISMO', 'Fattura Hotel (€ 500 + IVA 10% + Art. 15)',
+        'Soggiorno ospite con imposta di soggiorno esclusa Art. 15 DPR 633/72', [
+          { badge: 'DARE · VF+', badgeBg: '#0369a1', bg: '#e0f2fe', border: '#0369a1', conto: 'Crediti v/clienti', note: 'Totale del conto addebitato all’ospite / agenzia', importo: '€ 562,00', amtColor: '#0369a1' },
+          { badge: 'AVERE · VE+', badgeBg: '#7c3aed', bg: '#ede9fe', border: '#7c3aed', conto: 'Ricavi camere', note: 'Ricavo tipico alberghiero (soggetto a IVA 10%)', importo: '€ 500,00', amtColor: '#6d28d9' },
+          { badge: 'AVERE · VF−', badgeBg: '#6d28d9', bg: '#f5f3ff', border: '#6d28d9', conto: 'IVA ns/debito', note: 'Debito IVA 10% alberghiera verso l’Erario', importo: '€ 50,00', amtColor: '#6d28d9' },
+          { badge: 'AVERE · VF−', badgeBg: '#4c1d95', bg: '#f5f3ff', border: '#4c1d95', conto: 'Debiti imposta soggiorno', note: 'Somma incassata per conto del Comune (Art. 15)', importo: '€ 12,00', amtColor: '#4c1d95' }
+        ], '✅ Pareggio Hotel: DARE € 562,00 = AVERE € 562,00');
+
+      drawPanel('tex-st4', '#b45309', 'SALA 4 · BANCA, MUTUI & FINANZA', 'Pagamento Rata Mutuo Bancario',
+        'Addebito rata semestrale: € 800 quota capitale + € 100 interessi passivi', [
+          { badge: 'DARE · VF+', badgeBg: '#0369a1', bg: '#e0f2fe', border: '#0369a1', conto: 'Mutui passivi', note: 'Diminuisce il debito residuo verso la banca', importo: '€ 800,00', amtColor: '#0369a1' },
+          { badge: 'DARE · VE−', badgeBg: '#0284c7', bg: '#f0f9ff', border: '#0284c7', conto: 'Interessi passivi su mutui', note: 'Costo finanziario di competenza del periodo', importo: '€ 100,00', amtColor: '#0369a1' },
+          { badge: 'AVERE · VF−', badgeBg: '#6d28d9', bg: '#ede9fe', border: '#6d28d9', conto: 'Banca c/c', note: 'Uscita complessiva di denaro dal conto corrente', importo: '€ 900,00', amtColor: '#6d28d9' }
+        ], '✅ Verifica Pareggio: DARE € 900,00 = AVERE € 900,00');
+
+      drawPanel('tex-st5-info', '#15803d', 'SALA 5 · CHIUSURA AL 31/12', 'Patrimonio (Foto) vs Reddito (Filmato)',
+        'Come confluiscono i conti nel Bilancio di fine esercizio', [
+          { badge: '📸 FOTO', badgeBg: '#1e3a8a', bg: '#dbeafe', border: '#1e3a8a', conto: 'Stato Patrimoniale (Art. 2424 c.c.)', note: 'Beni, Crediti, Debiti e Patrimonio Netto in un istante (31/12)', importo: 'ATT = PASS+PN', amtColor: '#1e3a8a' },
+          { badge: '🎬 FILMATO', badgeBg: '#b45309', bg: '#fef3c7', border: '#b45309', conto: 'Conto Economico (Art. 2425 c.c.)', note: 'Tutti i Ricavi e i Costi maturati dal 01/01 al 31/12', importo: 'RIC − COSTI', amtColor: '#b45309' },
+          { badge: '31/12 · VE−', badgeBg: '#0284c7', bg: '#e0f2fe', border: '#0284c7', conto: 'Ammortamento macchinari', note: 'Quota di costo pluriennale di competenza dell’anno', importo: '€ 3.000,00', amtColor: '#0369a1' },
+          { badge: '31/12 · VE+', badgeBg: '#6d28d9', bg: '#ede9fe', border: '#6d28d9', conto: 'Fondo amm.to macchinari', note: 'Rettifica indiretta portata in detrazione nell’Attivo SP', importo: '€ 3.000,00', amtColor: '#6d28d9' }
+        ], '👉 Ora girati verso la parete di fondo e supera la Sfida VR!');
+
+      drawButtonCanvas('tex-btn-dare', '#0369a1', '◀ DARE', 'VF+  /  VE−');
+      drawButtonCanvas('tex-btn-avere', '#6d28d9', 'AVERE ▶', 'VF−  /  VE+');
+      drawButtonCanvas('tex-btn-next', '#0f766e', 'PROSSIMA DOMANDA →', '');
+    }
+
+    function renderQuizCanvas() {
+      const c = document.getElementById('tex-quiz');
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillRect(0, 0, c.width, 108);
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 26px system-ui, sans-serif';
+      ctx.fillText('🏆 SFIDA INTERATTIVA VR — METTI ALLA PROVA LA BILANCIA', 36, 46);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 24px system-ui, sans-serif';
+      ctx.fillText(`Punteggio attuale: ${quizScore} / ${VR_QUIZ.length}`, 36, 86);
+
+      if (quizIdx >= VR_QUIZ.length) {
+        ctx.fillStyle = '#dcfce7';
+        ctx.fillRect(46, 150, c.width - 92, 340);
+        ctx.fillStyle = '#14532d';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 46px system-ui, sans-serif';
+        ctx.fillText(`🎉 SFIDA COMPLETATA: ${quizScore} / ${VR_QUIZ.length}!`, c.width / 2, 260);
+        ctx.font = '28px system-ui, sans-serif';
+        ctx.fillText(quizScore >= 4 ? 'Eccellente! Sei pronto per la Prima Nota di ContaScuola!' : 'Ottimo avvio! Riprova per fare 5/5 in Galleria VR!', c.width / 2, 330);
+        ctx.font = 'bold 24px system-ui, sans-serif';
+        ctx.fillText('Clicca il pulsante verde in basso per ricominciare la sfida.', c.width / 2, 415);
+        ctx.textAlign = 'left';
+      } else {
+        const q = VR_QUIZ[quizIdx];
+        ctx.fillStyle = '#93c5fd';
+        ctx.font = 'bold 24px system-ui, sans-serif';
+        ctx.fillText(q.op, 44, 165);
+
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(44, 195, c.width - 88, 175);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(44, 195, c.width - 88, 175);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 42px system-ui, sans-serif';
+        ctx.fillText(q.conto, c.width / 2, 272);
+        ctx.fillStyle = '#fde047';
+        ctx.font = 'bold 26px system-ui, sans-serif';
+        ctx.fillText(q.variazione, c.width / 2, 332);
+        ctx.textAlign = 'left';
+
+        // Box feedback
+        ctx.fillStyle = quizFeedbackColor;
+        ctx.fillRect(44, 410, c.width - 88, 150);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 25px system-ui, sans-serif';
+        wrapCanvasText(ctx, quizFeedback, 68, 468, c.width - 136, 36);
+      }
+
+      // Forza aggiornamento texture A-Frame
+      const screen = document.getElementById('quiz-screen');
+      if (screen && screen.getObject3D('mesh')) {
+        const map = screen.getObject3D('mesh').material.map;
+        if (map) map.needsUpdate = true;
+      }
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxW, lineH) {
+      const words = String(text).split(' ');
+      let line = '';
+      for (let i = 0; i < words.length; i++) {
+        const test = line + words[i] + ' ';
+        if (ctx.measureText(test).width > maxW && i > 0) {
+          ctx.fillText(line, x, y);
+          line = words[i] + ' ';
+          y += lineH;
+        } else {
+          line = test;
+        }
+      }
+      ctx.fillText(line, x, y);
+    }
+
+    // Audio beep leggero
+    let aCtx = null;
+    function vrBeep(freq, dur = 0.14, type = 'sine') {
+      try {
+        aCtx = aCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const o = aCtx.createOscillator();
+        const g = aCtx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.14, aCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, aCtx.currentTime + dur);
+        o.connect(g); g.connect(aCtx.destination);
+        o.start(); o.stop(aCtx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    function stopVrSpeech() {
+      if (currentAudio) { try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (_) {} currentAudio = null; }
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+      activeUtterance = null;
+    }
+
+    async function speakTextVr(text) {
+      stopVrSpeech();
+      try {
+        const res = await fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, voice: 'Aoede', lang: 'it-IT' })
+        });
+        if (!res.ok) throw new Error('no tts');
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        currentAudio = audio;
+        audio.onended = () => URL.revokeObjectURL(url);
+        await audio.play();
+      } catch (_) {
+        if ('speechSynthesis' in window) {
+          setTimeout(() => {
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'it-IT'; u.rate = 0.96;
+            activeUtterance = u;
+            window.speechSynthesis.speak(u);
+          }, 90);
+        }
+      }
+    }
+
+    function speakCurrentStation() {
+      const st = STATIONS[currentStation] || STATIONS[0];
+      speakTextVr(st.speech);
+    }
+
+    function teleportTo(idx) {
+      const st = STATIONS[idx];
+      if (!st) return;
+      currentStation = idx;
+      const rig = document.getElementById('player-rig');
+      rig.setAttribute('position', st.pos);
+      if (!document.body.classList.contains('in-vr')) {
+        rig.setAttribute('rotation', st.rot);
+      }
+      for (let i = 0; i < STATIONS.length; i++) {
+        const b = document.getElementById('st-btn-' + i);
+        if (b) b.classList.toggle('active', i === idx);
+      }
+      vrBeep(440 + idx * 45, 0.08);
+    }
+
+    function answerVrQuiz(side) {
+      if (quizIdx >= VR_QUIZ.length || quizAnswered) return;
+      const q = VR_QUIZ[quizIdx];
+      quizAnswered = true;
+      if (side === q.side) {
+        quizScore += 1;
+        quizFeedback = '✅ ' + q.explain + ' Clicca "PROSSIMA DOMANDA →" qui sotto!';
+        quizFeedbackColor = '#dcfce7';
+        vrBeep(660, 0.12); setTimeout(() => vrBeep(880, 0.16), 90);
+      } else {
+        quizFeedback = `❌ Non proprio! Andava in ${q.side === 'D' ? 'DARE' : 'AVERE'}. ${q.explain}`;
+        quizFeedbackColor = '#fee2e2';
+        vrBeep(180, 0.22, 'sawtooth');
+      }
+      renderQuizCanvas();
+    }
+
+    function nextVrQuiz() {
+      if (quizIdx >= VR_QUIZ.length) {
+        quizIdx = 0;
+        quizScore = 0;
+        quizAnswered = false;
+        quizFeedback = 'Nuova sfida avviata! Punta DARE o AVERE qui sotto.';
+        quizFeedbackColor = '#e0f2fe';
+        renderQuizCanvas();
+        return;
+      }
+      if (!quizAnswered) return;
+      quizIdx += 1;
+      quizAnswered = false;
+      quizFeedback = quizIdx < VR_QUIZ.length
+        ? 'Osserva il conto e clicca il pulsante DARE o AVERE!'
+        : '';
+      quizFeedbackColor = '#e0f2fe';
+      vrBeep(520, 0.08);
+      renderQuizCanvas();
+    }
+
+    function sendStationToPrimaNota() {
+      const st = STATIONS[currentStation];
+      const payload = (st && st.entry) || STATIONS[1].entry;
+      try {
+        localStorage.setItem('contascuola_pending_spa_entry', JSON.stringify(payload));
+      } catch (_) {}
+      window.location.href = './index.html';
+    }
+
+    // Inizializzazione scena e listener VR
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAllStaticCanvases();
+      renderQuizCanvas();
+
+      const scene = document.getElementById('vr-scene');
+      scene.addEventListener('enter-vr', () => document.body.classList.add('in-vr'));
+      scene.addEventListener('exit-vr', () => document.body.classList.remove('in-vr'));
+
+      document.querySelectorAll('[data-tp]').forEach((el) => {
+        el.addEventListener('click', () => teleportTo(Number(el.dataset.tp)));
+      });
+      document.querySelectorAll('[data-station]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const idx = Number(el.dataset.station);
+          currentStation = idx;
+          speakCurrentStation();
+        });
+      });
+      document.querySelectorAll('[data-vr-answer]').forEach((el) => {
+        el.addEventListener('click', () => answerVrQuiz(el.dataset.vrAnswer));
+      });
+      document.querySelectorAll('[data-vr-next]').forEach((el) => {
+        el.addEventListener('click', nextVrQuiz);
+      });
+    });
+  </script>
+</body>
+</html>
