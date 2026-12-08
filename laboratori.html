@@ -391,6 +391,60 @@
       </div>
     </details>
 
+    <!-- Box Pillola Concettuale: Reddito vs. Patrimonio (Miniciclo Foto vs. Filmato) -->
+    <details class="lab-card" style="border-left:5px solid var(--success);padding:14px 18px;">
+      <summary style="cursor:pointer;font-weight:800;font-size:14.5px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;list-style:none;">
+        <span>📸 Pillola Concettuale: Patrimonio (Fotografia) vs. Reddito (Filmato)</span>
+        <span class="pill pill-ok">Miniciclo · Ripasso Rapido + Mini-Test</span>
+      </summary>
+
+      <div style="margin-top:14px;" class="stack">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;">
+          <div style="padding:12px 14px;border-radius:11px;background:var(--primary-soft);border:1px solid var(--primary);">
+            <strong style="color:var(--primary);font-size:14px;">📸 PATRIMONIO = Una Fotografia</strong>
+            <p style="margin:6px 0 0;font-size:13px;">
+              Riguarda un <strong>preciso istante</strong> (es. 31/12). Elenca i beni e i crediti (<strong>Attivo</strong>), i debiti (<strong>Passivo</strong>) e la ricchezza netta dei soci (<strong>Patrimonio Netto</strong>). Si rappresenta nello <strong>Stato Patrimoniale</strong>.
+            </p>
+          </div>
+          <div style="padding:12px 14px;border-radius:11px;background:var(--warning-soft);border:1px solid var(--warning);">
+            <strong style="color:var(--warning);font-size:14px;">🎬 REDDITO = Un Filmato</strong>
+            <p style="margin:6px 0 0;font-size:13px;">
+              Riguarda un <strong>intero periodo</strong> (dal 01/01 al 31/12). Confronta i <strong>Ricavi</strong> (valore creato) e i <strong>Costi</strong> (risorse consumate) per trovare l'<strong>Utile</strong> o la <strong>Perdita</strong>. Si rappresenta nel <strong>Conto Economico</strong>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Mini-Verifica Lampo (3 domande) -->
+        <div style="padding:12px 14px;border-radius:11px;background:var(--surface-alt);border:1px solid var(--border);font-size:13px;">
+          <strong>⚡ Mettiti alla prova in 15 secondi:</strong>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:8px;">
+            <div style="background:var(--surface);padding:9px 11px;border-radius:9px;border:1px solid var(--border);">
+              <div>1. Il denaro sul conto corrente al 31/12 è:</div>
+              <div class="row-wrap" style="margin-top:6px;">
+                <button type="button" class="btn btn-sm" onclick="checkRpQuiz(1, true)">Patrimonio</button>
+                <button type="button" class="btn btn-sm" onclick="checkRpQuiz(1, false)">Reddito</button>
+              </div>
+            </div>
+            <div style="background:var(--surface);padding:9px 11px;border-radius:9px;border:1px solid var(--border);">
+              <div>2. Le merci vendute durante l'anno sono:</div>
+              <div class="row-wrap" style="margin-top:6px;">
+                <button type="button" class="btn btn-sm" onclick="checkRpQuiz(2, false)">Patrimonio</button>
+                <button type="button" class="btn btn-sm" onclick="checkRpQuiz(2, true)">Reddito</button>
+              </div>
+            </div>
+            <div style="background:var(--surface);padding:9px 11px;border-radius:9px;border:1px solid var(--border);">
+              <div>3. Un mutuo da rimborsare alla banca è:</div>
+              <div class="row-wrap" style="margin-top:6px;">
+                <button type="button" class="btn btn-sm" onclick="checkRpQuiz(3, true)">Patrimonio</button>
+                <button type="button" class="btn btn-sm" onclick="checkRpQuiz(3, false)">Reddito</button>
+              </div>
+            </div>
+          </div>
+          <div id="rp-quiz-feedback" class="hidden" style="margin-top:8px;padding:8px 10px;border-radius:8px;font-weight:700;"></div>
+        </div>
+      </div>
+    </details>
+
     <!-- Filtri per percorso / anno -->
     <div class="row-between">
       <div class="row-wrap" id="filter-bar">
@@ -522,7 +576,27 @@
         const b = document.getElementById('flt-' + k);
         if (b) b.className = (k === f) ? 'btn btn-primary btn-sm' : 'btn btn-sm';
       });
-      renderLabs();
+  
+    function checkRpQuiz(num, ok) {
+      const box = document.getElementById('rp-quiz-feedback');
+      const notes = {
+        1: "Esatto! Il saldo del c/c al 31/12 è una fotografia di liquidità disponibile → Patrimonio (Attivo).",
+        2: "Esatto! Le vendite sono un flusso di ricavi maturato durante tutto l'anno → Reddito (Conto Economico).",
+        3: "Esatto! Il debito residuo verso la banca in un dato momento fa parte del → Patrimonio (Passivo)."
+      };
+      box.classList.remove('hidden');
+      if (ok) {
+        box.style.background = 'var(--success-soft)';
+        box.style.color = 'var(--success)';
+        box.textContent = '✅ ' + notes[num];
+      } else {
+        box.style.background = 'var(--warning-soft)';
+        box.style.color = 'var(--warning)';
+        box.textContent = "🤔 Riprova: chiediti se è una foto in un giorno preciso (Patrimonio) o un flusso dell'anno (Reddito).";
+      }
+    }
+
+    renderLabs();
     }
 
     function renderLabs() {
