@@ -495,6 +495,88 @@
       </div>
       <div id="send-toast" class="hidden" style="padding:10px 12px;border-radius:10px;background:var(--success-soft);color:var(--success);font-weight:700;font-size:13px;"></div>
     </section>
+  
+    <!-- ===================================================================
+         SEZIONE FISCALE IRES (TUIR) — VARIAZIONI IN AUMENTO E DEDUCIBILITÀ
+         =================================================================== -->
+    <section id="fiscal-ires-box" class="card stack" style="border-left:5px solid var(--primary);">
+      <div class="row-between">
+        <div>
+          <span class="pill pill-primary">⚖️ Fiscalità d'Impresa · TUIR / IRES</span>
+          <h3 style="margin:6px 0 0;font-size:17px;">Variazioni in Aumento ai fini IRES (Deducibilità nelle scritture di assestamento)</h3>
+          <p style="margin:4px 0 0;font-size:13px;color:var(--muted);">
+            Il bilancio civilistico segue la competenza economica; la dichiarazione dei redditi (IRES) applica i limiti di deducibilità del TUIR generando <strong>variazioni in aumento</strong> sull'utile civilistico.
+          </p>
+        </div>
+        <button class="btn btn-sm" onclick="speakFiscalBox()">🔊 Ascolta regola IRES</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Assestamento / Costo</th>
+              <th>Riferimento TUIR</th>
+              <th>Regola di Deducibilità Fiscale</th>
+              <th>Effetto IRES (Variazione in Aumento)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>🌉 Ratei &amp; Risconti (es. canoni / utenze / assicurazioni)</strong></td>
+              <td class="mono">Art. 109 TUIR</td>
+              <td>La quota di competenza dell'esercizio segue il regime fiscale del costo sottostante (es. deducibilità parziale, promiscua o indeducibilità).</td>
+              <td>Se il costo base ha un limite TUIR (es. deducibilità parziale o indeducibilità), la quota indeducibile maturata nel rateo/risconto genera una <strong>variazione in aumento</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong>⏳ Ammortamenti beni materiali (impianti, macchinari, attrezzature)</strong></td>
+              <td class="mono">Art. 102, cc. 1–2 TUIR</td>
+              <td>Deducibili fino al coefficiente stabilito dal DM per lo specifico settore di attività (ridotto alla metà nel primo esercizio di entrata in funzione).</td>
+              <td>Se l'ammortamento civilistico supera il tetto ministeriale (es. 25% vs 20% ammesso), l'eccedenza è una <strong>variazione in aumento</strong> (recuperabile nei periodi successivi).</td>
+            </tr>
+            <tr>
+              <td><strong>🚗 Ammortamento &amp; spese mezzi di trasporto</strong></td>
+              <td class="mono">Art. 164 TUIR</td>
+              <td>Autovetture non assegnate a uso esclusivo o non adibite a pubblico servizio: deducibilità limitata al <strong>20%</strong> entro il tetto di costo rilevante (€ 18.075,99).</td>
+              <td>L'80% (o la quota eccedente il limite) di ammortamenti, canoni o spese d'uso/risconti sui mezzi genera <strong>variazione in aumento</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong>📦 Fatture da ricevere &amp; accantonamenti / svalutazioni</strong></td>
+              <td class="mono">Art. 109 &amp; Art. 106 TUIR</td>
+              <td>Costi certi nell'esistenza e determinabili oggettivamente al 31/12 sono deducibili; le svalutazioni crediti commerciali sono deducibili fino allo <strong>0,5%</strong> del valore nominale (max 5% fondo).</td>
+              <td>Costi non certi/oggettivi o svalutazioni crediti oltre il limite dello <strong>0,5%</strong> producono <strong>variazione in aumento</strong> (l'eccedenza sul fondo crediti è deducibile negli esercizi successivi).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mini-calcolatore interattivo Variazione in Aumento IRES -->
+      <div style="background:var(--surface-alt);padding:12px 14px;border-radius:11px;border:1px solid var(--border);">
+        <div class="row-between" style="margin-bottom:8px;">
+          <strong style="font-size:13.5px;">🧮 Simulatore Variazione in Aumento IRES (24%)</strong>
+          <span class="pill pill-warn" id="ires-delta-pill">Variazione in aumento: € 0,00</span>
+        </div>
+        <div class="row-wrap" style="gap:12px;">
+          <div>
+            <label style="display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;">Costo / Quota civilistica (€)</label>
+            <input id="ires-civ-input" type="number" step="50" min="0" value="2000" class="input tabular-nums" style="width:150px;" oninput="calcIresAdjustment()" />
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;">% Deducibile TUIR</label>
+            <select id="ires-ded-select" class="select" style="width:220px;" onchange="calcIresAdjustment()">
+              <option value="100">100% — Interamente deducibile</option>
+              <option value="80">80% — Limite ordinario / quota</option>
+              <option value="50">50% — Deducibilità ridotta (es. 1° anno / uso promiscuo)</option>
+              <option value="20" selected>20% — Autovetture (Art. 164 TUIR)</option>
+              <option value="0.5">0,5% — Limite annuo svalutazione crediti (Art. 106)</option>
+              <option value="0">0% — Indeducibile (variazione piena)</option>
+            </select>
+          </div>
+          <div id="ires-calc-summary" style="font-size:13px;color:var(--text);"></div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <script src="./piano_conti_ite.js" onerror="console.info('Uso piano conti interno allineato.')"></script>
@@ -514,11 +596,18 @@
     };
 
     function getConto(cod) {
+      const fb = FALLBACK_CONTI[cod];
       if (Array.isArray(window.PIANO_CONTI_ITE)) {
-        const f = window.PIANO_CONTI_ITE.find(c => c.codice === cod);
-        if (f) return f;
+        const matches = window.PIANO_CONTI_ITE.filter(c => c.codice === cod);
+        if (matches.length) {
+          if (fb) {
+            const exact = matches.find(m => m.nome.toLowerCase() === fb.nome.toLowerCase());
+            if (exact) return exact;
+          }
+          return matches[0];
+        }
       }
-      return FALLBACK_CONTI[cod] || { codice: cod, nome: 'Conto ' + cod, nat: 'ATTIVO' };
+      return fb || { codice: cod, nome: 'Conto ' + cod, nat: 'ATTIVO' };
     }
     const fmt = (n) => '€ ' + Number(n || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -928,7 +1017,34 @@
       toast.innerHTML = `✅ Scrittura di assestamento salvata per ContaScuola! Apri <a href="./index.html" style="color:inherit;">Prima Nota</a> per completare la registrazione.`;
     }
 
+
+    function calcIresAdjustment() {
+      const civ = Math.max(0, Number(document.getElementById("ires-civ-input")?.value) || 0);
+      const mode = document.getElementById("ires-ded-select")?.value || "20";
+      let ded = 0;
+      if (mode === "0.5") {
+        ded = +(civ * 0.005).toFixed(2);
+      } else {
+        const pct = Number(mode);
+        ded = +(civ * (pct / 100)).toFixed(2);
+      }
+      const varAumento = Math.max(0, +(civ - ded).toFixed(2));
+      const impIres24 = +(varAumento * 0.24).toFixed(2);
+      const pill = document.getElementById("ires-delta-pill");
+      if (pill) pill.textContent = `Variazione in aumento: ${fmt(varAumento)}`;
+      const sum = document.getElementById("ires-calc-summary");
+      if (sum) {
+        sum.innerHTML = `Deducibile: <strong>${fmt(ded)}</strong> • Variazione in aumento: <strong style="color:var(--warning);">${fmt(varAumento)}</strong> • Impatto IRES (24%): <strong>${fmt(impIres24)}</strong>`;
+      }
+    }
+
+    function speakFiscalBox() {
+      const box = document.getElementById("fiscal-ires-box");
+      if (box) speakText(box.innerText);
+    }
+
     selectStation(1, 0);
+    calcIresAdjustment();
   </script>
 </body>
 </html>

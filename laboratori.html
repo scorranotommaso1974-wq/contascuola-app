@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>Laboratori &amp; Gamification — ContaScuola</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/opendyslexic" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1e3a8a;
+      --primary-soft: #dbeafe;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --font-main: 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
+    }
+    body[data-theme="crema"] {
+      --bg: #fdf6e3;
+      --surface: #fffbf0;
+      --surface-alt: #f5ebd6;
+      --border: #d6c7a9;
+      --text: #2b2118;
+      --muted: #5c4b3b;
+      --primary: #1e40af;
+      --primary-soft: #e0e7ff;
+    }
+    body[data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #334155;
+      --border: #475569;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --primary: #60a5fa;
+      --primary-soft: #1e3a8a;
+      --success: #4ade80;
+      --success-soft: #14532d;
+      --warning: #fbbf24;
+      --warning-soft: #78350f;
+      --purple: #c4b5fd;
+      --purple-soft: #3b0764;
+    }
+    body[data-theme="contrast"] {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-alt: #171717;
+      --border: #facc15;
+      --text: #ffffff;
+      --muted: #fde047;
+      --primary: #facc15;
+      --primary-soft: #27272a;
+    }
+    body[data-font="lexend"] { --font-main: 'Lexend', sans-serif; }
+    body[data-font="dyslexic"] { --font-main: 'OpenDyslexic', sans-serif; }
+    body.udl-spacing { letter-spacing: 0.04em; word-spacing: 0.1em; line-height: 1.75; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-main);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .hidden { display: none !important; }
+
+    #reading-ruler {
+      position: fixed;
+      left: 0; right: 0; height: 36px;
+      background: rgba(250, 204, 21, 0.24);
+      border-top: 2px solid var(--primary);
+      border-bottom: 2px solid var(--primary);
+      pointer-events: none;
+      z-index: 9999;
+      display: none;
+    }
+    body.udl-ruler #reading-ruler { display: block; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+    }
+    .topbar-inner {
+      max-width: 1240px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: linear-gradient(135deg, #1e3a8a, #312e81);
+      color: #fde047;
+      font-weight: 800; display: grid; place-items: center; font-size: 18px;
+    }
+
+    .udl-bar {
+      max-width: 1240px; margin: 10px auto 0;
+      padding: 10px 12px; border-radius: 10px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; font-size: 12.5px;
+    }
+
+    .container { max-width: 1240px; margin: 20px auto 60px; padding: 0 18px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a, #312e81);
+      color: #fff;
+      border-radius: 16px;
+      padding: 20px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .hero p { margin: 6px 0 0; font-size: 13.5px; color: #e0e7ff; max-width: 740px; }
+
+    .labs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .lab-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--primary-soft); color: var(--primary);
+      display: grid; place-items: center; font-size: 22px; flex-shrink: 0;
+    }
+    .lab-title { margin: 0; font-size: 16.5px; }
+    .lab-desc { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); }
+    .lab-footer {
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      padding: 8px 13px; border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    body[data-theme="contrast"] .btn-primary { color: #000; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+    .select {
+      font-family: inherit; font-size: 13px;
+      padding: 6px 10px; border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+    }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700;
+      background: var(--surface-alt); border: 1px solid var(--border);
+    }
+    .pill-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+    .pill-ok { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+    .pill-warn { background: var(--warning-soft); color: var(--warning); border-color: var(--warning); }
+    .pill-purple { background: var(--purple-soft); color: var(--purple); border-color: var(--purple); }
+  </style>
+</head>
+<body data-theme="light" data-font="atkinson">
+  <div id="reading-ruler" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">CS</div>
+        <div>
+          <div class="row-wrap" style="gap:6px;">
+            <strong style="font-size:15px;">ContaScuola — Laboratori &amp; Gamification</strong>
+            <span class="pill pill-primary">Hub Didattico</span>
+            <span class="pill pill-ok">UDL / Anonimo</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);">Percorsi guidati collegati automaticamente alla Prima Nota di ContaScuola</div>
+        </div>
+      </div>
+      <div class="row-wrap">
+        <a href="./index.html" class="btn btn-primary btn-sm">📒 Vai alla Prima Nota</a>
+        <button class="btn btn-sm" onclick="toggleUdlBar()">👁️ Accessibilità UDL / DSA</button>
+      </div>
+    </div>
+
+    <div id="udl-bar" class="udl-bar hidden">
+      <div class="row-wrap">
+        <strong>Profilo Sensoriale:</strong>
+        <button class="btn btn-sm" onclick="applyPreset('dsa')">Lettura DSA (Crema + OpenDyslexic)</button>
+        <button class="btn btn-sm" onclick="applyPreset('dark')">Calma Scura</button>
+        <button class="btn btn-sm" onclick="applyPreset('contrast')">Alto Contrasto</button>
+        <button class="btn btn-sm" onclick="applyPreset('reset')">Standard</button>
+      </div>
+      <div class="row-wrap">
+        <select id="sel-font" class="select" onchange="document.body.dataset.font=this.value">
+          <option value="atkinson">Font: Atkinson</option>
+          <option value="lexend">Font: Lexend</option>
+          <option value="dyslexic">Font: OpenDyslexic</option>
+        </select>
+        <select id="sel-theme" class="select" onchange="document.body.dataset.theme=this.value">
+          <option value="light">Tema: Chiaro</option>
+          <option value="crema">Tema: Crema DSA</option>
+          <option value="dark">Tema: Scuro</option>
+          <option value="contrast">Tema: Alto Contrasto</option>
+        </select>
+        <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-spacing" onchange="document.body.classList.toggle('udl-spacing', this.checked)" /> Spaziatura</label>
+        <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-ruler" onchange="document.body.classList.toggle('udl-ruler', this.checked)" /> Riga guida</label>
+      </div>
+    </div>
+  </header>
+
+  <main class="container stack">
+    <section class="hero">
+      <div>
+        <span class="pill" style="background:rgba(255,255,255,0.16);color:#fde047;border-color:rgba(253,224,71,0.4);">✨ Apprendimento Attivo</span>
+        <h1 style="margin:8px 0 0;font-size:22px;">Scegli il tuo laboratorio di economia aziendale</h1>
+        <p>Ogni percorso trasforma un argomento complesso in una storia o simulazione interattiva. Quando completi una scrittura, puoi inviarla direttamente alla <strong>Prima Nota</strong> senza inserire dati personali.</p>
+      </div>
+      <div class="row-wrap">
+        <span class="pill" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.3);">🔒 Zero dati personali</span>
+      </div>
+    </section>
+
+    <!-- Box Video Introduttivo Richiudibile (Zero rallentamenti al caricamento) -->
+    <details class="lab-card" style="border-left:5px solid var(--primary);padding:14px 18px;">
+      <summary style="cursor:pointer;font-weight:800;font-size:14.5px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;list-style:none;">
+        <span>🎬 Guarda prima la storia animata dell'Orsacchiotto (Video Introduttivo)</span>
+        <span class="pill pill-primary">Clicca per aprire / chiudere</span>
+      </summary>
+      <div style="margin-top:14px;display:grid;grid-template-columns:minmax(280px,680px) 1fr;gap:16px;align-items:start;">
+        <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;border:1px solid var(--border);background:#0f172a;">
+          <iframe
+            id="yt-orsacchiotto-frame"
+            src="https://www.youtube-nocookie.com/embed/AnKwt97dCQA?rel=0&cc_load_policy=1"
+            title="La storia contabile dell'Orsacchiotto"
+            loading="lazy"
+            style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <div class="stack" style="gap:10px;font-size:13px;">
+          <div style="padding:11px 13px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
+            <strong>🧸 Perché guardare il video prima di iniziare?</strong>
+            <p style="margin:6px 0 0;color:var(--muted);">
+              In meno di un minuto vedi i 4 gesti reali in bottega (acquisto mele, rimanenze nel barattolo, vendita miele e incasso nel salvadanaio) prima ancora di usare i conti e la bilancia Dare/Avere.
+            </p>
+          </div>
+          <div style="padding:11px 13px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
+            <strong>👁️ Suggerimento UDL / DSA:</strong>
+            <p style="margin:6px 0 0;color:var(--muted);">
+              Attiva i sottotitoli (<strong>CC</strong>) dal lettore YouTube e poi clicca su <em>Avvia Orsacchiotto →</em> nella scheda qui sotto per mettere i gettoni sulla bilancia.
+            </p>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- Box Materiali di Studio dai Notebook (Gemini Notebook / NotebookLM) -->
+    <details class="lab-card" style="border-left:5px solid var(--purple);padding:14px 18px;">
+      <summary style="cursor:pointer;font-weight:800;font-size:14.5px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;list-style:none;">
+        <span>📚 Materiali di Studio &amp; Notebook (Mappe, Guide e Sintesi)</span>
+        <span class="pill pill-purple">Clicca per aprire / chiudere</span>
+      </summary>
+      <div style="margin-top:14px;" class="stack">
+        <p style="margin:0;font-size:13px;color:var(--muted);">
+          Approfondimenti, mappe concettuali e guide di riferimento collegate ai tuoi Notebook su contabilità, IVA, bilancio e didattica inclusiva.
+        </p>
+        <div class="labs-grid">
+          <article class="lab-card" style="background:var(--surface-alt);">
+            <div>
+              <div class="row-between" style="margin-bottom:8px;">
+                <span class="pill pill-primary">Contabilità &amp; UDL</span>
+                <span style="font-size:11.5px;color:var(--muted);">Laboratorio</span>
+              </div>
+              <h3 class="lab-title" style="font-size:15px;">📊 Laboratorio Partita Doppia</h3>
+              <p class="lab-desc" style="font-size:12.5px;">Notebook di riferimento su scritture in partita doppia, mastrini e logica dare/avere.</p>
+            </div>
+            <div class="lab-footer">
+              <a href="https://notebooklm.google.com/notebook/f0cb3b26-d9f7-44db-8c4c-92a3d1615f05" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Apri Notebook →</a>
+            </div>
+          </article>
+
+          <article class="lab-card" style="background:var(--surface-alt);">
+            <div>
+              <div class="row-between" style="margin-bottom:8px;">
+                <span class="pill pill-primary">Società &amp; PN</span>
+                <span style="font-size:11.5px;color:var(--muted);">IV AFM</span>
+              </div>
+              <h3 class="lab-title" style="font-size:15px;">📄 Patrimonio Netto e Diritto Societario</h3>
+              <p class="lab-desc" style="font-size:12.5px;">Approfondimenti su riserve, riparto utili, operazioni straordinarie e discipline societarie.</p>
+            </div>
+            <div class="lab-footer">
+              <a href="https://gemini.google.com/notebook/5fecc08b-bc5f-4a47-80a5-e7003c353cbf" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Apri Notebook →</a>
+            </div>
+          </article>
+
+          <article class="lab-card" style="background:var(--surface-alt);">
+            <div>
+              <div class="row-between" style="margin-bottom:8px;">
+                <span class="pill pill-warn">Fisco &amp; IVA</span>
+                <span style="font-size:11.5px;color:var(--muted);">III–IV AFM</span>
+              </div>
+              <h3 class="lab-title" style="font-size:15px;">🧾 Guida alla Disciplina e Applicazione dell'IVA</h3>
+              <p class="lab-desc" style="font-size:12.5px;">Presupposti, aliquote, registri IVA e liquidazione periodica per esercitarsi in autonomia.</p>
+            </div>
+            <div class="lab-footer">
+              <a href="https://notebooklm.google.com/notebook/433a2dfd-8b6f-48c0-9640-bfc29e07c2a7" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Apri Notebook →</a>
+            </div>
+          </article>
+
+          <article class="lab-card" style="background:var(--surface-alt);">
+            <div>
+              <div class="row-between" style="margin-bottom:8px;">
+                <span class="pill pill-purple">Inclusione UDL</span>
+                <span style="font-size:11.5px;color:var(--muted);">DSA / BES</span>
+              </div>
+              <h3 class="lab-title" style="font-size:15px;">💻 ContaScuola Inclusive</h3>
+              <p class="lab-desc" style="font-size:12.5px;">Materiali e strategie di contabilità gamificata e accessibile per studenti neurodivergenti.</p>
+            </div>
+            <div class="lab-footer">
+              <a href="https://gemini.google.com/notebook/aba67b48-1485-4143-b083-759a02239b13" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Apri Notebook →</a>
+            </div>
+          </article>
+
+          <article class="lab-card" style="background:var(--surface-alt);">
+            <div>
+              <div class="row-between" style="margin-bottom:8px;">
+                <span class="pill pill-ok">Mappa Visiva</span>
+                <span style="font-size:11.5px;color:var(--muted);">Drive</span>
+              </div>
+              <h3 class="lab-title" style="font-size:15px;">🗺️ Mappa Mentale: Gestione, Reddito e Patrimonio</h3>
+              <p class="lab-desc" style="font-size:12.5px;">Schema visivo sui cicli di gestione, reddito d'esercizio e patrimonio aziendale.</p>
+            </div>
+            <div class="lab-footer">
+              <a href="https://drive.google.com/file/d/1dBQKPUksfrHqzK419-oZHHWsh8aC7KBv/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Apri Mappa →</a>
+            </div>
+          </article>
+
+          <article class="lab-card" style="background:var(--surface-alt);">
+            <div>
+              <div class="row-between" style="margin-bottom:8px;">
+                <span class="pill pill-ok">Guida Visiva</span>
+                <span style="font-size:11.5px;color:var(--muted);">Drive</span>
+              </div>
+              <h3 class="lab-title" style="font-size:15px;">📘 Interfaccia Accessibile per la Partita Doppia</h3>
+              <p class="lab-desc" style="font-size:12.5px;">Supporto visivo UDL con codifica cromatica e scomposizione logica delle scritture.</p>
+            </div>
+            <div class="lab-footer">
+              <a href="https://drive.google.com/file/d/1Lo9GbMHWEEppXS4LML32OvGgiTunS7gJ/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Apri Guida PDF →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </details>
+
+    <!-- Filtri per percorso / anno -->
+    <div class="row-between">
+      <div class="row-wrap" id="filter-bar">
+        <button id="flt-tutti" class="btn btn-primary btn-sm" onclick="setFilter('tutti')">Tutti i laboratori</button>
+        <button id="flt-base" class="btn btn-sm" onclick="setFilter('base')">Biennio / Ciclo Base</button>
+        <button id="flt-societa" class="btn btn-sm" onclick="setFilter('societa')">Società &amp; Finanza (IV AFM)</button>
+        <button id="flt-chiusura" class="btn btn-sm" onclick="setFilter('chiusura')">Chiusura 31/12 &amp; Fisco</button>
+        <button id="flt-3d" class="btn btn-sm" onclick="setFilter('3d')">Esplorazione 3D &amp; Giochi</button>
+      </div>
+      <span id="labs-count" style="font-size:12.5px;color:var(--muted);font-weight:700;"></span>
+    </div>
+
+    <section id="labs-grid" class="labs-grid"></section>
+  </main>
+
+  <script>
+    const LABS = [
+      {
+        id: 'orsacchiotto',
+        icon: '🧸',
+        title: "Il Ciclo dell'Orsacchiotto",
+        area: 'base',
+        badgeClass: 'pill-ok',
+        badgeText: 'Biennio · II AFM',
+        desc: "Acquisti, rimanenze in dispensa, vendite e incassi in cassa con l'orsacchiotto dal grembiule blu e la bilancia Dare/Avere.",
+        href: './ciclo_orsacchiotto.html',
+        cta: 'Avvia Orsacchiotto'
+      },
+      {
+        id: 'fundraising',
+        icon: '📈',
+        title: 'S.p.A. Finanza, Fundraising & Credito Bancario',
+        area: 'societa',
+        badgeClass: 'pill-primary',
+        badgeText: 'III–IV AFM',
+        desc: 'Simula la raccolta di capitale proprio e di debito nella S.p.A., i vincoli finanziari e il passaggio automatico alla Prima Nota.',
+        href: './fundraising_spa.html',
+        cta: 'Avvia Fundraising S.p.A.'
+      },
+      {
+        id: 'riparto-utili',
+        icon: '🏛️',
+        title: "Simulatore Riparto Utile d'Esercizio (S.p.A.)",
+        area: 'societa',
+        badgeClass: 'pill-primary',
+        badgeText: 'IV AFM · OIC 28',
+        desc: 'Calcola riserva legale (art. 2430 c.c. con tetto al 20% del capitale sociale), riserva statutaria, dividendi, ritenuta 26% e scritture Fase 1 & Fase 2.',
+        href: './riparto_utili_spa.html',
+        cta: 'Avvia Riparto Utili'
+      },
+      {
+        id: 'assestamento',
+        icon: '🦉',
+        title: 'Mister New Year & il Gufo del 31/12',
+        area: 'chiusura',
+        badgeClass: 'pill-warn',
+        badgeText: 'III–IV AFM · IRES',
+        desc: 'Linea del tempo a cavallo del 31 dicembre per ratei, risconti, ammortamenti, fatture da ricevere e variazioni in aumento ai fini IRES (TUIR).',
+        href: './assestamento_31_12.html',
+        cta: 'Avvia Assestamento 31/12'
+      },
+      {
+        id: 'scoperta-3d',
+        icon: '🌍',
+        title: 'Scoperta 3D (5 lingue)',
+        area: '3d',
+        badgeClass: 'pill-purple',
+        badgeText: '3D & Lingue',
+        desc: 'Esplora ambienti tridimensionali interattivi in 5 lingue per unire economia, territorio e didattica immersiva.',
+        href: './scoperta_3d.html',
+        cta: 'Apri Scoperta 3D'
+      },
+      {
+        id: 'sistema-solare',
+        icon: '🪐',
+        title: 'Sistema Solare (Cicli)',
+        area: '3d',
+        badgeClass: 'pill-purple',
+        badgeText: 'Cicli & Visual',
+        desc: 'Percorso visivo sui cicli e sulle sequenze ordinate per rafforzare la comprensione per schemi e analogie.',
+        href: './sistema_solare.html',
+        cta: 'Apri Sistema Solare'
+      },
+      {
+        id: 'escape-societa',
+        icon: '🔐',
+        title: 'Escape Società (6 Stanze)',
+        area: '3d',
+        badgeClass: 'pill-purple',
+        badgeText: 'Escape Room',
+        desc: 'Risolve enigmi in 6 stanze tematiche sulle forme giuridiche e sulle operazioni societarie per allenarsi giocando.',
+        href: './escape_societa.html',
+        cta: 'Entra nelle 6 Stanze'
+      }
+    ];
+
+    let activeFilter = 'tutti';
+
+    window.addEventListener('mousemove', (e) => {
+      const r = document.getElementById('reading-ruler');
+      if (r && document.body.classList.contains('udl-ruler')) r.style.top = (e.clientY - 18) + 'px';
+    });
+
+    function toggleUdlBar() {
+      document.getElementById('udl-bar').classList.toggle('hidden');
+    }
+
+    function applyPreset(m) {
+      if (m === 'dsa') {
+        document.body.dataset.theme = 'crema'; document.body.dataset.font = 'dyslexic';
+        document.body.classList.add('udl-spacing', 'udl-ruler');
+        document.getElementById('sel-theme').value = 'crema'; document.getElementById('sel-font').value = 'dyslexic';
+        document.getElementById('chk-spacing').checked = true; document.getElementById('chk-ruler').checked = true;
+      } else if (m === 'dark') {
+        document.body.dataset.theme = 'dark'; document.getElementById('sel-theme').value = 'dark';
+      } else if (m === 'contrast') {
+        document.body.dataset.theme = 'contrast'; document.getElementById('sel-theme').value = 'contrast';
+      } else {
+        document.body.dataset.theme = 'light'; document.body.dataset.font = 'atkinson';
+        document.body.classList.remove('udl-spacing', 'udl-ruler');
+        document.getElementById('sel-theme').value = 'light'; document.getElementById('sel-font').value = 'atkinson';
+        document.getElementById('chk-spacing').checked = false; document.getElementById('chk-ruler').checked = false;
+      }
+    }
+
+    function setFilter(f) {
+      activeFilter = f;
+      ['tutti', 'base', 'societa', 'chiusura', '3d'].forEach(k => {
+        const b = document.getElementById('flt-' + k);
+        if (b) b.className = (k === f) ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+      });
+      renderLabs();
+    }
+
+    function renderLabs() {
+      const list = activeFilter === 'tutti' ? LABS : LABS.filter(l => l.area === activeFilter);
+      document.getElementById('labs-count').textContent = `${list.length} laboratori disponibili`;
+      document.getElementById('labs-grid').innerHTML = list.map(l => `
+        <article class="lab-card">
+          <div>
+            <div class="row-between" style="margin-bottom:8px;">
+              <div class="lab-icon">${l.icon}</div>
+              <span class="pill ${l.badgeClass}">${l.badgeText}</span>
+            </div>
+            <h2 class="lab-title">${l.title}</h2>
+            <p class="lab-desc">${l.desc}</p>
+          </div>
+          <div class="lab-footer">
+            <span style="font-size:11.5px;color:var(--muted);">Export Prima Nota ✓</span>
+            <a href="${l.href}" class="btn btn-primary btn-sm">${l.cta} →</a>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    renderLabs();
+  </script>
+</body>
+</html>
