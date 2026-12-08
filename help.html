@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>Guida &amp; Centro Help — ContaScuola App</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/opendyslexic" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1e3a8a;
+      --primary-soft: #dbeafe;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --font-main: 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
+    }
+    body[data-theme="crema"] {
+      --bg: #fdf6e3;
+      --surface: #fffbf0;
+      --surface-alt: #f5ebd6;
+      --border: #d6c7a9;
+      --text: #2b2118;
+      --muted: #5c4b3b;
+      --primary: #1e40af;
+      --primary-soft: #e0e7ff;
+    }
+    body[data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #334155;
+      --border: #475569;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --primary: #60a5fa;
+      --primary-soft: #1e3a8a;
+      --success: #4ade80;
+      --success-soft: #14532d;
+      --warning: #fbbf24;
+      --warning-soft: #78350f;
+      --purple: #c4b5fd;
+      --purple-soft: #3b0764;
+      --danger: #fca5a5;
+      --danger-soft: #7f1d1d;
+    }
+    body[data-theme="contrast"] {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-alt: #171717;
+      --border: #facc15;
+      --text: #ffffff;
+      --muted: #fde047;
+      --primary: #facc15;
+      --primary-soft: #27272a;
+      --success: #4ade80;
+      --success-soft: #171717;
+      --warning: #fde047;
+      --warning-soft: #171717;
+      --purple: #e9d5ff;
+      --purple-soft: #171717;
+    }
+    body[data-font="lexend"] { --font-main: 'Lexend', sans-serif; }
+    body[data-font="dyslexic"] { --font-main: 'OpenDyslexic', sans-serif; }
+    body.udl-spacing { letter-spacing: 0.04em; word-spacing: 0.1em; line-height: 1.75; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-main);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    #reading-ruler {
+      position: fixed;
+      left: 0; right: 0; height: 36px;
+      background: rgba(250, 204, 21, 0.24);
+      border-top: 2px solid var(--primary);
+      border-bottom: 2px solid var(--primary);
+      pointer-events: none;
+      z-index: 9999;
+      display: none;
+    }
+    body.udl-ruler #reading-ruler { display: block; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+    }
+    .topbar-inner {
+      max-width: 1240px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: linear-gradient(135deg, #1e3a8a, #312e81);
+      color: #fde047;
+      font-weight: 800; display: grid; place-items: center; font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .udl-bar {
+      max-width: 1240px; margin: 10px auto 0;
+      padding: 10px 12px; border-radius: 10px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; font-size: 12.5px;
+    }
+
+    .container { max-width: 1240px; margin: 20px auto 64px; padding: 0 18px; }
+    .stack { display: flex; flex-direction: column; gap: 18px; }
+    .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #312e81 60%, #0f766e 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .hero p { margin: 6px 0 0; font-size: 14px; color: #e0e7ff; max-width: 820px; }
+
+    .search-box {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+      font-family: inherit;
+      font-size: 14.5px;
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: 2px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.96);
+      color: #0f172a;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: #fde047;
+      box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.3);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 15px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .guide-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-icon {
+      width: 42px; height: 42px; border-radius: 11px;
+      background: var(--primary-soft); color: var(--primary);
+      display: grid; place-items: center; font-size: 21px; flex-shrink: 0;
+    }
+    .card-title { margin: 0; font-size: 16px; }
+    .card-desc { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .steps-list {
+      margin: 4px 0 0;
+      padding-left: 18px;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .card-footer {
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .step-badge {
+      display: inline-grid; place-items: center;
+      width: 24px; height: 24px; border-radius: 999px;
+      background: var(--primary); color: #fff;
+      font-size: 12px; font-weight: 800; flex-shrink: 0;
+    }
+    body[data-theme="contrast"] .step-badge { color: #000; }
+    .quick-step {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .section-title {
+      margin: 4px 0 0;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .faq-list { display: flex; flex-direction: column; gap: 10px; }
+    details.faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 16px;
+    }
+    details.faq-item[open] {
+      border-color: var(--primary);
+      box-shadow: 0 2px 10px rgba(30, 58, 138, 0.08);
+    }
+    details.faq-item summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      list-style: none;
+    }
+    details.faq-item summary::-webkit-details-marker { display: none; }
+    .faq-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .faq-body strong { color: var(--text); }
+
+    .btn {
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      padding: 8px 13px; border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    body[data-theme="contrast"] .btn-primary { color: #000; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+    .select {
+      font-family: inherit; font-size: 13px;
+      padding: 6px 10px; border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+    }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700;
+      background: var(--surface-alt); border: 1px solid var(--border);
+    }
+    .pill-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+    .pill-ok { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+    .pill-warn { background: var(--warning-soft); color: var(--warning); border-color: var(--warning); }
+    .pill-purple { background: var(--purple-soft); color: var(--purple); border-color: var(--purple); }
+    .pill-danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+
+    .eco-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .eco-card {
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 18px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      color: var(--muted);
+    }
+
+    @media print {
+      .topbar, .search-box, #filter-bar, .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .hero { background: #1e3a8a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .card, .guide-card, details.faq-item { break-inside: avoid; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body data-theme="light" data-font="atkinson">
+  <div id="reading-ruler" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">CS</div>
+        <div>
+          <div class="row-wrap" style="gap:6px;">
+            <strong style="font-size:15px;">ContaScuola — Centro Guida &amp; Help</strong>
+            <span class="pill pill-primary">Studenti &amp; Docenti</span>
+            <span class="pill pill-ok">UDL / GDPR</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);">Manuale rapido interattivo, mappa delle funzioni e risoluzione problemi</div>
+        </div>
+      </div>
+      <div class="row-wrap">
+        <a href="./index.html" class="btn btn-primary btn-sm">📒 Vai a ContaScuola</a>
+        <a href="./laboratori.html" class="btn btn-sm">🎮 Laboratori &amp; Giochi</a>
+        <button class="btn btn-sm" onclick="toggleUdlBar()">👁️ Accessibilità UDL</button>
+        <button class="btn btn-sm" onclick="window.print()">🖨️ Stampa A4</button>
+      </div>
+    </div>
+
+    <div id="udl-bar" class="udl-bar hidden">
+      <div class="row-wrap">
+        <strong>Profilo Sensoriale:</strong>
+        <button class="btn btn-sm" onclick="applyPreset('dsa')">Lettura DSA (Crema + OpenDyslexic)</button>
+        <button class="btn btn-sm" onclick="applyPreset('dark')">Calma Scura</button>
+        <button class="btn btn-sm" onclick="applyPreset('contrast')">Alto Contrasto</button>
+        <button class="btn btn-sm" onclick="applyPreset('reset')">Standard</button>
+      </div>
+      <div class="row-wrap">
+        <select id="sel-font" class="select" onchange="document.body.dataset.font=this.value">
+          <option value="atkinson">Font: Atkinson</option>
+          <option value="lexend">Font: Lexend</option>
+          <option value="dyslexic">Font: OpenDyslexic</option>
+        </select>
+        <select id="sel-theme" class="select" onchange="document.body.dataset.theme=this.value">
+          <option value="light">Tema: Chiaro</option>
+          <option value="crema">Tema: Crema DSA</option>
+          <option value="dark">Tema: Scuro</option>
+          <option value="contrast">Tema: Alto Contrasto</option>
+        </select>
+        <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-spacing" onchange="document.body.classList.toggle('udl-spacing', this.checked)" /> Spaziatura</label>
+        <label class="row-wrap" style="gap:4px;cursor:pointer;"><input type="checkbox" id="chk-ruler" onchange="document.body.classList.toggle('udl-ruler', this.checked)" /> Riga guida</label>
+        <button class="btn btn-sm" onclick="stopHelpSpeech()">🔇 Stop Voce</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container stack">
+    <!-- HERO + RICERCA ISTANTANEA -->
+    <section class="hero">
+      <div class="row-between">
+        <div>
+          <span class="pill" style="background:rgba(255,255,255,0.16);color:#fde047;border-color:rgba(253,224,71,0.45);">❓ Supporto &amp; Orientamento</span>
+          <h1 style="margin:8px 0 0;font-size:23px;">Come possiamo aiutarti su ContaScuola?</h1>
+          <p>Cerca una parola chiave (es. <strong>pareggio</strong>, <strong>IVA</strong>, <strong>partitari</strong>, <strong>audio</strong>, <strong>podio LIM</strong>, <strong>chiusura 31/12</strong>) oppure esplora le guide rapide per studenti e docenti.</p>
+        </div>
+        <div class="row-wrap no-print">
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.4);" onclick="speakHelp('Benvenuto nel Centro Guida di ContaScuola. Qui trovi i tre passi per iniziare, la spiegazione di ogni modulo contabile, tutti i laboratori gamificati e le risposte ai problemi più frequenti.')">🔊 Ascolta Introduzione</button>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <input
+          id="help-search"
+          type="search"
+          class="search-input"
+          placeholder="🔎 Cerca nella guida (es. Prima Nota, F24, Escape Room, audio, cache PWA, GDPR...)"
+          oninput="renderHelp()"
+          aria-label="Cerca nella guida di ContaScuola"
+        />
+        <button class="btn" style="background:#fde047;color:#0f172a;border-color:#fde047;" onclick="resetHelpFilters()">Mostra tutto</button>
+      </div>
+    </section>
+
+    <!-- AVVIO RAPIDO IN 3 PASSI -->
+    <section id="quick-start-section" class="grid-2">
+      <article class="card" style="border-top:4px solid var(--primary);">
+        <div class="row-between">
+          <h2 style="margin:0;font-size:17px;">🎓 Avvio Rapido — Studenti</h2>
+          <span class="pill pill-primary">3 Passi</span>
+        </div>
+        <div class="quick-step">
+          <span class="step-badge">1</span>
+          <div><strong>Accedi senza email:</strong> inserisci il <em>Codice Classe</em> (es. <span class="mono">DEVITI-3A</span>) e il tuo <em>Codice Studente</em> anonimo (es. <span class="mono">3A-07</span>).</div>
+        </div>
+        <div class="quick-step">
+          <span class="step-badge">2</span>
+          <div><strong>Registra o allenati:</strong> scrivi in <em>Prima Nota</em> (il Tutor Superman e il mini-ologramma SVG ti aiutano se resti fermo), oppure apri <strong>🎮 Laboratori &amp; Giochi</strong> per simulazioni guidate.</div>
+        </div>
+        <div class="quick-step">
+          <span class="step-badge">3</span>
+          <div><strong>Verifica ed esporta:</strong> controlla Mastrini, Partitari e Bilancio; usa i pulsanti <strong>Stampa A4</strong> o <strong>Esporta CSV</strong> per consegnare il lavoro al docente.</div>
+        </div>
+      </article>
+
+      <article class="card" style="border-top:4px solid var(--success);">
+        <div class="row-between">
+          <h2 style="margin:0;font-size:17px;">🏫 Avvio Rapido — Docenti</h2>
+          <span class="pill pill-ok">LIM &amp; Classe</span>
+        </div>
+        <div class="quick-step">
+          <span class="step-badge" style="background:var(--success);">1</span>
+          <div><strong>Console Docente:</strong> accedi dalla scheda <em>Console Docente</em> con il codice classe per generare elenchi di codici anonimi e personalizzare il Piano dei Conti ITE.</div>
+        </div>
+        <div class="quick-step">
+          <span class="step-badge" style="background:var(--success);">2</span>
+          <div><strong>Didattica in classe &amp; LIM:</strong> lancia i percorsi dall'hub <strong>🎮 Laboratori</strong> o avvia l'<strong>Escape Room Società</strong> proiettando il <em>Podio Live LIM</em> (stile Kahoot) con classifica automatica.</div>
+        </div>
+        <div class="quick-step">
+          <span class="step-badge" style="background:var(--success);">3</span>
+          <div><strong>Continuità d'indirizzo:</strong> collega i saldi a <em>BilancioScuola</em> (IV–V AFM) o usa la <em>Coda PMS</em> con <em>HotelScuola PMS</em> (III–V Turismo).</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- FILTRI CATEGORIA -->
+    <div class="row-between">
+      <div class="row-wrap" id="filter-bar">
+        <button id="cat-tutti" class="btn btn-primary btn-sm" onclick="setCategory('tutti')">Tutte le sezioni</button>
+        <button id="cat-primipassi" class="btn btn-sm" onclick="setCategory('primipassi')">🚀 Primi Passi</button>
+        <button id="cat-contabilita" class="btn btn-sm" onclick="setCategory('contabilita')">📒 Contabilità &amp; Moduli</button>
+        <button id="cat-laboratori" class="btn btn-sm" onclick="setCategory('laboratori')">🎮 Laboratori &amp; Escape</button>
+        <button id="cat-docente" class="btn btn-sm" onclick="setCategory('docente')">🏫 Docente &amp; LIM</button>
+        <button id="cat-udl" class="btn btn-sm" onclick="setCategory('udl')">👁️ UDL / DSA &amp; Privacy</button>
+        <button id="cat-faq" class="btn btn-sm" onclick="setCategory('faq')">🛠️ Solo FAQ Problemi</button>
+      </div>
+      <span id="help-count" style="font-size:12.5px;color:var(--muted);font-weight:700;"></span>
+    </div>
+
+    <!-- MAPPA DELLE FUNZIONI -->
+    <section id="guides-wrapper" class="stack" style="gap:12px;">
+      <h2 class="section-title">🧭 Guida alle Funzioni di ContaScuola</h2>
+      <div id="guides-grid" class="cards-grid"></div>
+    </section>
+
+    <!-- RISOLUZIONE PROBLEMI FREQUENTI (FAQ) -->
+    <section id="faq-wrapper" class="stack" style="gap:12px;">
+      <div class="row-between">
+        <h2 class="section-title">🛠️ Risoluzione Problemi Frequenti (FAQ)</h2>
+        <div class="row-wrap no-print">
+          <button class="btn btn-sm" onclick="toggleAllFaqs(true)">Apri tutte</button>
+          <button class="btn btn-sm" onclick="toggleAllFaqs(false)">Chiudi tutte</button>
+        </div>
+      </div>
+      <div id="faq-list" class="faq-list"></div>
+    </section>
+
+    <div id="help-empty" class="empty-state hidden">
+      <div style="font-size:28px;margin-bottom:6px;">🔍</div>
+      <strong>Nessun risultato trovato per questa ricerca.</strong>
+      <p style="margin:6px 0 12px;font-size:13px;">Prova con una parola più semplice (es. <em>IVA</em>, <em>audio</em>, <em>Prima Nota</em>, <em>podio</em>, <em>GDPR</em>).</p>
+      <button class="btn btn-primary btn-sm" onclick="resetHelpFilters()">Ripristina tutti i contenuti</button>
+    </div>
+
+    <!-- ACCESSIBILITÀ UDL / DSA & PRIVACY GDPR -->
+    <section id="udl-gdpr-section" class="grid-2">
+      <article class="card" style="border-left:5px solid var(--purple);">
+        <h2 style="margin:0;font-size:17px;">👁️ Accessibilità UDL &amp; Strumenti DSA / BES</h2>
+        <p class="card-desc">Ogni studente può adattare l'interfaccia in autonomia dal pulsante <strong>👁️ Accessibilità UDL</strong> senza alcun profilo clinico salvato.</p>
+        <ul class="steps-list">
+          <li><strong>3 Font ad alta leggibilità:</strong> <em>Atkinson Hyperlegible</em>, <em>Lexend</em> e <em>OpenDyslexic</em>.</li>
+          <li><strong>4 Temi visivi:</strong> Chiaro, <em>Crema DSA</em> (riduce l'abbagliamento), Calma Scura e Alto Contrasto.</li>
+          <li><strong>Supporti alla lettura:</strong> Spaziatura maggiorata, <em>Riga guida</em> che segue il cursore e modalità <em>Focus</em>.</li>
+          <li><strong>Sintesi Vocale AI (Gemini):</strong> 4 voci neurali italiane (<em>Orus</em>, <em>Puck</em>, <em>Kore</em>, <em>Aoede</em>) con velocità regolabile (0.85x DSA, 1.0x, 1.15x) e voce offline di riserva.</li>
+        </ul>
+      </article>
+
+      <article class="card" style="border-left:5px solid var(--success);">
+        <h2 style="margin:0;font-size:17px;">🔒 Privacy-by-Design (GDPR Scuole)</h2>
+        <p class="card-desc">ContaScuola è progettata fin dall'origine per l'uso sicuro nei laboratori scolastici con minori.</p>
+        <ul class="steps-list">
+          <li><strong>Zero dati personali reali:</strong> nessun nome, cognome, email, numero di telefono o codice fiscale reale viene mai richiesto o salvato.</li>
+          <li><strong>Codici anonimi di classe:</strong> sul database cloud compare soltanto la coppia codice classe + codice studente (es. <span class="mono">DEVITI-3A / 3A-07</span>).</li>
+          <li><strong>Preferenze UDL solo locali:</strong> font, colori e strumenti DSA restano salvati esclusivamente nel browser del dispositivo in uso.</li>
+          <li><strong>Anagrafiche didattiche minimizzate:</strong> clienti e fornitori simulati contengono solo ragione sociale fittizia, tipo e P.IVA di simulazione.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- ECOSISTEMA DI DIPARTIMENTO -->
+    <section class="card">
+      <div class="row-between">
+        <div>
+          <h2 style="margin:0;font-size:17px;">🌐 Ecosistema Didattico — I.T.E. "A. De Viti De Marco"</h2>
+          <p class="card-desc" style="margin-top:3px;">Tutte le applicazioni collegate al percorso di Economia Aziendale, AFM, SIA, RIM e Turismo.</p>
+        </div>
+      </div>
+      <div class="eco-grid">
+        <div class="eco-card">
+          <div>
+            <strong>📒 ContaScuola App</strong>
+            <p class="card-desc" style="margin-top:4px;">Prima Nota, Partitari, IVA/F24, Paghe, Cespiti, Magazzino, Chiusura 31/12 e Tutor AI.</p>
+          </div>
+          <a href="./index.html" class="btn btn-primary btn-sm">Apri Gestionale →</a>
+        </div>
+        <div class="eco-card">
+          <div>
+            <strong>🎮 Hub Laboratori &amp; Gamification</strong>
+            <p class="card-desc" style="margin-top:4px;">9 percorsi interattivi (Orsacchiotto, S.p.A., Assestamento, Sistema Solare, Escape Room, 3D) + Notebook di studio.</p>
+          </div>
+          <a href="./laboratori.html" class="btn btn-primary btn-sm">Apri Laboratori →</a>
+        </div>
+        <div class="eco-card">
+          <div>
+            <strong>🏨 HotelScuola PMS</strong>
+            <p class="card-desc" style="margin-top:4px;">Gestionale alberghiero didattico, Tour ThingLink trilingue (IT/EN/ES) ed Escape Room 6 Ambienti per il Turismo.</p>
+          </div>
+          <a href="https://hotelscuolaapp.vercel.app/" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Apri HotelScuola ↗</a>
+        </div>
+        <div class="eco-card">
+          <div>
+            <strong>🏛️ BilancioScuola App</strong>
+            <p class="card-desc" style="margin-top:4px;">Bilancio civilistico artt. 2424–2427 c.c., Rendiconto OIC 10, Analisi per Indici, ESG e Contabilità Analitica.</p>
+          </div>
+          <a href="https://bilancioscuolaapp.vercel.app/" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Apri BilancioScuola ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const GUIDE_ITEMS = [
+      {
+        id: 'login-aziende',
+        category: 'primipassi',
+        icon: '🔑',
+        badge: 'Primi Passi',
+        badgeClass: 'pill-primary',
+        title: 'Accesso Anonimo, Esercizi e Aziende Simulate',
+        desc: 'Come entrare in ContaScuola, cambiare anno contabile (2026/2027) e gestire più aziende didattiche.',
+        steps: [
+          'Inserisci Codice Classe e Codice Studente nella schermata iniziale (nessuna password o email).',
+          'Nella barra in alto puoi scegliere l’azienda simulata, crearne una nuova (+ Azienda) o modificarla (✎).',
+          'Seleziona l’esercizio contabile (Es. 2026, Es. 2027 o Tutti gli anni) per filtrare scritture e saldi.'
+        ],
+        footer: 'Menu: Barra in alto',
+        ctaHref: './index.html',
+        ctaLabel: 'Vai all’accesso'
+      },
+      {
+        id: 'primanota-tutor',
+        category: 'contabilita',
+        icon: '📒',
+        badge: 'Core Contabilità',
+        badgeClass: 'pill-primary',
+        title: 'Prima Nota, Tutor Superman & Ologramma Adattivo',
+        desc: 'Registra scritture in Partita Doppia con ricerca istantanea dei conti, verifica automatica del pareggio e doppio tutor.',
+        steps: [
+          'Digita codice (es. 20.01) o parola chiave (es. merci, banca, iva) per trovare subito il conto.',
+          'Controlla che Totale Dare sia uguale a Totale Avere prima di salvare; usa la Calcolatrice IVA per scorpori rapidi.',
+          'Premi 🦸 Superman per chiedere spiegazioni, oppure attendi il mini-ologramma SVG che interviene se resti fermo 45s.'
+        ],
+        footer: 'Menu: Prima Nota',
+        ctaHref: './index.html',
+        ctaLabel: 'Apri Prima Nota'
+      },
+      {
+        id: 'mastrini-partitari',
+        category: 'contabilita',
+        icon: '👥',
+        badge: 'Clienti & Fornitori',
+        badgeClass: 'pill-ok',
+        title: 'Mastrini, Anagrafiche, Partitari & Partite Aperte',
+        desc: 'Segui i conti a T, il Libro Giornale e le posizioni aperte di ogni singolo Cliente o Fornitore.',
+        steps: [
+          'In Mastrini & Giornale visualizzi i conti a T aggiornati in tempo reale e il Bilancio di Verifica.',
+          'In Clienti & Fornitori crei anagrafiche anonime (GDPR), apri il Partitario individuale e controlli le Partite Aperte.',
+          'Dal Partitario puoi generare in 1 clic la scrittura di incasso o pagamento saldo direttamente in Prima Nota.'
+        ],
+        footer: 'Menu: Mastrini / Clienti & Fornitori',
+        ctaHref: './index.html',
+        ctaLabel: 'Apri App'
+      },
+      {
+        id: 'moduli-operativi',
+        category: 'contabilita',
+        icon: '🧾',
+        badge: 'Moduli Operativi',
+        badgeClass: 'pill-warn',
+        title: 'IVA/F24, Paghe, Fatture SDI, Cespiti e Magazzino',
+        desc: 'Tutti i moduli specialistici integrati nella sidebar contabile per gli indirizzi AFM, SIA, RIM e Turismo.',
+        steps: [
+          'IVA & F24: liquidazione periodica IVA a debito/credito e compilazione delega F24.',
+          'Personale, Fatture & Cespiti: simulazione busta paga/cuneo, emissione fatture-parcelle e piani di ammortamento.',
+          'Magazzino: movimentazioni con valutazione a LIFO, FIFO e Costo Medio Ponderato (CMP).'
+        ],
+        footer: 'Menu: Sidebar Contabilità',
+        ctaHref: './index.html',
+        ctaLabel: 'Apri Moduli'
+      },
+      {
+        id: 'chiusura-bilancio',
+        category: 'contabilita',
+        icon: '📅',
+        badge: 'Fine Esercizio',
+        badgeClass: 'pill-warn',
+        title: 'Assestamento & Chiusura al 31/12 + BilancioScuola',
+        desc: 'Percorso guidato in 3 fasi per completamento, integrazione, rettifica, epilogo e chiusura generale dei conti.',
+        steps: [
+          'Usa la vista Assest. & Chiusura per guidare gli studenti nelle scritture del 31/12 senza dimenticare passaggi.',
+          'Verifica il risultato economico (Utile o Perdita) e la situazione patrimoniale finale.',
+          'Clicca su 🏛️ BilancioScuola ↗ nella barra in alto per trasferire i saldi nel bilancio civilistico CEE e negli indici.'
+        ],
+        footer: 'Menu: Assest. & Chiusura',
+        ctaHref: './assestamento_31_12.html',
+        ctaLabel: 'Lab Assestamento 31/12'
+      },
+      {
+        id: 'hub-laboratori',
+        category: 'laboratori',
+        icon: '🎮',
+        badge: '9 Percorsi + Video',
+        badgeClass: 'pill-purple',
+        title: 'Hub Laboratori & Gamification (Ponte Prima Nota)',
+        desc: 'Un unico spazio ordinato con tutti i 9 giochi e simulatori didattici, il video introduttivo e i Notebook di studio.',
+        steps: [
+          'Apri 🎮 Laboratori dalla schermata di accesso, dalla barra in alto o dalla sidebar interna.',
+          'Filtra per percorso (Biennio, Società IV AFM, Chiusura 31/12, 3D & Giochi) e scegli l’attività.',
+          'Nei laboratori abilitati clicca "Invia alla Prima Nota": la scrittura si precompila automaticamente in ContaScuola.'
+        ],
+        footer: 'Sottopagina dedicata: laboratori.html',
+        ctaHref: './laboratori.html',
+        ctaLabel: 'Apri Hub Laboratori'
+      },
+      {
+        id: 'escape-podio',
+        category: 'laboratori',
+        icon: '🏆',
+        badge: 'Stile Kahoot',
+        badgeClass: 'pill-purple',
+        title: 'Escape Room Società (6 Stanze) & Podio Live LIM',
+        desc: 'Sfida a tempo su Società di Persone e di Capitali (aspetti giuridici e contabili) con classifica live in classe.',
+        steps: [
+          'Risolvi i 6 ambienti (S.n.c./S.a.s., vincolo 25% S.p.A., costituzione, sovrapprezzo, riserva legale 5%, copertura perdite).',
+          'Il tempo effettivo somma il cronometro reale e le eventuali penalità (+15s errore, +20s indizio) calcolando il voto (10/10–6/10).',
+          'In classe il docente apre 🏆 Podio Live LIM, seleziona il Codice Classe e proietta il podio in tempo reale.'
+        ],
+        footer: 'Lab: escape_societa.html',
+        ctaHref: './escape_societa.html',
+        ctaLabel: 'Entra nell’Escape Room'
+      },
+      {
+        id: 'console-docente',
+        category: 'docente',
+        icon: '🏫',
+        badge: 'Area Docente',
+        badgeClass: 'pill-ok',
+        title: 'Console Docente, Piano dei Conti & Coda PMS',
+        desc: 'Strumenti dedicati all’insegnante per configurare la classe, verificare la sincronizzazione e gestire il Piano dei Conti.',
+        steps: [
+          'In Console Docente crei i codici anonimi della classe e verifichi lo stato della connessione cloud Supabase.',
+          'In Piano dei Conti (~78 conti ITE) puoi cercare, spiegare la natura di ogni conto o aggiungerne di personalizzati.',
+          'Con il pulsante 🏨 Coda PMS in Prima Nota puoi importare i documenti contabili simulati da HotelScuola PMS.'
+        ],
+        footer: 'Menu: Console Docente / Piano dei Conti',
+        ctaHref: './index.html',
+        ctaLabel: 'Apri Console'
+      },
+      {
+        id: 'udl-privacy',
+        category: 'udl',
+        icon: '👁️',
+        badge: 'Inclusione & GDPR',
+        badgeClass: 'pill-ok',
+        title: 'Profili Sensoriali UDL / DSA & Sintesi Vocale AI',
+        desc: 'Personalizzazione immediata di font, contrasto, spaziatura, riga guida e lettura vocale su tutte le pagine.',
+        steps: [
+          'Clicca 👁️ Accessibilità UDL nella barra in alto e attiva con 1 clic "Lettura DSA" (sfondo Crema + OpenDyslexic + Riga guida).',
+          'Scegli la voce AI preferita (Orus, Puck, Kore, Aoede) e la velocità 0.85x per un ascolto più calmo e chiaro.',
+          'Nessuna impostazione UDL o dato personale viene mai trasmesso al server: tutto rimane privato sul tuo dispositivo.'
+        ],
+        footer: 'Disponibile su App, Laboratori e Help',
+        ctaHref: '#udl-gdpr-section',
+        ctaLabel: 'Dettagli UDL & GDPR'
+      }
+    ];
+
+    const FAQ_ITEMS = [
+      {
+        id: 'faq-pareggio',
+        category: 'contabilita',
+        tag: 'Prima Nota',
+        q: 'La scrittura in Prima Nota non si salva: compare "Sbilancio Dare/Avere". Cosa faccio?',
+        a: 'In Partita Doppia il <strong>Totale Dare</strong> deve coincidere al centesimo con il <strong>Totale Avere</strong>. Controlla: (1) di aver inserito l’importo nella colonna giusta per ogni riga; (2) se c’è IVA al 22% o 10%, verifica con la <strong>🧮 Calcolatrice IVA</strong> che Imponibile + IVA sia uguale al totale fattura (Debiti v/fornitori o Crediti v/clienti). Se hai dubbi, clicca <strong>🦸 Superman</strong> per un controllo guidato.'
+      },
+      {
+        id: 'faq-audio',
+        category: 'udl',
+        tag: 'Audio & TTS',
+        q: 'Non sento la voce / l’audio non parte quando clicco su "Ascolta". Come risolvo?',
+        a: 'I browser bloccano l’audio finché non fai un clic sulla pagina. Verifica che: (1) la scheda del browser non sia in muto e il volume del PC/LIM sia alzato; (2) nella barra <strong>👁️ Accessibilità UDL</strong> sia selezionata una voce AI Gemini (es. <em>Orus</em> o <em>Aoede</em>) oppure, se sei senza connessione, <em>Voce locale (Offline)</em>; (3) su Chrome/Chromebook, se una lettura si blocca, clicca <strong>🔇 Stop</strong> e premi di nuovo <strong>🔊 Ascolta</strong>.'
+      },
+      {
+        id: 'faq-cache',
+        category: 'primipassi',
+        tag: 'Aggiornamenti PWA',
+        q: 'Non vedo gli ultimi aggiornamenti o i nuovi pulsanti (es. Help o Laboratori). Perché?',
+        a: 'ContaScuola è una <strong>PWA</strong> che salva una copia veloce nella cache del browser. Per forzare l’aggiornamento immediato premi <strong>Ctrl + F5</strong> su Windows (o <strong>Cmd + Shift + R</strong> su Mac). Su smartphone chiudi completamente la scheda/app e riaprila dopo qualche secondo.'
+      },
+      {
+        id: 'faq-lab-import',
+        category: 'laboratori',
+        tag: 'Ponte Laboratori',
+        q: 'Ho cliccato "Invia alla Prima Nota" da un laboratorio, ma dove trovo la scrittura?',
+        a: 'La scrittura viene memorizzata temporaneamente nel browser e caricata automaticamente appena entri nella <strong>Prima Nota</strong> di ContaScuola (sullo stesso dispositivo e browser). Se eri sulla schermata di login, effettua l’accesso con il tuo Codice Classe e Codice Studente: vedrai subito il messaggio azzurro <em>"Scrittura importata dal laboratorio didattico"</em> con righe e importi già pronti da verificare e salvare.'
+      },
+      {
+        id: 'faq-podio',
+        category: 'docente',
+        tag: 'Escape & LIM',
+        q: 'Il Podio Live LIM dell’Escape Room mostra vecchi tentativi di prova o va azzerato per una nuova classe.',
+        a: 'Nel riquadro <strong>🏆 Podio Live LIM</strong> dell’Escape Room, ogni classe ha la propria classifica separata tramite il <strong>Codice Classe</strong> (es. <span class="mono">DEVITI-4A</span>, <span class="mono">DEVITI-4B</span>). Per azzerare la classifica di una classe prima di una nuova gara, clicca sul pulsante di reset docente e inserisci il <strong>PIN Docente</strong> configurato sull’app (predefinito: <span class="mono">2026</span>).'
+      },
+      {
+        id: 'faq-stampa',
+        category: 'primipassi',
+        tag: 'Consegna & Export',
+        q: 'Come faccio a stampare o salvare in PDF/Excel il mio lavoro per consegnarlo al docente?',
+        a: 'In Mastrini, Partitari, Partite Aperte, Escape Room e in questa stessa Guida trovi il pulsante <strong>🖨️ Stampa A4</strong>: nella finestra di stampa scegli <em>"Salva come PDF"</em> per ottenere un documento pulito pronto per Google Classroom o Teams. Per aprire i dati in Excel o Fogli Google usa invece i pulsanti <strong>Esporta CSV</strong>.'
+      },
+      {
+        id: 'faq-pwa',
+        category: 'primipassi',
+        tag: 'Installazione App',
+        q: 'Posso installare ContaScuola come App su smartphone, tablet o Chromebook?',
+        a: 'Sì! Su Chrome, Edge e Android clicca sul pulsante <strong>📲 Installa App</strong> nella schermata di accesso (oppure sull’icona di installazione nella barra degli indirizzi). Su iPhone/iPad apri ContaScuola con Safari, tocca <em>Condividi</em> e scegli <strong>Aggiungi alla schermata Home</strong>.'
+      },
+      {
+        id: 'faq-privacy',
+        category: 'udl',
+        tag: 'Privacy GDPR',
+        q: 'I dati inseriti dagli studenti sono al sicuro? Serve il consenso email dei genitori?',
+        a: 'ContaScuola applica il principio <strong>Privacy-by-Design (GDPR)</strong>: gli studenti accedono solo con codici alfanumerici anonimi assegnati dal docente (es. <span class="mono">3A-07</span>). Non vengono raccolti nomi, cognomi, email, numeri di telefono né informazioni su PDP/DSA/BES.'
+      }
+    ];
+
+    let activeCategory = 'tutti';
+    let currentAudio = null;
+    let activeUtterance = null;
+
+    window.addEventListener('mousemove', (e) => {
+      const r = document.getElementById('reading-ruler');
+      if (r && document.body.classList.contains('udl-ruler')) r.style.top = (e.clientY - 18) + 'px';
+    });
+
+    function toggleUdlBar() {
+      document.getElementById('udl-bar').classList.toggle('hidden');
+    }
+
+    function applyPreset(m) {
+      if (m === 'dsa') {
+        document.body.dataset.theme = 'crema'; document.body.dataset.font = 'dyslexic';
+        document.body.classList.add('udl-spacing', 'udl-ruler');
+        document.getElementById('sel-theme').value = 'crema'; document.getElementById('sel-font').value = 'dyslexic';
+        document.getElementById('chk-spacing').checked = true; document.getElementById('chk-ruler').checked = true;
+      } else if (m === 'dark') {
+        document.body.dataset.theme = 'dark'; document.getElementById('sel-theme').value = 'dark';
+      } else if (m === 'contrast') {
+        document.body.dataset.theme = 'contrast'; document.getElementById('sel-theme').value = 'contrast';
+      } else {
+        document.body.dataset.theme = 'light'; document.body.dataset.font = 'atkinson';
+        document.body.classList.remove('udl-spacing', 'udl-ruler');
+        document.getElementById('sel-theme').value = 'light'; document.getElementById('sel-font').value = 'atkinson';
+        document.getElementById('chk-spacing').checked = false; document.getElementById('chk-ruler').checked = false;
+      }
+    }
+
+    function stopHelpSpeech() {
+      if (currentAudio) {
+        try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (_) {}
+        currentAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+      activeUtterance = null;
+    }
+
+    function speakBrowserFallback(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        setTimeout(() => {
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'it-IT';
+          u.rate = 0.96;
+          const voices = window.speechSynthesis.getVoices() || [];
+          const best = voices.find(v => /it/i.test(v.lang) && v.localService) || voices.find(v => /it/i.test(v.lang));
+          if (best) u.voice = best;
+          activeUtterance = u;
+          window.speechSynthesis.speak(u);
+        }, 90);
+      } catch (_) {}
+    }
+
+    async function speakHelp(text) {
+      stopHelpSpeech();
+      let voice = 'Aoede';
+      let rate = 1.0;
+      try {
+        const saved = JSON.parse(localStorage.getItem('contascuola_pwa_v2_udl') || '{}');
+        if (saved.voice === 'browser') {
+          speakBrowserFallback(text);
+          return;
+        }
+        if (saved.voice) voice = saved.voice;
+        if (saved.rate) rate = Math.max(0.75, Math.min(1.3, parseFloat(saved.rate) || 1.0));
+      } catch (_) {}
+      try {
+        const res = await fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, voice, lang: 'it-IT' })
+        });
+        if (!res.ok) throw new Error('TTS unavailable');
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        audio.playbackRate = rate;
+        currentAudio = audio;
+        audio.onended = () => URL.revokeObjectURL(url);
+        await audio.play();
+      } catch (_) {
+        speakBrowserFallback(text);
+      }
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      ['tutti', 'primipassi', 'contabilita', 'laboratori', 'docente', 'udl', 'faq'].forEach(k => {
+        const b = document.getElementById('cat-' + k);
+        if (b) b.className = (k === cat) ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+      });
+      renderHelp();
+    }
+
+    function resetHelpFilters() {
+      document.getElementById('help-search').value = '';
+      setCategory('tutti');
+    }
+
+    function toggleAllFaqs(open) {
+      document.querySelectorAll('#faq-list details.faq-item').forEach(d => { d.open = open; });
+    }
+
+    function matchesQuery(text, q) {
+      if (!q) return true;
+      return text.toLowerCase().includes(q);
+    }
+
+    function renderHelp() {
+      const q = (document.getElementById('help-search').value || '').trim().toLowerCase();
+
+      const filteredGuides = activeCategory === 'faq'
+        ? []
+        : GUIDE_ITEMS.filter(g => {
+            const catOk = activeCategory === 'tutti' || g.category === activeCategory;
+            const hay = `${g.title} ${g.desc} ${g.badge} ${g.footer} ${g.steps.join(' ')}`;
+            return catOk && matchesQuery(hay, q);
+          });
+
+      const filteredFaqs = FAQ_ITEMS.filter(f => {
+        const catOk = activeCategory === 'tutti' || activeCategory === 'faq' || f.category === activeCategory;
+        const hay = `${f.q} ${f.a} ${f.tag}`;
+        return catOk && matchesQuery(hay, q);
+      });
+
+      const showQuickStart = !q && (activeCategory === 'tutti' || activeCategory === 'primipassi' || activeCategory === 'docente');
+      document.getElementById('quick-start-section').classList.toggle('hidden', !showQuickStart);
+
+      const guidesWrap = document.getElementById('guides-wrapper');
+      const faqWrap = document.getElementById('faq-wrapper');
+      const emptyEl = document.getElementById('help-empty');
+
+      guidesWrap.classList.toggle('hidden', filteredGuides.length === 0);
+      faqWrap.classList.toggle('hidden', filteredFaqs.length === 0);
+      emptyEl.classList.toggle('hidden', filteredGuides.length + filteredFaqs.length > 0);
+
+      document.getElementById('help-count').textContent =
+        `${filteredGuides.length} guide · ${filteredFaqs.length} FAQ`;
+
+      document.getElementById('guides-grid').innerHTML = filteredGuides.map(g => `
+        <article class="guide-card">
+          <div class="stack" style="gap:8px;">
+            <div class="row-between">
+              <div class="card-icon">${g.icon}</div>
+              <span class="pill ${g.badgeClass}">${g.badge}</span>
+            </div>
+            <h3 class="card-title">${g.title}</h3>
+            <p class="card-desc">${g.desc}</p>
+            <ul class="steps-list">
+              ${g.steps.map(s => `<li>${s}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="card-footer">
+            <span>${g.footer}</span>
+            <a href="${g.ctaHref}" class="btn btn-primary btn-sm">${g.ctaLabel} →</a>
+          </div>
+        </article>
+      `).join('');
+
+      document.getElementById('faq-list').innerHTML = filteredFaqs.map((f, idx) => `
+        <details class="faq-item" ${q || idx === 0 ? 'open' : ''}>
+          <summary>
+            <span>❓ ${f.q}</span>
+            <span class="pill">${f.tag}</span>
+          </summary>
+          <div class="faq-body">
+            <div>${f.a}</div>
+            <div class="row-wrap no-print" style="margin-top:10px;">
+              <button type="button" class="btn btn-sm" onclick="speakFaq('${f.id}')">🔊 Ascolta risposta</button>
+            </div>
+          </div>
+        </details>
+      `).join('');
+    }
+
+    function speakFaq(id) {
+      const item = FAQ_ITEMS.find(f => f.id === id);
+      if (!item) return;
+      const plain = (item.q + '. ' + item.a).replace(/<[^>]+>/g, '');
+      speakHelp(plain);
+    }
+
+    renderHelp();
+  </script>
+  <script src="./udl_sync.js"></script>
+</body>
+</html>

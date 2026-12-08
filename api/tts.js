@@ -5,6 +5,15 @@
 // ============================================================================
 
 const ALLOWED_VOICES = new Set(['Orus', 'Puck', 'Kore', 'Aoede', 'Charon', 'Fenrir', 'Leda', 'Zephyr']);
+const ALLOWED_LANGS = new Set(['it-IT', 'en-GB', 'en-US', 'es-ES', 'fr-FR', 'de-DE']);
+const LANG_STYLES = {
+  'it-IT': 'caldo, naturale, chiaro, scandito e incoraggiante come un tutor scolastico italiano',
+  'en-GB': 'warm, natural, clear, well-paced and encouraging like a British hospitality and business tutor',
+  'en-US': 'warm, natural, clear, well-paced and encouraging like a friendly business tutor',
+  'es-ES': 'cálido, natural, claro, pausado y motivador como un tutor escolar español',
+  'fr-FR': 'chaleureux, naturel, clair, posé et encourageant comme un tuteur scolaire français',
+  'de-DE': 'warm, natürlich, klar, ruhig und ermutigend wie ein deutscher Schultutor'
+};
 
 // Rate limit leggero in memoria per singola istanza warm
 const ttsBuckets = new Map();
@@ -61,7 +70,7 @@ module.exports = async function handler(req, res) {
   const model = process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts';
 
   if (req.method === 'GET') {
-    return res.status(200).json({ ok: true, model, configured: Boolean(apiKey) });
+    return res.status(200).json({ ok: true, model, configured: Boolean(apiKey), langs: Array.from(ALLOWED_LANGS) });
   }
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Metodo non consentito' });
@@ -79,6 +88,9 @@ module.exports = async function handler(req, res) {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const text = String(body.text || '').trim().slice(0, 1000);
     const voice = ALLOWED_VOICES.has(body.voice) ? body.voice : 'Orus';
+    const reqLang = String(body.lang || body.languageCode || 'it-IT').trim();
+    const languageCode = ALLOWED_LANGS.has(reqLang) ? reqLang : 'it-IT';
+    const speechStyle = LANG_STYLES[languageCode] || LANG_STYLES['it-IT'];
 
     if (!text) return res.status(400).json({ error: 'Testo vuoto' });
 
@@ -95,7 +107,7 @@ module.exports = async function handler(req, res) {
               {
                 text,
                 speechMetadata: {
-                  style: 'caldo, naturale, chiaro, scandito e incoraggiante come un tutor scolastico italiano'
+                  style: speechStyle
                 }
               }
             ]
@@ -107,7 +119,7 @@ module.exports = async function handler(req, res) {
             voiceConfig: {
               prebuiltVoiceConfig: { voiceName: voice }
             },
-            languageCode: 'it-IT'
+            languageCode
           }
         }
       })

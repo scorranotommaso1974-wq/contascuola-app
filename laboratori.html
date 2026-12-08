@@ -216,6 +216,7 @@
       </div>
       <div class="row-wrap">
         <a href="./index.html" class="btn btn-primary btn-sm">📒 Vai alla Prima Nota</a>
+        <a href="./help.html" class="btn btn-sm">❓ Guida &amp; Help</a>
         <button class="btn btn-sm" onclick="toggleUdlBar()">👁️ Accessibilità UDL / DSA</button>
       </div>
     </div>
@@ -474,70 +475,100 @@
         cta: 'Avvia Orsacchiotto'
       },
       {
+        id: 'gioco-turismo',
+        icon: '🏨',
+        title: 'Hotel Check-In: La Bilancia del Direttore',
+        areas: ['base', '3d'],
+        badgeClass: 'pill-ok',
+        badgeText: 'III Turismo · PD',
+        desc: 'Gioco guidato di Partita Doppia ambientato in hotel: bilancia conti finanziari ed economici tra check-in, incassi e servizi turistici.',
+        href: './gioco_turismo_pd.html',
+        cta: 'Avvia Bilancia Hotel',
+        footerNote: 'Partita Doppia Turismo ✓'
+      },
+      {
+        id: 'tour-spa',
+        icon: '🏛️',
+        title: 'Tour Interattivo S.p.A. (5 Ambienti)',
+        areas: ['societa', '3d'],
+        badgeClass: 'pill-primary',
+        badgeText: 'IV AFM · Tour Fotografico',
+        desc: 'Percorso interattivo tra Commercialista, Notaio, Fornitori, Clienti e Assemblea su costituzione e gestione S.p.A., con invio diretto in Prima Nota.',
+        href: './tour_spa.html',
+        cta: 'Avvia Tour S.p.A.',
+        footerNote: 'Export Prima Nota ✓'
+      },
+      {
         id: 'fundraising',
         icon: '📈',
         title: 'S.p.A. Finanza, Fundraising & Credito Bancario',
-        area: 'societa',
+        areas: ['societa'],
         badgeClass: 'pill-primary',
         badgeText: 'III–IV AFM',
         desc: 'Simula la raccolta di capitale proprio e di debito nella S.p.A., i vincoli finanziari e il passaggio automatico alla Prima Nota.',
         href: './fundraising_spa.html',
-        cta: 'Avvia Fundraising S.p.A.'
+        cta: 'Avvia Fundraising S.p.A.',
+        footerNote: 'Export Prima Nota ✓'
       },
       {
         id: 'riparto-utili',
-        icon: '🏛️',
+        icon: '⚖️',
         title: "Simulatore Riparto Utile d'Esercizio (S.p.A.)",
-        area: 'societa',
+        areas: ['societa'],
         badgeClass: 'pill-primary',
         badgeText: 'IV AFM · OIC 28',
         desc: 'Calcola riserva legale (art. 2430 c.c. con tetto al 20% del capitale sociale), riserva statutaria, dividendi, ritenuta 26% e scritture Fase 1 & Fase 2.',
         href: './riparto_utili_spa.html',
-        cta: 'Avvia Riparto Utili'
+        cta: 'Avvia Riparto Utili',
+        footerNote: 'Export Prima Nota ✓'
       },
       {
         id: 'assestamento',
         icon: '🦉',
         title: 'Mister New Year & il Gufo del 31/12',
-        area: 'chiusura',
+        areas: ['chiusura'],
         badgeClass: 'pill-warn',
         badgeText: 'III–IV AFM · IRES',
         desc: 'Linea del tempo a cavallo del 31 dicembre per ratei, risconti, ammortamenti, fatture da ricevere e variazioni in aumento ai fini IRES (TUIR).',
         href: './assestamento_31_12.html',
-        cta: 'Avvia Assestamento 31/12'
+        cta: 'Avvia Assestamento 31/12',
+        footerNote: 'Export Prima Nota ✓'
       },
       {
         id: 'scoperta-3d',
         icon: '🌍',
         title: 'Scoperta 3D (5 lingue)',
-        area: '3d',
+        areas: ['3d'],
         badgeClass: 'pill-purple',
         badgeText: '3D & Lingue',
         desc: 'Esplora ambienti tridimensionali interattivi in 5 lingue per unire economia, territorio e didattica immersiva.',
-        href: 'https://contascuola-app.vercel.app/discovery3d',
-        cta: 'Apri Scoperta 3D'
+        href: './discovery3d.html',
+        cta: 'Apri Scoperta 3D',
+        footerNote: '5 Lingue UE + Deep-Link ✓'
       },
       {
         id: 'sistema-solare',
         icon: '🪐',
         title: 'Sistema Solare (Cicli)',
-        area: '3d',
+        areas: ['base', '3d'],
         badgeClass: 'pill-purple',
         badgeText: 'Cicli & Visual',
-        desc: 'Percorso visivo sui cicli e sulle sequenze ordinate per rafforzare la comprensione per schemi e analogie.',
+        desc: 'Percorso visivo sui cicli tecnico, economico, finanziario e monetario con Avatar parlanti AI, slider interattivi e mini-quiz.',
         href: './sistema_solare.html',
-        cta: 'Apri Sistema Solare'
+        cta: 'Apri Sistema Solare',
+        footerNote: 'Voce AI Gemini + Quiz ✓'
       },
       {
         id: 'escape-societa',
         icon: '🔐',
-        title: 'Escape Società (6 Stanze)',
-        area: '3d',
+        title: 'Escape Società (6 Stanze + Podio LIM)',
+        areas: ['societa', '3d'],
         badgeClass: 'pill-purple',
-        badgeText: 'Escape Room',
-        desc: 'Risolve enigmi in 6 stanze tematiche sulle forme giuridiche e sulle operazioni societarie per allenarsi giocando.',
+        badgeText: 'Escape Room · Podio',
+        desc: 'Risolvi enigmi giuridici e contabili in 6 stanze su società di persone e di capitali con cronometro, voto finale e Podio Live LIM stile Kahoot.',
         href: './escape_societa.html',
-        cta: 'Entra nelle 6 Stanze'
+        cta: 'Entra nelle 6 Stanze',
+        footerNote: 'Podio Live LIM + Voto ✓'
       }
     ];
 
@@ -599,7 +630,9 @@
     }
 
     function renderLabs() {
-      const list = activeFilter === 'tutti' ? LABS : LABS.filter(l => l.area === activeFilter);
+      const list = activeFilter === 'tutti'
+        ? LABS
+        : LABS.filter(l => (l.areas ? l.areas.includes(activeFilter) : l.area === activeFilter));
       document.getElementById('labs-count').textContent = `${list.length} laboratori disponibili`;
       document.getElementById('labs-grid').innerHTML = list.map(l => `
         <article class="lab-card">
@@ -612,7 +645,7 @@
             <p class="lab-desc">${l.desc}</p>
           </div>
           <div class="lab-footer">
-            <span style="font-size:11.5px;color:var(--muted);">Export Prima Nota ✓</span>
+            <span style="font-size:11.5px;color:var(--muted);">${l.footerNote || 'Export Prima Nota ✓'}</span>
             <a href="${l.href}" class="btn btn-primary btn-sm">${l.cta} →</a>
           </div>
         </article>
@@ -621,5 +654,6 @@
 
     renderLabs();
   </script>
+  <script src="./udl_sync.js"></script>
 </body>
 </html>
