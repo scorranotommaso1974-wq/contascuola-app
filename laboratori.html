@@ -576,7 +576,9 @@
         const b = document.getElementById('flt-' + k);
         if (b) b.className = (k === f) ? 'btn btn-primary btn-sm' : 'btn btn-sm';
       });
-  
+      renderLabs();
+    }
+
     function checkRpQuiz(num, ok) {
       const box = document.getElementById('rp-quiz-feedback');
       const notes = {
@@ -594,9 +596,6 @@
         box.style.color = 'var(--warning)';
         box.textContent = "🤔 Riprova: chiediti se è una foto in un giorno preciso (Patrimonio) o un flusso dell'anno (Reddito).";
       }
-    }
-
-    renderLabs();
     }
 
     function renderLabs() {
