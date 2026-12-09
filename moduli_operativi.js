@@ -352,6 +352,145 @@ function addMovimentoMagazzino() {
   renderMagazzinoView();
 }
 
+async function importaScorteDaPms() {
+  const fb = document.getElementById('mag-feedback');
+  if (!state.supabase?.connected) {
+    alert('Connettiti al Cloud Istituto per importare le scorte dal Magazzino di HotelScuola PMS.');
+    return;
+  }
+  if (fb) {
+    fb.classList.remove('hidden');
+    fb.style.background = 'var(--surface-alt)';
+    fb.style.color = 'var(--text)';
+    fb.textContent = '🏨 Lettura magazzino reparti da HotelScuola PMS in corso...';
+  }
+  try {
+    const res = await apiDbPost({
+      action: 'pms_fetch_scorte',
+      codice_classe: state.classCode,
+      codice_studente: state.studentCode
+    });
+    const scorte = res.scorte || [];
+    if (!scorte.length) {
+      if (fb) {
+        fb.style.background = '#fef3c7';
+        fb.style.color = '#92400e';
+        fb.textContent = 'Nessuna scorta trovata su HotelScuola PMS per il tuo codice studente. Carica prima i 18 articoli in HotelScuola → Economato & Magazzino!';
+      }
+      return;
+    }
+    loadModData();
+    const today = new Date().toISOString().slice(0, 10);
+    let importati = 0;
+    let scaduti = 0;
+    let valoreTot = 0;
+    let lastArtId = null;
+
+    scorte.forEach((s, idx) => {
+      const qta = Number(s.giacenza || 0);
+      const costo = Number(s.costo_unitario || 0);
+      const isScaduto = Boolean(s.deperibile && s.data_scadenza && String(s.data_scadenza) < today);
+      if (isScaduto) { scaduti += 1; return; }
+      if (qta <= 0) return;
+
+      const cod = `PMS-${s.codice || (idx + 1)}`;
+      const nome = `${s.nome} [${s.reparto || 'Resort'}]`;
+      const mov = {
+        id: Date.now() + idx,
+        data: today,
+        tipo: 'carico',
+        qta,
+        prezzo: +costo.toFixed(2),
+        doc: `INV-PMS (${s.resort_nome || 'Resort'})`
+      };
+      const existing = modData.magArticoli.find(a => a.codice === cod);
+      if (existing) {
+        existing.nome = nome;
+        existing.fromPms = true;
+        existing.reparto = s.reparto || '';
+        existing.unita = s.unita || 'pz';
+        // Aggiorna/sostituisce il movimento di importazione PMS precedente evitando duplicati
+        const prevIdx = existing.movimenti.findIndex(m => String(m.doc || '').startsWith('INV-PMS'));
+        if (prevIdx >= 0) existing.movimenti[prevIdx] = mov;
+        else existing.movimenti.push(mov);
+        lastArtId = existing.id;
+      } else {
+        const newArt = {
+          id: Date.now() + idx * 10 + 1,
+          codice: cod,
+          nome,
+          fromPms: true,
+          reparto: s.reparto || '',
+          unita: s.unita || 'pz',
+          movimenti: [mov]
+        };
+        modData.magArticoli.push(newArt);
+        lastArtId = newArt.id;
+      }
+      importati += 1;
+      valoreTot += qta * costo;
+    });
+
+    if (lastArtId) modData.activeArtId = lastArtId;
+    saveModData();
+    renderMagazzinoView();
+
+    if (fb) {
+      fb.style.background = 'var(--success-soft)';
+      fb.style.color = 'var(--success)';
+      fb.innerHTML = `✅ Importati <strong>${importati} articoli</strong> dal Magazzino HotelScuola PMS • Valore complessivo rimanenze valide: <strong>${fmtEur(valoreTot)}</strong>` +
+        (scaduti > 0 ? ` • <span style="color:#b91c1c;">⚠️ ${scaduti} lotti deperibili scaduti esclusi per prudenza (OIC 13 — valore € 0,00)</span>` : '') +
+        ` <button class="btn btn-primary btn-sm" style="margin-left:8px;" onclick="registraTutteRimanenzePms()">📒 Registra Totale Rimanenze PMS al 31/12 (${fmtEur(valoreTot)})</button>`;
+    }
+  } catch (err) {
+    if (fb) {
+      fb.style.background = '#fef2f2';
+      fb.style.color = '#b91c1c';
+      fb.textContent = 'Errore importazione scorte PMS: ' + err.message;
+    }
+  }
+}
+
+async function registraTutteRimanenzePms() {
+  loadModData();
+  const metodo = document.getElementById('mag-metodo-reg')?.value || 'fifo';
+  const pmsArts = (modData.magArticoli || []).filter(a => a.fromPms);
+  if (!pmsArts.length) return alert('Importa prima le scorte dal PMS!');
+  let tot = 0;
+  pmsArts.forEach(a => {
+    const v = calcolaValutazioneMagazzino(a.movimenti);
+    tot += metodo === 'fifo' ? v.valFifo : (metodo === 'lifo' ? v.valLifo : v.valCmp);
+  });
+  tot = Math.round(tot * 100) / 100;
+  if (tot <= 0) return alert('Il valore complessivo delle rimanenze PMS è € 0,00.');
+
+  const az = getActiveAzienda();
+  const op = {
+    id: Date.now(),
+    azienda_id: az.id,
+    causale: 'AS',
+    data: `${state.activeAnno || '2026'}-12-31`,
+    desc: `Assestamento 31/12 — Rimanenze finali magazzino PMS (${pmsArts.length} articoli · metodo ${metodo.toUpperCase()})`,
+    doc: 'INV-PMS-31/12',
+    righe: [
+      { conto: 'Derrate alimentari e materiali di consumo', dare: tot, avere: 0 },
+      { conto: 'Derrate e materiali c/rimanenze finali', dare: 0, avere: tot }
+    ]
+  };
+  state.operazioni.push(op);
+  state.xp += 30;
+  saveLocalState();
+  await sbPushOperazione(op);
+  renderAll();
+  const fb = document.getElementById('mag-feedback');
+  if (fb) {
+    fb.classList.remove('hidden');
+    fb.style.background = 'var(--success-soft)';
+    fb.style.color = 'var(--success)';
+    fb.textContent = `✅ Registrata in Prima Nota la scrittura di assestamento al 31/12 per tutte le rimanenze PMS (${fmtEur(tot)} — Derrate alimentari e materiali di consumo → Derrate e materiali c/rimanenze finali)!`;
+  }
+}
+
 async function registraRimanenzeFinali() {
   const art = getActiveArticolo();
   if (!art) return alert('Nessun articolo presente.');
@@ -361,13 +500,15 @@ async function registraRimanenzeFinali() {
   if (importo <= 0) return alert('Il valore delle rimanenze finali è € 0,00.');
 
   const az = getActiveAzienda();
+  const contoDare = art.fromPms ? 'Derrate alimentari e materiali di consumo' : 'Merci';
+  const contoAvere = art.fromPms ? 'Derrate e materiali c/rimanenze finali' : 'Merci c/rimanenze finali';
   const op = {
-    id: Date.now(), azienda_id: az.id, causale: 'VR', data: '2026-12-31',
-    desc: `Rimanenze finali ${art.nome} (${v.qtaResidua} pz — metodo ${metodo.toUpperCase()})`,
+    id: Date.now(), azienda_id: az.id, causale: 'AS', data: `${state.activeAnno || '2026'}-12-31`,
+    desc: `Rimanenze finali ${art.nome} (${v.qtaResidua} ${art.unita || 'pz'} — metodo ${metodo.toUpperCase()})`,
     doc: 'INV-31/12',
     righe: [
-      { conto: 'Merci', dare: importo, avere: 0 },
-      { conto: 'Merci c/rimanenze finali', dare: 0, avere: importo }
+      { conto: contoDare, dare: importo, avere: 0 },
+      { conto: contoAvere, dare: 0, avere: importo }
     ]
   };
   state.operazioni.push(op);
@@ -379,7 +520,7 @@ async function registraRimanenzeFinali() {
   fb.classList.remove('hidden');
   fb.style.background = 'var(--success-soft)';
   fb.style.color = 'var(--success)';
-  fb.textContent = `✅ Rimanenze finali di ${fmtEur(importo)} (metodo ${metodo.toUpperCase()}) registrate in Prima Nota (Merci → Merci c/rimanenze finali)!`;
+  fb.textContent = `✅ Rimanenze finali di ${fmtEur(importo)} (metodo ${metodo.toUpperCase()}) registrate in Prima Nota (${contoDare} → ${contoAvere})!`;
 }
 
 function renderMagazzinoView() {

@@ -32,6 +32,7 @@ window.PIANO_CONTI_ITE = [
   // 03-04. RIMANENZE & RATEI/RISCONTI ATTIVI
   { codice: '03.01', nome: 'Merci',                             nat: 'ATTIVO',  sez: 'D', gruppo: 'Attivo Circolante' },
   { codice: '03.02', nome: 'Materie prime',                     nat: 'ATTIVO',  sez: 'D', gruppo: 'Attivo Circolante' },
+  { codice: '03.03', nome: 'Derrate alimentari e materiali di consumo', nat: 'ATTIVO', sez: 'D', gruppo: 'Turismo & Hotel' },
   { codice: '04.01', nome: 'Ratei attivi',                      nat: 'ATTIVO',  sez: 'D', gruppo: 'Ratei e Risconti' },
   { codice: '04.02', nome: 'Risconti attivi',                   nat: 'ATTIVO',  sez: 'D', gruppo: 'Ratei e Risconti' },
   { codice: '04.03', nome: 'Disaggio su prestiti',              nat: 'ATTIVO',  sez: 'D', gruppo: 'S.p.A. · Obbligazioni', forme: ['S.p.A.'] },
@@ -189,6 +190,7 @@ window.PIANO_CONTI_ITE = [
   { codice: '30.09', nome: 'Ricavi prestazioni alberghiere (Alloggio)', nat: 'RICAVO', sez: 'A', gruppo: 'Turismo & Hotel' },
   { codice: '30.10', nome: 'Ricavi ristorazione e bar',                 nat: 'RICAVO', sez: 'A', gruppo: 'Turismo & Hotel' },
   { codice: '30.11', nome: 'Ricavi centro benessere e Spa',             nat: 'RICAVO', sez: 'A', gruppo: 'Turismo & Hotel' },
+  { codice: '30.12', nome: 'Derrate e materiali c/rimanenze finali',    nat: 'RICAVO', sez: 'A', gruppo: 'Turismo & Hotel' },
 
   // 40. PROVENTI E ONERI FINANZIARI
   { codice: '40.01', nome: 'Interessi attivi bancari',          nat: 'RICAVO',  sez: 'A', gruppo: 'Finanziaria' },

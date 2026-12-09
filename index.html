@@ -46,21 +46,26 @@
           <div>
             <h2 style="margin:0 0 4px;font-size:16px;">Entra con il tuo codice anonimo</h2>
             <p style="margin:0;font-size:12.5px;color:var(--muted);">
-              Zero email personali richieste. Funziona su PC, LIM, Chromebook e smartphone (scuole Google Workspace e Microsoft Teams).
+              Zero email personali richieste. Inserisci il <strong>Codice Classe</strong> e il tuo <strong>Codice Studente</strong> assegnati dal docente (gli stessi di HotelScuola PMS).
             </p>
           </div>
           <div class="grid-2">
             <div>
               <label class="label" for="inp-class-code">Codice Classe</label>
-              <input id="inp-class-code" class="input mono" value="DEVITI-3A" placeholder="es. DEVITI-3A" />
+              <input id="inp-class-code" class="input mono" value="" placeholder="es. DEVITI-3A" autocomplete="off" />
             </div>
             <div>
               <label class="label" for="inp-student-code">Codice Studente</label>
-              <input id="inp-student-code" class="input mono" value="3A-07" placeholder="es. 3A-07" />
+              <input id="inp-student-code" class="input mono" value="" placeholder="es. 3A-07" autocomplete="off" />
             </div>
           </div>
+          <div>
+            <label class="label" for="inp-student-pin">🔐 Codice Segreto (4 cifre — se assegnato dal docente)</label>
+            <input id="inp-student-pin" type="password" inputmode="numeric" maxlength="6" class="input mono" value="" placeholder="es. 4829 (lascia vuoto se il docente non lo ha attivato)" autocomplete="off" />
+          </div>
+          <div id="login-student-err" class="hidden" style="padding:10px 12px;border-radius:10px;background:#fef2f2;border:1px solid #fca5a5;color:#b91c1c;font-size:12.5px;font-weight:700;"></div>
           <div style="padding:11px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:12px;color:var(--muted);">
-            🔒 <strong>Privacy-by-Design (GDPR):</strong> sul database finisce solo il codice <span class="mono" style="color:var(--text);font-weight:700;">3A-07</span>. Nessun nome, cognome o dato clinico (DSA/BES).
+            🔒 <strong>Privacy-by-Design (GDPR):</strong> sul database finisce solo il tuo codice pseudonimizzato. Nessun nome, cognome o dato clinico (DSA/BES).
           </div>
           <button class="btn btn-primary btn-full" onclick="doLogin('studente')">Entra nell'azienda simulata →</button>
         </div>
@@ -69,18 +74,25 @@
           <div>
             <h2 style="margin:0 0 4px;font-size:16px;">Console Docente & Configurazione Scuola</h2>
             <p style="margin:0;font-size:12.5px;color:var(--muted);">
-              Genera codici anonimi per la classe, gestisci il Piano dei Conti ITE e collega il database Supabase della tua scuola.
+              Monitora consegne con data/ora, consulta la Scatola Nera anti-scherzi e gestisci i codici segreti 4 cifre degli studenti.
             </p>
           </div>
           <div>
             <label class="label" for="inp-school-name">Istituto Scolastico</label>
             <input id="inp-school-name" class="input" value='I.T.E. "A. De Viti De Marco" — Casarano (LE)' />
           </div>
-          <div>
-            <label class="label" for="inp-teacher-class">Codice Classe da gestire</label>
-            <input id="inp-teacher-class" class="input mono" value="DEVITI-3A" />
+          <div class="grid-2">
+            <div>
+              <label class="label" for="inp-teacher-class">Codice Classe da gestire</label>
+              <input id="inp-teacher-class" class="input mono" value="DEVITI-3A" placeholder="es. DEVITI-3A" />
+            </div>
+            <div>
+              <label class="label" for="inp-teacher-pin">🔑 PIN Docente</label>
+              <input id="inp-teacher-pin" type="password" class="input mono" value="" placeholder="Predefinito: 2026" autocomplete="off" />
+            </div>
           </div>
-          <button class="btn btn-primary btn-full" onclick="doLogin('docente')">Apri Console Docente →</button>
+          <div id="login-teacher-err" class="hidden" style="padding:10px 12px;border-radius:10px;background:#fef2f2;border:1px solid #fca5a5;color:#b91c1c;font-size:12.5px;font-weight:700;"></div>
+          <button class="btn btn-primary btn-full" onclick="doLogin('docente')">🔓 Apri Console Docente →</button>
         </div>
       </div>
 
@@ -1025,7 +1037,8 @@
               <h2 style="margin:0;font-size:19px;">Contabilità di Magazzino — Confronto FIFO, LIFO e CMP</h2>
               <div style="font-size:12.5px;color:var(--muted);">Registra carichi e scarichi e confronta in tempo reale la valutazione delle rimanenze finali con i 3 metodi scolastici.</div>
             </div>
-            <div class="row-wrap">
+            <div class="row-wrap" style="gap:8px;align-items:center;">
+              <button class="btn btn-primary btn-sm" onclick="importaScorteDaPms()" title="Importa gli articoli e le giacenze dal Magazzino di HotelScuola PMS">🏨 Importa Scorte dal PMS</button>
               <label class="label" style="margin:0;" for="mag-art-select">Articolo:</label>
               <select id="mag-art-select" class="select" style="width:auto;" onchange="switchArticoloMag(this.value)"></select>
             </div>
@@ -1258,82 +1271,203 @@
           </div>
         </section>
 
-        <!-- VISTA 6: CONSOLE DOCENTE (ZERO CHIAVI NEL BROWSER) -->
+        <!-- VISTA 6: CONSOLE DOCENTE (PROTETTA DA PIN DOCENTE) -->
         <section id="view-docente" class="stack hidden">
-          <div class="row-between">
+          <div class="row-between" style="flex-wrap:wrap;gap:10px;">
             <div>
-              <h2 style="margin:0;font-size:19px;">Console Docente — Gestione Classe & Stato Istituto</h2>
-              <div style="font-size:12.5px;color:var(--muted);">Privacy-by-Design e Zero Chiavi nel Browser: le credenziali cloud sono custodite sul server dall'amministratore dell'Istituto.</div>
+              <h2 style="margin:0;font-size:19px;">🏫 Console Docente — Monitoraggio, Scatola Nera &amp; PIN Studenti</h2>
+              <div style="font-size:12.5px;color:var(--muted);">Privacy-by-Design e Zero Chiavi nel Browser: controlla le consegne con data/ora, ripristina dati eliminati e gestisci i codici segreti 4 cifre condivisi con HotelScuola PMS.</div>
             </div>
-            <span id="doc-cloud-status" class="pill">Verifica Cloud...</span>
-          </div>
-
-          <div class="grid-2">
-            <!-- Stato Infrastruttura Istituto (Zero Chiavi nel Browser) -->
-            <div class="card stack">
-              <strong style="font-size:14.5px;">1. Infrastruttura Cloud Istituto (gestita dall'amministratore)</strong>
-              <p style="margin:0;font-size:12.5px;color:var(--muted);">
-                Nessuna API key circola mai sul PC o sullo smartphone di docenti e studenti. Tutto passa dalle funzioni server protette su Vercel.
-              </p>
-              <div class="stack" style="gap:8px;">
-                <div class="row-between" style="padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
-                  <div>
-                    <strong style="font-size:13px;">Database Scuola (<span class="mono">/api/db</span>)</strong>
-                    <div id="doc-db-detail" style="font-size:11.5px;color:var(--muted);">Schema contascuola_app su Supabase UE</div>
-                  </div>
-                  <span id="doc-db-pill" class="pill">Verifica...</span>
-                </div>
-                <div class="row-between" style="padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
-                  <div>
-                    <strong style="font-size:13px;">Tutor AI Superman (<span class="mono">/api/tutor</span>)</strong>
-                    <div style="font-size:11.5px;color:var(--muted);">Google Gemini API gestita lato server</div>
-                  </div>
-                  <span id="doc-ai-status" class="pill">Verifica...</span>
-                </div>
-              </div>
-              <div class="row-wrap">
-                <button class="btn btn-sm" onclick="refreshInfrastructureStatus()">🔄 Ricontrolla Stato Server</button>
-              </div>
-            </div>
-
-            <!-- Generatore Codici Classe -->
-            <div class="card stack">
-              <strong style="font-size:14.5px;">2. Genera Codici Studente Pseudonimizzati</strong>
-              <p style="margin:0;font-size:12.5px;color:var(--muted);">
-                Scarica la legenda CSV solo sul tuo computer per associare i cognomi sul registro privato.
-              </p>
-              <div class="grid-2">
-                <div>
-                  <label class="label">Sigla Classe</label>
-                  <input id="doc-sigla" class="input mono" value="3A" />
-                </div>
-                <div>
-                  <label class="label">N. Studenti</label>
-                  <input id="doc-num" type="number" min="2" max="35" value="8" class="input tabular-nums" />
-                </div>
-              </div>
-              <div class="row-wrap">
-                <button class="btn btn-primary" onclick="generateClassCodes()">Genera Codici</button>
-                <button class="btn" onclick="downloadCsvLegenda()">⬇ Esporta CSV Legenda</button>
-              </div>
-              <div id="doc-codes-preview" class="row-wrap"></div>
+            <div class="row-wrap" style="gap:8px;align-items:center;">
+              <input id="doc-class-input" class="input mono" style="width:155px;padding:7px 10px;" placeholder="es. DEVITI-3A" />
+              <button class="btn btn-primary btn-sm" onclick="switchDocenteClass()">🔄 Carica Classe</button>
+              <span id="doc-cloud-status" class="pill">Verifica Cloud...</span>
             </div>
           </div>
 
-          <div class="card stack">
-            <div class="row-between">
-              <strong style="font-size:14px;">3. Attività Anonima Classe <span id="doc-class-label" class="mono" style="color:var(--primary);">DEVITI-3A</span></strong>
-              <button class="btn btn-sm" onclick="loadClassProgress()">🔄 Aggiorna progressi</button>
+          <!-- GATE PIN DOCENTE (visibile solo se non ancora autenticato come docente) -->
+          <div id="doc-pin-gate" class="card stack hidden" style="max-width:460px;margin:10px auto;border:2px solid var(--primary);">
+            <strong style="font-size:15px;">🔐 Area riservata al Docente</strong>
+            <p style="margin:0;font-size:12.5px;color:var(--muted);">Inserisci il <strong>PIN Docente</strong> per visualizzare il registro operazioni della classe e gestire i codici segreti a 4 cifre degli studenti.</p>
+            <div class="grid-2">
+              <div>
+                <label class="label" for="doc-gate-class">Codice Classe</label>
+                <input id="doc-gate-class" class="input mono" placeholder="es. DEVITI-3A" />
+              </div>
+              <div>
+                <label class="label" for="doc-gate-pin">PIN Docente</label>
+                <input id="doc-gate-pin" type="password" class="input mono" placeholder="Predefinito: 2026" autocomplete="off" />
+              </div>
             </div>
-            <div class="table-wrap">
-              <table class="tbl">
-                <thead>
-                  <tr><th>Codice Studente</th><th>Aziende create</th><th class="num">Scritture</th><th class="num">F24 Generati</th><th class="num">F24 Versati</th></tr>
-                </thead>
-                <tbody id="doc-progress-tbody">
-                  <tr><td colspan="5" style="color:var(--muted);">Clicca "Aggiorna progressi" per leggere l'attività salvata sul cloud della scuola.</td></tr>
-                </tbody>
-              </table>
+            <div id="doc-gate-err" class="hidden" style="color:var(--error);font-size:12.5px;font-weight:700;"></div>
+            <button class="btn btn-primary" onclick="unlockDocenteGate()">🔓 Sblocca Console Docente</button>
+          </div>
+
+          <!-- CONTENUTO PROTETTO CONSOLE DOCENTE -->
+          <div id="doc-console-content" class="stack">
+            <div id="doc-migration-banner" class="hidden" style="padding:11px 14px;border-radius:10px;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;font-size:12.5px;">
+              ⚠️ <strong>Migrazione SQL consigliata:</strong> esegui una sola volta <code>supabase/schema_audit_pin.sql</code> su Supabase SQL Editor per attivare la <strong>Scatola Nera anti-eliminazioni</strong> e i <strong>PIN 4 cifre studenti</strong>. Intanto puoi già consultare lo storico delle scritture esistenti!
+            </div>
+
+            <div class="grid-2">
+              <!-- 1. Stato Infrastruttura Istituto -->
+              <div class="card stack">
+                <strong style="font-size:14.5px;">1. Infrastruttura Cloud Istituto (gestita dall'amministratore)</strong>
+                <p style="margin:0;font-size:12.5px;color:var(--muted);">
+                  Nessuna API key circola mai sul PC o sullo smartphone di docenti e studenti. Tutto passa dalle funzioni server protette su Vercel.
+                </p>
+                <div class="stack" style="gap:8px;">
+                  <div class="row-between" style="padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
+                    <div>
+                      <strong style="font-size:13px;">Database Scuola (<span class="mono">/api/db</span>)</strong>
+                      <div id="doc-db-detail" style="font-size:11.5px;color:var(--muted);">Schema contascuola_app su Supabase UE</div>
+                    </div>
+                    <span id="doc-db-pill" class="pill">Verifica...</span>
+                  </div>
+                  <div class="row-between" style="padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
+                    <div>
+                      <strong style="font-size:13px;">Tutor AI Superman (<span class="mono">/api/tutor</span>)</strong>
+                      <div style="font-size:11.5px;color:var(--muted);">Google Gemini API gestita lato server</div>
+                    </div>
+                    <span id="doc-ai-status" class="pill">Verifica...</span>
+                  </div>
+                </div>
+                <div class="row-wrap">
+                  <button class="btn btn-sm" onclick="refreshInfrastructureStatus()">🔄 Ricontrolla Stato Server</button>
+                </div>
+              </div>
+
+              <!-- 2. Codici Studente + PIN Segreti 4 Cifre (Solo Docente — Condivisi con PMS) -->
+              <div class="card stack">
+                <strong style="font-size:14.5px;">2. 🔐 Codici Studente &amp; PIN Segreti 4 Cifre (Solo Docente)</strong>
+                <p style="margin:0;font-size:12px;color:var(--muted);">
+                  I PIN salvati qui proteggono automaticamente lo studente sia su <strong>ContaScuola</strong> sia su <strong>HotelScuola PMS</strong>. Solo tu puoi crearli, vederli o rigenerarli.
+                </p>
+                <div class="grid-2">
+                  <div>
+                    <label class="label">Sigla Classe (prefisso codici)</label>
+                    <input id="doc-sigla" class="input mono" value="3A" />
+                  </div>
+                  <div>
+                    <label class="label">N. Studenti</label>
+                    <input id="doc-num" type="number" min="1" max="35" value="25" class="input tabular-nums" />
+                  </div>
+                </div>
+                <div class="row-wrap" style="gap:6px;">
+                  <button class="btn btn-primary btn-sm" onclick="generateClassCodesAndPins(false)">🔐 Genera &amp; Salva PIN (mancanti)</button>
+                  <button class="btn btn-sm" onclick="generateClassCodesAndPins(true)" title="Rigenera nuovi PIN casuali per tutta la classe">🎲 Rigenera tutti</button>
+                  <button class="btn btn-sm" onclick="downloadCsvLegenda()">⬇ CSV Legenda Privata</button>
+                </div>
+                <div class="row-wrap" style="gap:6px;padding-top:6px;border-top:1px dashed var(--border);align-items:flex-end;">
+                  <div style="flex:1;min-width:110px;">
+                    <label class="label" style="font-size:11px;">Singolo Studente</label>
+                    <input id="doc-single-stud" class="input mono" placeholder="es. 3A-07" style="padding:6px 8px;" />
+                  </div>
+                  <div style="width:115px;">
+                    <label class="label" style="font-size:11px;">PIN 4 cifre (vuoto=auto)</label>
+                    <input id="doc-single-pin" class="input mono" maxlength="6" placeholder="Auto" style="padding:6px 8px;" />
+                  </div>
+                  <button class="btn btn-sm" onclick="docAddSinglePin()">+ Salva PIN</button>
+                </div>
+                <div id="doc-codes-preview" class="table-wrap" style="max-height:170px;overflow-y:auto;">
+                  <table class="tbl" style="font-size:12px;">
+                    <thead><tr><th>Codice Studente</th><th>PIN 4 cifre</th><th>Azioni Docente</th></tr></thead>
+                    <tbody id="doc-pins-tbody">
+                      <tr><td colspan="3" style="color:var(--muted);">Nessun PIN attivo per questa classe (accesso libero finché non li generi).</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. RIEPILOGO ATTIVITÀ CLASSE -->
+            <div class="card stack">
+              <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+                <strong style="font-size:14.5px;">3. Attività Anonima Classe <span id="doc-class-label" class="mono" style="color:var(--primary);">DEVITI-3A</span></strong>
+                <div class="row-wrap" style="gap:6px;">
+                  <button class="btn btn-sm" onclick="loadClassProgress()">🔄 Aggiorna</button>
+                  <button class="btn btn-sm" onclick="exportDocProgressCsv()">📥 Esporta Riepilogo CSV</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="tbl">
+                  <thead>
+                    <tr>
+                      <th>Codice Studente</th>
+                      <th>PIN</th>
+                      <th>Aziende create</th>
+                      <th class="num">Scritture</th>
+                      <th class="num">F24</th>
+                      <th>Ultima Attività</th>
+                      <th>Ispeziona</th>
+                    </tr>
+                  </thead>
+                  <tbody id="doc-progress-tbody">
+                    <tr><td colspan="7" style="color:var(--muted);">Clicca "Aggiorna" per leggere l'attività salvata sul cloud della scuola.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 4. REGISTRO OPERAZIONI / SCATOLA NERA IMMUTABILE -->
+            <div class="card stack">
+              <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+                <div>
+                  <strong style="font-size:14.5px;">4. 📜 Registro Operazioni &amp; Scatola Nera (Audit Log Immutabile)</strong>
+                  <div style="font-size:12px;color:var(--muted);">Ogni operazione salvata o eliminata con data/ora del server. Le righe rosse indicano eliminazioni: clicca <strong>↩️ Ripristina</strong> per annullare eventuali scherzi.</div>
+                </div>
+                <button class="btn btn-sm" onclick="exportDocAuditCsv()">📥 Esporta Log CSV</button>
+              </div>
+              <div class="row-wrap" style="gap:8px;align-items:center;">
+                <select id="doc-log-filter-stud" class="select" style="width:170px;padding:6px 10px;" onchange="renderDocAuditLog()">
+                  <option value="">Tutti gli studenti</option>
+                </select>
+                <select id="doc-log-filter-cat" class="select" style="width:185px;padding:6px 10px;" onchange="renderDocAuditLog()">
+                  <option value="">Tutte le azioni</option>
+                  <option value="CREA">🟢 Solo Creazioni</option>
+                  <option value="MODIFICA">🔵 Solo Modifiche</option>
+                  <option value="ELIMINA">🔴 Solo Eliminazioni (⚠️)</option>
+                  <option value="DOCENTE">🟣 Azioni Docente</option>
+                </select>
+                <select id="doc-log-filter-period" class="select" style="width:165px;padding:6px 10px;" onchange="renderDocAuditLog()">
+                  <option value="all">Tutto lo storico</option>
+                  <option value="today">Solo Oggi</option>
+                  <option value="7d">Ultimi 7 giorni</option>
+                  <option value="30d">Ultimi 30 giorni</option>
+                </select>
+                <span id="doc-log-count" class="pill" style="margin-left:auto;">0 eventi</span>
+              </div>
+              <div class="table-wrap" style="max-height:420px;overflow-y:auto;">
+                <table class="tbl" style="font-size:12.5px;">
+                  <thead>
+                    <tr>
+                      <th style="white-space:nowrap;">Data e Ora</th>
+                      <th>Studente</th>
+                      <th>Azienda</th>
+                      <th>Azione</th>
+                      <th>Dettaglio Operazione</th>
+                      <th>Azioni</th>
+                    </tr>
+                  </thead>
+                  <tbody id="doc-audit-tbody">
+                    <tr><td colspan="6" style="color:var(--muted);">Caricamento registro operazioni...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODALE ISPEZIONE SOLA LETTURA SINGOLO STUDENTE -->
+          <div id="modal-doc-student" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;">
+            <div class="card stack" style="width:100%;max-width:860px;max-height:86vh;overflow-y:auto;">
+              <div class="row-between">
+                <div>
+                  <strong id="doc-modal-title" style="font-size:16px;">Ispezione Studente</strong>
+                  <div style="font-size:12px;color:var(--muted);">Modalità sola lettura: non modifica i dati dello studente.</div>
+                </div>
+                <button class="btn btn-sm" onclick="closeDocStudentModal()">✕ Chiudi</button>
+              </div>
+              <div id="doc-modal-body" class="stack"></div>
             </div>
           </div>
         </section>

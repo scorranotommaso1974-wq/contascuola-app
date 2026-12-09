@@ -162,7 +162,9 @@ const DEFAULT_OPS = [
 const state = {
   role: 'studente',
   classCode: 'DEVITI-3A',
-  studentCode: '3A-07',
+  studentCode: '',
+  studentPin: '',
+  teacherPin: '',
   schoolName: 'I.T.E. "A. De Viti De Marco" — Casarano (LE)',
   aziende: [{ ...DEFAULT_AZIENDA }],
   activeAziendaId: 1,
@@ -176,6 +178,7 @@ const state = {
   pmsDocumenti: [],
   activePmsDocId: null,
   classCodes: ['3A-01','3A-02','3A-03','3A-04','3A-05','3A-06','3A-07','3A-08'],
+  docenteData: { studenti: [], audit_log: [], pins: [], migration_ready: true },
   tutorStyle: 'semplice',
   tutorHistory: [],
   geminiCloudReady: false,
@@ -595,10 +598,17 @@ function loadLocalState() {
 // CONNETTORE CLOUD ISTITUTO VIA PROXY SERVER /api/db (ZERO CHIAVI NEL BROWSER)
 // ============================================================================
 async function apiDbPost(payload) {
+  const enriched = { ...payload };
+  if (enriched.student_pin === undefined && state.studentPin) enriched.student_pin = state.studentPin;
+  if (enriched.teacher_pin === undefined && state.teacherPin) enriched.teacher_pin = state.teacherPin;
+  if (enriched.azienda_nome === undefined && typeof getActiveAzienda === 'function') {
+    const az = getActiveAzienda();
+    if (az && az.ragione_sociale) enriched.azienda_nome = az.ragione_sociale;
+  }
   const res = await fetch('/api/db', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(enriched)
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
@@ -840,37 +850,84 @@ async function sbDeleteConto(nome) {
   } catch (err) { console.warn('[ContaScuola] sbDeleteConto:', err.message); }
 }
 
+function fmtDateTimeIt(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return String(iso);
+  return d.toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' });
+}
+
 async function loadClassProgress() {
+  const gate = document.getElementById('doc-pin-gate');
+  const content = document.getElementById('doc-console-content');
   const tbody = document.getElementById('doc-progress-tbody');
   const lbl = document.getElementById('doc-class-label');
+  const clsInp = document.getElementById('doc-class-input');
   if (lbl) lbl.textContent = state.classCode;
+  if (clsInp && !clsInp.value) clsInp.value = state.classCode;
+
+  if (!state.teacherPin) {
+    if (gate) {
+      gate.classList.remove('hidden');
+      const gCls = document.getElementById('doc-gate-class');
+      if (gCls && !gCls.value) gCls.value = state.classCode || 'DEVITI-3A';
+    }
+    if (content) content.classList.add('hidden');
+    return;
+  }
+  if (gate) gate.classList.add('hidden');
+  if (content) content.classList.remove('hidden');
   if (!tbody) return;
 
   if (!state.supabase.connected) {
     const azNames = state.aziende.map(a => a.ragione_sociale).join(', ');
-    tbody.innerHTML = `<tr><td class="mono"><strong>${escapeHtml(state.studentCode)}</strong></td><td>${escapeHtml(azNames)}</td><td class="num">${state.operazioni.length}</td><td class="num">${state.scadenzeF24.length}</td><td class="num">${state.scadenzeF24.filter(f => f.versato).length}</td></tr>`;
+    tbody.innerHTML = `<tr><td class="mono"><strong>${escapeHtml(state.studentCode || 'LOCALE')}</strong></td><td><span class="pill">Locale</span></td><td>${escapeHtml(azNames)}</td><td class="num">${state.operazioni.length}</td><td class="num">${state.scadenzeF24.length}</td><td>—</td><td>—</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">Caricamento progressi dal Cloud Istituto...</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">Caricamento monitoraggio classe dal Cloud Istituto...</td></tr>';
+  const auditTbody = document.getElementById('doc-audit-tbody');
+  if (auditTbody) auditTbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Caricamento Scatola Nera...</td></tr>';
+
   try {
-    const data = await apiDbPost({ action: 'list_class_progress', codice_classe: state.classCode });
-    const list = data.studenti || [];
+    const data = await apiDbPost({
+      action: 'teacher_class_dashboard',
+      codice_classe: state.classCode,
+      teacher_pin: state.teacherPin
+    });
+    state.docenteData = {
+      studenti: data.studenti || [],
+      audit_log: data.audit_log || [],
+      pins: data.pins || [],
+      migration_ready: data.migration_ready !== false
+    };
+
+    const migBanner = document.getElementById('doc-migration-banner');
+    if (migBanner) migBanner.classList.toggle('hidden', state.docenteData.migration_ready);
+
+    const list = state.docenteData.studenti;
     if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">Nessuna scrittura salvata ancora per questa classe.</td></tr>';
-      return;
+      tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">Nessuna attività o PIN salvato ancora per questa classe.</td></tr>';
+    } else {
+      tbody.innerHTML = list.map(s => `
+        <tr>
+          <td class="mono"><strong>${escapeHtml(s.codice)}</strong></td>
+          <td>${s.has_pin ? `<span class="pill pill-ok mono" title="Codice segreto attivo">🔒 ${escapeHtml(s.pin_code || '****')}</span>` : '<span class="pill" style="opacity:.7;">Aperto</span>'}</td>
+          <td style="color:var(--muted);">${escapeHtml((s.aziende || []).join(', ') || '—')}</td>
+          <td class="num"><strong>${s.scritture}</strong></td>
+          <td class="num">${s.f24_versati}/${s.f24_totali}</td>
+          <td style="font-size:12px;color:var(--muted);white-space:nowrap;">${escapeHtml(fmtDateTimeIt(s.ultima_attivita))}</td>
+          <td><button class="btn btn-sm" onclick="openDocStudentDetail('${escapeHtml(s.codice)}')">👁️ Vedi scritture</button></td>
+        </tr>
+      `).join('');
     }
-    tbody.innerHTML = list.map(s => `
-      <tr>
-        <td class="mono"><strong>${escapeHtml(s.codice)}</strong></td>
-        <td style="color:var(--muted);">${escapeHtml((s.aziende || []).join(', ') || 'Azienda base')}</td>
-        <td class="num">${s.scritture}</td>
-        <td class="num">${s.f24_totali}</td>
-        <td class="num">${s.f24_versati}</td>
-      </tr>
-    `).join('');
+
+    renderDocPinsTable();
+    populateDocAuditStudentFilter();
+    renderDocAuditLog();
   } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="5" style="color:var(--error);">Errore lettura progressi: ${escapeHtml(err.message)}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" style="color:var(--error);">Errore lettura progressi: ${escapeHtml(err.message)}</td></tr>`;
+    if (auditTbody) auditTbody.innerHTML = `<tr><td colspan="6" style="color:var(--error);">${escapeHtml(err.message)}</td></tr>`;
   }
 }
 
@@ -913,30 +970,87 @@ function switchLoginRole(role) {
 }
 
 async function doLogin(role) {
+  const studErr = document.getElementById('login-student-err');
+  const teachErr = document.getElementById('login-teacher-err');
+  if (studErr) studErr.classList.add('hidden');
+  if (teachErr) teachErr.classList.add('hidden');
+
   state.role = role;
   if (role === 'studente') {
-    state.classCode = (document.getElementById('inp-class-code').value || 'DEVITI-3A').trim().toUpperCase();
-    state.studentCode = (document.getElementById('inp-student-code').value || '3A-07').trim().toUpperCase();
+    const cls = (document.getElementById('inp-class-code').value || '').trim().toUpperCase();
+    const stud = (document.getElementById('inp-student-code').value || '').trim().toUpperCase();
+    const pin = (document.getElementById('inp-student-pin')?.value || '').replace(/\D/g, '').trim();
+    if (!cls || !stud) {
+      if (studErr) {
+        studErr.textContent = '⚠️ Inserisci sia il Codice Classe (es. DEVITI-3A) sia il tuo Codice Studente personale (es. 3A-07).';
+        studErr.classList.remove('hidden');
+      }
+      return;
+    }
+    if (state.supabase.connected) {
+      try {
+        await apiDbPost({ action: 'student_auth', codice_classe: cls, codice_studente: stud, student_pin: pin, teacher_pin: '' });
+      } catch (err) {
+        if (studErr) {
+          studErr.textContent = err.message || 'Accesso negato: verifica il codice segreto a 4 cifre.';
+          studErr.classList.remove('hidden');
+        }
+        return;
+      }
+    }
+    state.classCode = cls;
+    state.studentCode = stud;
+    state.studentPin = pin;
+    state.teacherPin = '';
     document.getElementById('hdr-role-badge').textContent = state.studentCode;
   } else {
     state.schoolName = (document.getElementById('inp-school-name').value || 'Istituto Scolastico').trim();
-    state.classCode = (document.getElementById('inp-teacher-class').value || 'DEVITI-3A').trim().toUpperCase();
+    const cls = (document.getElementById('inp-teacher-class').value || 'DEVITI-3A').trim().toUpperCase();
+    const tPin = (document.getElementById('inp-teacher-pin')?.value || '').trim();
+    if (!tPin) {
+      if (teachErr) {
+        teachErr.textContent = '⚠️ Inserisci il PIN Docente per accedere alla Console Docente (predefinito: 2026).';
+        teachErr.classList.remove('hidden');
+      }
+      return;
+    }
+    if (state.supabase.connected) {
+      try {
+        await apiDbPost({ action: 'teacher_auth', codice_classe: cls, teacher_pin: tPin });
+      } catch (err) {
+        if (teachErr) {
+          teachErr.textContent = err.message || 'PIN Docente non valido.';
+          teachErr.classList.remove('hidden');
+        }
+        return;
+      }
+    }
+    state.classCode = cls;
+    state.teacherPin = tPin;
+    state.studentPin = '';
+    const docClsInp = document.getElementById('doc-class-input');
+    if (docClsInp) docClsInp.value = cls;
     document.getElementById('hdr-role-badge').textContent = 'DOCENTE';
   }
   loadLocalState();
   document.getElementById('screen-login').classList.add('hidden');
   document.getElementById('screen-app').classList.remove('hidden');
   initPrimaNotaRows();
-renderAll();
-switchView(role === 'docente' ? 'docente' : 'primanota');
-initTutorWelcome();
-if (typeof applyPending3DDeepLink === 'function') applyPending3DDeepLink();
-applyPendingLabEntry();
-if (state.supabase.connected) await syncFromSupabase();
-  }
+  renderAll();
+  switchView(role === 'docente' ? 'docente' : 'primanota');
+  initTutorWelcome();
+  if (typeof applyPending3DDeepLink === 'function') applyPending3DDeepLink();
+  applyPendingLabEntry();
+  if (state.supabase.connected && role === 'studente') await syncFromSupabase();
+}
 
 function logoutToLogin() {
   stopTTS();
+  state.studentPin = '';
+  state.teacherPin = '';
+  const sp = document.getElementById('inp-student-pin'); if (sp) sp.value = '';
+  const tp = document.getElementById('inp-teacher-pin'); if (tp) tp.value = '';
+  const gp = document.getElementById('doc-gate-pin'); if (gp) gp.value = '';
   if (typeof toggleSplit3D === 'function') toggleSplit3D(false);
   document.getElementById('screen-app').classList.add('hidden');
   document.getElementById('screen-login').classList.remove('hidden');
@@ -1358,10 +1472,20 @@ async function savePrimaNota() {
   if (Math.abs(totD - totA) >= 0.01) return showPnFeedback('La scrittura non quadra: Totale DARE deve uguagliare Totale AVERE.', 'err');
 
   const anagSel = document.getElementById('pn-anagrafica');
-  const anagId = anagSel && anagSel.value ? Number(anagSel.value) : null;
-  const anagObj = anagId && Array.isArray(state.anagrafiche)
+  let anagId = anagSel && anagSel.value ? Number(anagSel.value) : null;
+  let anagObj = anagId && Array.isArray(state.anagrafiche)
     ? state.anagrafiche.find(a => Number(a.id) === anagId)
     : null;
+
+  const pmsDocId = state.activePmsDocId;
+  if (!anagObj && pmsDocId && typeof ensureAnagraficaForPmsDoc === 'function') {
+    const pmsDocPre = (state.pmsDocumenti || []).find(d => Number(d.id) === Number(pmsDocId));
+    const isRimPre = pmsDocPre && (String(pmsDocPre.tipo_documento || '').toLowerCase().includes('rimanenz') || String(pmsDocPre.reparto || '').toLowerCase().includes('31/12'));
+    if (pmsDocPre && !isRimPre) {
+      const ensured = await ensureAnagraficaForPmsDoc(pmsDocPre, az);
+      if (ensured && ensured.anag) anagObj = ensured.anag;
+    }
+  }
 
   const op = {
     id: Date.now(),
@@ -1375,7 +1499,6 @@ async function savePrimaNota() {
     righe
   };
   state.operazioni.push(op);
-  const pmsDocId = state.activePmsDocId;
   state.xp += pmsDocId ? 30 : 20;
   saveLocalState();
   await sbPushOperazione(op);
@@ -1528,22 +1651,48 @@ async function caricaPmsDocInPrimaNota(docId) {
   if (!d) return;
 
   const { az, nota } = await ensureAziendaForPmsDoc(d);
+  const isRimanenze = String(d.tipo_documento || '').toLowerCase().includes('rimanenz')
+    || String(d.reparto || '').toLowerCase().includes('31/12');
+
+  // Crea o collega automaticamente il Cliente / Fornitore nei Partitari (solo per documenti commerciali, non per inventario interno 31/12)
+  let linkedAnag = null;
+  let anagNota = '';
+  const anagSel = document.getElementById('pn-anagrafica');
+  if (!isRimanenze && typeof ensureAnagraficaForPmsDoc === 'function') {
+    const resAnag = await ensureAnagraficaForPmsDoc(d, az);
+    linkedAnag = resAnag && resAnag.anag ? resAnag.anag : null;
+    if (linkedAnag) {
+      if (typeof renderPnAnagraficaDropdown === 'function') renderPnAnagraficaDropdown();
+      if (anagSel) anagSel.value = String(linkedAnag.id);
+      const tipoLbl = linkedAnag.tipo === 'fornitore' ? 'Fornitore' : 'Cliente';
+      anagNota = resAnag.created
+        ? `Creata e collegata automaticamente l'anagrafica ${tipoLbl} "${linkedAnag.ragione_sociale}" (${linkedAnag.codice}) per la partita aperta.`
+        : `Collegata l'anagrafica ${tipoLbl} "${linkedAnag.ragione_sociale}" (${linkedAnag.codice}).`;
+    }
+  } else if (isRimanenze && anagSel) {
+    anagSel.value = '';
+  }
 
   state.activePmsDocId = Number(d.id);
   const isAttivo = d.direzione === 'ATTIVO';
 
-  document.getElementById('pn-data').value = (d.data_documento || '').slice(0, 10) || new Date().toISOString().slice(0, 10);
-  const causale = isAttivo ? 'HV' : (String(d.reparto || '').toLowerCase().includes('cucina') ? 'HA' : 'SR');
+  document.getElementById('pn-data').value = (d.data_documento || '').slice(0, 10) || (isRimanenze ? `${state.activeAnno || '2026'}-12-31` : new Date().toISOString().slice(0, 10));
+  const causale = isRimanenze ? 'AS' : (isAttivo ? 'HV' : (String(d.reparto || '').toLowerCase().includes('cucina') ? 'HA' : 'SR'));
   document.getElementById('pn-causale').value = causale;
-  document.getElementById('pn-desc').value = isAttivo
-    ? `Emessa ${d.tipo_documento} ${d.numero_documento} a ${d.controparte} (${d.descrizione})`
-    : `Ricevuta ${d.tipo_documento} ${d.numero_documento} da ${d.controparte} (${d.reparto}: ${d.descrizione})`;
+  document.getElementById('pn-desc').value = isRimanenze
+    ? `Assestamento 31/12 — Rimanenze finali magazzino ${d.nome_resort || az.ragione_sociale} (${d.descrizione})`
+    : (isAttivo
+      ? `Emessa ${d.tipo_documento} ${d.numero_documento} a ${d.controparte} (${d.descrizione})`
+      : `Ricevuta ${d.tipo_documento} ${d.numero_documento} da ${d.controparte} (${d.reparto}: ${d.descrizione})`);
   document.getElementById('pn-doc').value = d.numero_documento;
 
   // Pre-imposta i conti tipici SENZA importi (così lo studente compone lui Dare/Avere!)
   const box = document.getElementById('pn-rows');
   box.innerHTML = '';
-  if (isAttivo) {
+  if (isRimanenze) {
+    addPnRow({ conto: 'Derrate alimentari e materiali di consumo' });
+    addPnRow({ conto: 'Derrate e materiali c/rimanenze finali' });
+  } else if (isAttivo) {
     addPnRow({ conto: 'Crediti v/clienti' });
     addPnRow({ conto: 'Ricavi prestazioni alberghiere (Alloggio)' });
     addPnRow({ conto: 'IVA ns/debito' });
@@ -1565,17 +1714,29 @@ async function caricaPmsDocInPrimaNota(docId) {
 
   const banner = document.getElementById('pms-active-doc-banner');
   const art15Txt = Number(d.escluso_art15) > 0 ? ` | <strong>Imposta di Soggiorno (Art. 15):</strong> ${fmtEur(d.escluso_art15)}` : '';
-  banner.innerHTML = `
-    <div class="row-between" style="gap:8px;">
-      <div>
-        <strong>📌 Stai contabilizzando dal PMS:</strong> <span class="mono">${escapeHtml(d.numero_documento)}</span> (${escapeHtml(d.reparto)} — ${escapeHtml(d.controparte)}) • <strong>Azienda:</strong> ${escapeHtml(az.ragione_sociale)}<br>
-        <span class="tabular-nums"><strong>Imponibile:</strong> ${fmtEur(d.imponibile)} | <strong>IVA ${Number(d.aliquota_iva)}%:</strong> ${fmtEur(d.iva)}${art15Txt} | <strong>Totale documento:</strong> ${fmtEur(d.totale_documento)}</span>
+  const anagTxt = linkedAnag ? ` • <strong>Partitario collegato:</strong> <span class="mono">${escapeHtml(linkedAnag.codice)}</span> ${escapeHtml(linkedAnag.ragione_sociale)}` : '';
+  banner.innerHTML = isRimanenze
+    ? `
+      <div class="row-between" style="gap:8px;">
+        <div>
+          <strong>📦 Assestamento Rimanenze 31/12 dal PMS:</strong> <span class="mono">${escapeHtml(d.numero_documento)}</span> • <strong>Azienda:</strong> ${escapeHtml(az.ragione_sociale)}<br>
+          <span style="font-size:12px;">${escapeHtml(d.descrizione)}</span><br>
+          <span class="tabular-nums"><strong>Valore Inventario Valido (OIC 13 — Art. 2426 c.c.):</strong> ${fmtEur(d.totale_documento)} (fuori campo IVA)</span>
+        </div>
+        <button class="btn btn-sm" onclick="annullaPmsDocAttivo()">✕ Scollega</button>
       </div>
-      <button class="btn btn-sm" onclick="annullaPmsDocAttivo()">✕ Scollega</button>
-    </div>
-  `;
+    `
+    : `
+      <div class="row-between" style="gap:8px;">
+        <div>
+          <strong>📌 Stai contabilizzando dal PMS:</strong> <span class="mono">${escapeHtml(d.numero_documento)}</span> (${escapeHtml(d.reparto)} — ${escapeHtml(d.controparte)}) • <strong>Azienda:</strong> ${escapeHtml(az.ragione_sociale)}${anagTxt}<br>
+          <span class="tabular-nums"><strong>Imponibile:</strong> ${fmtEur(d.imponibile)} | <strong>IVA ${Number(d.aliquota_iva)}%:</strong> ${fmtEur(d.iva)}${art15Txt} | <strong>Totale documento:</strong> ${fmtEur(d.totale_documento)}</span>
+        </div>
+        <button class="btn btn-sm" onclick="annullaPmsDocAttivo()">✕ Scollega</button>
+      </div>
+    `;
   banner.classList.remove('hidden');
-  showPnFeedback((nota ? nota + ' ' : '') + 'Inserisci correttamente gli importi in DARE e AVERE, poi clicca "Registra in Prima Nota".', 'info');
+  showPnFeedback((nota ? nota + ' ' : '') + (anagNota ? anagNota + ' ' : '') + (isRimanenze ? 'Inserisci il valore delle rimanenze finali in DARE (Attivo Circolante) e AVERE (Rettifica Costi B.11), poi clicca "Registra in Prima Nota".' : 'Inserisci correttamente gli importi in DARE e AVERE, poi clicca "Registra in Prima Nota".'), 'info');
 }
 
 function annullaPmsDocAttivo() {
@@ -2679,30 +2840,327 @@ function verifyExercise() {
 }
 
 // ============================================================================
-// CONSOLE DOCENTE (CODICI ANONIMI + CSV)
+// CONSOLE DOCENTE — MONITORAGGIO, SCATOLA NERA (AUDIT LOG) & PIN STUDENTI
 // ============================================================================
-function generateClassCodes() {
-  const sigla = (document.getElementById('doc-sigla').value || '3A').trim().toUpperCase();
-  const n = Math.max(2, Math.min(35, parseInt(document.getElementById('doc-num').value) || 8));
-  state.classCode = 'DEVITI-' + sigla;
-  state.classCodes = Array.from({ length: n }, (_, i) => `${sigla}-${String(i + 1).padStart(2, '0')}`);
-  saveLocalState();
-  renderDocente();
+async function unlockDocenteGate() {
+  const cls = (document.getElementById('doc-gate-class')?.value || state.classCode || 'DEVITI-3A').trim().toUpperCase();
+  const pin = (document.getElementById('doc-gate-pin')?.value || '').trim();
+  const errEl = document.getElementById('doc-gate-err');
+  if (errEl) errEl.classList.add('hidden');
+  if (!pin) {
+    if (errEl) { errEl.textContent = 'Inserisci il PIN Docente (predefinito: 2026).'; errEl.classList.remove('hidden'); }
+    return;
+  }
+  try {
+    if (state.supabase.connected) {
+      await apiDbPost({ action: 'teacher_auth', codice_classe: cls, teacher_pin: pin });
+    }
+    state.classCode = cls;
+    state.teacherPin = pin;
+    const inp = document.getElementById('doc-class-input');
+    if (inp) inp.value = cls;
+    await loadClassProgress();
+  } catch (err) {
+    if (errEl) { errEl.textContent = err.message || 'PIN Docente non valido.'; errEl.classList.remove('hidden'); }
+  }
+}
+
+async function switchDocenteClass() {
+  const inp = document.getElementById('doc-class-input');
+  const cls = (inp?.value || state.classCode || 'DEVITI-3A').trim().toUpperCase();
+  if (!cls) return;
+  state.classCode = cls;
+  if (inp) inp.value = cls;
+  const siglaMatch = cls.split('-').pop();
+  const siglaInp = document.getElementById('doc-sigla');
+  if (siglaInp && siglaMatch) siglaInp.value = siglaMatch;
+  await loadClassProgress();
+}
+
+function renderDocPinsTable() {
+  const tbody = document.getElementById('doc-pins-tbody');
+  if (!tbody) return;
+  const pins = state.docenteData.pins || [];
+  if (!pins.length) {
+    tbody.innerHTML = '<tr><td colspan="3" style="color:var(--muted);">Nessun PIN attivo per questa classe (accesso libero finché non li generi).</td></tr>';
+    return;
+  }
+  tbody.innerHTML = pins.map(p => `
+    <tr>
+      <td class="mono"><strong>${escapeHtml(p.codice_studente)}</strong></td>
+      <td class="mono"><span class="pill pill-ok">🔐 ${escapeHtml(p.pin_code)}</span></td>
+      <td class="row-wrap" style="gap:4px;">
+        <button class="btn btn-sm" style="padding:3px 7px;font-size:11px;" onclick="docRegenPin('${escapeHtml(p.codice_studente)}')" title="Rigenera un nuovo PIN casuale">🎲 Rigenera</button>
+        <button class="btn btn-sm" style="padding:3px 7px;font-size:11px;" onclick="docDeletePin('${escapeHtml(p.codice_studente)}')" title="Rimuovi PIN (accesso libero)">🔓 Rimuovi</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function generateClassCodesAndPins(overwrite = false) {
+  const sigla = (document.getElementById('doc-sigla')?.value || '3A').trim().toUpperCase();
+  const n = Math.max(1, Math.min(35, parseInt(document.getElementById('doc-num')?.value, 10) || 25));
+  const codes = Array.from({ length: n }, (_, i) => `${sigla}-${String(i + 1).padStart(2, '0')}`);
+  state.classCodes = codes;
+  if (overwrite && !confirm(`Vuoi davvero RIGENERARE tutti i ${n} PIN della classe ${state.classCode}? I vecchi PIN non funzioneranno più.`)) {
+    return;
+  }
+  if (!state.supabase.connected || !state.teacherPin) {
+    alert('Connessione Cloud e PIN Docente richiesti per salvare i PIN.');
+    return;
+  }
+  try {
+    const res = await apiDbPost({
+      action: 'teacher_pins_generate_batch',
+      codice_classe: state.classCode,
+      codici_studenti: codes,
+      overwrite,
+      teacher_pin: state.teacherPin
+    });
+    state.docenteData.pins = res.pins || [];
+    renderDocPinsTable();
+    await loadClassProgress();
+    alert(`✅ PIN salvati su Cloud per ${state.classCode}: ${res.created} nuovi, ${res.updated} rigenerati.\nOra puoi scaricare la "CSV Legenda Privata" sul tuo PC!`);
+  } catch (err) {
+    alert('Errore salvataggio PIN (hai eseguito schema_audit_pin.sql su Supabase?): ' + err.message);
+  }
+}
+
+async function docAddSinglePin() {
+  const studInp = document.getElementById('doc-single-stud');
+  const pinInp = document.getElementById('doc-single-pin');
+  const stud = (studInp?.value || '').trim().toUpperCase();
+  const pin = (pinInp?.value || '').replace(/\D/g, '').trim();
+  if (!stud) { alert('Inserisci il Codice Studente (es. 3A-07).'); return; }
+  if (pin && pin.length < 4) { alert('Il codice segreto deve avere almeno 4 cifre (oppure lascialo vuoto per generarlo automaticamente).'); return; }
+  try {
+    await apiDbPost({
+      action: 'teacher_pin_set',
+      codice_classe: state.classCode,
+      codice_studente: stud,
+      pin_code: pin,
+      teacher_pin: state.teacherPin
+    });
+    if (studInp) studInp.value = '';
+    if (pinInp) pinInp.value = '';
+    await loadClassProgress();
+  } catch (err) {
+    alert('Errore salvataggio PIN: ' + err.message);
+  }
+}
+
+async function docRegenPin(stud) {
+  if (!confirm(`Rigenerare un nuovo PIN casuale a 4 cifre per ${stud}?`)) return;
+  try {
+    const res = await apiDbPost({
+      action: 'teacher_pin_set',
+      codice_classe: state.classCode,
+      codice_studente: stud,
+      pin_code: '',
+      teacher_pin: state.teacherPin
+    });
+    await loadClassProgress();
+    if (res.saved?.pin_code) alert(`✅ Nuovo PIN per ${stud}: ${res.saved.pin_code}`);
+  } catch (err) {
+    alert('Errore rigenerazione PIN: ' + err.message);
+  }
+}
+
+async function docDeletePin(stud) {
+  if (!confirm(`Rimuovere il blocco PIN per ${stud}? Lo studente potrà entrare senza codice segreto.`)) return;
+  try {
+    await apiDbPost({
+      action: 'teacher_pin_delete',
+      codice_classe: state.classCode,
+      codice_studente: stud,
+      teacher_pin: state.teacherPin
+    });
+    await loadClassProgress();
+  } catch (err) {
+    alert('Errore rimozione PIN: ' + err.message);
+  }
 }
 
 function downloadCsvLegenda() {
-  const lines = ['Codice_Classe;Codice_Studente;Cognome_Nome_SOLO_REGISTRO_LOCALE'];
-  state.classCodes.forEach(c => lines.push(`${state.classCode};${c};`));
-  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const pins = state.docenteData.pins || [];
+  const lines = ['Codice_Classe;Codice_Studente;PIN_Segreto_4_Cifre;Cognome_Nome_SOLO_REGISTRO_PRIVATO'];
+  if (pins.length) {
+    pins.forEach(p => lines.push(`${state.classCode};${p.codice_studente};${p.pin_code};`));
+  } else {
+    state.classCodes.forEach(c => lines.push(`${state.classCode};${c};(non attivo);`));
+  }
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = `Legenda_Privata_${state.classCode}.csv`; a.click();
+  a.href = url; a.download = `Legenda_Privata_PIN_${state.classCode}.csv`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function populateDocAuditStudentFilter() {
+  const sel = document.getElementById('doc-log-filter-stud');
+  if (!sel) return;
+  const cur = sel.value;
+  const codes = Array.from(new Set((state.docenteData.audit_log || []).map(r => r.codice_studente).filter(Boolean))).sort();
+  sel.innerHTML = '<option value="">Tutti gli studenti</option>' +
+    codes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  if (codes.includes(cur)) sel.value = cur;
+}
+
+function getFilteredDocAudit() {
+  const rows = state.docenteData.audit_log || [];
+  const fStud = document.getElementById('doc-log-filter-stud')?.value || '';
+  const fCat = document.getElementById('doc-log-filter-cat')?.value || '';
+  const fPer = document.getElementById('doc-log-filter-period')?.value || 'all';
+  const now = Date.now();
+  const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+  return rows.filter(r => {
+    if (fStud && r.codice_studente !== fStud) return false;
+    if (fCat && r.categoria !== fCat) return false;
+    if (fPer !== 'all' && r.created_at) {
+      const ts = new Date(r.created_at).getTime();
+      if (!isNaN(ts)) {
+        if (fPer === 'today' && ts < todayStart.getTime()) return false;
+        if (fPer === '7d' && ts < now - 7 * 86400000) return false;
+        if (fPer === '30d' && ts < now - 30 * 86400000) return false;
+      }
+    }
+    return true;
+  });
+}
+
+function renderDocAuditLog() {
+  const tbody = document.getElementById('doc-audit-tbody');
+  const cnt = document.getElementById('doc-log-count');
+  if (!tbody) return;
+  const rows = getFilteredDocAudit();
+  if (cnt) cnt.textContent = `${rows.length} eventi`;
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Nessun evento trovato con i filtri selezionati.</td></tr>';
+    return;
+  }
+  const catStyle = {
+    CREA: 'background:#dcfce7;color:#166534;',
+    MODIFICA: 'background:#dbeafe;color:#1e40af;',
+    ELIMINA: 'background:#fee2e2;color:#991b1b;font-weight:700;',
+    DOCENTE: 'background:#f3e8ff;color:#6b21a8;'
+  };
+  tbody.innerHTML = rows.slice(0, 250).map(r => {
+    const isDel = r.categoria === 'ELIMINA';
+    return `
+      <tr style="${isDel ? 'background:#fef2f2;' : ''}">
+        <td style="white-space:nowrap;font-size:11.5px;color:var(--muted);">${escapeHtml(fmtDateTimeIt(r.created_at))}</td>
+        <td class="mono"><strong>${escapeHtml(r.codice_studente)}</strong></td>
+        <td style="font-size:12px;color:var(--muted);">${escapeHtml(r.azienda_nome || '—')}</td>
+        <td><span class="pill" style="${catStyle[r.categoria] || ''}">${isDel ? '⚠️ ' : ''}${escapeHtml(r.azione)}</span></td>
+        <td style="font-size:12px;">${escapeHtml(r.descrizione)}</td>
+        <td>
+          ${r.restorable ? `<button class="btn btn-sm" style="padding:3px 8px;font-size:11px;border-color:#16a34a;color:#166534;" onclick="docRestoreAudit(${Number(r.id)})">↩️ Ripristina</button>` : '<span style="color:var(--muted);font-size:11px;">—</span>'}
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+async function docRestoreAudit(auditId) {
+  if (!confirm('Vuoi ripristinare questo dato eliminato nel database dello studente?')) return;
+  try {
+    await apiDbPost({
+      action: 'teacher_restore_audit',
+      audit_id: auditId,
+      codice_classe: state.classCode,
+      teacher_pin: state.teacherPin
+    });
+    alert('✅ Dato ripristinato con successo!');
+    await loadClassProgress();
+  } catch (err) {
+    alert('Errore ripristino: ' + err.message);
+  }
+}
+
+async function openDocStudentDetail(studCode) {
+  const modal = document.getElementById('modal-doc-student');
+  const title = document.getElementById('doc-modal-title');
+  const body = document.getElementById('doc-modal-body');
+  if (!modal || !body) return;
+  title.textContent = `👁️ Ispezione Sola Lettura — ${studCode} (${state.classCode})`;
+  body.innerHTML = '<div style="color:var(--muted);">Caricamento scritture dal Cloud...</div>';
+  modal.classList.remove('hidden');
+  try {
+    const data = await apiDbPost({
+      action: 'teacher_student_detail',
+      codice_classe: state.classCode,
+      codice_studente: studCode,
+      teacher_pin: state.teacherPin
+    });
+    const ops = data.operazioni || [];
+    const azMap = {};
+    (data.aziende || []).forEach(a => { azMap[a.id] = a.ragione_sociale; });
+    if (!ops.length) {
+      body.innerHTML = '<div style="color:var(--muted);padding:12px;">Nessuna scrittura in Prima Nota salvata ancora da questo studente.</div>';
+      return;
+    }
+    body.innerHTML = `
+      <div style="font-size:12.5px;color:var(--muted);">Trovate <strong>${ops.length}</strong> scritture in Prima Nota e <strong>${(data.scadenze || []).length}</strong> F24.</div>
+      <div class="table-wrap">
+        <table class="tbl" style="font-size:12px;">
+          <thead><tr><th>Salvata il</th><th>Data Op.</th><th>Azienda</th><th>Caus.</th><th>Descrizione &amp; Righe Dare/Avere</th></tr></thead>
+          <tbody>
+            ${ops.map(op => {
+              const righe = Array.isArray(op.righe) ? op.righe : [];
+              const rHtml = righe.map(r => `<div>${Number(r.dare) > 0 ? '<strong style="color:#1e40af;">D</strong>' : '<strong style="color:#0f766e;">A</strong>'} ${escapeHtml(r.conto)} — <strong>${fmtEur(Number(r.dare) || Number(r.avere) || 0)}</strong></div>`).join('');
+              return `<tr>
+                <td style="white-space:nowrap;color:var(--muted);">${escapeHtml(fmtDateTimeIt(op.created_at))}</td>
+                <td class="mono">${escapeHtml(op.data_operazione || '')}</td>
+                <td>${escapeHtml(azMap[op.azienda_id] || 'Base')}</td>
+                <td class="mono">${escapeHtml(op.causale || 'VR')}</td>
+                <td><strong>${escapeHtml(op.descrizione)}</strong><div style="margin-top:4px;font-size:11.5px;color:var(--muted);">${rHtml}</div></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } catch (err) {
+    body.innerHTML = `<div style="color:var(--error);">Errore caricamento: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+function closeDocStudentModal() {
+  const modal = document.getElementById('modal-doc-student');
+  if (modal) modal.classList.add('hidden');
+}
+
+function exportDocProgressCsv() {
+  const list = state.docenteData.studenti || [];
+  if (!list.length) { alert('Nessun dato da esportare.'); return; }
+  const headers = ['Codice_Classe', 'Codice_Studente', 'PIN_Attivo', 'Aziende', 'N_Scritture', 'F24_Totali', 'F24_Versati', 'Ultima_Attivita'];
+  const rows = list.map(s => [
+    state.classCode, s.codice, s.has_pin ? 'SI' : 'NO', (s.aziende || []).join(' | '),
+    s.scritture, s.f24_totali, s.f24_versati, fmtDateTimeIt(s.ultima_attivita)
+  ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
+  const blob = new Blob(['\uFEFF' + [headers.join(';'), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `Riepilogo_ContaScuola_${state.classCode}.csv`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportDocAuditCsv() {
+  const rows = getFilteredDocAudit();
+  if (!rows.length) { alert('Nessun evento da esportare.'); return; }
+  const headers = ['Data_Ora_Server', 'Classe', 'Studente', 'Azienda', 'Categoria', 'Azione', 'Dettaglio'];
+  const lines = rows.map(r => [
+    fmtDateTimeIt(r.created_at), state.classCode, r.codice_studente, r.azienda_nome || '',
+    r.categoria, r.azione, r.descrizione
+  ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
+  const blob = new Blob(['\uFEFF' + [headers.join(';'), ...lines].join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `AuditLog_ContaScuola_${state.classCode}.csv`; a.click();
   URL.revokeObjectURL(url);
 }
 
 function renderDocente() {
-  document.getElementById('doc-codes-preview').innerHTML = state.classCodes
-    .map(c => `<span class="pill mono">${escapeHtml(c)}</span>`).join('');
   updateCloudBadges();
   if (state.currentView === 'docente') loadClassProgress();
 }

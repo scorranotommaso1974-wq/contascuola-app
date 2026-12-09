@@ -238,21 +238,169 @@ async function loadSampleAnagrafiche() {
   alert(added ? `✅ Caricate ${added} anagrafiche simulate (3 Clienti + 3 Fornitori)!` : 'Le anagrafiche simulate di esempio sono già presenti.');
 }
 
+// ---- AUTO-CREAZIONE ANAGRAFICA DA PONTE PMS (CLIENTI & FORNITORI) ----
+async function ensureAnagraficaForPmsDoc(d, azObj) {
+  const nome = String((d && d.controparte) || '').trim();
+  if (!nome) return { anag: null, created: false };
+  const az = azObj || (typeof getActiveAzienda === 'function' ? getActiveAzienda() : { id: 1 });
+  const tipo = d.direzione === 'PASSIVO' ? 'fornitore' : 'cliente';
+  if (!Array.isArray(state.anagrafiche)) state.anagrafiche = [];
+
+  const nomeLow = nome.toLowerCase();
+  const existing = state.anagrafiche.find(a =>
+    Number(a.azienda_id || az.id) === Number(az.id) &&
+    String(a.ragione_sociale || '').trim().toLowerCase() === nomeLow
+  );
+  if (existing) {
+    if (existing.tipo !== tipo && existing.tipo !== 'entrambi') {
+      existing.tipo = 'entrambi';
+      saveLocalState();
+      await sbUpsertAnagrafica(existing);
+    }
+    return { anag: existing, created: false };
+  }
+
+  const pref = tipo === 'fornitore' ? 'FOR' : 'CLI';
+  const sameAz = state.anagrafiche.filter(a => Number(a.azienda_id || az.id) === Number(az.id));
+  const nextNum = sameAz.filter(a => (a.codice || '').startsWith(pref)).length + 1;
+  const rec = {
+    id: Date.now() + Math.floor(Math.random() * 1000),
+    azienda_id: az.id,
+    tipo,
+    codice: `${pref}-${String(nextNum).padStart(3, '0')}`,
+    ragione_sociale: nome,
+    piva_cf: '',
+    codice_sdi: '0000000',
+    regime: 'Italia',
+    pagamento: 'Bonifico 30 gg',
+    citta: '',
+    note: `Importato dal Ponte PMS (${d.reparto || (tipo === 'fornitore' ? 'Economato' : 'Front Desk')})`
+  };
+  state.anagrafiche.push(rec);
+  saveLocalState();
+  await sbUpsertAnagrafica(rec);
+  return { anag: rec, created: true };
+}
+
+function syncAnagraficheFromPmsDocs() {
+  const az = typeof getActiveAzienda === 'function' ? getActiveAzienda() : { id: 1 };
+  const ops = getAllActiveOpsForPartitari();
+  const pmsDocs = Array.isArray(state.pmsDocumenti) ? state.pmsDocumenti : [];
+  if (!ops.length) return false;
+  if (!Array.isArray(state.anagrafiche)) state.anagrafiche = [];
+
+  let changed = false;
+  const azAnags = () => state.anagrafiche.filter(a => Number(a.azienda_id || az.id) === Number(az.id));
+
+  const ensureLocal = (nome, tipo, nota) => {
+    const clean = String(nome || '').trim();
+    if (clean.length < 3) return null;
+    const low = clean.toLowerCase();
+    const found = azAnags().find(a => String(a.ragione_sociale || '').trim().toLowerCase() === low);
+    if (found) {
+      if (found.tipo !== tipo && found.tipo !== 'entrambi') {
+        found.tipo = 'entrambi';
+        changed = true;
+        sbUpsertAnagrafica(found);
+      }
+      return found;
+    }
+    const pref = tipo === 'fornitore' ? 'FOR' : 'CLI';
+    const nextNum = azAnags().filter(a => (a.codice || '').startsWith(pref)).length + 1;
+    const rec = {
+      id: Date.now() + Math.floor(Math.random() * 10000) + state.anagrafiche.length,
+      azienda_id: az.id,
+      tipo,
+      codice: `${pref}-${String(nextNum).padStart(3, '0')}`,
+      ragione_sociale: clean,
+      piva_cf: '',
+      codice_sdi: '0000000',
+      regime: 'Italia',
+      pagamento: 'Bonifico 30 gg',
+      citta: '',
+      note: nota || 'Recuperato automaticamente da Prima Nota / PMS'
+    };
+    state.anagrafiche.push(rec);
+    changed = true;
+    sbUpsertAnagrafica(rec);
+    return rec;
+  };
+
+  // 1) Controlla i documenti PMS già collegati/contabilizzati in Prima Nota
+  pmsDocs.forEach(d => {
+    if (String(d.tipo_documento || '').toLowerCase().includes('rimanenz') || String(d.reparto || '').toLowerCase().includes('31/12')) return;
+    const contr = String(d.controparte || '').trim();
+    if (!contr) return;
+    const contrLow = contr.toLowerCase();
+    const docNum = String(d.numero_documento || '').trim().toLowerCase();
+    const matchedOp = ops.find(op =>
+      (d.operazione_id && Number(op.id) === Number(d.operazione_id)) ||
+      (docNum && String(op.doc || '').trim().toLowerCase() === docNum) ||
+      String(op.desc || '').toLowerCase().includes(contrLow)
+    );
+    if (matchedOp) {
+      const tipo = d.direzione === 'PASSIVO' ? 'fornitore' : 'cliente';
+      const anag = ensureLocal(contr, tipo, `Importato dal Ponte PMS (${d.reparto || ''})`);
+      if (anag && !matchedOp.anagrafica_id) {
+        matchedOp.anagrafica_id = anag.id;
+        matchedOp.anagrafica_nome = anag.ragione_sociale;
+        changed = true;
+      }
+    }
+  });
+
+  // 2) Fallback: operazioni in Prima Nota con Debiti v/fornitori o Crediti v/clienti prive di anagrafica
+  //    con descrizione standard ("Ricevuta ... da <Fornitore> (...)" o "Emessa ... a <Cliente> (...)")
+  ops.forEach(op => {
+    if (op.anagrafica_id) return;
+    const hasFor = (op.righe || []).some(r => isContoFornitore(r.conto));
+    const hasCli = (op.righe || []).some(r => isContoCliente(r.conto));
+    if (!hasFor && !hasCli) return;
+    const desc = String(op.desc || '');
+    const mFor = hasFor ? desc.match(/\bda\s+([^(\n]+?)(?:\s*\(|$)/i) : null;
+    const mCli = hasCli ? desc.match(/\ba\s+([^(\n]+?)(?:\s*\(|$)/i) : null;
+    const extracted = (mFor && mFor[1]) || (mCli && mCli[1]) || '';
+    if (extracted && extracted.trim().length >= 3) {
+      const tipo = mFor ? 'fornitore' : 'cliente';
+      const anag = ensureLocal(extracted.trim(), tipo, 'Collegato automaticamente da Prima Nota');
+      if (anag) {
+        op.anagrafica_id = anag.id;
+        op.anagrafica_nome = anag.ragione_sociale;
+        changed = true;
+      }
+    }
+  });
+
+  if (changed) saveLocalState();
+  return changed;
+}
+
 // ---- CALCOLO PARTITARI & PARTITE APERTE ----
 function computePartitarioForAnag(anag) {
   const ops = getAllActiveOpsForPartitari();
-  const nomeLow = (anag.ragione_sociale || '').toLowerCase();
+  const pmsDocs = Array.isArray(state.pmsDocumenti) ? state.pmsDocumenti : [];
+  const nomeLow = (anag.ragione_sociale || '').trim().toLowerCase();
+  const pmsMatchedOpIds = new Set();
+  const pmsMatchedDocNums = new Set();
+  pmsDocs.forEach(d => {
+    if (String(d.controparte || '').trim().toLowerCase() === nomeLow) {
+      if (d.operazione_id) pmsMatchedOpIds.add(Number(d.operazione_id));
+      if (d.numero_documento) pmsMatchedDocNums.add(String(d.numero_documento).trim().toLowerCase());
+    }
+  });
   const movimenti = [];
   let totDare = 0;
   let totAvere = 0;
 
   ops.forEach(op => {
     const matchById = op.anagrafica_id && Number(op.anagrafica_id) === Number(anag.id);
-    const matchByName = !op.anagrafica_id && nomeLow.length >= 4 && (
-      String(op.anagrafica_nome || '').toLowerCase() === nomeLow ||
+    const matchByPms = pmsMatchedOpIds.has(Number(op.id)) ||
+      (op.doc && pmsMatchedDocNums.has(String(op.doc).trim().toLowerCase()));
+    const matchByName = !op.anagrafica_id && nomeLow.length >= 3 && (
+      String(op.anagrafica_nome || '').trim().toLowerCase() === nomeLow ||
       String(op.desc || '').toLowerCase().includes(nomeLow)
     );
-    if (!matchById && !matchByName) return;
+    if (!matchById && !matchByPms && !matchByName) return;
 
     (op.righe || []).forEach(r => {
       const wantCli = (anag.tipo === 'cliente' || anag.tipo === 'entrambi') && isContoCliente(r.conto);
@@ -343,6 +491,7 @@ function registraSaldoPartita(anagId, importo, tipo) {
 }
 
 function renderAnagraficheView() {
+  syncAnagraficheFromPmsDocs();
   renderPnAnagraficaDropdown();
   const list = getActiveAnagrafiche();
 
