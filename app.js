@@ -911,7 +911,7 @@ async function loadClassProgress() {
     } else {
       tbody.innerHTML = list.map(s => `
         <tr>
-          <td class="mono"><strong>${escapeHtml(s.codice)}</strong></td>
+          <td class="mono">${fmtStudHtml(s.codice)}</td>
           <td>${s.has_pin ? `<span class="pill pill-ok mono" title="Codice segreto attivo">🔒 ${escapeHtml(s.pin_code || '****')}</span>` : '<span class="pill" style="opacity:.7;">Aperto</span>'}</td>
           <td style="color:var(--muted);">${escapeHtml((s.aziende || []).join(', ') || '—')}</td>
           <td class="num"><strong>${s.scritture}</strong></td>
@@ -922,6 +922,7 @@ async function loadClassProgress() {
       `).join('');
     }
 
+    updateDocLegendaButton();
     renderDocPinsTable();
     populateDocAuditStudentFilter();
     renderDocAuditLog();
@@ -2887,7 +2888,7 @@ function renderDocPinsTable() {
   }
   tbody.innerHTML = pins.map(p => `
     <tr>
-      <td class="mono"><strong>${escapeHtml(p.codice_studente)}</strong></td>
+      <td class="mono">${fmtStudHtml(p.codice_studente)}</td>
       <td class="mono"><span class="pill pill-ok">🔐 ${escapeHtml(p.pin_code)}</span></td>
       <td class="row-wrap" style="gap:4px;">
         <button class="btn btn-sm" style="padding:3px 7px;font-size:11px;" onclick="docRegenPin('${escapeHtml(p.codice_studente)}')" title="Rigenera un nuovo PIN casuale">🎲 Rigenera</button>
@@ -2981,13 +2982,150 @@ async function docDeletePin(stud) {
   }
 }
 
+// ---- LEGENDA LOCALE NOMI DOCENTE (100% GDPR: SOLO localStorage DEL BROWSER) ----
+const DOC_LEGENDA_STORAGE_KEY = 'docente_legenda_nomi_v1';
+
+function getAllLocalLegende() {
+  try { return JSON.parse(localStorage.getItem(DOC_LEGENDA_STORAGE_KEY) || '{}') || {}; }
+  catch (_) { return {}; }
+}
+
+function getLocalLegendaMap(cls) {
+  const key = String(cls || state.classCode || '').trim().toUpperCase();
+  const all = getAllLocalLegende();
+  return (all && all[key]) ? all[key] : {};
+}
+
+function getLocalStudName(code, cls) {
+  const map = getLocalLegendaMap(cls);
+  const k = String(code || '').trim().toUpperCase();
+  return map[k] || '';
+}
+
+function fmtStudHtml(code, cls) {
+  const name = getLocalStudName(code, cls);
+  return name
+    ? `<strong>${escapeHtml(code)}</strong> <span style="color:#0f766e;font-weight:600;font-family:sans-serif;">· ${escapeHtml(name)}</span>`
+    : `<strong>${escapeHtml(code)}</strong>`;
+}
+
+function fmtStudPlain(code, cls) {
+  const name = getLocalStudName(code, cls);
+  return name ? `${code} · ${name}` : String(code || '');
+}
+
+function updateDocLegendaButton() {
+  const btn = document.getElementById('btn-doc-legenda-local');
+  if (!btn) return;
+  const count = Object.keys(getLocalLegendaMap(state.classCode)).length;
+  btn.textContent = count ? `📋 Nomi PC (${count})` : '📋 Abbina Nomi (Solo PC)';
+  btn.style.borderColor = count ? '#16a34a' : '';
+  btn.style.color = count ? '#15803d' : '';
+}
+
+function parseLegendaLines(text, defaultPrefix) {
+  const map = {};
+  const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  let seq = 1;
+  const pref = String(defaultPrefix || '3A').trim().toUpperCase().replace(/[^A-Z0-9]/g, '') || '3A';
+  for (const rawLine of lines) {
+    if (/^(codice_classe|codice_studente|cognome|n\.?\s*;)/i.test(rawLine)) continue;
+    const cleanLine = rawLine.replace(/^"+|"+$/g, '');
+    const parts = cleanLine.split(/[;,\t=]+/).map(p => p.trim().replace(/^"+|"+$/g, '')).filter(Boolean);
+    if (parts.length >= 4 && /^[A-Z0-9_-]{3,}$/i.test(parts[0]) && /^[A-Z0-9_-]{2,}$/i.test(parts[1])) {
+      // Formato CSV Legenda Privata: Classe;Codice_Studente;PIN;Cognome_Nome
+      const code = parts[1].toUpperCase();
+      const name = parts.slice(3).join(' ').trim();
+      if (name && !/^\(non attivo\)$/i.test(name)) map[code] = name;
+    } else if (parts.length >= 2 && /^[A-Z0-9]{1,8}[-_][0-9]{1,3}$/i.test(parts[0])) {
+      const code = parts[0].toUpperCase();
+      const name = parts.slice(1).join(' ').trim();
+      if (name) map[code] = name;
+    } else if (parts.length >= 2 && /^[0-9]{1,2}$/.test(parts[0])) {
+      const code = `${pref}-${String(Number(parts[0])).padStart(2, '0')}`;
+      const name = parts.slice(1).join(' ').trim();
+      if (name) map[code] = name;
+    } else {
+      // Elenco alfabetico puro dal Registro Elettronico (solo Cognome Nome, una riga per alunno)
+      const nameOnly = cleanLine.replace(/^\d+[\.\)\-\s]+/, '').trim();
+      if (nameOnly) {
+        const code = `${pref}-${String(seq).padStart(2, '0')}`;
+        map[code] = nameOnly;
+        seq += 1;
+      }
+    }
+  }
+  return map;
+}
+
+function openDocLegendaModal() {
+  const modal = document.getElementById('modal-doc-legenda');
+  if (!modal) return;
+  const cls = state.classCode || 'DEVITI-3A';
+  const lbl = document.getElementById('leg-cls-lbl');
+  if (lbl) lbl.textContent = cls;
+  const prefEl = document.getElementById('leg-prefix');
+  if (prefEl) prefEl.value = cls.split('-').pop() || '3A';
+  const map = getLocalLegendaMap(cls);
+  const ta = document.getElementById('leg-textarea');
+  if (ta) {
+    ta.value = Object.entries(map)
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([k, v]) => `${k};${v}`)
+      .join('\n');
+  }
+  modal.classList.remove('hidden');
+}
+
+function closeDocLegendaModal() {
+  const modal = document.getElementById('modal-doc-legenda');
+  if (modal) modal.classList.add('hidden');
+}
+
+function importDocLegendaCsvFile(input) {
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const ta = document.getElementById('leg-textarea');
+    if (ta) ta.value = String(reader.result || '');
+  };
+  reader.readAsText(file, 'UTF-8');
+  input.value = '';
+}
+
+function saveDocLegendaFromModal() {
+  const cls = String(state.classCode || 'DEVITI-3A').trim().toUpperCase();
+  const pref = document.getElementById('leg-prefix')?.value || cls.split('-').pop() || '3A';
+  const text = document.getElementById('leg-textarea')?.value || '';
+  const parsed = parseLegendaLines(text, pref);
+  const all = getAllLocalLegende();
+  all[cls] = parsed;
+  try { localStorage.setItem(DOC_LEGENDA_STORAGE_KEY, JSON.stringify(all)); } catch (_) {}
+  closeDocLegendaModal();
+  updateDocLegendaButton();
+  loadClassProgress();
+  alert(`✅ Salvati ${Object.keys(parsed).length} nominativi SOLO sul browser di questo PC (0 byte inviati al cloud).`);
+}
+
+function clearDocLegendaLocal() {
+  const cls = String(state.classCode || 'DEVITI-3A').trim().toUpperCase();
+  if (!confirm(`Cancellare tutti i nominativi salvati localmente su questo PC per la classe ${cls}?`)) return;
+  const all = getAllLocalLegende();
+  delete all[cls];
+  try { localStorage.setItem(DOC_LEGENDA_STORAGE_KEY, JSON.stringify(all)); } catch (_) {}
+  closeDocLegendaModal();
+  updateDocLegendaButton();
+  loadClassProgress();
+}
+
 function downloadCsvLegenda() {
   const pins = state.docenteData.pins || [];
   const lines = ['Codice_Classe;Codice_Studente;PIN_Segreto_4_Cifre;Cognome_Nome_SOLO_REGISTRO_PRIVATO'];
   if (pins.length) {
-    pins.forEach(p => lines.push(`${state.classCode};${p.codice_studente};${p.pin_code};`));
+    pins.forEach(p => lines.push(`${state.classCode};${p.codice_studente};${p.pin_code};${getLocalStudName(p.codice_studente)}`));
   } else {
-    state.classCodes.forEach(c => lines.push(`${state.classCode};${c};(non attivo);`));
+    state.classCodes.forEach(c => lines.push(`${state.classCode};${c};(non attivo);${getLocalStudName(c)}`));
   }
   const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
@@ -3002,7 +3140,7 @@ function populateDocAuditStudentFilter() {
   const cur = sel.value;
   const codes = Array.from(new Set((state.docenteData.audit_log || []).map(r => r.codice_studente).filter(Boolean))).sort();
   sel.innerHTML = '<option value="">Tutti gli studenti</option>' +
-    codes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    codes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(fmtStudPlain(c))}</option>`).join('');
   if (codes.includes(cur)) sel.value = cur;
 }
 
@@ -3049,7 +3187,7 @@ function renderDocAuditLog() {
     return `
       <tr style="${isDel ? 'background:#fef2f2;' : ''}">
         <td style="white-space:nowrap;font-size:11.5px;color:var(--muted);">${escapeHtml(fmtDateTimeIt(r.created_at))}</td>
-        <td class="mono"><strong>${escapeHtml(r.codice_studente)}</strong></td>
+        <td class="mono">${fmtStudHtml(r.codice_studente)}</td>
         <td style="font-size:12px;color:var(--muted);">${escapeHtml(r.azienda_nome || '—')}</td>
         <td><span class="pill" style="${catStyle[r.categoria] || ''}">${isDel ? '⚠️ ' : ''}${escapeHtml(r.azione)}</span></td>
         <td style="font-size:12px;">${escapeHtml(r.descrizione)}</td>
@@ -3082,7 +3220,7 @@ async function openDocStudentDetail(studCode) {
   const title = document.getElementById('doc-modal-title');
   const body = document.getElementById('doc-modal-body');
   if (!modal || !body) return;
-  title.textContent = `👁️ Ispezione Sola Lettura — ${studCode} (${state.classCode})`;
+  title.textContent = `👁️ Ispezione Sola Lettura — ${fmtStudPlain(studCode)} (${state.classCode})`;
   body.innerHTML = '<div style="color:var(--muted);">Caricamento scritture dal Cloud...</div>';
   modal.classList.remove('hidden');
   try {
@@ -3133,9 +3271,9 @@ function closeDocStudentModal() {
 function exportDocProgressCsv() {
   const list = state.docenteData.studenti || [];
   if (!list.length) { alert('Nessun dato da esportare.'); return; }
-  const headers = ['Codice_Classe', 'Codice_Studente', 'PIN_Attivo', 'Aziende', 'N_Scritture', 'F24_Totali', 'F24_Versati', 'Ultima_Attivita'];
+  const headers = ['Codice_Classe', 'Codice_Studente', 'Nominativo_Locale', 'PIN_Attivo', 'Aziende', 'N_Scritture', 'F24_Totali', 'F24_Versati', 'Ultima_Attivita'];
   const rows = list.map(s => [
-    state.classCode, s.codice, s.has_pin ? 'SI' : 'NO', (s.aziende || []).join(' | '),
+    state.classCode, s.codice, getLocalStudName(s.codice), s.has_pin ? 'SI' : 'NO', (s.aziende || []).join(' | '),
     s.scritture, s.f24_totali, s.f24_versati, fmtDateTimeIt(s.ultima_attivita)
   ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
   const blob = new Blob(['\uFEFF' + [headers.join(';'), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -3148,9 +3286,9 @@ function exportDocProgressCsv() {
 function exportDocAuditCsv() {
   const rows = getFilteredDocAudit();
   if (!rows.length) { alert('Nessun evento da esportare.'); return; }
-  const headers = ['Data_Ora_Server', 'Classe', 'Studente', 'Azienda', 'Categoria', 'Azione', 'Dettaglio'];
+  const headers = ['Data_Ora_Server', 'Classe', 'Studente', 'Nominativo_Locale', 'Azienda', 'Categoria', 'Azione', 'Dettaglio'];
   const lines = rows.map(r => [
-    fmtDateTimeIt(r.created_at), state.classCode, r.codice_studente, r.azienda_nome || '',
+    fmtDateTimeIt(r.created_at), state.classCode, r.codice_studente, getLocalStudName(r.codice_studente), r.azienda_nome || '',
     r.categoria, r.azione, r.descrizione
   ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
   const blob = new Blob(['\uFEFF' + [headers.join(';'), ...lines].join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -3162,6 +3300,7 @@ function exportDocAuditCsv() {
 
 function renderDocente() {
   updateCloudBadges();
+  updateDocLegendaButton();
   if (state.currentView === 'docente') loadClassProgress();
 }
 

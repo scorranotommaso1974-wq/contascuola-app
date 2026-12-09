@@ -1281,6 +1281,7 @@
             <div class="row-wrap" style="gap:8px;align-items:center;">
               <input id="doc-class-input" class="input mono" style="width:155px;padding:7px 10px;" placeholder="es. DEVITI-3A" />
               <button class="btn btn-primary btn-sm" onclick="switchDocenteClass()">🔄 Carica Classe</button>
+              <button id="btn-doc-legenda-local" class="btn btn-sm" onclick="openDocLegendaModal()" title="Abbina Codici e Cognomi solo nel browser di questo PC (100% GDPR: nessun nome sul cloud)">📋 Abbina Nomi (Solo PC)</button>
               <span id="doc-cloud-status" class="pill">Verifica Cloud...</span>
             </div>
           </div>
@@ -1468,6 +1469,42 @@
                 <button class="btn btn-sm" onclick="closeDocStudentModal()">✕ Chiudi</button>
               </div>
               <div id="doc-modal-body" class="stack"></div>
+            </div>
+          </div>
+
+          <!-- MODALE LEGENDA LOCALE NOMI (100% GDPR: SOLO NEL BROWSER DEL DOCENTE) -->
+          <div id="modal-doc-legenda" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:2010;display:flex;align-items:center;justify-content:center;padding:16px;">
+            <div class="card stack" style="width:100%;max-width:620px;max-height:88vh;overflow-y:auto;">
+              <div class="row-between">
+                <div>
+                  <strong style="font-size:16px;">📋 Abbina Codici ↔ Cognomi (<span id="leg-cls-lbl" class="mono">DEVITI-3A</span>)</strong>
+                  <div style="font-size:12px;color:#15803d;font-weight:700;">🔒 100% Locale su questo PC (GDPR): i nomi NON vengono mai inviati a Supabase né al server.</div>
+                </div>
+                <button class="btn btn-sm" onclick="closeDocLegendaModal()">✕ Chiudi</button>
+              </div>
+              <div style="font-size:12.5px;color:var(--muted);">
+                Incolla qui <strong>una riga per alunno</strong> in uno qualsiasi di questi formati:<br>
+                • <code>3A-01;Rossi Mario</code> (oppure separato da virgola, <code>=</code> o copia-incolla da Excel)<br>
+                • Oppure incolla direttamente l'<strong>elenco alfabetico del Registro Elettronico</strong> (solo <em>Cognome Nome</em>, senza codici): l'app li abbina automaticamente a <code>Prefisso-01</code>, <code>-02</code>, <code>-03</code>...
+              </div>
+              <div class="row-wrap" style="gap:8px;align-items:flex-end;">
+                <div style="width:140px;">
+                  <label class="label" style="font-size:11.5px;">Prefisso auto (se senza codici)</label>
+                  <input id="leg-prefix" class="input mono" value="3A" style="padding:6px 8px;" />
+                </div>
+                <label class="btn btn-sm" style="cursor:pointer;">
+                  📂 Carica CSV Legenda
+                  <input id="leg-csv-file" type="file" accept=".csv,.txt" style="display:none;" onchange="importDocLegendaCsvFile(this)" />
+                </label>
+              </div>
+              <textarea id="leg-textarea" class="input mono" rows="10" style="font-size:12.5px;line-height:1.45;" placeholder="Esempio 1 (con codici):&#10;3A-01;Rossi Mario&#10;3A-02;Bianchi Luca&#10;&#10;Esempio 2 (direttamente dal Registro Elettronico):&#10;Rossi Mario&#10;Bianchi Luca&#10;Verdi Anna"></textarea>
+              <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+                <button class="btn btn-sm" style="color:var(--error);border-color:#fca5a5;" onclick="clearDocLegendaLocal()">🗑️ Cancella nomi da questo PC</button>
+                <div class="row-wrap" style="gap:6px;">
+                  <button class="btn btn-sm" onclick="closeDocLegendaModal()">Annulla</button>
+                  <button class="btn btn-primary btn-sm" onclick="saveDocLegendaFromModal()">💾 Salva solo su questo PC</button>
+                </div>
+              </div>
             </div>
           </div>
         </section>
