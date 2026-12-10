@@ -1310,6 +1310,23 @@
               ⚠️ <strong>Migrazione SQL consigliata:</strong> esegui una sola volta <code>supabase/schema_audit_pin.sql</code> su Supabase SQL Editor per attivare la <strong>Scatola Nera anti-eliminazioni</strong> e i <strong>PIN 4 cifre studenti</strong>. Intanto puoi già consultare lo storico delle scritture esistenti!
             </div>
 
+            <!-- BARRA CLASSI SUL CLOUD + RICERCA STUDENTE OVUNQUE -->
+            <div class="card" style="padding:10px 14px;background:#f8fafc;border:1px solid #cbd5e1;">
+              <div class="row-between" style="flex-wrap:wrap;gap:10px;align-items:center;">
+                <div class="row-wrap" style="gap:6px;align-items:center;">
+                  <strong style="font-size:12.5px;color:#334155;">☁️ Classi sul Cloud:</strong>
+                  <div id="doc-cloud-classes-chips" class="row-wrap" style="gap:5px;">
+                    <span style="font-size:12px;color:var(--muted);">Caricamento...</span>
+                  </div>
+                </div>
+                <div class="row-wrap" style="gap:6px;align-items:center;">
+                  <input id="doc-find-stud-input" class="input mono" style="width:135px;padding:5px 8px;font-size:12.5px;" placeholder="Cerca es. 4G-04" onkeydown="if(event.key==='Enter')docFindStudentAnywhere()" />
+                  <button class="btn btn-sm" onclick="docFindStudentAnywhere()" title="Cerca questo codice studente su TUTTE le classi salvate su Supabase">🔎 Cerca ovunque</button>
+                </div>
+              </div>
+              <div id="doc-find-stud-result" class="hidden" style="margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;font-size:12.5px;"></div>
+            </div>
+
             <div class="grid-2">
               <!-- 1. Stato Infrastruttura Istituto -->
               <div class="card stack">

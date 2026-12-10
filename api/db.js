@@ -530,15 +530,25 @@ module.exports = async function handler(req, res) {
       let auditReady = true;
       let pinsReady = true;
       const qCls = `codice_classe=eq.${encodeURIComponent(codiceClasse)}`;
-      const [ops, f24s, azs, auditRows, pinRows] = await Promise.all([
+      const [ops, f24s, azs, auditRows, pinRows, allOpsCls, allAzCls, allPinCls] = await Promise.all([
         sbFetch(cfg, 'operazioni', 'GET', `${qCls}&order=created_at.desc&limit=800`),
         sbFetch(cfg, 'scadenze_fiscali', 'GET', `${qCls}&order=created_at.desc&limit=400`),
         sbFetch(cfg, 'aziende', 'GET', `${qCls}&order=id.asc`).catch(() => []),
         sbFetch(cfg, 'audit_log', 'GET', `app=eq.contascuola&${qCls}&order=created_at.desc&limit=500`).catch(() => { auditReady = false; return []; }),
         teacherAuthed
           ? sbFetch(cfg, 'studenti_pin', 'GET', `${qCls}&order=codice_studente.asc`).catch(() => { pinsReady = false; return []; })
-          : Promise.resolve([])
+          : Promise.resolve([]),
+        teacherAuthed ? sbFetch(cfg, 'operazioni', 'GET', 'select=codice_classe&limit=1000').catch(() => []) : Promise.resolve([]),
+        teacherAuthed ? sbFetch(cfg, 'aziende', 'GET', 'select=codice_classe&limit=1000').catch(() => []) : Promise.resolve([]),
+        teacherAuthed ? sbFetch(cfg, 'studenti_pin', 'GET', 'select=codice_classe&limit=1000').catch(() => []) : Promise.resolve([])
       ]);
+
+      const classiSet = new Set();
+      [...(allOpsCls || []), ...(allAzCls || []), ...(allPinCls || [])].forEach((r) => {
+        const c = cleanCode(r && r.codice_classe);
+        if (c && c !== 'STANDARD') classiSet.add(c);
+      });
+      const classiPresenti = Array.from(classiSet).sort();
 
       const azMap = {};
       (azs || []).forEach((a) => { azMap[a.id] = a.ragione_sociale; });
@@ -651,9 +661,70 @@ module.exports = async function handler(req, res) {
         ok: true,
         codice_classe: codiceClasse,
         migration_ready: auditReady && pinsReady,
+        classi_presenti: classiPresenti,
         studenti: studentiList,
         audit_log: mergedAudit.slice(0, 500),
         pins: teacherAuthed ? (pinRows || []) : []
+      });
+    }
+
+    // ---- CERCA STUDENTE SU TUTTE LE CLASSI SUL CLOUD (SOLO DOCENTE) ----
+    if (action === 'teacher_find_student') {
+      if (!isTeacherAuth(body)) return res.status(401).json({ error: 'PIN Docente non valido.' });
+      const needle = cleanCode(body.codice_studente);
+      if (!needle) return res.status(400).json({ error: 'Inserisci un codice studente da cercare (es. 4G-04).' });
+      const qLike = `codice_studente=ilike.${encodeURIComponent('*' + needle + '*')}&limit=400`;
+      const [ops, azs, f24s, pins, audits] = await Promise.all([
+        sbFetch(cfg, 'operazioni', 'GET', `${qLike}&order=created_at.desc`).catch(() => []),
+        sbFetch(cfg, 'aziende', 'GET', qLike).catch(() => []),
+        sbFetch(cfg, 'scadenze_fiscali', 'GET', qLike).catch(() => []),
+        sbFetch(cfg, 'studenti_pin', 'GET', qLike).catch(() => []),
+        sbFetch(cfg, 'audit_log', 'GET', `app=eq.contascuola&${qLike}&order=created_at.desc`).catch(() => [])
+      ]);
+      const grouped = {};
+      const ensureHit = (cls, stud) => {
+        const c = cleanCode(cls, 'N/D');
+        const s = cleanCode(stud, 'N/D');
+        const k = `${c}__${s}`;
+        if (!grouped[k]) {
+          grouped[k] = { codice_classe: c, codice_studente: s, scritture: 0, aziende: 0, f24: 0, has_pin: false, ultima_attivita: null };
+        }
+        return grouped[k];
+      };
+      const touch = (h, ts) => { if (ts && (!h.ultima_attivita || String(ts) > String(h.ultima_attivita))) h.ultima_attivita = ts; };
+      (ops || []).forEach((r) => { const h = ensureHit(r.codice_classe, r.codice_studente); h.scritture += 1; touch(h, r.created_at); });
+      (azs || []).forEach((r) => { const h = ensureHit(r.codice_classe, r.codice_studente); h.aziende += 1; touch(h, r.created_at); });
+      (f24s || []).forEach((r) => { const h = ensureHit(r.codice_classe, r.codice_studente); h.f24 += 1; touch(h, r.created_at); });
+      (pins || []).forEach((r) => { const h = ensureHit(r.codice_classe, r.codice_studente); if (r.attivo) h.has_pin = true; });
+      (audits || []).forEach((r) => { const h = ensureHit(r.codice_classe, r.codice_studente); touch(h, r.created_at); });
+      const hits = Object.values(grouped).sort((a, b) => (b.scritture - a.scritture) || a.codice_classe.localeCompare(b.codice_classe));
+      return res.status(200).json({ ok: true, needle, hits });
+    }
+
+    // ---- SPOSTA DATI STUDENTE DA UNA CLASSE ERRATA ALLA CLASSE CORRETTA (SOLO DOCENTE) ----
+    if (action === 'teacher_move_student_class') {
+      if (!isTeacherAuth(body)) return res.status(401).json({ error: 'PIN Docente non valido.' });
+      const fromCls = cleanCode(body.from_classe);
+      const toCls = cleanCode(body.to_classe);
+      const stud = cleanCode(body.codice_studente);
+      if (!fromCls || !toCls || !stud || fromCls === toCls) {
+        return res.status(400).json({ error: 'Parametri spostamento classe non validi.' });
+      }
+      const q = `codice_classe=eq.${encodeURIComponent(fromCls)}&codice_studente=eq.${encodeURIComponent(stud)}`;
+      const movedOps = await sbFetch(cfg, 'operazioni', 'PATCH', q, { codice_classe: toCls }).catch(() => []);
+      const movedAz = await sbFetch(cfg, 'aziende', 'PATCH', q, { codice_classe: toCls }).catch(() => []);
+      const movedF24 = await sbFetch(cfg, 'scadenze_fiscali', 'PATCH', q, { codice_classe: toCls }).catch(() => []);
+      const movedAnag = await sbFetch(cfg, 'anagrafiche', 'PATCH', q, { codice_classe: toCls }).catch(() => []);
+      await writeAuditLog(cfg, {
+        codice_classe: toCls,
+        codice_studente: 'DOCENTE',
+        azione: 'DOCENTE_SPOSTA_CLASSE',
+        categoria: 'DOCENTE',
+        descrizione: `Spostati i dati di ${stud} da ${fromCls} → ${toCls} (${movedOps.length} scritture, ${movedAz.length} aziende, ${movedF24.length} F24, ${movedAnag.length} anagrafiche).`
+      });
+      return res.status(200).json({
+        ok: true,
+        moved: { scritture: movedOps.length, aziende: movedAz.length, f24: movedF24.length, anagrafiche: movedAnag.length }
       });
     }
 

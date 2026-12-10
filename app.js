@@ -659,8 +659,15 @@ async function refreshInfrastructureStatus() {
 }
 
 async function syncFromSupabase() {
-  if (!state.supabase.connected) return;
+  if (!state.supabase.connected) {
+    await checkCloudHealth();
+    if (!state.supabase.connected) return;
+  }
   try {
+    // Salva copia delle operazioni reali presenti in locale prima della sincronizzazione
+    const localRealOps = (state.operazioni || []).filter(o => Number(o.id) > 1000000000000);
+    const localRealAz = (state.aziende || []).filter(a => Number(a.id) > 1000000000000);
+
     const data = await apiDbPost({
       action: 'sync',
       codice_classe: state.classCode,
@@ -677,10 +684,21 @@ async function syncFromSupabase() {
       if (!state.aziende.some(a => Number(a.id) === Number(state.activeAziendaId))) {
         state.activeAziendaId = state.aziende[0].id;
       }
+    } else if (localRealAz.length) {
+      // Recupera aziende reali create in locale quando il Cloud non era ancora raggiunto
+      for (const az of localRealAz) {
+        await sbUpsertAzienda(az);
+      }
     }
-    if (Array.isArray(data.operazioni) && data.operazioni.length) {
+
+    const cloudOps = Array.isArray(data.operazioni) ? data.operazioni : [];
+    const cloudOpIds = new Set(cloudOps.map(o => Number(o.id)));
+    // Operazioni reali da recuperare sul Cloud: quelle marcate pending oppure tutte le reali locali se sul Cloud ci sono 0 scritture
+    const toRecover = localRealOps.filter(o => !cloudOpIds.has(Number(o.id)) && (o._cloudPending || cloudOps.length === 0));
+
+    if (cloudOps.length) {
       const firstId = state.aziende[0]?.id || 1;
-      state.operazioni = data.operazioni.map(o => ({
+      state.operazioni = cloudOps.map(o => ({
         id: Number(o.id),
         azienda_id: o.azienda_id ? Number(o.azienda_id) : firstId,
         causale: o.causale || 'VR',
@@ -692,6 +710,22 @@ async function syncFromSupabase() {
         righe: o.righe || []
       }));
     }
+
+    if (toRecover.length) {
+      let recovered = 0;
+      for (const op of toRecover) {
+        if (!state.operazioni.some(x => Number(x.id) === Number(op.id))) {
+          state.operazioni.push(op);
+        }
+        const ok = await sbPushOperazione(op, { silent: true });
+        if (ok) recovered += 1;
+      }
+      if (recovered > 0) {
+        saveLocalState();
+        console.info(`[ContaScuola] Recuperate e inviate al Cloud ${recovered} scritture rimaste in locale.`);
+      }
+    }
+
     if (Array.isArray(data.anagrafiche) && data.anagrafiche.length) {
       const firstId = state.aziende[0]?.id || 1;
       state.anagrafiche = data.anagrafiche.map(a => ({
@@ -738,7 +772,8 @@ async function syncFromSupabase() {
 }
 
 async function sbUpsertAzienda(az) {
-  if (!state.supabase.connected) return;
+  if (!state.supabase.connected) await checkCloudHealth();
+  if (!state.supabase.connected) return false;
   try {
     await apiDbPost({
       action: 'upsert_azienda',
@@ -746,11 +781,23 @@ async function sbUpsertAzienda(az) {
       codice_studente: state.studentCode,
       azienda: az
     });
-  } catch (err) { console.warn('[ContaScuola] sbUpsertAzienda:', err.message); }
+    return true;
+  } catch (err) {
+    console.warn('[ContaScuola] sbUpsertAzienda:', err.message);
+    return false;
+  }
 }
 
-async function sbPushOperazione(op) {
-  if (!state.supabase.connected) return;
+async function sbPushOperazione(op, opts = {}) {
+  if (!state.supabase.connected) await checkCloudHealth();
+  if (!state.supabase.connected) {
+    op._cloudPending = true;
+    saveLocalState();
+    if (!opts.silent) {
+      alert('⚠️ Attenzione: l\'app è in modalità Demo Locale (Cloud non raggiungibile). La scrittura è stata salvata SOLO su questo PC e non è ancora visibile al docente. Verifica la connessione e ricarica la pagina per sincronizzarla.');
+    }
+    return false;
+  }
   try {
     await apiDbPost({
       action: 'add_operazione',
@@ -768,7 +815,20 @@ async function sbPushOperazione(op) {
         righe: op.righe
       }
     });
-  } catch (err) { console.warn('[ContaScuola] sbPushOperazione:', err.message); }
+    if (op._cloudPending) {
+      delete op._cloudPending;
+      saveLocalState();
+    }
+    return true;
+  } catch (err) {
+    console.warn('[ContaScuola] sbPushOperazione:', err.message);
+    op._cloudPending = true;
+    saveLocalState();
+    if (!opts.silent) {
+      alert(`⚠️ Scrittura salvata SOLO in locale su questo PC (NON ricevuta dal Cloud Docente)!\n\nMotivo: ${err.message}\n\nSoluzione: esci (Cambia utente) e rientra inserendo Codice Classe, Codice Studente e il tuo PIN a 4 cifre: la scrittura verrà sincronizzata automaticamente.`);
+    }
+    return false;
+  }
 }
 
 async function sbPushScadenza(f) {
@@ -899,15 +959,17 @@ async function loadClassProgress() {
       studenti: data.studenti || [],
       audit_log: data.audit_log || [],
       pins: data.pins || [],
+      classi_presenti: data.classi_presenti || [],
       migration_ready: data.migration_ready !== false
     };
 
     const migBanner = document.getElementById('doc-migration-banner');
     if (migBanner) migBanner.classList.toggle('hidden', state.docenteData.migration_ready);
+    renderDocCloudClasses();
 
     const list = state.docenteData.studenti;
     if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">Nessuna attività o PIN salvato ancora per questa classe.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">Nessuna attività o PIN salvato ancora per questa classe. Usa i pulsanti "Classi sul Cloud" o "🔎 Cerca ovunque" qui sopra se uno studente ha digitato un codice classe diverso!</td></tr>';
     } else {
       tbody.innerHTML = list.map(s => `
         <tr>
@@ -975,6 +1037,11 @@ async function doLogin(role) {
   const teachErr = document.getElementById('login-teacher-err');
   if (studErr) studErr.classList.add('hidden');
   if (teachErr) teachErr.classList.add('hidden');
+
+  // Evita che un login rapido prima della risposta di /api/db lasci lo studente in "Demo Locale"
+  if (!state.supabase.connected) {
+    await checkCloudHealth();
+  }
 
   state.role = role;
   if (role === 'studente') {
@@ -2876,6 +2943,94 @@ async function switchDocenteClass() {
   const siglaInp = document.getElementById('doc-sigla');
   if (siglaInp && siglaMatch) siglaInp.value = siglaMatch;
   await loadClassProgress();
+}
+
+function renderDocCloudClasses() {
+  const box = document.getElementById('doc-cloud-classes-chips');
+  if (!box) return;
+  const list = state.docenteData.classi_presenti || [];
+  if (!list.length) {
+    box.innerHTML = '<span style="font-size:12px;color:var(--muted);">Nessuna classe trovata ancora sul Cloud.</span>';
+    return;
+  }
+  box.innerHTML = list.map(c => {
+    const isCur = c === state.classCode;
+    return `<button type="button" class="btn btn-sm ${isCur ? 'btn-primary' : ''}" style="font-family:monospace;font-size:11.5px;padding:3px 8px;" onclick="docSelectCloudClass('${escapeHtml(c)}')">${escapeHtml(c)}</button>`;
+  }).join('');
+}
+
+async function docSelectCloudClass(cls) {
+  const inp = document.getElementById('doc-class-input');
+  if (inp) inp.value = cls;
+  await switchDocenteClass();
+}
+
+async function docFindStudentAnywhere() {
+  const inp = document.getElementById('doc-find-stud-input');
+  const out = document.getElementById('doc-find-stud-result');
+  if (!inp || !out) return;
+  const needle = (inp.value || '').trim().toUpperCase();
+  if (!needle) {
+    out.classList.add('hidden');
+    return;
+  }
+  out.classList.remove('hidden');
+  out.innerHTML = `<span style="color:var(--muted);">🔎 Ricerca di <strong>${escapeHtml(needle)}</strong> su tutte le classi Supabase...</span>`;
+  try {
+    const res = await apiDbPost({
+      action: 'teacher_find_student',
+      codice_studente: needle,
+      teacher_pin: state.teacherPin
+    });
+    const hits = res.hits || [];
+    if (!hits.length) {
+      out.innerHTML = `<div style="color:#b45309;"><strong>⚠️ Nessuna traccia di <code>${escapeHtml(needle)}</code> su Supabase (in nessuna classe).</strong><br/>Questo significa che lo studente ha registrato l'operazione solo in <em>Demo Locale</em> sul proprio PC oppure non ha inserito il PIN a 4 cifre al login. Digli di aggiornare (<code>Ctrl+F5</code>) e rientrare con <strong>Codice Classe + Codice Studente + PIN</strong>: la sua scrittura si sincronizzerà automaticamente!</div>`;
+      return;
+    }
+    out.innerHTML = `
+      <div style="font-weight:700;color:#0f766e;margin-bottom:6px;">✅ Trovato <code>${escapeHtml(needle)}</code> su Supabase (${hits.length} occorrenz${hits.length === 1 ? 'a' : 'e'}):</div>
+      <div class="stack" style="gap:6px;">
+        ${hits.map(h => {
+          const sameCls = h.codice_classe === state.classCode;
+          return `<div class="row-between" style="flex-wrap:wrap;gap:8px;padding:6px 10px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;">
+            <div>
+              Classe <strong class="mono" style="color:var(--primary);">${escapeHtml(h.codice_classe)}</strong> ·
+              ${fmtStudHtml(h.codice_studente, h.codice_classe)} ·
+              <strong>${h.scritture}</strong> scritture · ${h.aziende} aziende · ${h.has_pin ? '🔒 PIN attivo' : 'Aperto'} ·
+              <span style="color:var(--muted);">${escapeHtml(fmtDateTimeIt(h.ultima_attivita))}</span>
+            </div>
+            <div class="row-wrap" style="gap:5px;">
+              ${!sameCls ? `<button class="btn btn-sm" onclick="docSelectCloudClass('${escapeHtml(h.codice_classe)}')">📂 Apri classe ${escapeHtml(h.codice_classe)}</button>` : '<span class="pill pill-ok">Classe attuale</span>'}
+              ${!sameCls && (h.scritture > 0 || h.aziende > 0 || h.f24 > 0) ? `<button class="btn btn-primary btn-sm" onclick="docMoveStudentToCurrentClass('${escapeHtml(h.codice_classe)}','${escapeHtml(h.codice_studente)}')">➡️ Sposta in ${escapeHtml(state.classCode)}</button>` : ''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+  } catch (err) {
+    out.innerHTML = `<span style="color:var(--error);">Errore ricerca: ${escapeHtml(err.message)}</span>`;
+  }
+}
+
+async function docMoveStudentToCurrentClass(fromCls, studCode) {
+  const toCls = state.classCode;
+  if (!fromCls || !toCls || fromCls === toCls) return;
+  if (!confirm(`Spostare tutte le scritture, aziende e anagrafiche di ${studCode} dalla classe errata "${fromCls}" alla classe "${toCls}"?`)) return;
+  try {
+    const res = await apiDbPost({
+      action: 'teacher_move_student_class',
+      from_classe: fromCls,
+      to_classe: toCls,
+      codice_studente: studCode,
+      teacher_pin: state.teacherPin
+    });
+    const m = res.moved || {};
+    alert(`✅ Spostati i dati di ${studCode} da ${fromCls} → ${toCls}:\n• ${m.scritture || 0} scritture\n• ${m.aziende || 0} aziende\n• ${m.f24 || 0} F24\n• ${m.anagrafiche || 0} anagrafiche`);
+    await loadClassProgress();
+    await docFindStudentAnywhere();
+  } catch (err) {
+    alert('Errore spostamento: ' + err.message);
+  }
 }
 
 function renderDocPinsTable() {
