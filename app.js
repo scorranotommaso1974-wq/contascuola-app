@@ -2985,21 +2985,38 @@ async function docDeletePin(stud) {
 // ---- LEGENDA LOCALE NOMI DOCENTE (100% GDPR: SOLO localStorage DEL BROWSER) ----
 const DOC_LEGENDA_STORAGE_KEY = 'docente_legenda_nomi_v1';
 
+function getDocActiveClassCode() {
+  const inp = document.getElementById('doc-class-input');
+  return String((inp && inp.value) || state.classCode || 'DEVITI-3A').trim().toUpperCase() || 'DEVITI-3A';
+}
+
 function getAllLocalLegende() {
   try { return JSON.parse(localStorage.getItem(DOC_LEGENDA_STORAGE_KEY) || '{}') || {}; }
   catch (_) { return {}; }
 }
 
 function getLocalLegendaMap(cls) {
-  const key = String(cls || state.classCode || '').trim().toUpperCase();
+  const key = String(cls || getDocActiveClassCode()).trim().toUpperCase();
   const all = getAllLocalLegende();
   return (all && all[key]) ? all[key] : {};
 }
 
+function getTotalLocalLegendaCount() {
+  const all = getAllLocalLegende();
+  return Object.values(all).reduce((sum, m) => sum + (m && typeof m === 'object' ? Object.keys(m).length : 0), 0);
+}
+
 function getLocalStudName(code, cls) {
-  const map = getLocalLegendaMap(cls);
   const k = String(code || '').trim().toUpperCase();
-  return map[k] || '';
+  if (!k) return '';
+  const map = getLocalLegendaMap(cls);
+  if (map[k]) return map[k];
+  // Fallback multi-classe locale (cerca anche nelle altre classi salvate su questo PC)
+  const all = getAllLocalLegende();
+  for (const otherCls of Object.keys(all)) {
+    if (all[otherCls] && all[otherCls][k]) return all[otherCls][k];
+  }
+  return '';
 }
 
 function fmtStudHtml(code, cls) {
@@ -3017,53 +3034,89 @@ function fmtStudPlain(code, cls) {
 function updateDocLegendaButton() {
   const btn = document.getElementById('btn-doc-legenda-local');
   if (!btn) return;
-  const count = Object.keys(getLocalLegendaMap(state.classCode)).length;
-  btn.textContent = count ? `📋 Nomi PC (${count})` : '📋 Abbina Nomi (Solo PC)';
-  btn.style.borderColor = count ? '#16a34a' : '';
-  btn.style.color = count ? '#15803d' : '';
+  const clsCount = Object.keys(getLocalLegendaMap(getDocActiveClassCode())).length;
+  const totCount = getTotalLocalLegendaCount();
+  if (totCount > clsCount) {
+    btn.textContent = `📋 Nomi PC (${clsCount} · tot ${totCount})`;
+  } else if (clsCount) {
+    btn.textContent = `📋 Nomi PC (${clsCount})`;
+  } else {
+    btn.textContent = '📋 Abbina Nomi (Solo PC)';
+  }
+  btn.style.borderColor = totCount ? '#16a34a' : '';
+  btn.style.color = totCount ? '#15803d' : '';
 }
 
-function parseLegendaLines(text, defaultPrefix) {
-  const map = {};
+function parseLegendaEntries(text, defaultPrefix, fallbackClass) {
+  const byClass = {};
+  const targetFallback = String(fallbackClass || getDocActiveClassCode()).trim().toUpperCase() || 'DEVITI-3A';
   const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   let seq = 1;
   const pref = String(defaultPrefix || '3A').trim().toUpperCase().replace(/[^A-Z0-9]/g, '') || '3A';
+  const put = (clsKey, code, name) => {
+    if (!code || !name) return;
+    const cKey = String(clsKey || targetFallback).trim().toUpperCase() || targetFallback;
+    if (!byClass[cKey]) byClass[cKey] = {};
+    byClass[cKey][String(code).trim().toUpperCase()] = name;
+  };
   for (const rawLine of lines) {
     if (/^(codice_classe|codice_studente|cognome|n\.?\s*;)/i.test(rawLine)) continue;
     const cleanLine = rawLine.replace(/^"+|"+$/g, '');
     const parts = cleanLine.split(/[;,\t=]+/).map(p => p.trim().replace(/^"+|"+$/g, '')).filter(Boolean);
     if (parts.length >= 4 && /^[A-Z0-9_-]{3,}$/i.test(parts[0]) && /^[A-Z0-9_-]{2,}$/i.test(parts[1])) {
       // Formato CSV Legenda Privata: Classe;Codice_Studente;PIN;Cognome_Nome
+      const rowCls = parts[0].toUpperCase();
       const code = parts[1].toUpperCase();
       const name = parts.slice(3).join(' ').trim();
-      if (name && !/^\(non attivo\)$/i.test(name)) map[code] = name;
+      if (name && !/^\(non attivo\)$/i.test(name)) put(rowCls, code, name);
     } else if (parts.length >= 2 && /^[A-Z0-9]{1,8}[-_][0-9]{1,3}$/i.test(parts[0])) {
       const code = parts[0].toUpperCase();
       const name = parts.slice(1).join(' ').trim();
-      if (name) map[code] = name;
+      if (name) put(targetFallback, code, name);
     } else if (parts.length >= 2 && /^[0-9]{1,2}$/.test(parts[0])) {
       const code = `${pref}-${String(Number(parts[0])).padStart(2, '0')}`;
       const name = parts.slice(1).join(' ').trim();
-      if (name) map[code] = name;
+      if (name) put(targetFallback, code, name);
     } else {
       // Elenco alfabetico puro dal Registro Elettronico (solo Cognome Nome, una riga per alunno)
       const nameOnly = cleanLine.replace(/^\d+[\.\)\-\s]+/, '').trim();
       if (nameOnly) {
         const code = `${pref}-${String(seq).padStart(2, '0')}`;
-        map[code] = nameOnly;
+        put(targetFallback, code, nameOnly);
         seq += 1;
       }
     }
   }
-  return map;
+  return byClass;
 }
 
-function openDocLegendaModal() {
+function renderDocLegendaClassChips(activeCls) {
+  const bar = document.getElementById('leg-saved-classes-bar');
+  const chips = document.getElementById('leg-saved-classes-chips');
+  if (!bar || !chips) return;
+  const all = getAllLocalLegende();
+  const keys = Object.keys(all).filter(k => all[k] && Object.keys(all[k]).length > 0).sort();
+  if (!keys.length) {
+    bar.classList.add('hidden');
+    chips.innerHTML = '';
+    return;
+  }
+  bar.classList.remove('hidden');
+  chips.innerHTML = keys.map(k => {
+    const cnt = Object.keys(all[k]).length;
+    const isCur = k === activeCls;
+    return `<button type="button" class="btn btn-sm ${isCur ? 'btn-primary' : ''}" style="font-family:monospace;font-size:11.5px;padding:4px 8px;" onclick="openDocLegendaModal('${escapeHtml(k)}')">${escapeHtml(k)} (${cnt})</button>`;
+  }).join('');
+}
+
+function openDocLegendaModal(initialCls) {
   const modal = document.getElementById('modal-doc-legenda');
   if (!modal) return;
-  const cls = state.classCode || 'DEVITI-3A';
+  const cls = String(initialCls || getDocActiveClassCode()).trim().toUpperCase() || 'DEVITI-3A';
   const lbl = document.getElementById('leg-cls-lbl');
   if (lbl) lbl.textContent = cls;
+  const clsInp = document.getElementById('leg-cls-input');
+  if (clsInp) clsInp.value = cls;
   const prefEl = document.getElementById('leg-prefix');
   if (prefEl) prefEl.value = cls.split('-').pop() || '3A';
   const map = getLocalLegendaMap(cls);
@@ -3074,7 +3127,29 @@ function openDocLegendaModal() {
       .map(([k, v]) => `${k};${v}`)
       .join('\n');
   }
+  renderDocLegendaClassChips(cls);
   modal.classList.remove('hidden');
+}
+
+function onDocLegendaClassInputChange() {
+  const clsInp = document.getElementById('leg-cls-input');
+  if (!clsInp) return;
+  const nextCls = String(clsInp.value || '').trim().toUpperCase();
+  if (!nextCls) return;
+  clsInp.value = nextCls;
+  const lbl = document.getElementById('leg-cls-lbl');
+  if (lbl) lbl.textContent = nextCls;
+  const prefEl = document.getElementById('leg-prefix');
+  if (prefEl) prefEl.value = nextCls.split('-').pop() || '3A';
+  const ta = document.getElementById('leg-textarea');
+  const existing = getLocalLegendaMap(nextCls);
+  if (ta && !ta.value.trim() && Object.keys(existing).length) {
+    ta.value = Object.entries(existing)
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([k, v]) => `${k};${v}`)
+      .join('\n');
+  }
+  renderDocLegendaClassChips(nextCls);
 }
 
 function closeDocLegendaModal() {
@@ -3088,31 +3163,74 @@ function importDocLegendaCsvFile(input) {
   const reader = new FileReader();
   reader.onload = () => {
     const ta = document.getElementById('leg-textarea');
-    if (ta) ta.value = String(reader.result || '');
+    const clsInp = document.getElementById('leg-cls-input');
+    const prefEl = document.getElementById('leg-prefix');
+    const lbl = document.getElementById('leg-cls-lbl');
+    if (!ta) return;
+    const content = String(reader.result || '').trim();
+    const curCls = String((clsInp && clsInp.value) || getDocActiveClassCode()).trim().toUpperCase();
+    const preview = parseLegendaEntries(content, prefEl?.value || '3A', curCls);
+    const clsKeys = Object.keys(preview);
+    if (clsKeys.length === 1 && clsKeys[0] !== curCls) {
+      if (clsInp) clsInp.value = clsKeys[0];
+      if (lbl) lbl.textContent = clsKeys[0];
+      if (prefEl) prefEl.value = clsKeys[0].split('-').pop() || prefEl.value;
+      ta.value = content;
+      renderDocLegendaClassChips(clsKeys[0]);
+    } else {
+      ta.value = ta.value.trim() ? `${ta.value.trim()}\n${content}` : content;
+    }
   };
   reader.readAsText(file, 'UTF-8');
   input.value = '';
 }
 
-function saveDocLegendaFromModal() {
-  const cls = String(state.classCode || 'DEVITI-3A').trim().toUpperCase();
-  const pref = document.getElementById('leg-prefix')?.value || cls.split('-').pop() || '3A';
+function saveDocLegendaFromModal(mode) {
+  const clsInp = document.getElementById('leg-cls-input');
+  const targetCls = String((clsInp && clsInp.value) || getDocActiveClassCode()).trim().toUpperCase() || 'DEVITI-3A';
+  const pref = document.getElementById('leg-prefix')?.value || targetCls.split('-').pop() || '3A';
   const text = document.getElementById('leg-textarea')?.value || '';
-  const parsed = parseLegendaLines(text, pref);
+  const byClass = parseLegendaEntries(text, pref, targetCls);
   const all = getAllLocalLegende();
-  all[cls] = parsed;
+  const touchedClasses = Object.keys(byClass);
+  let savedCount = 0;
+
+  if (mode === 'replace') {
+    const prevCount = all[targetCls] ? Object.keys(all[targetCls]).length : 0;
+    const newMap = byClass[targetCls] || {};
+    const newCount = Object.keys(newMap).length;
+    if (prevCount > newCount && !confirm(`Sostituire l'elenco di ${targetCls} (${prevCount} → ${newCount} nomi)? Le altre classi salvate su questo PC NON verranno toccate.`)) {
+      return;
+    }
+    all[targetCls] = newMap;
+    savedCount = newCount;
+    touchedClasses.filter(c => c !== targetCls).forEach(c => {
+      all[c] = { ...(all[c] || {}), ...byClass[c] };
+      savedCount += Object.keys(byClass[c]).length;
+    });
+  } else {
+    // Modalità sicura MERGE: aggiunge/aggiorna senza mai azzerare gli altri nomi o le altre classi
+    touchedClasses.forEach(c => {
+      all[c] = { ...(all[c] || {}), ...byClass[c] };
+      savedCount += Object.keys(byClass[c]).length;
+    });
+  }
+
   try { localStorage.setItem(DOC_LEGENDA_STORAGE_KEY, JSON.stringify(all)); } catch (_) {}
   closeDocLegendaModal();
   updateDocLegendaButton();
   loadClassProgress();
-  alert(`✅ Salvati ${Object.keys(parsed).length} nominativi SOLO sul browser di questo PC (0 byte inviati al cloud).`);
+  const totNow = getTotalLocalLegendaCount();
+  const clsNow = Object.keys(all).filter(k => all[k] && Object.keys(all[k]).length > 0).length;
+  alert(`✅ Salvati ${savedCount} nominativi SOLO sul browser di questo PC (0 byte inviati al cloud).\nTotale in memoria locale: ${totNow} studenti su ${clsNow} classi.`);
 }
 
 function clearDocLegendaLocal() {
-  const cls = String(state.classCode || 'DEVITI-3A').trim().toUpperCase();
-  if (!confirm(`Cancellare tutti i nominativi salvati localmente su questo PC per la classe ${cls}?`)) return;
+  const clsInp = document.getElementById('leg-cls-input');
+  const targetCls = String((clsInp && clsInp.value) || getDocActiveClassCode()).trim().toUpperCase() || 'DEVITI-3A';
+  if (!confirm(`Cancellare i nominativi salvati localmente SOLO per la classe ${targetCls}? Le altre classi resteranno intatte.`)) return;
   const all = getAllLocalLegende();
-  delete all[cls];
+  delete all[targetCls];
   try { localStorage.setItem(DOC_LEGENDA_STORAGE_KEY, JSON.stringify(all)); } catch (_) {}
   closeDocLegendaModal();
   updateDocLegendaButton();
