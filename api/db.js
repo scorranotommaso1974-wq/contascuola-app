@@ -1071,6 +1071,33 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
+    if (action === 'spa_lab_submit') {
+      if (!codiceClasse || !codiceStudente) {
+        return res.status(400).json({ error: 'Inserisci Codice Classe e Codice Studente.' });
+      }
+      const check = await verifyStudentPin(cfg, codiceClasse, codiceStudente, studentPin, teacherPin);
+      if (!check.ok) return res.status(401).json({ error: check.error, pin_required: true });
+
+      const tappeOk = Math.max(0, Math.min(10, Number(body.tappe_superate) || 0));
+      const tappeTot = Math.max(1, Number(body.tappe_totali) || 10);
+      const voto = Math.max(0, Math.min(10, Number(body.voto_decimi) || 0));
+      const ind = body.indicatori || {};
+      const aiuti = Number(body.aiuti_usati) || 0;
+      const dsa = Boolean(body.modalita_dsa);
+      const nota = String(body.nota_studente || '').trim().slice(0, 400);
+
+      await writeAuditLog(cfg, {
+        codice_classe: codiceClasse,
+        codice_studente: codiceStudente,
+        azienda_nome: 'Lab 4ª AFM — K S.p.A.',
+        azione: 'LAB_SPA_K_CONSEGNA',
+        categoria: 'CREA',
+        descrizione: `🎄 Missione K S.p.A. (4ª AFM): ${tappeOk}/${tappeTot} tappe · Voto ${voto.toFixed(1)}/10 (Cont. ${ind.contenuto || 0}/3 · Comp. ${ind.competenze || 0}/4 · Calc. ${ind.calcolo || 0}/3)${dsa ? ' [DSA/BES]' : ''} · Guide aperte: ${aiuti}${nota ? ' — Nota: ' + nota : ''}`,
+        snapshot: { tappe_superate: tappeOk, tappe_totali: tappeTot, voto_decimi: voto, indicatori: ind, aiuti_usati: aiuti, modalita_dsa: dsa, nota_studente: nota }
+      });
+      return res.status(200).json({ ok: true, tappe_superate: tappeOk, voto_decimi: voto });
+    }
+
     return res.status(400).json({ error: 'Azione non supportata: ' + action });
   } catch (err) {
     return res.status(500).json({ error: err.message || String(err) });

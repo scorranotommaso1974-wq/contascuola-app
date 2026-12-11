@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>Sfida 4ª AFM · Operazione K S.p.A. (Diritto &amp; Partita Doppia) · ContaScuola</title>
+  <link rel="icon" href="/manifest.webmanifest" />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+      --primary: #1d4ed8; --primary-soft: #dbeafe; --accent: #b45309; --accent-soft: #fef3c7;
+      --ok: #15803d; --ok-soft: #dcfce7; --err: #b91c1c; --err-soft: #fee2e2;
+      --law: #5b21b6; --law-soft: #ede9fe; --border: #cbd5e1; --radius: 15px;
+    }
+    body.dsa-mode {
+      --bg: #fdf8ef; --card: #fffdf8; font-family: 'Atkinson Hyperlegible', Verdana, sans-serif;
+      letter-spacing: 0.03em; line-height: 1.72; font-size: 16.5px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; }
+
+    /* HEADER */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #0f766e 100%);
+      color: #fff; padding: 16px 20px 22px; border-bottom: 4px solid #f59e0b;
+    }
+    .hero-in { max-width: 1120px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px;
+      border-radius: 999px; font-size: 0.78rem; font-weight: 800;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); color: #fef3c7;
+    }
+    .btn {
+      font-family: inherit; font-size: 0.84rem; font-weight: 700; padding: 8px 13px;
+      border-radius: 10px; border: 1px solid transparent; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.3); }
+    .btn-ghost:hover, .btn-ghost.active { background: #f59e0b; border-color: #fde047; color: #0f172a; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-law { background: var(--law); color: #fff; }
+    .btn-outline { background: #fff; color: var(--ink); border-color: var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 18px 16px 52px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; box-shadow: 0 6px 20px rgba(15,23,42,0.06); margin-bottom: 16px;
+    }
+
+    /* LOGIN BAR */
+    .login-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end; }
+    .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .inp {
+      width: 100%; padding: 9px 11px; border: 1.5px solid var(--border); border-radius: 9px;
+      font-size: 0.92rem; font-family: inherit; background: #fff;
+    }
+    .inp:focus { outline: none; border-color: var(--primary); }
+
+    /* PROGRESS HUD */
+    .hud-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      background: #fff; border: 1.5px solid #93c5fd; border-radius: var(--radius);
+      padding: 12px 16px; margin-bottom: 14px; position: sticky; top: 8px; z-index: 30;
+      box-shadow: 0 8px 22px rgba(29,78,216,0.1);
+    }
+    .prog-track { width: 210px; height: 11px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, #1d4ed8, #16a34a); transition: width 0.3s; }
+    .stage-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .st-chip {
+      padding: 6px 10px; border-radius: 9px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 0.78rem; font-weight: 700; cursor: pointer; color: var(--muted);
+    }
+    .st-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .st-chip.done { background: var(--ok-soft); color: var(--ok); border-color: #4ade80; }
+
+    /* STAGE CONTENT */
+    .traccia-box {
+      background: #eff6ff; border-left: 5px solid var(--primary); border-radius: 10px;
+      padding: 13px 15px; margin-bottom: 14px; font-size: 0.96rem;
+    }
+    .support-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .support-panel {
+      border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; font-size: 0.9rem;
+    }
+    .panel-law { background: var(--law-soft); border: 1.5px solid #c4b5fd; color: #2e1065; }
+    .panel-calc { background: var(--accent-soft); border: 1.5px solid #fcd34d; color: #78350f; }
+    .panel-pd { background: #ecfeff; border: 1.5px solid #67e8f9; color: #164e63; }
+
+    .q-section { border-top: 1px dashed var(--border); padding-top: 14px; margin-top: 14px; }
+    .q-section h4 { margin: 0 0 10px; font-size: 0.96rem; color: var(--primary); }
+    .num-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .num-item { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .num-item label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; }
+    .num-item .inp { font-family: ui-monospace, monospace; font-weight: 800; text-align: right; }
+
+    .mcq-opts { display: grid; gap: 7px; }
+    .mcq-opt {
+      display: flex; align-items: flex-start; gap: 9px; padding: 9px 12px;
+      border: 1.5px solid var(--border); border-radius: 10px; background: #fff; cursor: pointer; font-size: 0.88rem;
+    }
+    .mcq-opt.selected { border-color: var(--primary); background: var(--primary-soft); font-weight: 700; }
+
+    .pd-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
+    .pd-table th, .pd-table td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; }
+    .pd-table th { background: #e2e8f0; font-size: 0.78rem; }
+
+    .fb { margin-top: 12px; padding: 12px 14px; border-radius: 10px; font-size: 0.88rem; font-weight: 700; }
+    .fb-ok { background: var(--ok-soft); color: var(--ok); border: 1px solid #4ade80; }
+    .fb-err { background: var(--err-soft); color: var(--err); border: 1px solid #f87171; }
+
+    .rubric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 12px 0; }
+    .rubric-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+    .rubric-box .big { font-size: 1.45rem; font-weight: 900; color: var(--primary); }
+
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="hero no-print">
+    <div class="hero-in">
+      <div class="topbar">
+        <div class="pill">🎄 SFIDA 4ª AFM · ECONOMIA AZIENDALE &amp; DIRITTO SOCIETARIO (K S.p.A.)</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-ghost" id="btn-dsa" onclick="toggleDsa()">♿ Modalità DSA/BES</button>
+          <a href="/laboratori.html" class="btn btn-ghost">🧪 Tutti i Laboratori</a>
+          <a href="/" class="btn btn-ghost">📒 Prima Nota ContaScuola</a>
+        </div>
+      </div>
+      <h1 style="margin:0 0 6px;font-size:clamp(1.35rem,2.8vw,1.95rem);">🏢 Missione "K S.p.A." — Dalla Costituzione alla Cedola Obbligazionaria</h1>
+      <p style="margin:0;color:#dbeafe;font-size:0.9rem;max-width:860px;">
+        10 tappe operative con <strong>spiegazione giuridica del Codice Civile</strong>, <strong>formule guidate</strong>, <strong>schemi Dare/Avere</strong> e <strong>voce AI Gemini</strong> per imparare anche gli argomenti nuovi (aumenti di capitale, prestiti obbligazionari, riduzioni CS). Consegna certificata con il tuo <strong>PIN 4 cifre</strong>!
+      </p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ACCESSO STUDENTE CON PIN 4 CIFRE -->
+    <section class="card no-print" id="auth-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <strong style="font-size:1rem;">🔐 1. Identificati con le credenziali consegnate dal docente</strong>
+        <span id="auth-badge" class="pill" style="background:#fef3c7;color:#92400e;border-color:#f59e0b;">Non ancora autenticato</span>
+      </div>
+      <div class="login-grid">
+        <div class="field">
+          <label>Codice Classe (es. DEVITI-4G)</label>
+          <input id="inp-cls" class="inp mono" placeholder="es. DEVITI-4G" />
+        </div>
+        <div class="field">
+          <label>Codice Studente (es. 4G-04)</label>
+          <input id="inp-stud" class="inp mono" placeholder="es. 4G-04" />
+        </div>
+        <div class="field">
+          <label>PIN Segreto (4 cifre)</label>
+          <input id="inp-pin" type="password" inputmode="numeric" maxlength="6" class="inp mono" placeholder="****" />
+        </div>
+        <div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="authenticateStudent()">🔓 Verifica &amp; Inizia Missione</button>
+        </div>
+      </div>
+      <div id="auth-err" class="fb fb-err hidden"></div>
+    </section>
+
+    <!-- HUD PROGRESSO STICKY -->
+    <div class="hud-bar no-print" id="hud-bar">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <strong id="hud-title">Tappe superate: 0 / 10</strong>
+        <div class="prog-track"><div id="hud-fill" class="prog-fill" style="width:0%;"></div></div>
+        <span id="hud-rank" class="pill" style="background:var(--primary-soft);color:var(--primary);border-color:#93c5fd;">🥉 Praticante S.p.A.</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <span style="font-size:0.82rem;color:var(--muted);">Voto stimato: <strong id="hud-grade" style="color:var(--ok);font-size:0.96rem;">— / 10</strong></span>
+        <button class="btn btn-ok" id="btn-open-submit" onclick="showSubmitPanel()">📤 Consegna al Docente</button>
+      </div>
+    </div>
+
+    <!-- BARRA 10 TAPPE -->
+    <div class="stage-nav no-print" id="stage-nav"></div>
+
+    <!-- SCHEDA TAPPA ATTIVA -->
+    <section class="card" id="stage-card"></section>
+
+    <!-- PANNELLO CONSEGNA FINALE & GRIGLIA VALUTAZIONE -->
+    <section class="card hidden" id="submit-card">
+      <h2 style="margin:0 0 8px;color:var(--ok);">📤 Consegna Certificata — Griglia di Valutazione I.T.E. De Viti De Marco</h2>
+      <p style="margin:0 0 12px;font-size:0.88rem;color:var(--muted);">
+        Il punteggio è calcolato automaticamente sui 3 indicatori ufficiali della tua prova (<strong>Contenuto /3 · Competenze giuridiche e PD /4 · Precisione calcoli /3</strong>). Per gli alunni con PDP/DSA l'uso degli strumenti compensativi è pienamente supportato e segnalato al docente.
+      </p>
+      <div class="rubric-grid" id="rubric-grid"></div>
+      <div class="field" style="margin:12px 0;">
+        <label>💬 Breve nota / riflessione finale per il docente (quale tappa hai trovato più interessante o difficile?)</label>
+        <textarea id="final-note" class="inp" rows="2" placeholder="Es. Ho capito bene il vincolo dei costi di impianto sul riparto utile, avevo dubbi sul rateo obbligazionario..."></textarea>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;" class="no-print">
+        <button class="btn btn-ok" id="btn-submit-cloud" onclick="submitMissionToCloud()">🚀 Invia Consegna Certificata su Supabase</button>
+        <button class="btn btn-outline" onclick="window.print()">🖨️ Stampa Riepilogo</button>
+        <button class="btn btn-outline" onclick="document.getElementById('submit-card').classList.add('hidden')">↩️ Torna alle Tappe</button>
+      </div>
+      <div id="submit-feedback" class="fb hidden"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'contascuola_lab_spa_k_v1';
+
+    const STAGES = [
+      {
+        id: 1, short: '1. Costituzione', date: '05/02/2024',
+        title: 'Costituzione K S.p.A. — Denaro, Automezzi & Fabbricato con Mutuo',
+        traccia: 'In data 05 febbraio 2024 si costituisce la K S.p.A. con un capitale sociale di 1.300.000 azioni dal valore nominale unitario di € 25, di cui 800.000 azioni sottoscritte in denaro e la restante parte con apporto di automezzi del valore di € 6.300.000 e di un fabbricato per la differenza, gravato da un mutuo di € 1.400.000. Alla stessa data si effettuano i versamenti di legge.',
+        law: '<strong>Artt. 2328, 2342 e 2343 Codice Civile:</strong> nella S.p.A. il capitale minimo è € 50.000. Per i conferimenti in denaro la legge (art. 2342 co. 2 c.c.) obbliga a versare subito almeno il <strong>25%</strong> presso una banca su un <strong>c/c vincolato</strong> fino all\'iscrizione al Registro Imprese. I conferimenti in natura (automezzi e fabbricato) devono essere liberati integralmente subito con <strong>relazione giurata di stima</strong> (art. 2343 c.c.). Se un bene apportato è gravato da un mutuo che la società si accolla, il valore lordo del bene deve coprire sia il capitale netto conferito sia il debito accollato!',
+        calc: '• Capitale Sociale = 1.300.000 × € 25 = <strong>€ 32.500.000</strong><br>• Sottoscrizione in denaro = 800.000 × € 25 = € 20.000.000 → Versamento 25% di legge = 20.000.000 × 25% = <strong>€ 5.000.000</strong><br>• Conferimenti in natura netti = 500.000 × € 25 = € 12.500.000<br>• Quota netta coperta dal Fabbricato = € 12.500.000 − € 6.300.000 (Automezzi) = € 6.200.000<br>• Poiché grava un Mutuo di € 1.400.000: Valore lordo Fabbricato = € 6.200.000 + € 1.400.000 = <strong>€ 7.600.000</strong>!',
+        pdSchema: [
+          ['Azionisti c/sottoscrizione (VF+)', '32.500.000,00', '—'],
+          ['Capitale sociale (VE+)', '—', '32.500.000,00'],
+          ['Banca c/c vincolato (VF+)', '5.000.000,00', '—'],
+          ['Azionisti c/sottoscrizione (VF−)', '—', '5.000.000,00'],
+          ['Automezzi (VE−)', '6.300.000,00', '—'],
+          ['Fabbricati (VE−)', '7.600.000,00', '—'],
+          ['Mutui passivi (VF−)', '—', '1.400.000,00'],
+          ['Azionisti c/sottoscrizione (VF−)', '—', '12.500.000,00']
+        ],
+        inputs: [
+          { key: 'cs', label: 'Capitale Sociale totale (€)', expected: 32500000, tol: 1 },
+          { key: 'v25', label: 'Versamento di legge 25% in c/c vincolato (€)', expected: 5000000, tol: 1 },
+          { key: 'fab', label: 'Valore lordo del Fabbricato apportato (€)', expected: 7600000, tol: 1 }
+        ],
+        mcq: {
+          q: '⚖️ Quesito giuridico (art. 2342 c.c.): Perché il 25% dei conferimenti in denaro viene depositato su un c/c vincolato?',
+          opts: [
+            'Per guadagnare interessi più alti rispetto al conto ordinario',
+            'Perché la S.p.A. acquista personalità giuridica solo con l\'iscrizione al Registro Imprese: prima gli amministratori non possono disporne',
+            'Perché lo richiede l\'Agenzia delle Entrate per il pagamento dell\'IVA'
+          ],
+          correct: 1
+        },
+        pnOp: {
+          causale: 'VR', data: '2024-02-05', desc: 'Costituzione K S.p.A. — Sottoscrizione Capitale Sociale', doc: 'Atto cost. K S.p.A.',
+          righe: [
+            { conto: 'Azionisti c/sottoscrizione', dare: 32500000, avere: 0 },
+            { conto: 'Capitale sociale', dare: 0, avere: 32500000 }
+          ]
+        }
+      },
+      {
+        id: 2, short: '2. Notaio', date: '02/03 – 10/03/2024',
+        title: 'Parcella del Notaio, Spese Art. 15 & Ritenuta d\'Acconto 20%',
+        traccia: 'In data 02 marzo 2024 si riceve la fattura del notaio per la costituzione della società con spese anticipate per € 35.500 e onorari per € 7.200 + IVA 22%. In data 10 marzo si salda la fattura mediante assegno bancario al netto della ritenuta d\'acconto di legge (20%).',
+        law: '<strong>Art. 15 DPR 633/1972 (IVA) & Art. 25 DPR 600/1973 (Ritenute):</strong> le spese documentate anticipate dal notaio in nome e per conto della società (bolli, imposte di registro, diritti camerali) sono <strong>escluse dalla base imponibile IVA</strong> (art. 15). L\'IVA 22% e la ritenuta d\'acconto 20% si calcolano <strong>solo sugli onorari</strong>! La società agisce da <strong>sostituto d\'imposta</strong>: trattiene il 20% e lo versa allo Stato con F24 entro il 16 del mese successivo. Secondo l\'OIC 24 tutti gli oneri di costituzione confluiscono tra i <strong>Costi di impianto</strong> (immobilizzazioni immateriali).',
+        calc: '• Costi di impianto totali = € 35.500 + € 7.200 = <strong>€ 42.700</strong><br>• IVA 22% (solo su onorari € 7.200) = 7.200 × 22% = <strong>€ 1.584</strong><br>• Totale fattura notaio = € 42.700 + € 1.584 = <strong>€ 44.284</strong><br>• Ritenuta d\'acconto 20% (solo su onorari € 7.200) = 7.200 × 20% = <strong>€ 1.440</strong><br>• Assegno bancario netto = € 44.284 − € 1.440 = <strong>€ 42.844</strong>',
+        pdSchema: [
+          ['Costi di impianto (VE−)', '42.700,00', '—'],
+          ['IVA ns/credito (VF+)', '1.584,00', '—'],
+          ['Debiti v/fornitori (VF−)', '—', '44.284,00'],
+          ['Debiti v/fornitori (VF+)', '44.284,00', '—'],
+          ['Debiti per ritenute da versare (VF−)', '—', '1.440,00'],
+          ['Banca X c/c (VF−)', '—', '42.844,00']
+        ],
+        inputs: [
+          { key: 'imp', label: 'Costi di impianto totali da rilevare (€)', expected: 42700, tol: 1 },
+          { key: 'iva', label: 'IVA 22% sulla parcella del notaio (€)', expected: 1584, tol: 1 },
+          { key: 'net', label: 'Importo netto dell\'assegno bancario (€)', expected: 42844, tol: 1 }
+        ],
+        mcq: {
+          q: '⚖️ Quesito fiscale (art. 15 DPR 633/72 & art. 25 DPR 600/73): Su quale importo si calcolano IVA 22% e ritenuta 20%?',
+          opts: [
+            'Sul totale complessivo di € 42.700 (spese anticipate + onorari)',
+            'Solo sugli onorari professionali di € 7.200, perché le spese anticipate art. 15 sono escluse',
+            'Solo sulle spese anticipate di € 35.500'
+          ],
+          correct: 1
+        },
+        pnOp: {
+          causale: 'FA', data: '2024-03-02', desc: 'Parcella Notaio costituzione K S.p.A. (spese art. 15 + onorari)', doc: 'Parc. Notaio 02/03',
+          righe: [
+            { conto: 'Costi di impianto', dare: 42700, avere: 0 },
+            { conto: 'IVA ns/credito', dare: 1584, avere: 0 },
+            { conto: 'Debiti v/fornitori', dare: 0, avere: 44284 }
+          ]
+        }
+      },
+      {
+        id: 3, short: '3. Svincolo', date: '11/06/2024',
+        title: 'Iscrizione Registro Imprese, Svincolo 25% & Interessi 2%',
+        traccia: 'In data 11 giugno 2024, dopo l\'iscrizione al Registro delle Imprese, si svincolano i versamenti di legge (€ 5.000.000) trasferendoli sul c/c aziendale insieme agli interessi attivi lordi maturati al tasso del 2% annuo (al netto della ritenuta fiscale del 26%).',
+        law: '<strong>Art. 2331 c.c. & Art. 26 DPR 600/1973:</strong> con l\'iscrizione nel Registro delle Imprese la S.p.A. nasce giuridicamente (efficacia costitutiva) e la banca svincola il 25% sul conto operativo aziendale. Sugli interessi bancari si applica la <strong>ritenuta fiscale del 26%</strong>: per le società di capitali (S.p.A.) è a <strong>titolo d\'acconto IRES</strong>, quindi si rileva nel conto finanziario <strong>Crediti per ritenute subite</strong> (non è un costo!).',
+        calc: '• Giorni dal 05/02/2024 all\'11/06/2024 (2024 bisestile: feb 24 + mar 31 + apr 30 + mag 31 + giu 11 = <strong>127 giorni</strong>; con anno 365 sono 126 gg)<br>• Interessi lordi (anno civile 366 gg): 5.000.000 × 2 × 127 / 36.600 = <strong>€ 34.699,45</strong> (con 126/36500 = € 34.520,55 — il sistema accetta entrambe le convenzioni!)<br>• Ritenuta 26% (su € 34.699,45) = <strong>€ 9.021,86</strong><br>• Interessi netti accreditati = € 34.699,45 − € 9.021,86 = <strong>€ 25.677,59</strong><br>• Totale accreditato in Banca c/c = € 5.000.000 + € 25.677,59 = <strong>€ 5.025.677,59</strong>',
+        pdSchema: [
+          ['Banca X c/c (VF+)', '5.025.677,59', '—'],
+          ['Crediti per ritenute subite (VF+)', '9.021,86', '—'],
+          ['Banca c/c vincolato (VF−)', '—', '5.000.000,00'],
+          ['Interessi attivi bancari (VE+)', '—', '34.699,45']
+        ],
+        inputs: [
+          { key: 'intL', label: 'Interessi attivi lordi maturati (€ — accetta conv. 365 o 366)', expected: 34699.45, altExpected: [34520.55, 34794.52], tol: 30 },
+          { key: 'rit26', label: 'Ritenuta fiscale 26% sugli interessi (€)', expected: 9021.86, altExpected: [8975.34, 9046.58], tol: 20 }
+        ],
+        mcq: {
+          q: '⚖️ Quesito giuridico-contabile: Nelle S.p.A., la ritenuta del 26% sugli interessi bancari è:',
+          opts: [
+            'Un costo d\'esercizio indeducibile',
+            'Un credito verso l\'Erario (ritenuta a titolo d\'acconto IRES: Crediti per ritenute subite)',
+            'Una riduzione del Capitale Sociale'
+          ],
+          correct: 1
+        }
+      },
+      {
+        id: 4, short: '4. Richiamo 75%', date: '17/07 – 19/07/2024',
+        title: 'Richiamo e Saldo del Residuo 75% dei Conferimenti in Denaro',
+        traccia: 'In data 17 luglio 2024 gli azionisti saldano tramite banca la metà dei versamenti in denaro ancora dovuti; il 19 luglio 2024 saldano l\'ulteriore metà.',
+        law: '<strong>Art. 2344 Codice Civile:</strong> gli amministratori possono richiamare in qualsiasi momento i decimi residui (il 75% non versato alla costituzione) spostando il credito da <em>Azionisti c/sottoscrizione</em> ad <em>Azionisti c/decimi richiamati</em>. Se un socio è inadempiente, scatta la procedura di diffida in Gazzetta Ufficiale e vendita/decadenza delle azioni.',
+        calc: '• Conferimenti in denaro totali = € 20.000.000<br>• Già versati alla costituzione (25%) = € 5.000.000<br>• Residuo ancora dovuto (75%) = <strong>€ 15.000.000</strong><br>• Prima metà (17/07) = <strong>€ 7.500.000</strong> · Seconda metà (19/07) = <strong>€ 7.500.000</strong>',
+        pdSchema: [
+          ['Azionisti c/decimi richiamati (VF+)', '15.000.000,00', '—'],
+          ['Azionisti c/sottoscrizione (VF−)', '—', '15.000.000,00'],
+          ['Banca X c/c (VF+) [17/07]', '7.500.000,00', '—'],
+          ['Azionisti c/decimi richiamati (VF−)', '—', '7.500.000,00'],
+          ['Banca X c/c (VF+) [19/07]', '7.500.000,00', '—'],
+          ['Azionisti c/decimi richiamati (VF−)', '—', '7.500.000,00']
+        ],
+        inputs: [
+          { key: 'res', label: 'Residuo totale 75% richiamato (€)', expected: 15000000, tol: 1 },
+          { key: 'tranche', label: 'Importo di ciascuna delle due tranche (€)', expected: 7500000, tol: 1 }
+        ],
+        mcq: {
+          q: '⚖️ Prima di deliberare futuri aumenti di capitale sociale a pagamento (art. 2438 c.c.), cosa richiede la legge?',
+          opts: [
+            'Che le azioni precedentemente emesse siano state interamente liberate (versate al 100%)',
+            'Che la società abbia almeno 10 anni di vita',
+            'Che non esistano debiti verso fornitori'
+          ],
+          correct: 0
+        }
+      },
+      {
+        id: 5, short: '5. Merci & IVA', date: '20/07 – 23/07/2024',
+        title: 'Acquisto & Vendita Merci con Imballaggi, Trasporto e Commissioni',
+        traccia: '20/07: acquisto merci € 23.500.000 + imballaggi € 1.800.000 + spese trasporto € 400.000, tutto + IVA 22%; il 21/07 saldo con bonifico bancario e € 4 di commissioni. 22/07: vendita merci € 27.500.000 + imballaggi € 1.900.000 + recupero trasporto € 850.000, tutto + IVA 22%; il 23/07 incasso con bonifico.',
+        law: '<strong>Artt. 12 e 13 DPR 633/1972 (Operazioni accessorie IVA):</strong> imballaggi fatturati e spese di trasporto/consegna non documentate sono <strong>prestazioni accessorie</strong> alla cessione di merci: seguono la stessa aliquota IVA (22%) ed entrano nella base imponibile. Le commissioni bancarie (€ 4) sono invece esenti IVA (art. 10) e costituiscono un costo finanziario/servizio bancario.',
+        calc: '• <strong>Acquisto 20/07:</strong> Imponibile = 23.500.000 + 1.800.000 + 400.000 = <strong>€ 25.700.000</strong> · IVA 22% = <strong>€ 5.654.000</strong> · Tot. Fattura = <strong>€ 31.354.000</strong> · Uscita Banca (21/07) = € 31.354.004<br>• <strong>Vendita 22/07:</strong> Imponibile = 27.500.000 + 1.900.000 + 850.000 = <strong>€ 30.250.000</strong> · IVA 22% = <strong>€ 6.655.000</strong> · Tot. Fattura = <strong>€ 36.905.000</strong>',
+        pdSchema: [
+          ['Merci c/acquisti + Imballaggi + Costi trasporto (VE−)', '25.700.000,00', '—'],
+          ['IVA ns/credito (VF+)', '5.654.000,00', '—'],
+          ['Debiti v/fornitori (VF−)', '—', '31.354.000,00'],
+          ['Crediti v/clienti (VF+)', '36.905.000,00', '—'],
+          ['Merci c/vendite + Rimborsi/Imballaggi (VE+)', '—', '30.250.000,00'],
+          ['IVA ns/debito (VF−)', '—', '6.655.000,00']
+        ],
+        inputs: [
+          { key: 'totAcq', label: 'Totale fattura di ACQUISTO (20/07) (€)', expected: 31354000, tol: 1 },
+          { key: 'totVen', label: 'Totale fattura di VENDITA (22/07) (€)', expected: 36905000, tol: 1 }
+        ],
+        mcq: {
+          q: '⚖️ Nella scrittura del 21/07 (bonifico al fornitore con € 4 di commissioni), quanto esce complessivamente da Banca X c/c (Avere)?',
+          opts: ['€ 31.354.000', '€ 31.354.004 (debito fornitore + € 4 commissioni bancarie)', '€ 31.353.996'],
+          correct: 1
+        }
+      },
+      {
+        id: 6, short: '6. Ammortamenti', date: '31/12/2024',
+        title: 'Scritture di Assestamento: Ammortamenti 31/12 & Valore Residuo Costi Impianto',
+        traccia: 'In data 31 dicembre 2024 si ammortizzano i costi di impianto del 20%, i fabbricati del 5% e gli automezzi del 20%.',
+        law: '<strong>Art. 2426 n. 2 e n. 5 Codice Civile (OIC 16 & OIC 24):</strong> le immobilizzazioni la cui utilizzazione è limitata nel tempo vanno sistematicamente ammortizzate in ogni esercizio in relazione alla loro residua possibilità di utilizzazione. I <strong>Costi di impianto</strong> vanno ammortizzati entro un periodo massimo di <strong>5 anni</strong> (qui 20% = 5 anni) e finché non sono completamente ammortizzati vincolano la distribuzione degli utili!',
+        calc: '• Ammortamento Costi di impianto = € 42.700 × 20% = <strong>€ 8.540</strong> → <em>Residuo da ammortizzare = 42.700 − 8.540 = <strong>€ 34.160</strong> (ricordalo per la Tappa 7!)</em><br>• Ammortamento Fabbricati = € 7.600.000 × 5% = <strong>€ 380.000</strong><br>• Ammortamento Automezzi = € 6.300.000 × 20% = <strong>€ 1.260.000</strong><br>• Totale quote ammortamento = <strong>€ 1.648.540</strong>',
+        pdSchema: [
+          ['Ammortamento costi di impianto (VE−)', '8.540,00', '—'],
+          ['Fondo amm. costi di impianto (VE+)', '—', '8.540,00'],
+          ['Ammortamento fabbricati (VE−)', '380.000,00', '—'],
+          ['Fondo amm. fabbricati (VE+)', '—', '380.000,00'],
+          ['Ammortamento automezzi (VE−)', '1.260.000,00', '—'],
+          ['Fondo amm. automezzi (VE+)', '—', '1.260.000,00']
+        ],
+        inputs: [
+          { key: 'ammImp', label: 'Quota ammortamento Costi di impianto 20% (€)', expected: 8540, tol: 1 },
+          { key: 'resImp', label: 'Costi di impianto RESIDUI non ammortizzati (€)', expected: 34160, tol: 1 },
+          { key: 'ammFab', label: 'Quota ammortamento Fabbricati 5% (€)', expected: 380000, tol: 1 },
+          { key: 'ammAut', label: 'Quota ammortamento Automezzi 20% (€)', expected: 1260000, tol: 1 }
+        ],
+        mcq: {
+          q: '⚖️ Qual è la durata massima di ammortamento prevista dal Codice Civile (art. 2426 n. 5) per i Costi di impianto?',
+          opts: ['Massimo 2 anni', 'Massimo 5 anni', 'Massimo 20 anni'],
+          correct: 1
+        }
+      },
+      {
+        id: 7, short: '7. Riparto Utile', date: '10/03 – 15/03/2025',
+        title: 'Riparto Utile € 10.290.000, Vincolo Art. 2426 c.c. & Dividendi',
+        traccia: 'Utile 2024: € 10.290.000. Il 10/03/2025 si ripartisce: 5% a Riserva legale, 14% a Riserva statutaria, Riserva straordinaria pari ai costi di impianto residui (€ 34.160), resto agli azionisti (1.300.000 azioni) con dividendo unitario arrotondato al centesimo per difetto. Il 15/03 si pagano i dividendi al netto della ritenuta 26%.',
+        law: '<strong>Artt. 2430, 2433 e 2426 n. 5 c.c. + Art. 27 DPR 600/73:</strong> (1) almeno il <strong>5%</strong> dell\'utile va a Riserva legale finché non raggiunge 1/5 (20%) del Capitale Sociale; (2) per prudenza a tutela dei creditori (<strong>art. 2426 n. 5 c.c.</strong>), possono essere distribuiti dividendi solo se restano riserve disponibili almeno pari ai <strong>costi di impianto non ancora ammortizzati</strong> (€ 34.160)! (3) Sui dividendi pagati a persone fisiche si applica la ritenuta fiscale a titolo d\'imposta del <strong>26%</strong>.',
+        calc: '• Riserva legale (5%) = € 10.290.000 × 5% = <strong>€ 514.500</strong><br>• Riserva statutaria (14%) = € 10.290.000 × 14% = <strong>€ 1.440.600</strong><br>• Riserva straordinaria (costi impianto residui) = <strong>€ 34.160</strong><br>• Residuo distribuibile = 10.290.000 − 514.500 − 1.440.600 − 34.160 = € 8.300.740<br>• Dividendo unitario = 8.300.740 / 1.300.000 = € 6,38518... → arrotondato per difetto = <strong>€ 6,38</strong><br>• Dividendi totali = 1.300.000 × € 6,38 = <strong>€ 8.294.000</strong> · Utile a nuovo = <strong>€ 6.740</strong><br>• Ritenuta 26% (15/03) = € 2.156.440 · Netto pagato = <strong>€ 6.137.560</strong>',
+        pdSchema: [
+          ['Utile d\'esercizio (VE−)', '10.290.000,00', '—'],
+          ['Riserva legale (VE+)', '—', '514.500,00'],
+          ['Riserva statutaria (VE+)', '—', '1.440.600,00'],
+          ['Riserva straordinaria (VE+)', '—', '34.160,00'],
+          ['Azionisti c/dividendi (VF−)', '—', '8.294.000,00'],
+          ['Utile a nuovo (VE+)', '—', '6.740,00']
+        ],
+        inputs: [
+          { key: 'rLeg', label: 'Riserva legale 5% (€)', expected: 514500, tol: 1 },
+          { key: 'divU', label: 'Dividendo unitario per azione (€, es. 6.38)', expected: 6.38, tol: 0.01 },
+          { key: 'divTot', label: 'Totale Azionisti c/dividendi (€)', expected: 8294000, tol: 1 },
+          { key: 'uNuovo', label: 'Utile a nuovo residuo (€)', expected: 6740, tol: 1 }
+        ],
+        mcq: {
+          q: '⚖️ Perché la traccia impone di accantonare una Riserva straordinaria pari ai costi di impianto residui (€ 34.160)?',
+          opts: [
+            'Per rispettare il vincolo dell\'art. 2426 n. 5 c.c. a tutela dell\'integrità del capitale contro costi pluriennali privi di consistenza materiale',
+            'Perché lo impone la banca prima di concedere il mutuo',
+            'Per evitare di pagare l\'IVA sulle vendite dell\'anno successivo'
+          ],
+          correct: 0
+        }
+      },
+      {
+        id: 8, short: '8. Aumento CS', date: '30/04 – 31/05/2025',
+        title: 'Aumento Capitale Sociale Sopra la Pari (Anticipazione Programma)',
+        traccia: 'In data 30 aprile 2025 l\'assemblea straordinaria delibera un aumento di capitale sociale di € 5.500.000 (v.n. € 25) con prezzo di emissione pari a € 28. Gli azionisti effettuano subito i versamenti di legge. Il 31 maggio saldano il residuo.',
+        law: '<strong>Artt. 2438–2441 & Art. 2439 co. 1 Codice Civile (Novità del programma!):</strong> l\'aumento di capitale a pagamento richiede la delibera dell\'<strong>assemblea straordinaria</strong> (con atto notarile) ed è possibile solo se le vecchie azioni sono già state interamente liberate. Quando il prezzo di emissione (€ 28) supera il valore nominale (€ 25), la differenza (€ 3/azione) crea la <strong>Riserva sovrapprezzo azioni</strong> (art. 2431 c.c.). <strong>Regola d\'oro art. 2439 c.c.:</strong> alla sottoscrizione va versato subito (direttamente in <em>Banca c/c aziendale</em>, non vincolato!) almeno il <strong>25% del valore nominale + il 100% del sovrapprezzo</strong>!',
+        calc: '• Numero nuove azioni = € 5.500.000 / € 25 = <strong>220.000 azioni</strong><br>• Sovrapprezzo unitario = € 28 − € 25 = € 3 → Riserva sovrapprezzo azioni = 220.000 × 3 = <strong>€ 660.000</strong><br>• Totale sottoscrizione = € 5.500.000 + € 660.000 = <strong>€ 6.160.000</strong><br>• Versamento immediato di legge (30/04) = (25% × 5.500.000 = € 1.375.000) + € 660.000 = <strong>€ 2.035.000</strong><br>• Saldo finale (31/05) = 75% × 5.500.000 = <strong>€ 4.125.000</strong>',
+        pdSchema: [
+          ['Azionisti c/sottoscrizione (VF+)', '6.160.000,00', '—'],
+          ['Capitale sociale (VE+)', '—', '5.500.000,00'],
+          ['Riserva sovrapprezzo azioni (VE+)', '—', '660.000,00'],
+          ['Banca X c/c (VF+) [30/04 — 25% CS + 100% sovr.]', '2.035.000,00', '—'],
+          ['Azionisti c/sottoscrizione (VF−)', '—', '2.035.000,00']
+        ],
+        inputs: [
+          { key: 'nAz', label: 'Numero nuove azioni emesse (unità)', expected: 220000, tol: 1 },
+          { key: 'sovr', label: 'Riserva sovrapprezzo azioni (€)', expected: 660000, tol: 1 },
+          { key: 'vers30', label: 'Versamento di legge immediato del 30/04 (€)', expected: 2035000, tol: 1 }
+        ],
+        mcq: {
+          q: '⚖️ Art. 2439 c.c.: In un aumento di capitale sopra la pari, come va versato il sovrapprezzo azioni?',
+          opts: [
+            'Solo al 25% subito e il resto al richiamo',
+            'Interamente (100%) subito alla sottoscrizione, direttamente sul c/c operativo della società',
+            'Su un conto vincolato presso il notaio per 5 anni'
+          ],
+          correct: 1
+        }
+      },
+      {
+        id: 9, short: '9. Obbligazioni', date: '01/10 – 31/12/2025',
+        title: 'Prestito Obbligazionario Sopra la Pari (Aggio) & Rateo 31/12',
+        traccia: '01/10/2025: emissione prestito obbligazionario di € 12.500.000 composto da 62.500 obbligazioni v.n. € 200, prezzo di emissione € 230, godimento 01/10–01/04 (tasso annuo 9%). 02/10: incasso tramite banca. 31/12: rilevazione interessi di competenza (rateo passivo).',
+        law: '<strong>Artt. 2410–2412 Codice Civile (Novità del programma!):</strong> le obbligazioni sono titoli di <strong>capitale di debito</strong> (l\'obbligazionista è un creditore che riceve interessi fissi, NON un socio!). Di norma l\'emissione è deliberata dagli amministratori entro il limite del <strong>doppio del capitale sociale + riserve</strong> (art. 2412 c.c.). Se il prezzo di emissione (€ 230) è maggiore del valore nominale (€ 200), nasce un <strong>Aggio di emissione</strong> (componente positivo pluriennale). Al 31/12, poiché la cedola semestrale (01/10→01/04) scade posticipatamente nell\'esercizio seguente, per il principio di competenza (art. 2423-bis c.c.) occorre rilevare il <strong>Rateo passivo</strong> per i 3 mesi già maturati (ott–nov–dic)!',
+        calc: '• Valore nominale prestito = 62.500 × € 200 = <strong>€ 12.500.000</strong><br>• Importo sottoscritto e incassato (02/10) = 62.500 × € 230 = <strong>€ 14.375.000</strong><br>• Aggio di emissione = € 14.375.000 − € 12.500.000 = <strong>€ 1.875.000</strong><br>• Rateo passivo interessi al 31/12 (3 mesi su 12 al 9% sul valore nominale!):<br>  € 12.500.000 × 9% × 3 / 12 = <strong>€ 281.250</strong>',
+        pdSchema: [
+          ['Obbligazionisti c/sottoscrizione (VF+)', '14.375.000,00', '—'],
+          ['Prestiti obbligazionari (VF−)', '—', '12.500.000,00'],
+          ['Aggio su prestiti (VE+)', '—', '1.875.000,00'],
+          ['Interessi su obbligazioni (VE−) [31/12]', '281.250,00', '—'],
+          ['Ratei passivi (VF−) [31/12]', '—', '281.250,00']
+        ],
+        inputs: [
+          { key: 'incOb', label: 'Importo totale incassato dagli obbligazionisti (€)', expected: 14375000, tol: 1 },
+          { key: 'aggio', label: 'Aggio di emissione (€)', expected: 1875000, tol: 1 },
+          { key: 'rateo', label: 'Rateo passivo interessi al 31/12 (3 mesi al 9%) (€)', expected: 281250, tol: 1 }
+        ],
+        mcq: {
+          q: '⚖️ Su quale importo si calcolano gli interessi (cedola 9%) di un prestito obbligazionario emesso sopra la pari?',
+          opts: [
+            'Sul prezzo di emissione incassato (€ 14.375.000)',
+            'Sempre sul valore nominale del prestito (€ 12.500.000)',
+            'Solo sull\'aggio di emissione (€ 1.875.000)'
+          ],
+          correct: 1
+        }
+      },
+      {
+        id: 10, short: '10. Riduzione & Cedola', date: '31/03 – 01/04/2026',
+        title: 'Riduzione CS per Estrazione a Sorte & Pagamento Cedola Semestrale',
+        traccia: 'In data 31 marzo 2026 si riduce il capitale sociale rimborsando 127.000 azioni (v.n. € 25) estratte a sorte. In data 01 aprile 2026 si paga la cedola semestrale di interessi al tasso annuo del 9% (chiudendo il rateo passivo del 31/12).',
+        law: '<strong>Art. 2445 Codice Civile (Riduzione volontaria CS):</strong> la riduzione del capitale sociale esuberante con rimborso ai soci è deliberata dall\'assemblea straordinaria e può essere eseguita solo dopo <strong>90 giorni</strong> dall\'iscrizione al Registro Imprese, purché nessun creditore sociale faccia opposizione (a tutela della garanzia patrimoniale!). Al <strong>01/04/2026</strong> la cedola semestrale (6 mesi = € 562.500) estingue per metà il <strong>Rateo passivo</strong> già rilevato al 31/12/2025 (€ 281.250) e rileva solo i 3 mesi di competenza 2026 (€ 281.250)!',
+        calc: '• Riduzione Capitale Sociale (31/03) = 127.000 azioni × € 25 = <strong>€ 3.175.000</strong><br>• Cedola semestrale lorda (01/04 — 6 mesi al 9%) = € 12.500.000 × 9% × 6 / 12 = <strong>€ 562.500</strong><br>• Di cui: chiusura Rateo passivo 2025 = <strong>€ 281.250</strong> + Interessi di competenza 2026 (01/01–01/04) = <strong>€ 281.250</strong>',
+        pdSchema: [
+          ['Capitale sociale (VE−) [31/03]', '3.175.000,00', '—'],
+          ['Azionisti c/rimborso (VF−)', '—', '3.175.000,00'],
+          ['Ratei passivi (VF+) [01/04]', '281.250,00', '—'],
+          ['Interessi su obbligazioni (VE−) [01/04]', '281.250,00', '—'],
+          ['Obbligazionisti c/interessi (VF−)', '—', '562.500,00']
+        ],
+        inputs: [
+          { key: 'ridCs', label: 'Importo riduzione Capitale Sociale (31/03) (€)', expected: 3175000, tol: 1 },
+          { key: 'cedola', label: 'Importo cedola semestrale totale (01/04) (€)', expected: 562500, tol: 1 },
+          { key: 'int26', label: 'Quota interessi di competenza 2026 (01/01–01/04) (€)', expected: 281250, tol: 1 }
+        ],
+        mcq: {
+          q: '⚖️ Art. 2445 c.c.: Perché la riduzione del capitale sociale con rimborso ai soci può avvenire solo dopo 90 giorni dall\'iscrizione della delibera?',
+          opts: [
+            'Per consentire ai creditori sociali anteriori di opporsi se la riduzione mette a rischio il loro credito',
+            'Per attendere la chiusura dell\'anno fiscale',
+            'Per permettere alla banca di stampare i nuovi assegni'
+          ],
+          correct: 0
+        }
+      }
+    ];
+
+    const state = {
+      authed: false, cls: '', stud: '', pin: '', dsa: false,
+      activeIdx: 0,
+      results: {}, // stageId -> { passed, calcScore, mcqOk, attempts, usedLaw, usedCalc, usedPd, answers }
+      submitted: false
+    };
+
+    let activeAudio = null;
+    const ttsCache = new Map();
+
+    function loadSaved() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        if (s.cls) document.getElementById('inp-cls').value = s.cls;
+        if (s.stud) document.getElementById('inp-stud').value = s.stud;
+        if (s.results) state.results = s.results;
+        if (typeof s.activeIdx === 'number') state.activeIdx = s.activeIdx;
+      } catch (_) {}
+    }
+
+    function persistSaved() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          cls: state.cls || document.getElementById('inp-cls').value,
+          stud: state.stud || document.getElementById('inp-stud').value,
+          results: state.results,
+          activeIdx: state.activeIdx
+        }));
+      } catch (_) {}
+    }
+
+    function toggleDsa() {
+      state.dsa = !state.dsa;
+      document.body.classList.toggle('dsa-mode', state.dsa);
+      document.getElementById('btn-dsa').classList.toggle('active', state.dsa);
+    }
+
+    async function authenticateStudent() {
+      const cls = (document.getElementById('inp-cls').value || '').trim().toUpperCase();
+      const stud = (document.getElementById('inp-stud').value || '').trim().toUpperCase();
+      const pin = (document.getElementById('inp-pin').value || '').replace(/\D/g, '').trim();
+      const errEl = document.getElementById('auth-err');
+      errEl.classList.add('hidden');
+      if (!cls || !stud) {
+        errEl.textContent = '⚠️ Inserisci Codice Classe e Codice Studente.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      try {
+        const res = await fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'student_auth', codice_classe: cls, codice_studente: stud, student_pin: pin })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Verifica PIN non riuscita');
+        state.authed = true; state.cls = cls; state.stud = stud; state.pin = pin;
+        const b = document.getElementById('auth-badge');
+        b.textContent = `✅ Autenticato: ${stud} · ${cls}`;
+        b.style.background = '#dcfce7'; b.style.color = '#15803d'; b.style.borderColor = '#4ade80';
+        persistSaved();
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function parseNumIt(v) {
+      const s = String(v || '').trim().replace(/[€\s]/g, '');
+      if (!s) return NaN;
+      // Gestisce formati italiani (es. 32.500.000,00 o 6,38) e internazionali (6.38)
+      if (s.includes(',') && s.includes('.')) return Number(s.replace(/\./g, '').replace(',', '.'));
+      if (s.includes(',')) return Number(s.replace(',', '.'));
+      // Se ha più di un punto (es. 32.500.000) sono separatori migliaia
+      if ((s.match(/\./g) || []).length > 1) return Number(s.replace(/\./g, ''));
+      // Se ha un solo punto seguito da esattamente 3 cifre e valore >= 1000 (es. 5.000)
+      if (/^\d+\.\d{3}$/.test(s)) return Number(s.replace('.', ''));
+      return Number(s);
+    }
+
+    function calcRubric() {
+      const vals = Object.values(state.results);
+      const passedCount = vals.filter(r => r.passed).length;
+      const mcqOkCount = vals.filter(r => r.mcqOk).length;
+      const calcRatio = vals.length
+        ? vals.reduce((s, r) => s + (r.calcScore || 0), 0) / STAGES.length
+        : 0;
+      // Griglia docente: Contenuto /3 · Competenze giuridiche & PD /4 · Precisione calcolo /3
+      const ind1 = Math.round((1 + (passedCount / STAGES.length) * 2) * 10) / 10; // 1.0 .. 3.0
+      const ind2 = Math.round((1 + ((passedCount * 0.6 + mcqOkCount * 0.4) / STAGES.length) * 3) * 10) / 10; // 1.0 .. 4.0
+      const ind3 = Math.round((1 + calcRatio * 2) * 10) / 10; // 1.0 .. 3.0
+      const tot = passedCount === 0 ? 0 : Math.min(10, Math.round((ind1 + ind2 + ind3) * 10) / 10);
+      const aiutiUsati = vals.filter(r => r.usedLaw || r.usedCalc || r.usedPd).length;
+      return { passedCount, mcqOkCount, ind1, ind2, ind3, tot, aiutiUsati };
+    }
+
+    function updateHud() {
+      const r = calcRubric();
+      document.getElementById('hud-title').textContent = `Tappe superate: ${r.passedCount} / ${STAGES.length}`;
+      document.getElementById('hud-fill').style.width = `${Math.round((r.passedCount / STAGES.length) * 100)}%`;
+      document.getElementById('hud-grade').textContent = r.passedCount ? `${r.tot.toFixed(1)} / 10` : '— / 10';
+      const rk = document.getElementById('hud-rank');
+      if (r.passedCount >= 9) rk.textContent = '🥇 Direttore Amministrativo S.p.A.';
+      else if (r.passedCount >= 5) rk.textContent = '🥈 Contabile Esperto S.p.A.';
+      else rk.textContent = '🥉 Praticante S.p.A.';
+
+      document.getElementById('stage-nav').innerHTML = STAGES.map((st, idx) => {
+        const done = state.results[st.id] && state.results[st.id].passed;
+        return `<button class="st-chip ${idx === state.activeIdx ? 'active' : ''} ${done ? 'done' : ''}" onclick="goStage(${idx})">${done ? '✅ ' : ''}${st.short}</button>`;
+      }).join('');
+    }
+
+    function goStage(idx) {
+      stopVoice();
+      state.activeIdx = Math.max(0, Math.min(STAGES.length - 1, idx));
+      persistSaved();
+      renderStage();
+      updateHud();
+    }
+
+    function renderStage() {
+      const st = STAGES[state.activeIdx];
+      const saved = state.results[st.id] || { answers: {} };
+      const card = document.getElementById('stage-card');
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <span class="pill" style="background:var(--primary-soft);color:var(--primary);border-color:#93c5fd;">TAPPA ${st.id} DI ${STAGES.length} · 📅 ${st.date}</span>
+          <span style="font-size:0.8rem;color:${saved.passed ? 'var(--ok)' : 'var(--muted)'};font-weight:700;">
+            ${saved.passed ? '✅ Tappa superata!' : '⏳ In corso'}
+          </span>
+        </div>
+        <h2 style="margin:0 0 10px;font-size:1.2rem;">${st.title}</h2>
+        <div class="traccia-box"><strong>📄 Traccia operativa:</strong> ${st.traccia}</div>
+
+        <!-- STRUMENTI DI SUPPORTO GIURIDICO-DIDATTICO -->
+        <div class="support-bar no-print">
+          <button class="btn btn-law" onclick="toggleSupport('law', ${st.id})">⚖️ Spiegazione Giuridica (Codice Civile)</button>
+          <button class="btn btn-outline" style="border-color:#f59e0b;color:#92400e;" onclick="toggleSupport('calc', ${st.id})">🧮 Formule &amp; Calcoli Guidati</button>
+          <button class="btn btn-outline" style="border-color:#0891b2;color:#0e7490;" onclick="toggleSupport('pd', ${st.id})">📒 Schema Dare / Avere</button>
+          <button class="btn btn-outline" onclick="speakLaw(${st.id})">🎙️ Ascolta Guida (Voce AI)</button>
+        </div>
+
+        <div id="sup-law" class="support-panel panel-law hidden">${st.law}</div>
+        <div id="sup-calc" class="support-panel panel-calc hidden"><strong>🧮 Passaggi di calcolo:</strong><br/>${st.calc}</div>
+        <div id="sup-pd" class="support-panel panel-pd hidden">
+          <strong>📒 Rilevazione in Partita Doppia (Mastrini):</strong>
+          <table class="pd-table">
+            <thead><tr><th>Conto &amp; Variazione</th><th style="text-align:right;">DARE (€)</th><th style="text-align:right;">AVERE (€)</th></tr></thead>
+            <tbody>${st.pdSchema.map(r => `<tr><td>${r[0]}</td><td class="mono" style="text-align:right;">${r[1]}</td><td class="mono" style="text-align:right;">${r[2]}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>
+
+        <!-- PARTE A: CALCOLI CHIAVE -->
+        <div class="q-section">
+          <h4>A. Inserisci i risultati dei calcoli (usa anche il punto o la virgola per i decimali)</h4>
+          <div class="num-grid">
+            ${st.inputs.map(inp => `
+              <div class="num-item">
+                <label for="f-${inp.key}">${inp.label}</label>
+                <input id="f-${inp.key}" class="inp" type="text" inputmode="decimal" value="${saved.answers && saved.answers[inp.key] !== undefined ? saved.answers[inp.key] : ''}" placeholder="0,00" />
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- PARTE B: QUESITO GIURIDICO -->
+        <div class="q-section">
+          <h4>B. ${st.mcq.q}</h4>
+          <div class="mcq-opts" id="mcq-opts">
+            ${st.mcq.opts.map((o, i) => `
+              <label class="mcq-opt ${saved.mcqChoice === i ? 'selected' : ''}" onclick="pickMcq(${i})">
+                <input type="radio" name="mcq-st" value="${i}" ${saved.mcqChoice === i ? 'checked' : ''} />
+                <span>${o}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:16px;" class="no-print">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="verifyStage()">✅ Verifica Tappa ${st.id}</button>
+            ${st.pnOp ? `<button class="btn btn-outline" onclick="pushStageToPrimaNota(${st.id})" title="Registra davvero questa scrittura nella tua Prima Nota di ContaScuola">📒 Registra nella mia Prima Nota</button>` : ''}
+          </div>
+          <div style="display:flex;gap:6px;">
+            ${state.activeIdx > 0 ? `<button class="btn btn-outline" onclick="goStage(${state.activeIdx - 1})">⬅️ Prec.</button>` : ''}
+            ${state.activeIdx < STAGES.length - 1
+              ? `<button class="btn btn-ok" onclick="goStage(${state.activeIdx + 1})">Tappa ${st.id + 1} ➡️</button>`
+              : `<button class="btn btn-ok" onclick="showSubmitPanel()">🏁 Vai alla Consegna Finale</button>`}
+          </div>
+        </div>
+        <div id="stage-fb" class="fb hidden"></div>
+      `;
+    }
+
+    function toggleSupport(kind, stId) {
+      const el = document.getElementById('sup-' + kind);
+      if (!el) return;
+      el.classList.toggle('hidden');
+      if (!state.results[stId]) state.results[stId] = { answers: {} };
+      if (kind === 'law') state.results[stId].usedLaw = true;
+      if (kind === 'calc') state.results[stId].usedCalc = true;
+      if (kind === 'pd') state.results[stId].usedPd = true;
+      persistSaved();
+    }
+
+    function pickMcq(i) {
+      document.querySelectorAll('#mcq-opts .mcq-opt').forEach((el, idx) => el.classList.toggle('selected', idx === i));
+    }
+
+    function verifyStage() {
+      const st = STAGES[state.activeIdx];
+      if (!state.results[st.id]) state.results[st.id] = { answers: {} };
+      const rec = state.results[st.id];
+      rec.attempts = (rec.attempts || 0) + 1;
+
+      let okNums = 0;
+      const errors = [];
+      st.inputs.forEach(inp => {
+        const raw = document.getElementById('f-' + inp.key).value;
+        rec.answers[inp.key] = raw;
+        const val = parseNumIt(raw);
+        const candidates = [inp.expected, ...(inp.altExpected || [])];
+        const match = !isNaN(val) && candidates.some(exp => Math.abs(val - exp) <= (inp.tol || 1));
+        if (match) okNums += 1;
+        else errors.push(`• ${inp.label}`);
+      });
+
+      const checked = document.querySelector('input[name="mcq-st"]:checked');
+      const mcqChoice = checked ? Number(checked.value) : -1;
+      rec.mcqChoice = mcqChoice;
+      const mcqOk = mcqChoice === st.mcq.correct;
+      rec.mcqOk = mcqOk;
+      rec.calcScore = okNums / st.inputs.length;
+      rec.passed = (okNums === st.inputs.length && mcqOk);
+
+      const fb = document.getElementById('stage-fb');
+      fb.classList.remove('hidden');
+      if (rec.passed) {
+        fb.className = 'fb fb-ok';
+        fb.innerHTML = `🎉 Perfetto! Tappa ${st.id} completata al 100%! Hai padroneggiato calcoli e normativa. Passa pure alla prossima tappa!`;
+      } else {
+        fb.className = 'fb fb-err';
+        fb.innerHTML = `🔎 Quasi! Calcoli esatti: ${okNums}/${st.inputs.length}. ${!mcqOk ? 'Rivedi anche il quesito giuridico! ' : ''}${errors.length ? '<br/>Controlla:<br/>' + errors.join('<br/>') : ''}<br/><span style="font-weight:400;">Suggerimento: apri "⚖️ Spiegazione Giuridica" o "🧮 Formule & Calcoli Guidati" qui sopra!</span>`;
+      }
+      persistSaved();
+      updateHud();
+    }
+
+    async function pushStageToPrimaNota(stId) {
+      if (!state.authed) return alert('Effettua prima il login in alto con Codice Classe, Codice Studente e PIN 4 cifre!');
+      const st = STAGES.find(x => x.id === stId);
+      if (!st || !st.pnOp) return;
+      try {
+        const res = await fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'add_operazione',
+            codice_classe: state.cls,
+            codice_studente: state.stud,
+            student_pin: state.pin,
+            azienda_nome: 'K S.p.A.',
+            op: { id: Date.now(), azienda_id: 1, causale: st.pnOp.causale, data_operazione: st.pnOp.data, descrizione: st.pnOp.desc, documento: st.pnOp.doc, righe: st.pnOp.righe }
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Errore salvataggio');
+        alert(`✅ Scrittura "${st.pnOp.desc}" registrata nella tua Prima Nota di ContaScuola (${state.stud})!`);
+      } catch (err) {
+        alert('Errore: ' + err.message);
+      }
+    }
+
+    function showSubmitPanel() {
+      const r = calcRubric();
+      document.getElementById('rubric-grid').innerHTML = `
+        <div class="rubric-box"><div style="font-size:0.78rem;color:var(--muted);">Contenuto sviluppato</div><div class="big">${r.ind1.toFixed(1)} / 3</div></div>
+        <div class="rubric-box"><div style="font-size:0.78rem;color:var(--muted);">Competenze giuridiche &amp; PD</div><div class="big">${r.ind2.toFixed(1)} / 4</div></div>
+        <div class="rubric-box"><div style="font-size:0.78rem;color:var(--muted);">Precisione nei calcoli</div><div class="big">${r.ind3.toFixed(1)} / 3</div></div>
+        <div class="rubric-box" style="background:var(--ok-soft);border-color:#4ade80;"><div style="font-size:0.78rem;color:var(--ok);font-weight:700;">VOTO PROPOSTO</div><div class="big" style="color:var(--ok);">${r.tot.toFixed(1)} / 10</div></div>
+      `;
+      const sc = document.getElementById('submit-card');
+      sc.classList.remove('hidden');
+      sc.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function submitMissionToCloud() {
+      const fb = document.getElementById('submit-feedback');
+      fb.classList.remove('hidden');
+      if (!state.authed) {
+        fb.className = 'fb fb-err';
+        fb.textContent = '⚠️ Autenticati prima in alto con Codice Classe, Codice Studente e PIN 4 cifre!';
+        document.getElementById('auth-card').scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      const r = calcRubric();
+      if (r.passedCount < 1) {
+        fb.className = 'fb fb-err';
+        fb.textContent = '⚠️ Completa e verifica almeno 1 tappa prima di inviare la consegna!';
+        return;
+      }
+      fb.className = 'fb'; fb.style.background = '#e0f2fe'; fb.style.color = '#075985';
+      fb.textContent = '⏳ Invio consegna certificata al Cloud Docente...';
+      try {
+        const res = await fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'spa_lab_submit',
+            codice_classe: state.cls,
+            codice_studente: state.stud,
+            student_pin: state.pin,
+            tappe_superate: r.passedCount,
+            tappe_totali: STAGES.length,
+            voto_decimi: r.tot,
+            indicatori: { contenuto: r.ind1, competenze: r.ind2, calcolo: r.ind3 },
+            aiuti_usati: r.aiutiUsati,
+            modalita_dsa: state.dsa,
+            nota_studente: document.getElementById('final-note').value || ''
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Errore consegna');
+        state.submitted = true;
+        fb.className = 'fb fb-ok';
+        fb.innerHTML = `✅ Consegna certificata registrata su Supabase per <strong>${state.stud} (${state.cls})</strong>!<br/>Tappe superate: <strong>${r.passedCount}/10</strong> · Voto proposto: <strong>${r.tot.toFixed(1)}/10</strong> · Visibile ora nella Console Docente!`;
+      } catch (err) {
+        fb.className = 'fb fb-err';
+        fb.textContent = '❌ Errore invio: ' + err.message;
+      }
+    }
+
+    function stopVoice() {
+      if (activeAudio) { try { activeAudio.pause(); } catch (_) {} activeAudio = null; }
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+    }
+
+    async function speakLaw(stId) {
+      stopVoice();
+      const st = STAGES.find(x => x.id === stId);
+      if (!st) return;
+      const tmp = document.createElement('div');
+      tmp.innerHTML = `${st.title}. ${st.law}`;
+      const text = (tmp.textContent || '').replace(/\s+/g, ' ').trim();
+      const key = 'it-IT|Aoede|' + text;
+      const fallback = () => {
+        if (!('speechSynthesis' in window)) return;
+        const u = new SpeechSynthesisUtterance(text); u.lang = 'it-IT';
+        window.speechSynthesis.speak(u);
+      };
+      const play = (url) => { const a = new Audio(url); activeAudio = a; a.play().catch(fallback); };
+      if (ttsCache.has(key)) return play(ttsCache.get(key));
+      try {
+        const res = await fetch('/api/tts', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, voice: 'Aoede', lang: 'it-IT', style: 'caldo, chiaro, paziente e incoraggiante come un docente di economia aziendale che spiega il diritto societario' })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const url = URL.createObjectURL(await res.blob());
+        ttsCache.set(key, url);
+        play(url);
+      } catch (_) { fallback(); }
+    }
+
+    loadSaved();
+    renderStage();
+    updateHud();
+  </script>
+</body>
+</html>
