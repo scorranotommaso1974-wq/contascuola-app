@@ -19,8 +19,8 @@ const LANG_STYLES = {
 // Evita di consumare quota Gemini quando 25 studenti aprono le stesse stanze VR!
 const ttsBuckets = new Map();
 const audioCache = new Map();
-const MAX_TTS_PER_HOUR = 120;
-const MAX_CACHED_CLIPS = 60;
+const MAX_TTS_PER_HOUR = 160;
+const MAX_CACHED_CLIPS = 120;
 
 function checkTtsLimit(key) {
   const now = Date.now();
@@ -85,14 +85,15 @@ module.exports = async function handler(req, res) {
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const text = String(body.text || '').trim().slice(0, 1000);
-    const voice = ALLOWED_VOICES.has(body.voice) ? body.voice : 'Orus';
+    const voice = ALLOWED_VOICES.has(body.voice) ? body.voice : 'Aoede';
     const reqLang = String(body.lang || body.languageCode || 'it-IT').trim();
     const languageCode = ALLOWED_LANGS.has(reqLang) ? reqLang : 'it-IT';
-    const speechStyle = LANG_STYLES[languageCode] || LANG_STYLES['it-IT'];
+    const customStyle = String(body.style || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 220);
+    const speechStyle = customStyle || LANG_STYLES[languageCode] || LANG_STYLES['it-IT'];
 
     if (!text) return res.status(400).json({ error: 'Testo vuoto' });
 
-    const cacheKey = `${languageCode}|${voice}|${text}`;
+    const cacheKey = `${languageCode}|${voice}|${speechStyle.slice(0, 40)}|${text}`;
     if (audioCache.has(cacheKey)) {
       res.setHeader('Content-Type', 'audio/wav');
       res.setHeader('X-TTS-Cache', 'HIT');
