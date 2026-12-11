@@ -728,7 +728,7 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    // ---- ISPEZIONE SOLA LETTURA SINGOLO STUDENTE (SOLO DOCENTE) ----
+    // ---- ISPEZIONE E MODIFICA SCRITTURE SINGOLO STUDENTE (SOLO DOCENTE) ----
     if (action === 'teacher_student_detail') {
       if (!isTeacherAuth(body)) return res.status(401).json({ error: 'PIN Docente non valido.' });
       if (!codiceClasse || !codiceStudente) return res.status(400).json({ error: 'Parametri mancanti' });
@@ -739,6 +739,78 @@ module.exports = async function handler(req, res) {
         sbFetch(cfg, 'scadenze_fiscali', 'GET', `${qBase}&order=created_at.desc`).catch(() => [])
       ]);
       return res.status(200).json({ ok: true, codice_studente: codiceStudente, aziende, operazioni, scadenze });
+    }
+
+    if (action === 'teacher_update_operazione') {
+      if (!isTeacherAuth(body)) return res.status(401).json({ error: 'PIN Docente non valido.' });
+      const op = body.op || {};
+      const id = Number(op.id || body.id);
+      if (!codiceClasse || !codiceStudente || !id) {
+        return res.status(400).json({ error: 'Parametri operazione mancanti.' });
+      }
+      const righe = Array.isArray(op.righe)
+        ? op.righe
+            .map((r) => ({
+              conto: String(r.conto || '').trim().slice(0, 120),
+              dare: Math.round((Number(r.dare) || 0) * 100) / 100,
+              avere: Math.round((Number(r.avere) || 0) * 100) / 100
+            }))
+            .filter((r) => r.conto && (r.dare > 0 || r.avere > 0))
+        : [];
+      if (righe.length < 2) {
+        return res.status(400).json({ error: 'Inserisci almeno 2 righe valide in Partita Doppia.' });
+      }
+      const totD = Math.round(righe.reduce((s, r) => s + r.dare, 0) * 100) / 100;
+      const totA = Math.round(righe.reduce((s, r) => s + r.avere, 0) * 100) / 100;
+      if (totD <= 0 || Math.abs(totD - totA) > 0.01) {
+        return res.status(400).json({ error: `La scrittura non quadra: Dare € ${formatEur(totD)} ≠ Avere € ${formatEur(totA)}.` });
+      }
+      const q = `id=eq.${id}&codice_classe=eq.${encodeURIComponent(codiceClasse)}&codice_studente=eq.${encodeURIComponent(codiceStudente)}`;
+      const existing = await sbFetch(cfg, 'operazioni', 'GET', q);
+      if (!existing.length) {
+        return res.status(404).json({ error: 'Scrittura non trovata su Supabase.' });
+      }
+      const patch = {
+        causale: String(op.causale || existing[0].causale || 'VR').toUpperCase().slice(0, 10),
+        data_operazione: String(op.data_operazione || existing[0].data_operazione || '2026-03-18').slice(0, 10),
+        descrizione: String(op.descrizione || existing[0].descrizione || 'Scrittura').trim().slice(0, 300),
+        documento: op.documento ? String(op.documento).trim().slice(0, 80) : null,
+        righe
+      };
+      const updated = await sbFetch(cfg, 'operazioni', 'PATCH', q, patch);
+      await writeAuditLog(cfg, {
+        codice_classe: codiceClasse,
+        codice_studente: codiceStudente,
+        azienda_nome: body.azienda_nome || '',
+        azione: 'DOCENTE_MODIFICA_SCRITTURA',
+        categoria: 'DOCENTE',
+        descrizione: `Docente ha modificato scrittura #${id}: ${formatOpSummary(patch)}`,
+        snapshot: existing[0]
+      });
+      return res.status(200).json({ ok: true, updated: (updated && updated[0]) || { ...existing[0], ...patch } });
+    }
+
+    if (action === 'teacher_delete_operazione') {
+      if (!isTeacherAuth(body)) return res.status(401).json({ error: 'PIN Docente non valido.' });
+      const id = Number(body.id);
+      if (!codiceClasse || !codiceStudente || !id) {
+        return res.status(400).json({ error: 'Parametri operazione mancanti.' });
+      }
+      const q = `id=eq.${id}&codice_classe=eq.${encodeURIComponent(codiceClasse)}&codice_studente=eq.${encodeURIComponent(codiceStudente)}`;
+      const existing = await sbFetch(cfg, 'operazioni', 'GET', q).catch(() => []);
+      if (existing.length) {
+        await writeAuditLog(cfg, {
+          codice_classe: codiceClasse,
+          codice_studente: codiceStudente,
+          azienda_nome: body.azienda_nome || '',
+          azione: 'ELIMINA_SCRITTURA',
+          categoria: 'ELIMINA',
+          descrizione: `[Docente] Eliminata scrittura: ${formatOpSummary(existing[0])}`,
+          snapshot: existing[0]
+        });
+      }
+      await sbFetch(cfg, 'operazioni', 'DELETE', q);
+      return res.status(200).json({ ok: true });
     }
 
     // ---- RIPRISTINO DA SCATOLA NERA (SOLO DOCENTE) ----

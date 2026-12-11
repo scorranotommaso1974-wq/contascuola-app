@@ -3488,12 +3488,14 @@ async function docRestoreAudit(auditId) {
   }
 }
 
+let docInspectCache = { studCode: '', ops: [], azMap: {}, scadenzeCount: 0 };
+
 async function openDocStudentDetail(studCode) {
   const modal = document.getElementById('modal-doc-student');
   const title = document.getElementById('doc-modal-title');
   const body = document.getElementById('doc-modal-body');
   if (!modal || !body) return;
-  title.textContent = `👁️ Ispezione Sola Lettura — ${fmtStudPlain(studCode)} (${state.classCode})`;
+  title.textContent = `👁️ Gestione Scritture Docente — ${fmtStudPlain(studCode)} (${state.classCode})`;
   body.innerHTML = '<div style="color:var(--muted);">Caricamento scritture dal Cloud...</div>';
   modal.classList.remove('hidden');
   try {
@@ -3506,33 +3508,173 @@ async function openDocStudentDetail(studCode) {
     const ops = data.operazioni || [];
     const azMap = {};
     (data.aziende || []).forEach(a => { azMap[a.id] = a.ragione_sociale; });
-    if (!ops.length) {
-      body.innerHTML = '<div style="color:var(--muted);padding:12px;">Nessuna scrittura in Prima Nota salvata ancora da questo studente.</div>';
-      return;
-    }
-    body.innerHTML = `
-      <div style="font-size:12.5px;color:var(--muted);">Trovate <strong>${ops.length}</strong> scritture in Prima Nota e <strong>${(data.scadenze || []).length}</strong> F24.</div>
-      <div class="table-wrap">
-        <table class="tbl" style="font-size:12px;">
-          <thead><tr><th>Salvata il</th><th>Data Op.</th><th>Azienda</th><th>Caus.</th><th>Descrizione &amp; Righe Dare/Avere</th></tr></thead>
-          <tbody>
-            ${ops.map(op => {
-              const righe = Array.isArray(op.righe) ? op.righe : [];
-              const rHtml = righe.map(r => `<div>${Number(r.dare) > 0 ? '<strong style="color:#1e40af;">D</strong>' : '<strong style="color:#0f766e;">A</strong>'} ${escapeHtml(r.conto)} — <strong>${fmtEur(Number(r.dare) || Number(r.avere) || 0)}</strong></div>`).join('');
-              return `<tr>
-                <td style="white-space:nowrap;color:var(--muted);">${escapeHtml(fmtDateTimeIt(op.created_at))}</td>
-                <td class="mono">${escapeHtml(op.data_operazione || '')}</td>
-                <td>${escapeHtml(azMap[op.azienda_id] || 'Base')}</td>
-                <td class="mono">${escapeHtml(op.causale || 'VR')}</td>
-                <td><strong>${escapeHtml(op.descrizione)}</strong><div style="margin-top:4px;font-size:11.5px;color:var(--muted);">${rHtml}</div></td>
-              </tr>`;
-            }).join('')}
-          </tbody>
-        </table>
-      </div>
-    `;
+    docInspectCache = { studCode, ops, azMap, scadenzeCount: (data.scadenze || []).length };
+    renderDocStudentDetailList();
   } catch (err) {
     body.innerHTML = `<div style="color:var(--error);">Errore caricamento: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+function renderDocStudentDetailList() {
+  const body = document.getElementById('doc-modal-body');
+  if (!body) return;
+  const { studCode, ops, azMap, scadenzeCount } = docInspectCache;
+  if (!ops.length) {
+    body.innerHTML = '<div style="color:var(--muted);padding:12px;">Nessuna scrittura in Prima Nota salvata ancora da questo studente.</div>';
+    return;
+  }
+  body.innerHTML = `
+    <div style="font-size:12.5px;color:var(--muted);">Trovate <strong>${ops.length}</strong> scritture in Prima Nota e <strong>${scadenzeCount}</strong> F24. Puoi <strong>modificare</strong> o <strong>eliminare</strong> qualsiasi scrittura come docente (tracciato nella Scatola Nera).</div>
+    <div id="doc-op-editor-wrap" class="hidden"></div>
+    <div class="table-wrap">
+      <table class="tbl" style="font-size:12px;">
+        <thead><tr><th>Salvata il</th><th>Data Op.</th><th>Azienda</th><th>Caus.</th><th>Descrizione &amp; Righe Dare/Avere</th><th>Azioni Docente</th></tr></thead>
+        <tbody>
+          ${ops.map(op => {
+            const righe = Array.isArray(op.righe) ? op.righe : [];
+            const rHtml = righe.map(r => `<div>${Number(r.dare) > 0 ? '<strong style="color:#1e40af;">D</strong>' : '<strong style="color:#0f766e;">A</strong>'} ${escapeHtml(r.conto)} — <strong>${fmtEur(Number(r.dare) || Number(r.avere) || 0)}</strong></div>`).join('');
+            return `<tr>
+              <td style="white-space:nowrap;color:var(--muted);">${escapeHtml(fmtDateTimeIt(op.created_at))}</td>
+              <td class="mono">${escapeHtml(op.data_operazione || '')}</td>
+              <td>${escapeHtml(azMap[op.azienda_id] || 'Base')}</td>
+              <td class="mono">${escapeHtml(op.causale || 'VR')}</td>
+              <td><strong>${escapeHtml(op.descrizione)}</strong>${op.documento ? ` <span class="pill" style="font-size:10.5px;">${escapeHtml(op.documento)}</span>` : ''}<div style="margin-top:4px;font-size:11.5px;color:var(--muted);">${rHtml}</div></td>
+              <td style="white-space:nowrap;">
+                <button class="btn btn-sm" style="padding:4px 8px;font-size:11.5px;" onclick="openDocEditOp(${Number(op.id)})">✏️ Modifica</button>
+                <button class="btn btn-sm" style="padding:4px 8px;font-size:11.5px;color:var(--error);border-color:#fca5a5;" onclick="docDeleteStudentOp(${Number(op.id)})" title="Elimina scrittura (ripristinabile dalla Scatola Nera)">🗑️</button>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function openDocEditOp(opId) {
+  const wrap = document.getElementById('doc-op-editor-wrap');
+  const op = (docInspectCache.ops || []).find(o => Number(o.id) === Number(opId));
+  if (!wrap || !op) return;
+  const righe = Array.isArray(op.righe) && op.righe.length ? op.righe : [{ conto: '', dare: 0, avere: 0 }, { conto: '', dare: 0, avere: 0 }];
+  const contiOpts = (state.conti || []).map(c => `<option value="${escapeHtml(c.nome)}"></option>`).join('');
+  wrap.classList.remove('hidden');
+  wrap.innerHTML = `
+    <div class="card stack" style="background:#eff6ff;border:2px solid var(--primary);padding:14px;margin-bottom:10px;">
+      <div class="row-between">
+        <strong style="color:var(--primary);">✏️ Modifica Scrittura #${op.id} (${escapeHtml(docInspectCache.studCode)})</strong>
+        <button type="button" class="btn btn-sm" onclick="closeDocEditOp()">Annulla</button>
+      </div>
+      <datalist id="doc-edit-conti-list">${contiOpts}</datalist>
+      <div class="row-wrap" style="gap:8px;">
+        <div style="width:140px;"><label class="label" style="font-size:11px;">Data Operazione</label><input id="de-data" type="date" class="input mono" value="${escapeHtml(op.data_operazione || '2026-03-18')}" style="padding:5px 7px;" /></div>
+        <div style="width:95px;"><label class="label" style="font-size:11px;">Causale</label><input id="de-caus" class="input mono" value="${escapeHtml(op.causale || 'VR')}" style="padding:5px 7px;" /></div>
+        <div style="width:140px;"><label class="label" style="font-size:11px;">Documento</label><input id="de-doc" class="input" value="${escapeHtml(op.documento || '')}" placeholder="es. Fatt. n. 5" style="padding:5px 7px;" /></div>
+        <div style="flex:1;min-width:200px;"><label class="label" style="font-size:11px;">Descrizione</label><input id="de-desc" class="input" value="${escapeHtml(op.descrizione || '')}" style="padding:5px 7px;" /></div>
+      </div>
+      <div class="stack" style="gap:6px;" id="de-rows"></div>
+      <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn btn-sm" onclick="addDocEditOpRow('',0,0)">➕ Aggiungi riga</button>
+        <div id="de-balance" style="font-size:12.5px;font-weight:700;"></div>
+        <button type="button" class="btn btn-primary btn-sm" onclick="saveDocEditOp(${Number(op.id)})">💾 Salva Modifica su Cloud</button>
+      </div>
+    </div>
+  `;
+  righe.forEach(r => addDocEditOpRow(r.conto || '', Number(r.dare) || 0, Number(r.avere) || 0));
+  updateDocEditOpBalance();
+  wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function addDocEditOpRow(conto, dare, avere) {
+  const box = document.getElementById('de-rows');
+  if (!box) return;
+  const row = document.createElement('div');
+  row.className = 'row-wrap de-row';
+  row.style.cssText = 'gap:6px;align-items:center;';
+  row.innerHTML = `
+    <input class="input de-conto" list="doc-edit-conti-list" value="${escapeHtml(conto)}" placeholder="Nome conto..." style="flex:1;min-width:190px;padding:5px 8px;" />
+    <input class="input mono de-dare" type="number" step="0.01" min="0" value="${dare > 0 ? dare : ''}" placeholder="Dare €" style="width:115px;padding:5px 8px;text-align:right;" oninput="updateDocEditOpBalance()" />
+    <input class="input mono de-avere" type="number" step="0.01" min="0" value="${avere > 0 ? avere : ''}" placeholder="Avere €" style="width:115px;padding:5px 8px;text-align:right;" oninput="updateDocEditOpBalance()" />
+    <button type="button" class="btn btn-sm" style="padding:4px 8px;color:var(--error);" onclick="this.parentElement.remove();updateDocEditOpBalance();">✕</button>
+  `;
+  box.appendChild(row);
+}
+
+function updateDocEditOpBalance() {
+  const el = document.getElementById('de-balance');
+  if (!el) return;
+  let d = 0, a = 0;
+  document.querySelectorAll('#de-rows .de-row').forEach(r => {
+    d += Number(r.querySelector('.de-dare')?.value) || 0;
+    a += Number(r.querySelector('.de-avere')?.value) || 0;
+  });
+  d = Math.round(d * 100) / 100;
+  a = Math.round(a * 100) / 100;
+  const ok = d > 0 && Math.abs(d - a) <= 0.01;
+  el.style.color = ok ? 'var(--success)' : 'var(--error)';
+  el.textContent = ok
+    ? `✅ Quadra: Dare ${fmtEur(d)} = Avere ${fmtEur(a)}`
+    : `⚠️ Sbilancio: Dare ${fmtEur(d)} ≠ Avere ${fmtEur(a)}`;
+}
+
+function closeDocEditOp() {
+  const wrap = document.getElementById('doc-op-editor-wrap');
+  if (wrap) { wrap.classList.add('hidden'); wrap.innerHTML = ''; }
+}
+
+async function saveDocEditOp(opId) {
+  const righe = [];
+  document.querySelectorAll('#de-rows .de-row').forEach(r => {
+    const conto = (r.querySelector('.de-conto')?.value || '').trim();
+    const dare = Math.round((Number(r.querySelector('.de-dare')?.value) || 0) * 100) / 100;
+    const avere = Math.round((Number(r.querySelector('.de-avere')?.value) || 0) * 100) / 100;
+    if (conto && (dare > 0 || avere > 0)) righe.push({ conto, dare, avere });
+  });
+  const totD = Math.round(righe.reduce((s, r) => s + r.dare, 0) * 100) / 100;
+  const totA = Math.round(righe.reduce((s, r) => s + r.avere, 0) * 100) / 100;
+  if (righe.length < 2 || totD <= 0 || Math.abs(totD - totA) > 0.01) {
+    return alert(`La scrittura deve avere almeno 2 righe e quadrare (Dare ${fmtEur(totD)} vs Avere ${fmtEur(totA)}).`);
+  }
+  const opPrev = (docInspectCache.ops || []).find(o => Number(o.id) === Number(opId));
+  try {
+    await apiDbPost({
+      action: 'teacher_update_operazione',
+      codice_classe: state.classCode,
+      codice_studente: docInspectCache.studCode,
+      azienda_nome: (opPrev && docInspectCache.azMap[opPrev.azienda_id]) || '',
+      teacher_pin: state.teacherPin,
+      op: {
+        id: opId,
+        data_operazione: document.getElementById('de-data')?.value || '2026-03-18',
+        causale: document.getElementById('de-caus')?.value || 'VR',
+        documento: document.getElementById('de-doc')?.value || '',
+        descrizione: document.getElementById('de-desc')?.value || 'Scrittura',
+        righe
+      }
+    });
+    alert('✅ Scrittura modificata su Supabase! Quando la studentessa ricarica la pagina vedrà subito la versione aggiornata.');
+    await openDocStudentDetail(docInspectCache.studCode);
+    await loadClassProgress();
+  } catch (err) {
+    alert('Errore modifica: ' + err.message);
+  }
+}
+
+async function docDeleteStudentOp(opId) {
+  const op = (docInspectCache.ops || []).find(o => Number(o.id) === Number(opId));
+  if (!confirm(`Eliminare la scrittura "${op ? op.descrizione : opId}" di ${docInspectCache.studCode}? (Resterà comunque ripristinabile dalla Scatola Nera).`)) return;
+  try {
+    await apiDbPost({
+      action: 'teacher_delete_operazione',
+      codice_classe: state.classCode,
+      codice_studente: docInspectCache.studCode,
+      azienda_nome: (op && docInspectCache.azMap[op.azienda_id]) || '',
+      id: opId,
+      teacher_pin: state.teacherPin
+    });
+    await openDocStudentDetail(docInspectCache.studCode);
+    await loadClassProgress();
+  } catch (err) {
+    alert('Errore eliminazione: ' + err.message);
   }
 }
 
