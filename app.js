@@ -3440,6 +3440,24 @@ function getFilteredDocAudit() {
 }
 
 function renderDocAuditLog() {
+  const spaTbody = document.getElementById('doc-spa-tbody');
+  const spaCnt = document.getElementById('doc-spa-count');
+  if (spaTbody) {
+    const spaRows = (state.docenteData.audit_log || []).filter(r => r.azione === 'LAB_SPA_K_CONSEGNA');
+    if (spaCnt) spaCnt.textContent = `${spaRows.length} consegn${spaRows.length === 1 ? 'a' : 'e'}`;
+    if (!spaRows.length) {
+      spaTbody.innerHTML = '<tr><td colspan="3" style="color:var(--muted);">Nessuna consegna Laboratorio S.p.A. per questa classe.</td></tr>';
+    } else {
+      spaTbody.innerHTML = spaRows.map(r => `
+        <tr>
+          <td style="white-space:nowrap;font-size:11.5px;color:var(--muted);">${escapeHtml(fmtDateTimeIt(r.created_at))}</td>
+          <td class="mono">${fmtStudHtml(r.codice_studente)}</td>
+          <td style="font-size:12.5px;">${escapeHtml(r.descrizione)}</td>
+        </tr>
+      `).join('');
+    }
+  }
+
   const tbody = document.getElementById('doc-audit-tbody');
   const cnt = document.getElementById('doc-log-count');
   if (!tbody) return;

@@ -830,9 +830,11 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Errore consegna');
         state.submitted = true;
+        fb.style.background = ''; fb.style.color = '';
         fb.className = 'fb fb-ok';
-        fb.innerHTML = `✅ Consegna certificata registrata su Supabase per <strong>${state.stud} (${state.cls})</strong>!<br/>Tappe superate: <strong>${r.passedCount}/10</strong> · Voto proposto: <strong>${r.tot.toFixed(1)}/10</strong> · Visibile ora nella Console Docente!`;
+        fb.innerHTML = `✅ Consegna certificata registrata su Supabase per <strong>${state.stud} (${state.cls})</strong>!${data.id ? ` <span class="mono" style="font-size:0.8em;">[Ricevuta #${data.id}]</span>` : ''}<br/>Tappe superate: <strong>${r.passedCount}/10</strong> · Voto proposto: <strong>${r.tot.toFixed(1)}/10</strong> · Visibile ora nella Console Docente (sezione 🎄 Consegne Laboratorio S.p.A.)!`;
       } catch (err) {
+        fb.style.background = ''; fb.style.color = '';
         fb.className = 'fb fb-err';
         fb.textContent = '❌ Errore invio: ' + err.message;
       }

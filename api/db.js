@@ -530,7 +530,7 @@ module.exports = async function handler(req, res) {
       let auditReady = true;
       let pinsReady = true;
       const qCls = `codice_classe=eq.${encodeURIComponent(codiceClasse)}`;
-      const [ops, f24s, azs, auditRows, pinRows, allOpsCls, allAzCls, allPinCls] = await Promise.all([
+      const [ops, f24s, azs, auditRows, pinRows, allOpsCls, allAzCls, allPinCls, allAuditCls] = await Promise.all([
         sbFetch(cfg, 'operazioni', 'GET', `${qCls}&order=created_at.desc&limit=800`),
         sbFetch(cfg, 'scadenze_fiscali', 'GET', `${qCls}&order=created_at.desc&limit=400`),
         sbFetch(cfg, 'aziende', 'GET', `${qCls}&order=id.asc`).catch(() => []),
@@ -540,11 +540,12 @@ module.exports = async function handler(req, res) {
           : Promise.resolve([]),
         teacherAuthed ? sbFetch(cfg, 'operazioni', 'GET', 'select=codice_classe&limit=1000').catch(() => []) : Promise.resolve([]),
         teacherAuthed ? sbFetch(cfg, 'aziende', 'GET', 'select=codice_classe&limit=1000').catch(() => []) : Promise.resolve([]),
-        teacherAuthed ? sbFetch(cfg, 'studenti_pin', 'GET', 'select=codice_classe&limit=1000').catch(() => []) : Promise.resolve([])
+        teacherAuthed ? sbFetch(cfg, 'studenti_pin', 'GET', 'select=codice_classe&limit=1000').catch(() => []) : Promise.resolve([]),
+        teacherAuthed ? sbFetch(cfg, 'audit_log', 'GET', 'select=codice_classe,azione&app=eq.contascuola&limit=1000').catch(() => []) : Promise.resolve([])
       ]);
 
       const classiSet = new Set();
-      [...(allOpsCls || []), ...(allAzCls || []), ...(allPinCls || [])].forEach((r) => {
+      [...(allOpsCls || []), ...(allAzCls || []), ...(allPinCls || []), ...(allAuditCls || [])].forEach((r) => {
         const c = cleanCode(r && r.codice_classe);
         if (c && c !== 'STANDARD') classiSet.add(c);
       });
@@ -1158,16 +1159,23 @@ module.exports = async function handler(req, res) {
       const dsa = Boolean(body.modalita_dsa);
       const nota = String(body.nota_studente || '').trim().slice(0, 400);
 
-      await writeAuditLog(cfg, {
-        codice_classe: codiceClasse,
-        codice_studente: codiceStudente,
-        azienda_nome: 'Lab 4ª AFM — K S.p.A.',
-        azione: 'LAB_SPA_K_CONSEGNA',
-        categoria: 'CREA',
-        descrizione: `🎄 Missione K S.p.A. (4ª AFM): ${tappeOk}/${tappeTot} tappe · Voto ${voto.toFixed(1)}/10 (Cont. ${ind.contenuto || 0}/3 · Comp. ${ind.competenze || 0}/4 · Calc. ${ind.calcolo || 0}/3)${dsa ? ' [DSA/BES]' : ''} · Guide aperte: ${aiuti}${nota ? ' — Nota: ' + nota : ''}`,
-        snapshot: { tappe_superate: tappeOk, tappe_totali: tappeTot, voto_decimi: voto, indicatori: ind, aiuti_usati: aiuti, modalita_dsa: dsa, nota_studente: nota }
-      });
-      return res.status(200).json({ ok: true, tappe_superate: tappeOk, voto_decimi: voto });
+      const auditId = genId();
+      try {
+        await sbFetch(cfg, 'audit_log', 'POST', '', {
+          id: auditId,
+          app: 'contascuola',
+          codice_classe: codiceClasse,
+          codice_studente: codiceStudente,
+          azienda_nome: 'Lab 4ª AFM — K S.p.A.',
+          azione: 'LAB_SPA_K_CONSEGNA',
+          categoria: 'CREA',
+          descrizione: `🎄 Missione K S.p.A. (4ª AFM): ${tappeOk}/${tappeTot} tappe · Voto ${voto.toFixed(1)}/10 (Cont. ${ind.contenuto || 0}/3 · Comp. ${ind.competenze || 0}/4 · Calc. ${ind.calcolo || 0}/3)${dsa ? ' [DSA/BES]' : ''} · Guide aperte: ${aiuti}${nota ? ' — Nota: ' + nota : ''}`,
+          snapshot: { tappe_superate: tappeOk, tappe_totali: tappeTot, voto_decimi: voto, indicatori: ind, aiuti_usati: aiuti, modalita_dsa: dsa, nota_studente: nota }
+        });
+      } catch (err) {
+        return res.status(503).json({ error: 'Errore salvataggio consegna sul Cloud Supabase: ' + err.message });
+      }
+      return res.status(200).json({ ok: true, id: auditId, tappe_superate: tappeOk, voto_decimi: voto });
     }
 
     return res.status(400).json({ error: 'Azione non supportata: ' + action });
