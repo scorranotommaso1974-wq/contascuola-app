@@ -1,26 +1,24 @@
 // ============================================================================
-// ContaScuola App v10 — Vercel Serverless Function: /api/tts
-// Voce Neurale Naturale Italiana via Gemini 3.8 Flash-Lite TTS
+// ContaScuola App v11 — Vercel Serverless Function: /api/tts
+// Voce Neurale Naturale via Gemini 2.5 Flash/Pro Preview TTS (cascata automatica)
 // Usa LA STESSA GEMINI_API_KEY già configurata su Vercel (zero chiavi extra!)
 // ============================================================================
 
 const ALLOWED_VOICES = new Set(['Orus', 'Puck', 'Kore', 'Aoede', 'Charon', 'Fenrir', 'Leda', 'Zephyr']);
 const ALLOWED_LANGS = new Set(['it-IT', 'en-GB', 'en-US', 'es-ES', 'fr-FR', 'de-DE']);
-const LANG_STYLES = {
-  'it-IT': 'caldo, naturale, chiaro, scandito e incoraggiante come un tutor scolastico italiano',
-  'en-GB': 'warm, natural, clear, well-paced and encouraging like a British hospitality and business tutor',
-  'en-US': 'warm, natural, clear, well-paced and encouraging like a friendly business tutor',
-  'es-ES': 'cálido, natural, claro, pausado y motivador como un tutor escolar español',
-  'fr-FR': 'chaleureux, naturel, clair, posé et encourageant comme un tuteur scolaire français',
-  'de-DE': 'warm, natürlich, klar, ruhig und ermutigend wie ein deutscher Schultutor'
+const LANG_DIRECTIVES = {
+  'it-IT': 'Leggi ad alta voce in italiano naturale, caldo, espressivo e ben scandito come una guida didattica italiana:',
+  'en-GB': 'Read aloud in warm, natural, well-paced British English like a friendly hospitality tutor:',
+  'en-US': 'Read aloud in warm, natural, well-paced English like a friendly tutor:',
+  'es-ES': 'Lee en voz alta en español de España natural, cálido y expresivo como un tutor escolar:',
+  'fr-FR': 'Lis à voix haute en français naturel, chaleureux et clair:',
+  'de-DE': 'Lies laut auf natürlichem, warmem und klarem Deutsch vor:'
 };
 
-// Rate limit leggero + cache audio in memoria per singola istanza warm
-// Evita di consumare quota Gemini quando 25 studenti aprono le stesse stanze VR!
 const ttsBuckets = new Map();
 const audioCache = new Map();
-const MAX_TTS_PER_HOUR = 160;
-const MAX_CACHED_CLIPS = 120;
+const MAX_TTS_PER_HOUR = 600; // Dimensionato per intere classi dallo stesso IP scolastico
+const MAX_CACHED_CLIPS = 250;
 
 function checkTtsLimit(key) {
   const now = Date.now();
@@ -35,7 +33,6 @@ function checkTtsLimit(key) {
   return true;
 }
 
-// Avvolge PCM 16-bit mono 24kHz in un WAV valido SOLO se non ha già header RIFF
 function ensureWavBuffer(rawBuf, sampleRate = 24000) {
   if (rawBuf.length >= 12 && rawBuf.toString('ascii', 0, 4) === 'RIFF' && rawBuf.toString('ascii', 8, 12) === 'WAVE') {
     return rawBuf;
@@ -51,7 +48,7 @@ function ensureWavBuffer(rawBuf, sampleRate = 24000) {
   header.write('WAVE', 8);
   header.write('fmt ', 12);
   header.writeUInt32LE(16, 16);
-  header.writeUInt16LE(1, 20); // PCM
+  header.writeUInt16LE(1, 20);
   header.writeUInt16LE(numChannels, 22);
   header.writeUInt32LE(sampleRate, 24);
   header.writeUInt32LE(byteRate, 28);
@@ -62,6 +59,39 @@ function ensureWavBuffer(rawBuf, sampleRate = 24000) {
   return Buffer.concat([header, rawBuf]);
 }
 
+async function callGeminiTts(apiKey, model, promptText, voice) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const geminiRes = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ role: 'user', parts: [{ text: promptText }] }],
+      generationConfig: {
+        responseModalities: ['AUDIO'],
+        speechConfig: {
+          voiceConfig: {
+            prebuiltVoiceConfig: { voiceName: voice }
+          }
+        }
+      }
+    })
+  });
+  const data = await geminiRes.json();
+  if (!geminiRes.ok) {
+    return { error: data?.error?.message || ('Gemini TTS HTTP ' + geminiRes.status) };
+  }
+  const parts = data?.candidates?.[0]?.content?.parts || [];
+  const audioPart = parts.find((p) => p.inlineData && p.inlineData.data);
+  if (!audioPart) {
+    return { error: 'Nessun flusso audio restituito' };
+  }
+  const rawBuf = Buffer.from(audioPart.inlineData.data, 'base64');
+  const mime = String(audioPart.inlineData.mimeType || '');
+  const rateMatch = mime.match(/rate=(\d+)/i);
+  const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+  return { wav: ensureWavBuffer(rawBuf, sampleRate) };
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -70,17 +100,17 @@ module.exports = async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const apiKey = process.env.GEMINI_API_KEY || '';
-  const model = process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts';
+  const candidateModels = [
+    process.env.GEMINI_TTS_MODEL,
+    'gemini-2.5-flash-preview-tts',
+    'gemini-2.5-pro-preview-tts'
+  ].filter((m, i, arr) => Boolean(m) && arr.indexOf(m) === i);
 
   if (req.method === 'GET') {
-    return res.status(200).json({ ok: true, model, configured: Boolean(apiKey), langs: Array.from(ALLOWED_LANGS), cachedClips: audioCache.size });
+    return res.status(200).json({ ok: true, models: candidateModels, configured: Boolean(apiKey), langs: Array.from(ALLOWED_LANGS), cachedClips: audioCache.size });
   }
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Metodo non consentito' });
-  }
-  if (!apiKey) {
-    return res.status(503).json({ error: 'GEMINI_API_KEY non configurata' });
-  }
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Metodo non consentito' });
+  if (!apiKey) return res.status(503).json({ error: 'GEMINI_API_KEY non configurata' });
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
@@ -88,12 +118,10 @@ module.exports = async function handler(req, res) {
     const voice = ALLOWED_VOICES.has(body.voice) ? body.voice : 'Aoede';
     const reqLang = String(body.lang || body.languageCode || 'it-IT').trim();
     const languageCode = ALLOWED_LANGS.has(reqLang) ? reqLang : 'it-IT';
-    const customStyle = String(body.style || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 220);
-    const speechStyle = customStyle || LANG_STYLES[languageCode] || LANG_STYLES['it-IT'];
 
     if (!text) return res.status(400).json({ error: 'Testo vuoto' });
 
-    const cacheKey = `${languageCode}|${voice}|${speechStyle.slice(0, 40)}|${text}`;
+    const cacheKey = `${languageCode}|${voice}|${text}`;
     if (audioCache.has(cacheKey)) {
       res.setHeader('Content-Type', 'audio/wav');
       res.setHeader('X-TTS-Cache', 'HIT');
@@ -106,64 +134,28 @@ module.exports = async function handler(req, res) {
       return res.status(429).json({ error: 'Limite orario sintesi vocale raggiunto' });
     }
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const directive = LANG_DIRECTIVES[languageCode] || LANG_DIRECTIVES['it-IT'];
+    const promptText = `${directive}\n\n${text}`;
+    let lastErr = 'Errore TTS';
 
-    const geminiRes = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              {
-                text,
-                speechMetadata: {
-                  style: speechStyle
-                }
-              }
-            ]
-          }
-        ],
-        generationConfig: {
-          responseModalities: ['AUDIO'],
-          speechConfig: {
-            voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: voice }
-            },
-            languageCode
-          }
+    for (const model of candidateModels) {
+      const r = await callGeminiTts(apiKey, model, promptText, voice);
+      if (r.wav) {
+        if (audioCache.size >= MAX_CACHED_CLIPS) {
+          const oldestKey = audioCache.keys().next().value;
+          if (oldestKey) audioCache.delete(oldestKey);
         }
-      })
-    });
-
-    const data = await geminiRes.json();
-    if (!geminiRes.ok) {
-      return res.status(502).json({ error: data?.error?.message || ('Gemini TTS HTTP ' + geminiRes.status) });
+        audioCache.set(cacheKey, r.wav);
+        res.setHeader('Content-Type', 'audio/wav');
+        res.setHeader('X-TTS-Model', model);
+        res.setHeader('X-TTS-Cache', 'MISS');
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+        return res.status(200).send(r.wav);
+      }
+      lastErr = `${model}: ${r.error}`;
     }
 
-    const parts = data?.candidates?.[0]?.content?.parts || [];
-    const audioPart = parts.find((p) => p.inlineData && p.inlineData.data);
-    if (!audioPart) {
-      return res.status(502).json({ error: 'Nessun flusso audio restituito dal modello TTS' });
-    }
-
-    const rawBuf = Buffer.from(audioPart.inlineData.data, 'base64');
-    const mime = String(audioPart.inlineData.mimeType || '');
-    const rateMatch = mime.match(/rate=(\d+)/i);
-    const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-    const wavBuf = ensureWavBuffer(rawBuf, sampleRate);
-
-    if (audioCache.size >= MAX_CACHED_CLIPS) {
-      const oldestKey = audioCache.keys().next().value;
-      if (oldestKey) audioCache.delete(oldestKey);
-    }
-    audioCache.set(cacheKey, wavBuf);
-
-    res.setHeader('Content-Type', 'audio/wav');
-    res.setHeader('X-TTS-Cache', 'MISS');
-    res.setHeader('Cache-Control', 'public, max-age=86400');
-    return res.status(200).send(wavBuf);
+    return res.status(502).json({ error: lastErr });
   } catch (err) {
     return res.status(500).json({ error: 'Errore /api/tts: ' + (err?.message || String(err)) });
   }
