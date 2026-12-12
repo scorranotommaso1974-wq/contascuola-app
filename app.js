@@ -1686,13 +1686,18 @@ async function ensureAziendaForPmsDoc(d) {
   }
 
   const azAttiva = getActiveAzienda();
-  const nomeProposto = nomeResort.toLowerCase().includes('resort') || nomeResort.toLowerCase().includes('hotel')
-    ? `${nomeResort} S.r.l.`
+  const repLow = String(d.reparto || '').toLowerCase();
+  const isExternalMarket = repLow.includes('simulamarket') || repLow.includes('bancascuola') || repLow.includes('corrispettivi');
+  const lowerNome = nomeResort.toLowerCase();
+  const hasLegalForm = /\b(s\.r\.l\.|s\.p\.a\.|s\.n\.c\.|s\.a\.s\.|s\.l\.|ltd|gmbh|s\.s\.)\b/i.test(nomeResort);
+  const isNonHotel = /\b(az\.|agricol|frantoio|forno|caseificio|cantina|travel|ncc|gourmet|agriturismo|tenuta|masseria|resort|hotel)\b/i.test(lowerNome);
+  const nomeProposto = (isExternalMarket || isNonHotel)
+    ? (hasLegalForm ? nomeResort : nomeResort)
     : `Resort ${nomeResort} S.r.l.`;
 
   const crea = confirm(
-    `Questo documento arriva dal Resort "${nomeResort}", ma in ContaScuola è selezionata "${azAttiva.ragione_sociale}".\n\n` +
-    `Vuoi creare e selezionare automaticamente l'azienda "${nomeProposto}" così da tenere separata la contabilità del Resort?\n\n` +
+    `Questo documento arriva da "${nomeResort}", ma in ContaScuola è selezionata "${azAttiva.ragione_sociale}".\n\n` +
+    `Vuoi creare e selezionare automaticamente l'azienda "${nomeProposto}" così da tenere separata la sua contabilità?\n\n` +
     `[OK] = Crea e seleziona "${nomeProposto}"\n[Annulla] = Registra comunque in "${azAttiva.ragione_sociale}"`
   );
 
@@ -1719,14 +1724,26 @@ async function caricaPmsDocInPrimaNota(docId) {
   if (!d) return;
 
   const { az, nota } = await ensureAziendaForPmsDoc(d);
-  const isRimanenze = String(d.tipo_documento || '').toLowerCase().includes('rimanenz')
-    || String(d.reparto || '').toLowerCase().includes('31/12');
+  const rep = String(d.reparto || '').toLowerCase();
+  const tipoLow = String(d.tipo_documento || '').toLowerCase();
+  const descLow = String(d.descrizione || '').toLowerCase();
+  const azLow = String(az.ragione_sociale || d.nome_resort || '').toLowerCase();
 
-  // Crea o collega automaticamente il Cliente / Fornitore nei Partitari (solo per documenti commerciali, non per inventario interno 31/12)
+  const isRimanenze = tipoLow.includes('rimanenz') || rep.includes('31/12');
+  const isBanca = rep.includes('bancascuola') || tipoLow.startsWith('banca:');
+  const isCorrispettivi = rep.includes('corrispettivi');
+  const isSimulaMarket = rep.includes('simulamarket');
+  const isNotaCredito = tipoLow.includes('nota di credito');
+  const isProduttore = /\b(agricol|frantoio|forno|caseificio|cantina|radici|masseria)\b/i.test(azLow);
+  const isHotel = /\b(hotel|resort|vivosa|agriturismo|tenuta)\b/i.test(azLow);
+  const isServizio = /\b(transfer|ncc|noleggio|consulenza|esperienz|servizi|marketing|meeting|soggiorno|menu|pacchetto)\b/i.test(descLow);
+
+  // Crea o collega automaticamente il Cliente / Fornitore nei Partitari (solo per documenti commerciali, non per inventario interno o banca commissioni)
   let linkedAnag = null;
   let anagNota = '';
   const anagSel = document.getElementById('pn-anagrafica');
-  if (!isRimanenze && typeof ensureAnagraficaForPmsDoc === 'function') {
+  const skipAnag = isRimanenze || isCorrispettivi || (isBanca && (tipoLow.includes('commissione') || tipoLow.includes('versamento') || tipoLow.includes('apertura')));
+  if (!skipAnag && typeof ensureAnagraficaForPmsDoc === 'function') {
     const resAnag = await ensureAnagraficaForPmsDoc(d, az);
     linkedAnag = resAnag && resAnag.anag ? resAnag.anag : null;
     if (linkedAnag) {
@@ -1737,7 +1754,7 @@ async function caricaPmsDocInPrimaNota(docId) {
         ? `Creata e collegata automaticamente l'anagrafica ${tipoLbl} "${linkedAnag.ragione_sociale}" (${linkedAnag.codice}) per la partita aperta.`
         : `Collegata l'anagrafica ${tipoLbl} "${linkedAnag.ragione_sociale}" (${linkedAnag.codice}).`;
     }
-  } else if (isRimanenze && anagSel) {
+  } else if (skipAnag && anagSel) {
     anagSel.value = '';
   }
 
@@ -1745,21 +1762,66 @@ async function caricaPmsDocInPrimaNota(docId) {
   const isAttivo = d.direzione === 'ATTIVO';
 
   document.getElementById('pn-data').value = (d.data_documento || '').slice(0, 10) || (isRimanenze ? `${state.activeAnno || '2026'}-12-31` : new Date().toISOString().slice(0, 10));
-  const causale = isRimanenze ? 'AS' : (isAttivo ? 'HV' : (String(d.reparto || '').toLowerCase().includes('cucina') ? 'HA' : 'SR'));
+
+  let causale = 'VR';
+  if (isRimanenze) causale = 'AS';
+  else if (isBanca) causale = isAttivo ? 'IN' : 'PG';
+  else if (isCorrispettivi) causale = 'FV';
+  else if (isSimulaMarket) causale = isAttivo ? 'FV' : (isServizio ? 'SR' : (isHotel ? 'HA' : 'FA'));
+  else causale = isAttivo ? 'HV' : (rep.includes('cucina') ? 'HA' : 'SR');
+
   document.getElementById('pn-causale').value = causale;
   document.getElementById('pn-desc').value = isRimanenze
     ? `Assestamento 31/12 — Rimanenze finali magazzino ${d.nome_resort || az.ragione_sociale} (${d.descrizione})`
-    : (isAttivo
-      ? `Emessa ${d.tipo_documento} ${d.numero_documento} a ${d.controparte} (${d.descrizione})`
-      : `Ricevuta ${d.tipo_documento} ${d.numero_documento} da ${d.controparte} (${d.reparto}: ${d.descrizione})`);
+    : isBanca
+      ? `${d.tipo_documento} ${d.numero_documento} — ${d.controparte} (${d.descrizione})`
+      : isCorrispettivi
+        ? `Corrispettivi B2C ${d.numero_documento} (${d.descrizione})`
+        : (isAttivo
+          ? `Emessa ${d.tipo_documento} ${d.numero_documento} a ${d.controparte} (${d.descrizione})`
+          : `Ricevuta ${d.tipo_documento} ${d.numero_documento} da ${d.controparte} (${d.reparto}: ${d.descrizione})`);
   document.getElementById('pn-doc').value = d.numero_documento;
 
-  // Pre-imposta i conti tipici SENZA importi (così lo studente compone lui Dare/Avere!)
+  // Pre-imposta i conti tipici coerenti SENZA importi (così lo studente compone lui Dare/Avere!)
   const box = document.getElementById('pn-rows');
   box.innerHTML = '';
   if (isRimanenze) {
     addPnRow({ conto: 'Derrate alimentari e materiali di consumo' });
     addPnRow({ conto: 'Derrate e materiali c/rimanenze finali' });
+  } else if (isBanca) {
+    if (tipoLow.includes('commissione')) {
+      addPnRow({ conto: 'Commissioni bancarie' });
+      addPnRow({ conto: 'Banca X c/c' });
+    } else if (tipoLow.includes('versamento')) {
+      addPnRow({ conto: 'Banca X c/c' });
+      addPnRow({ conto: 'Denaro in cassa' });
+    } else if (isAttivo) {
+      addPnRow({ conto: 'Banca X c/c' });
+      addPnRow({ conto: 'Crediti v/clienti' });
+    } else {
+      addPnRow({ conto: 'Debiti v/fornitori' });
+      addPnRow({ conto: 'Banca X c/c' });
+    }
+  } else if (isCorrispettivi) {
+    addPnRow({ conto: descLow.includes('carta_pos') || descLow.includes('pos') ? 'Banca X c/c' : 'Denaro in cassa' });
+    addPnRow({ conto: isProduttore ? 'Prodotti finiti c/vendite' : 'Merci c/vendite' });
+    if (Number(d.iva) > 0 || Number(d.aliquota_iva) > 0) addPnRow({ conto: 'IVA ns/debito' });
+  } else if (isSimulaMarket) {
+    if (isAttivo) {
+      addPnRow({ conto: 'Crediti v/clienti' });
+      const contoRicavo = isNotaCredito
+        ? 'Merci c/vendite'
+        : (isHotel && isServizio ? 'Ricavi prestazioni alberghiere (Alloggio)' : (isProduttore ? 'Prodotti finiti c/vendite' : 'Merci c/vendite'));
+      addPnRow({ conto: contoRicavo });
+      if (Number(d.iva) > 0 || Number(d.aliquota_iva) > 0) addPnRow({ conto: 'IVA ns/debito' });
+    } else {
+      const contoAcq = isServizio
+        ? 'Costi per servizi'
+        : (isHotel ? 'Derrate alimentari e bevande c/acquisti' : 'Merci c/acquisti');
+      addPnRow({ conto: contoAcq });
+      if (Number(d.iva) > 0 || Number(d.aliquota_iva) > 0) addPnRow({ conto: 'IVA ns/credito' });
+      addPnRow({ conto: 'Debiti v/fornitori' });
+    }
   } else if (isAttivo) {
     addPnRow({ conto: 'Crediti v/clienti' });
     addPnRow({ conto: 'Ricavi prestazioni alberghiere (Alloggio)' });
@@ -1768,19 +1830,19 @@ async function caricaPmsDocInPrimaNota(docId) {
       addPnRow({ conto: 'Debiti v/Comune per imposta di soggiorno' });
     }
   } else {
-    const rep = String(d.reparto || '').toLowerCase();
     let contoCosto = 'Costi per servizi';
     if (rep.includes('cucina') || rep.includes('f&b') || rep.includes('bar')) contoCosto = 'Derrate alimentari e bevande c/acquisti';
     else if (rep.includes('house')) contoCosto = 'Costi lavanderia e noleggio biancheria';
     else if (rep.includes('spa')) contoCosto = 'Materiali di consumo alberghiero e Spa';
-    else if (rep.includes('ota') || String(d.descrizione || '').toLowerCase().includes('booking')) contoCosto = 'Provvigioni passive OTA (Booking/Expedia)';
+    else if (rep.includes('ota') || descLow.includes('booking')) contoCosto = 'Provvigioni passive OTA (Booking/Expedia)';
     addPnRow({ conto: contoCosto });
-    addPnRow({ conto: 'IVA ns/credito' });
+    if (Number(d.iva) > 0 || Number(d.aliquota_iva) > 0) addPnRow({ conto: 'IVA ns/credito' });
     addPnRow({ conto: 'Debiti v/fornitori' });
   }
   updateBalance();
 
   const banner = document.getElementById('pms-active-doc-banner');
+  const sourceLbl = isBanca ? 'da BancaScuola' : isCorrispettivi ? 'da Corrispettivi RT' : isSimulaMarket ? 'da Salento SimulaMarket' : 'dal PMS';
   const art15Txt = Number(d.escluso_art15) > 0 ? ` | <strong>Imposta di Soggiorno (Art. 15):</strong> ${fmtEur(d.escluso_art15)}` : '';
   const anagTxt = linkedAnag ? ` • <strong>Partitario collegato:</strong> <span class="mono">${escapeHtml(linkedAnag.codice)}</span> ${escapeHtml(linkedAnag.ragione_sociale)}` : '';
   banner.innerHTML = isRimanenze
@@ -1797,14 +1859,14 @@ async function caricaPmsDocInPrimaNota(docId) {
     : `
       <div class="row-between" style="gap:8px;">
         <div>
-          <strong>📌 Stai contabilizzando dal PMS:</strong> <span class="mono">${escapeHtml(d.numero_documento)}</span> (${escapeHtml(d.reparto)} — ${escapeHtml(d.controparte)}) • <strong>Azienda:</strong> ${escapeHtml(az.ragione_sociale)}${anagTxt}<br>
+          <strong>📌 Stai contabilizzando ${sourceLbl}:</strong> <span class="mono">${escapeHtml(d.numero_documento)}</span> (${escapeHtml(d.reparto)} — ${escapeHtml(d.controparte)}) • <strong>Azienda:</strong> ${escapeHtml(az.ragione_sociale)}${anagTxt}<br>
           <span class="tabular-nums"><strong>Imponibile:</strong> ${fmtEur(d.imponibile)} | <strong>IVA ${Number(d.aliquota_iva)}%:</strong> ${fmtEur(d.iva)}${art15Txt} | <strong>Totale documento:</strong> ${fmtEur(d.totale_documento)}</span>
         </div>
         <button class="btn btn-sm" onclick="annullaPmsDocAttivo()">✕ Scollega</button>
       </div>
     `;
   banner.classList.remove('hidden');
-  showPnFeedback((nota ? nota + ' ' : '') + (anagNota ? anagNota + ' ' : '') + (isRimanenze ? 'Inserisci il valore delle rimanenze finali in DARE (Attivo Circolante) e AVERE (Rettifica Costi B.11), poi clicca "Registra in Prima Nota".' : 'Inserisci correttamente gli importi in DARE e AVERE, poi clicca "Registra in Prima Nota".'), 'info');
+  showPnFeedback((nota ? nota + ' ' : '') + (anagNota ? anagNota + ' ' : '') + (isRimanenze ? 'Inserisci il valore delle rimanenze finali in DARE (Attivo Circolante) e AVERE (Rettifica Costi B.11), poi clicca "Registra in Prima Nota".' : 'Inserisci correttamente gli importi in DARE e AVERE (puoi variare qualsiasi conto se necessario), poi clicca "Registra in Prima Nota".'), 'info');
 }
 
 function annullaPmsDocAttivo() {
