@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>Notaio &amp; CFO · Atto Costitutivo, Gestione &amp; Dividendi S.p.A./S.r.l. · ContaScuola</title>
+  <link rel="icon" href="/manifest.webmanifest" />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+      --primary: #1d4ed8; --primary-soft: #dbeafe; --accent: #b45309; --accent-soft: #fef3c7;
+      --ok: #15803d; --ok-soft: #dcfce7; --err: #b91c1c; --err-soft: #fee2e2;
+      --law: #5b21b6; --law-soft: #ede9fe; --border: #cbd5e1; --radius: 15px;
+      --parchment: #fffdf5; --parchment-border: #d6c59c;
+    }
+    body.dsa-mode {
+      --bg: #fdf8ef; --card: #fffdf8; font-family: 'Atkinson Hyperlegible', Verdana, sans-serif;
+      letter-spacing: 0.03em; line-height: 1.72; font-size: 16.5px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; }
+
+    /* HEADER */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 52%, #0f766e 100%);
+      color: #fff; padding: 16px 20px 20px; border-bottom: 4px solid #f59e0b;
+    }
+    .hero-in { max-width: 1320px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px;
+      border-radius: 999px; font-size: 0.78rem; font-weight: 800;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); color: #fef3c7;
+    }
+    .btn {
+      font-family: inherit; font-size: 0.84rem; font-weight: 700; padding: 8px 13px;
+      border-radius: 10px; border: 1px solid transparent; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.3); }
+    .btn-ghost:hover, .btn-ghost.active { background: #f59e0b; border-color: #fde047; color: #0f172a; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-ok:hover { background: #166534; }
+    .btn-law { background: var(--law); color: #fff; }
+    .btn-law:hover { background: #4c1d95; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-amber:hover { background: #b45309; }
+    .btn-outline { background: #fff; color: var(--ink); border-color: var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
+
+    /* MAIN LAYOUT: 2 COLUMNS (WORKSPACE + AI TUTOR SIDEBAR) */
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 16px 16px 52px; }
+    .workspace-grid {
+      display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start;
+    }
+    @media (max-width: 1020px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; box-shadow: 0 6px 20px rgba(15,23,42,0.06); margin-bottom: 16px;
+    }
+    .card-title { margin: 0 0 6px; font-size: 1.15rem; color: #0f172a; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+
+    /* AUTH BAR */
+    .login-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
+    .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .inp, select.inp, textarea.inp {
+      width: 100%; padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 9px;
+      font-size: 0.9rem; font-family: inherit; background: #fff; color: var(--ink);
+    }
+    .inp:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29,78,216,0.12); }
+    .inp-num { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-weight: 800; text-align: right; }
+
+    /* STEPPER HUD */
+    .hud-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: #fff; border: 1.5px solid #93c5fd; border-radius: var(--radius);
+      padding: 12px 16px; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(29,78,216,0.08);
+    }
+    .stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    @media (max-width: 680px) { .stepper { grid-template-columns: repeat(2, 1fr); } }
+    .step-btn {
+      padding: 10px 11px; border-radius: 12px; border: 1.5px solid var(--border); background: #fff;
+      cursor: pointer; text-align: left; font-family: inherit; transition: all 0.15s;
+    }
+    .step-btn .s-num { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: var(--muted); display: block; }
+    .step-btn .s-lbl { font-size: 0.86rem; font-weight: 800; color: var(--ink); }
+    .step-btn.active { border-color: var(--primary); background: var(--primary-soft); box-shadow: 0 4px 12px rgba(29,78,216,0.14); }
+    .step-btn.active .s-num { color: var(--primary); }
+    .step-btn.done { border-color: #4ade80; background: var(--ok-soft); }
+    .step-btn.done .s-num { color: var(--ok); }
+
+    /* FORM GRIDS */
+    .form-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 11px; }
+    .form-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+
+    /* NOTARIAL DEED PREVIEW */
+    .deed-box {
+      background: var(--parchment); border: 2px solid var(--parchment-border); border-radius: 12px;
+      padding: 18px 20px; margin: 14px 0; position: relative;
+      box-shadow: inset 0 0 0 4px rgba(214,197,156,0.18);
+    }
+    .deed-head {
+      text-align: center; border-bottom: 2px double var(--parchment-border); padding-bottom: 10px; margin-bottom: 12px;
+    }
+    .deed-title {
+      font-family: 'Playfair Display', Georgia, serif; font-size: 1.25rem; font-weight: 700;
+      letter-spacing: 0.04em; color: #1e293b; margin: 4px 0;
+    }
+    .deed-meta { font-size: 0.76rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.06em; }
+    .deed-art { margin: 8px 0; font-size: 0.88rem; text-align: justify; }
+    .deed-art strong { color: #1e3a8a; }
+    .deed-seal {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 10px;
+      border-radius: 999px; border: 1.5px dashed #b45309; background: #fef3c7; color: #92400e;
+      font-size: 0.75rem; font-weight: 800;
+    }
+
+    /* INFO & LAW BOXES */
+    .law-box { background: var(--law-soft); border: 1.5px solid #c4b5fd; color: #2e1065; border-radius: 11px; padding: 12px 14px; font-size: 0.86rem; margin: 10px 0; }
+    .warn-box { background: var(--accent-soft); border: 1.5px solid #fcd34d; color: #78350f; border-radius: 11px; padding: 12px 14px; font-size: 0.86rem; margin: 10px 0; }
+    .err-box { background: var(--err-soft); border: 1.5px solid #fca5a5; color: #991b1b; border-radius: 11px; padding: 12px 14px; font-size: 0.88rem; margin: 10px 0; font-weight: 700; }
+    .ok-box { background: var(--ok-soft); border: 1.5px solid #86efac; color: #14532d; border-radius: 11px; padding: 12px 14px; font-size: 0.88rem; margin: 10px 0; font-weight: 700; }
+
+    /* OPERATIONS TABLE */
+    .op-row {
+      background: #f8fafc; border: 1.5px solid var(--border); border-radius: 11px;
+      padding: 11px 12px; margin-bottom: 9px;
+    }
+    .op-row.op-buy { border-left: 4px solid #dc2626; }
+    .op-row.op-sell { border-left: 4px solid #16a34a; }
+    .op-grid { display: grid; grid-template-columns: 1.5fr 1.2fr 0.9fr 0.9fr; gap: 8px; align-items: end; }
+    @media (max-width: 720px) { .op-grid { grid-template-columns: 1fr 1fr; } }
+
+    .ce-table, .pd-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin: 10px 0; }
+    .ce-table th, .ce-table td, .pd-table th, .pd-table td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left; }
+    .ce-table th, .pd-table th { background: #e2e8f0; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    .num-col { text-align: right !important; font-family: ui-monospace, Consolas, monospace; font-weight: 700; white-space: nowrap; }
+    .ce-total { background: #eff6ff; font-weight: 800; color: #1e3a8a; }
+    .ce-net { background: #dcfce7; font-weight: 800; color: #14532d; font-size: 0.94rem; }
+    .ce-loss { background: #fee2e2; font-weight: 800; color: #991b1b; font-size: 0.94rem; }
+
+    /* VERIFICATION BOX */
+    .verify-box {
+      background: #f8fafc; border: 1.5px solid #93c5fd; border-radius: 12px;
+      padding: 14px 16px; margin-top: 14px;
+    }
+    .verify-box h4 { margin: 0 0 10px; color: var(--primary); font-size: 0.95rem; }
+    .mcq-opts { display: grid; gap: 6px; margin-top: 6px; }
+    .mcq-opt {
+      display: flex; align-items: flex-start; gap: 8px; padding: 8px 11px;
+      border: 1.5px solid var(--border); border-radius: 9px; background: #fff; cursor: pointer; font-size: 0.85rem;
+    }
+    .mcq-opt.selected { border-color: var(--primary); background: var(--primary-soft); font-weight: 700; }
+
+    /* AI TUTOR SIDEBAR */
+    .ai-sidebar {
+      position: sticky; top: 12px; background: #fff; border: 2px solid #818cf8; border-radius: var(--radius);
+      box-shadow: 0 10px 28px rgba(79,70,229,0.12); overflow: hidden; display: flex; flex-direction: column;
+      max-height: calc(100vh - 24px);
+    }
+    .ai-head {
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 100%); color: #fff;
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .ai-status {
+      font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: rgba(255,255,255,0.2); color: #e0e7ff;
+    }
+    .ai-pills { display: flex; flex-wrap: wrap; gap: 5px; padding: 9px 11px; background: #eef2ff; border-bottom: 1px solid #c7d2fe; }
+    .ai-pill {
+      font-family: inherit; font-size: 0.74rem; font-weight: 700; padding: 5px 8px; border-radius: 999px;
+      border: 1px solid #a5b4fc; background: #fff; color: #3730a3; cursor: pointer; text-align: left;
+    }
+    .ai-pill:hover { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .ai-msgs {
+      padding: 11px; overflow-y: auto; flex: 1; min-height: 220px; max-height: 410px;
+      display: flex; flex-direction: column; gap: 9px; background: #f8fafc;
+    }
+    .msg {
+      padding: 9px 11px; border-radius: 12px; font-size: 0.84rem; line-height: 1.5; white-space: pre-wrap;
+    }
+    .msg-ai { background: #fff; border: 1px solid #c7d2fe; color: #1e293b; align-self: flex-start; max-width: 96%; }
+    .msg-user { background: #4f46e5; color: #fff; align-self: flex-end; max-width: 88%; font-weight: 600; }
+    .ai-input-row {
+      display: flex; gap: 6px; padding: 9px 10px; border-top: 1px solid #e2e8f0; background: #fff;
+    }
+    .ai-input-row input { flex: 1; }
+
+    /* RUBRIC */
+    .rubric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+    .rubric-box { background: #f8fafc; border: 1.5px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+    .rubric-box .big { font-size: 1.45rem; font-weight: 900; color: var(--primary); margin-top: 4px; }
+
+    /* PRINT DOSSIER (ONLY VISIBLE IN PRINT OR WHEN PREVIEWED) */
+    #print-dossier { display: none; }
+    @media print {
+      body { background: #fff !important; color: #000 !important; font-size: 11pt; }
+      .hero, .no-print, .ai-sidebar, .stepper, .hud-bar, #auth-card, #stage-container { display: none !important; }
+      .wrap, .workspace-grid { display: block !important; max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      #print-dossier { display: block !important; }
+      .print-page-break { page-break-before: always; }
+      .deed-box { border: 1.5px solid #333; box-shadow: none; background: #fff; }
+      .ce-table th, .ce-table td, .pd-table th, .pd-table td { border: 1px solid #333; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero no-print">
+    <div class="hero-in">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <a href="./laboratori.html" class="btn btn-ghost">← Laboratori</a>
+          <a href="./index.html" class="btn btn-ghost">📒 ContaScuola</a>
+          <span class="pill">🏛️ 4ª AFM · Laboratorio Creativo con Tutor IA</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+          <button id="btn-preset-spa" class="btn btn-ghost" onclick="loadSamplePreset('spa')">✨ Esempio S.p.A.</button>
+          <button id="btn-preset-srl" class="btn btn-ghost" onclick="loadSamplePreset('srl')">✨ Esempio S.r.l.</button>
+          <button id="btn-dsa" class="btn btn-ghost" onclick="toggleDsa()">♿ DSA</button>
+          <button class="btn btn-ghost" onclick="stopVoice()">🔇 Stop Voce</button>
+        </div>
+      </div>
+      <h1 style="margin:0;font-size:1.45rem;">🏛️ Notaio &amp; CFO: Crea la tua S.p.A. / S.r.l., Gestisci &amp; Distribuisci i Dividendi</h1>
+      <p style="margin:4px 0 0;opacity:0.92;font-size:0.9rem;">
+        Costituisci la tua società di capitali con Atto Costitutivo notarile, registra acquisti e vendite con IVA di legge, determina l’Utile Netto coerente e delibera il riparto dividendi con ritenuta 26% — guidato dal Tutor IA Notaio &amp; Commercialista.
+      </p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- LOGIN PRIVACY BY DESIGN -->
+    <section id="auth-card" class="card no-print">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div>
+          <strong style="font-size:0.98rem;">🔐 Credenziali Studente (Privacy-by-Design)</strong>
+          <div class="muted">Inserisci il tuo Codice Classe, Codice Studente e PIN (se impostato dal docente) per consegnare il lavoro su Console Docente e inviare le scritture in Prima Nota.</div>
+        </div>
+        <span id="auth-badge" class="pill" style="background:#f1f5f9;color:#475569;border-color:#cbd5e1;">Non autenticato (modalità prova)</span>
+      </div>
+      <div class="login-grid">
+        <div class="field">
+          <label for="inp-cls">Codice Classe (es. 4AFM-2026)</label>
+          <input id="inp-cls" class="inp mono" placeholder="es. 4AFM-2026" />
+        </div>
+        <div class="field">
+          <label for="inp-stud">Codice Studente (es. 4G-04)</label>
+          <input id="inp-stud" class="inp mono" placeholder="es. 4G-04" />
+        </div>
+        <div class="field">
+          <label for="inp-pin">PIN 4 cifre</label>
+          <input id="inp-pin" class="inp mono" type="password" maxlength="8" placeholder="••••" />
+        </div>
+        <div>
+          <button class="btn btn-primary" style="width:100%;" onclick="authenticateStudent()">✅ Autentica &amp; Collega Cloud</button>
+        </div>
+      </div>
+      <div id="auth-err" class="err-box hidden" style="margin-top:8px;"></div>
+    </section>
+
+    <!-- HUD BAR -->
+    <div class="hud-bar no-print">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <strong id="hud-company" style="color:var(--primary);font-size:0.98rem;">🏢 Società in preparazione</strong>
+        <span id="hud-steps" class="pill" style="background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;">Tappe verificate: 0 / 3</span>
+        <span id="hud-grade" class="pill" style="background:#dcfce7;color:#15803d;border-color:#86efac;">Voto stimato: — / 10</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="printDossier()">🖨️ Stampa / PDF Fascicolo</button>
+        <button class="btn btn-ok btn-sm" onclick="goStep(4)">☁️ Valutazione &amp; Consegna</button>
+      </div>
+    </div>
+
+    <!-- STEPPER -->
+    <nav class="stepper no-print" aria-label="Tappe del laboratorio">
+      <button id="st-btn-1" class="step-btn active" onclick="goStep(1)">
+        <span class="s-num">Tappa 1 · Diritto</span>
+        <span class="s-lbl">📜 Atto Costitutivo</span>
+      </button>
+      <button id="st-btn-2" class="step-btn" onclick="goStep(2)">
+        <span class="s-num">Tappa 2 · Gestione</span>
+        <span class="s-lbl">🧾 Acquisti, Vendite &amp; Utile</span>
+      </button>
+      <button id="st-btn-3" class="step-btn" onclick="goStep(3)">
+        <span class="s-num">Tappa 3 · Assemblea</span>
+        <span class="s-lbl">⚖️ Dividendi &amp; Partita Doppia</span>
+      </button>
+      <button id="st-btn-4" class="step-btn" onclick="goStep(4)">
+        <span class="s-num">Tappa 4 · Consegna</span>
+        <span class="s-lbl">🖨️ Fascicolo &amp; Cloud</span>
+      </button>
+    </nav>
+
+    <!-- 2-COLUMN WORKSPACE -->
+    <div class="workspace-grid">
+      <!-- LEFT: ACTIVE STAGE -->
+      <div id="stage-container" class="no-print">
+        <!-- TAPPA 1 -->
+        <section id="step-1" class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h2 class="card-title">📜 Tappa 1 · Genera l’Atto Costitutivo Notarile</h2>
+            <button class="btn btn-law btn-sm" onclick="speakText(getLawSpeech(1))">🔊 Ascolta Guida Giuridica</button>
+          </div>
+          <div class="law-box">
+            <strong>⚖️ Riferimenti del Codice Civile:</strong> La <strong>S.p.A.</strong> si costituisce per atto pubblico notarile (<strong>Art. 2328 c.c.</strong>) con capitale minimo di <strong>€ 50.000</strong> (<strong>Art. 2327 c.c.</strong>) diviso in azioni. La <strong>S.r.l. ordinaria</strong> si costituisce ex <strong>Art. 2463 c.c.</strong> con capitale minimo di <strong>€ 10.000</strong> diviso in quote. Per i conferimenti in denaro va versato subito almeno il <strong>25%</strong> presso una banca su <em>Banca c/c vincolato</em> (<strong>Art. 2342 c.c.</strong>; 100% se socio unico).<br/>
+            <span style="font-size:0.8rem;">🔒 <em>GDPR Privacy-by-Design:</em> usa nomi di fantasia per i soci (es. Socio Alfa, Socio Beta), mai nomi reali dei compagni.</span>
+          </div>
+
+          <div class="form-3" style="margin-top:12px;">
+            <div class="field">
+              <label for="c-forma">Forma Giuridica</label>
+              <select id="c-forma" class="inp" onchange="onCompanyChange()">
+                <option value="S.p.A.">S.p.A. (min € 50.000 · Azioni)</option>
+                <option value="S.r.l.">S.r.l. ordinaria (min € 10.000 · Quote)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="c-denom">Denominazione Sociale (inventa il nome!)</label>
+              <input id="c-denom" class="inp" value="Salento BioFood" oninput="onCompanyChange()" maxlength="60" />
+            </div>
+            <div class="field">
+              <label for="c-sede">Comune Sede Legale</label>
+              <input id="c-sede" class="inp" value="Casarano (LE)" oninput="onCompanyChange()" maxlength="50" />
+            </div>
+          </div>
+
+          <div class="form-2" style="margin-top:10px;">
+            <div class="field">
+              <label for="c-oggetto">Oggetto Sociale (attività economica svolta)</label>
+              <input id="c-oggetto" class="inp" value="Produzione e commercializzazione di olio extravergine d'oliva, conserve tipiche salentine e servizi di consulenza agroalimentare" oninput="onCompanyChange()" maxlength="180" />
+            </div>
+            <div class="field">
+              <label for="c-soci">Soci Fondatori (usa sigle/pseudonimi)</label>
+              <input id="c-soci" class="inp" value="Socio Alfa (40%), Socio Beta (35%), Socio Gamma (25%)" oninput="onCompanyChange()" maxlength="120" />
+            </div>
+          </div>
+
+          <div class="form-3" style="margin-top:10px;">
+            <div class="field">
+              <label for="c-cs">Capitale Sociale Sottoscritto (€)</label>
+              <input id="c-cs" class="inp inp-num" type="number" step="1000" min="1000" value="100000" oninput="onCompanyChange()" />
+            </div>
+            <div class="field">
+              <label for="c-vn" id="lbl-vn">Valore Nominale 1 Azione (€)</label>
+              <input id="c-vn" class="inp inp-num" type="number" step="1" min="1" value="10" oninput="onCompanyChange()" />
+            </div>
+            <div class="field">
+              <label for="c-rstat">% Riserva Statutaria (da Statuto)</label>
+              <select id="c-rstat" class="inp" onchange="onCompanyChange()">
+                <option value="5" selected>5% dell'utile netto</option>
+                <option value="10">10% dell'utile netto</option>
+                <option value="3">3% dell'utile netto</option>
+                <option value="0">0% (nessuna riserva statutaria)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="cs-legal-alert" class="err-box hidden"></div>
+
+          <!-- ANTEPRIMA ATTO COSTITUTIVO NOTARILE -->
+          <div class="deed-box" id="deed-preview"></div>
+
+          <!-- VERIFICA TAPPA 1 -->
+          <div class="verify-box">
+            <h4>🧮 Verifica Contabile Tappa 1 (Costituzione &amp; Art. 2342 c.c.)</h4>
+            <p class="muted" style="margin:0 0 10px;">Calcola i valori reali della <strong>tua società</strong> in base al Capitale Sociale scelto sopra:</p>
+            <div class="form-2">
+              <div class="field">
+                <label for="v1-vincolato">1) Versamento obbligatorio 25% su <code>Banca c/c vincolato</code> (€)</label>
+                <input id="v1-vincolato" class="inp inp-num" placeholder="es. 25000" />
+              </div>
+              <div class="field">
+                <label for="v1-residuo">2) Capitale residuo ancora da richiamare ai soci (75%) (€)</label>
+                <input id="v1-residuo" class="inp inp-num" placeholder="es. 75000" />
+              </div>
+            </div>
+            <div style="margin-top:10px;">
+              <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:4px;">3) Quesito Partita Doppia: al momento del versamento del 25% in banca, come si registra il conto <code>Banca c/c vincolato</code>?</label>
+              <div class="mcq-opts" id="v1-mcq">
+                <label class="mcq-opt" onclick="selectMcq('v1', 0)"><input type="radio" name="v1q" value="0" /> In <strong>DARE (VF+)</strong> perché aumenta la disponibilità finanziaria vincolata della società, contro <em>Azionisti/Soci c/sottoscrizione</em> in AVERE (VF−).</label>
+                <label class="mcq-opt" onclick="selectMcq('v1', 1)"><input type="radio" name="v1q" value="1" /> In <strong>AVERE (VE+)</strong> perché rappresenta un ricavo iniziale della società.</label>
+                <label class="mcq-opt" onclick="selectMcq('v1', 2)"><input type="radio" name="v1q" value="2" /> In <strong>AVERE (VF−)</strong> perché è un debito della società verso il notaio.</label>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+              <button class="btn btn-primary" onclick="verifyStep1()">✅ Verifica Tappa 1</button>
+              <button class="btn btn-outline" onclick="pushCostituzioneToPrimaNota()">📤 Invia Costituzione in Prima Nota</button>
+              <button class="btn btn-ok" onclick="goStep(2)">Vai a Tappa 2 →</button>
+            </div>
+            <div id="fb-1" class="hidden"></div>
+          </div>
+        </section>
+
+        <!-- TAPPA 2 -->
+        <section id="step-2" class="card hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h2 class="card-title">🧾 Tappa 2 · Acquisti, Vendite (IVA di legge) &amp; Utile Coerente</h2>
+            <button class="btn btn-law btn-sm" onclick="speakText(getLawSpeech(2))">🔊 Ascolta Regola IVA &amp; Utile</button>
+          </div>
+          <div class="law-box">
+            <strong>⚖️ Coerenza Fiscale e Contabile (D.P.R. 633/1972 &amp; Art. 2433 c.c.):</strong>
+            Le aliquote IVA <strong>non sono a scelta libera dell’impresa</strong>, ma dipendono per legge dal tipo di bene o servizio (4% essenziali agricoli, 10% ristorazione/conserve/alberghiero, 22% aliquota ordinaria/servizi/vino).<br/>
+            <strong>Regola d’oro del Conto Economico:</strong> l’IVA è una partita <em>finanziaria</em> (credito o debito verso lo Stato) e <strong>NON entra mai nel Conto Economico</strong>! L’utile deriva solo da <em>Ricavi Netti − Costi Netti − IRES 24%</em>.
+          </div>
+
+          <h3 style="margin:12px 0 8px;font-size:0.96rem;color:#991b1b;">📥 2 Acquisti dell’esercizio (Costi + IVA a credito)</h3>
+          <div id="buy-ops-box"></div>
+
+          <h3 style="margin:14px 0 8px;font-size:0.96rem;color:#166534;">📤 2 Vendite dell’esercizio (Ricavi + IVA a debito)</h3>
+          <div id="sell-ops-box"></div>
+
+          <!-- MINI CONTO ECONOMICO LIVE -->
+          <h3 style="margin:14px 0 6px;font-size:0.98rem;color:#1e3a8a;">📊 Riepilogo Operazioni &amp; Situazione Economica</h3>
+          <div id="ce-preview"></div>
+          <div id="loss-alert" class="err-box hidden"></div>
+
+          <!-- VERIFICA TAPPA 2 -->
+          <div class="verify-box">
+            <h4>🧮 Verifica Contabile Tappa 2 (Determinazione dell’Utile Netto Coerente)</h4>
+            <p class="muted" style="margin:0 0 10px;">Calcola i totali del <strong>Mini Conto Economico</strong> della tua azienda (ricorda: usa solo gli <strong>imponibili netti senza IVA</strong>, arrotondando ai centesimi):</p>
+            <div class="form-3">
+              <div class="field">
+                <label for="v2-ricavi">1) Totale Ricavi Netti (senza IVA) (€)</label>
+                <input id="v2-ricavi" class="inp inp-num" placeholder="Somma imponibili vendite" />
+              </div>
+              <div class="field">
+                <label for="v2-costi">2) Totale Costi Netti (senza IVA) (€)</label>
+                <input id="v2-costi" class="inp inp-num" placeholder="Somma imponibili acquisti" />
+              </div>
+              <div class="field">
+                <label for="v2-rai">3) Utile Ante Imposte (Ricavi − Costi) (€)</label>
+                <input id="v2-rai" class="inp inp-num" placeholder="Ricavi − Costi" />
+              </div>
+            </div>
+            <div class="form-2" style="margin-top:9px;">
+              <div class="field">
+                <label for="v2-ires">4) Imposte sul reddito — IRES 24% (€)</label>
+                <input id="v2-ires" class="inp inp-num" placeholder="24% dell'Utile Ante Imposte" />
+              </div>
+              <div class="field">
+                <label for="v2-utile">5) Utile Netto d'Esercizio (€)</label>
+                <input id="v2-utile" class="inp inp-num" placeholder="Ante Imposte − IRES" />
+              </div>
+            </div>
+            <div style="margin-top:10px;">
+              <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:4px;">6) Quesito Fiscale: perché l’IVA calcolata sulle 4 fatture sopra NON modifica l’Utile d’Esercizio?</label>
+              <div class="mcq-opts" id="v2-mcq">
+                <label class="mcq-opt" onclick="selectMcq('v2', 0)"><input type="radio" name="v2q" value="0" /> Perché l’IVA è un’imposta neutrale per l’impresa: genera <em>IVA ns/credito</em> (DARE, VF+) e <em>IVA ns/debito</em> (AVERE, VF−) verso lo Stato, non costi né ricavi.</label>
+                <label class="mcq-opt" onclick="selectMcq('v2', 1)"><input type="radio" name="v2q" value="1" /> Perché le società di capitali (S.p.A. e S.r.l.) sono esenti dall’IVA per legge.</label>
+                <label class="mcq-opt" onclick="selectMcq('v2', 2)"><input type="radio" name="v2q" value="2" /> Perché l’IVA si somma solo al Capitale Sociale nell’Atto Costitutivo.</label>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+              <button class="btn btn-primary" onclick="verifyStep2()">✅ Verifica Tappa 2</button>
+              <button class="btn btn-ok" onclick="goStep(3)">Vai a Tappa 3 (Dividendi) →</button>
+            </div>
+            <div id="fb-2" class="hidden"></div>
+          </div>
+        </section>
+
+        <!-- TAPPA 3 -->
+        <section id="step-3" class="card hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h2 class="card-title">⚖️ Tappa 3 · Delibera di Riparto Utili, Dividendi &amp; Partita Doppia</h2>
+            <button class="btn btn-law btn-sm" onclick="speakText(getLawSpeech(3))">🔊 Ascolta Regola Dividendi</button>
+          </div>
+          <div class="law-box">
+            <strong>⚖️ Procedura di Riparto (Artt. 2430 &amp; 2433 c.c. + D.P.R. 600/1973):</strong>
+            1) Accantona almeno il <strong>5% (1/20)</strong> dell’Utile Netto a <strong>Riserva Legale</strong> finché questa non raggiunge il <strong>20% (1/5)</strong> del Capitale Sociale.<br/>
+            2) Accantona la <strong>Riserva Statutaria</strong> nella percentuale che hai fissato nell’Art. 5 del tuo Statuto.<br/>
+            3) Dividi l’utile residuo per il numero di azioni/quote, arrotonda per difetto il <strong>dividendo unitario</strong> (il resto va ad <strong>Utile a nuovo</strong>).<br/>
+            4) Al pagamento ai soci persone fisiche non imprenditori, la società trattiene come sostituto d’imposta la <strong>Ritenuta fiscale del 26%</strong> (<code>Erario c/ritenute da versare</code> in AVERE).
+          </div>
+
+          <div id="step3-loss-block" class="err-box hidden"></div>
+
+          <div id="step3-body">
+            <!-- RIEPILOGO DATI DA TAPPA 1 E 2 -->
+            <div id="div-inputs-summary" class="warn-box"></div>
+
+            <div class="form-2" style="margin:10px 0;">
+              <div class="field">
+                <label for="d-round">Criterio di arrotondamento per difetto del dividendo unitario</label>
+                <select id="d-round" class="inp" onchange="renderStep3Header()">
+                  <option value="0.10" selected>Al decimo di euro (€ 0,10) — genera un Utile a nuovo chiaro</option>
+                  <option value="0.05">Ai 5 centesimi (€ 0,05)</option>
+                  <option value="0.01">Al centesimo di euro (€ 0,01)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="d-rl-pre">Riserva Legale già accantonata in esercizi precedenti (€)</label>
+                <input id="d-rl-pre" class="inp inp-num" type="number" min="0" step="500" value="0" oninput="renderStep3Header()" />
+              </div>
+            </div>
+
+            <!-- VERIFICA CALCOLI RIPARTO -->
+            <div class="verify-box">
+              <h4>🧮 Parte A · Calcola il Piano di Riparto Utili &amp; la Ritenuta 26%</h4>
+              <div class="form-3">
+                <div class="field">
+                  <label for="v3-rl">1) Riserva Legale 5% (€)</label>
+                  <input id="v3-rl" class="inp inp-num" placeholder="5% Utile (max 20% CS)" />
+                </div>
+                <div class="field">
+                  <label for="v3-rs">2) Riserva Statutaria (<span id="lbl-rstat-pct">5</span>%) (€)</label>
+                  <input id="v3-rs" class="inp inp-num" placeholder="da tuo Statuto" />
+                </div>
+                <div class="field">
+                  <label for="v3-divunit">3) Dividendo Unitario arrotondato (€)</label>
+                  <input id="v3-divunit" class="inp inp-num" placeholder="es. 1,50" />
+                </div>
+              </div>
+              <div class="form-3" style="margin-top:9px;">
+                <div class="field">
+                  <label for="v3-divlordi">4) Dividendi Lordi Totali (€)</label>
+                  <input id="v3-divlordi" class="inp inp-num" placeholder="Div. unit. × N. titoli" />
+                </div>
+                <div class="field">
+                  <label for="v3-nuovo">5) Utile a nuovo (€)</label>
+                  <input id="v3-nuovo" class="inp inp-num" placeholder="Residuo non distribuito" />
+                </div>
+                <div class="field">
+                  <label for="v3-rit26">6) Ritenuta Fiscale 26% (€)</label>
+                  <input id="v3-rit26" class="inp inp-num" placeholder="26% dei Dividendi Lordi" />
+                </div>
+              </div>
+              <div class="form-2" style="margin-top:9px;">
+                <div class="field">
+                  <label for="v3-netto">7) Importo Netto pagato ai soci via Banca c/c (€)</label>
+                  <input id="v3-netto" class="inp inp-num" placeholder="Dividendi Lordi − Ritenuta 26%" />
+                </div>
+                <div class="field" style="display:flex;align-items:flex-end;">
+                  <button class="btn btn-outline btn-sm" style="width:100%;" onclick="askTutorQuick('Mi aiuti passo passo a controllare i calcoli del riparto utili della mia azienda senza darmi subito la risposta finale?')">🤖 Chiedi aiuto al Tutor IA</button>
+                </div>
+              </div>
+
+              <!-- PARTITA DOPPIA FASE 1 & FASE 2 -->
+              <h4 style="margin-top:16px;">📒 Parte B · Verifica le 2 Scritture in Partita Doppia</h4>
+              <div class="form-2">
+                <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:11px;">
+                  <strong style="font-size:0.86rem;color:#1e3a8a;">Scrittura 1 · Delibera Assembleare di Riparto</strong>
+                  <div class="field" style="margin-top:8px;">
+                    <label for="pd1-dare">Conto in DARE (chiude l'utile da ripartire):</label>
+                    <select id="pd1-dare" class="inp">
+                      <option value="">— Seleziona conto —</option>
+                      <option value="utile">Utile d'esercizio (VE− chiusura utile)</option>
+                      <option value="banca">Banca X c/c (VF+)</option>
+                      <option value="azionisti">Azionisti / Soci c/dividendi (VF+)</option>
+                    </select>
+                  </div>
+                  <div class="field" style="margin-top:7px;">
+                    <label for="pd1-avere">Conto del debito verso i soci in AVERE (VF−):</label>
+                    <select id="pd1-avere" class="inp">
+                      <option value="">— Seleziona conto —</option>
+                      <option value="azionisti">Azionisti / Soci c/dividendi (VF−)</option>
+                      <option value="fornitori">Debiti v/fornitori (VF−)</option>
+                      <option value="capitale">Capitale sociale (VE+)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:11px;">
+                  <strong style="font-size:0.86rem;color:#15803d;">Scrittura 2 · Pagamento Dividendi con Ritenuta 26%</strong>
+                  <div class="field" style="margin-top:8px;">
+                    <label for="pd2-dare">Conto in DARE (estingue il debito verso i soci):</label>
+                    <select id="pd2-dare" class="inp">
+                      <option value="">— Seleziona conto —</option>
+                      <option value="azionisti">Azionisti / Soci c/dividendi (VF+)</option>
+                      <option value="erario">Erario c/ritenute da versare (VF+)</option>
+                      <option value="utile">Utile d'esercizio (VE−)</option>
+                    </select>
+                  </div>
+                  <div class="field" style="margin-top:7px;">
+                    <label for="pd2-avere">Conti in AVERE (trattenuta fiscale + uscita banca):</label>
+                    <select id="pd2-avere" class="inp">
+                      <option value="">— Seleziona conti —</option>
+                      <option value="erario_banca">Erario c/ritenute da versare (26%) + Banca X c/c (74%)</option>
+                      <option value="iva_banca">IVA ns/debito (26%) + Banca X c/c (74%)</option>
+                      <option value="solo_banca">Solo Banca X c/c per il 100% senza ritenute</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+                <button class="btn btn-primary" onclick="verifyStep3()">✅ Verifica Tappa 3</button>
+                <button class="btn btn-outline" onclick="pushDividendiToPrimaNota()">📤 Invia Riparto &amp; Pagamento in Prima Nota</button>
+                <button class="btn btn-ok" onclick="goStep(4)">Vai a Tappa 4 (Fascicolo &amp; Consegna) →</button>
+              </div>
+              <div id="fb-3" class="hidden"></div>
+            </div>
+
+            <!-- ANTEPRIMA TABELLA SCRITTURE PD (visibile dopo verifica) -->
+            <div id="pd-solution-box" class="hidden" style="margin-top:12px;"></div>
+          </div>
+        </section>
+
+        <!-- TAPPA 4 -->
+        <section id="step-4" class="card hidden">
+          <h2 class="card-title">🖨️ Tappa 4 · Fascicolo Societario, Valutazione &amp; Consegna Cloud</h2>
+          <p class="muted">Controlla la tua valutazione complessiva, stampa/salva in PDF il Fascicolo completo (Atto Costitutivo + Mini Conto Economico + Verbale di Riparto) e invia la consegna certificata alla Console Docente.</p>
+
+          <div id="rubric-grid" class="rubric-grid"></div>
+
+          <div class="warn-box" id="summary-recap"></div>
+
+          <div class="field" style="margin-top:12px;">
+            <label for="final-note">Riflessione finale o nota per il Docente (facoltativa — non inserire dati personali):</label>
+            <textarea id="final-note" class="inp" rows="2" placeholder="Es. Ho scelto una S.p.A. agroalimentare con riserva statutaria 5% per autofinanziare i nuovi investimenti..."></textarea>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+            <button class="btn btn-amber" onclick="printDossier()">🖨️ Stampa / Salva PDF Fascicolo Completo</button>
+            <button class="btn btn-ok" onclick="submitToCloud()">☁️ Invia Consegna Certificata al Docente</button>
+          </div>
+          <div id="submit-fb" class="hidden" style="margin-top:12px;"></div>
+        </section>
+      </div>
+
+      <!-- RIGHT: PERSISTENT GEMINI AI TUTOR SIDEBAR -->
+      <aside class="ai-sidebar no-print" aria-label="Tutor IA Notaio e Commercialista">
+        <div class="ai-head">
+          <div>
+            <strong style="font-size:0.95rem;">🤖 Tutor IA · Notaio &amp; CFO</strong>
+            <div style="font-size:0.74rem;opacity:0.9;">Legge in tempo reale i dati della tua società</div>
+          </div>
+          <span id="ai-status-pill" class="ai-status">⏳ Connessione…</span>
+        </div>
+
+        <div class="ai-pills" id="ai-quick-pills">
+          <button class="ai-pill" onclick="askTutorQuick('Perché per legge devo versare subito il 25% in Banca c/c vincolato?')">⚖️ Perché il 25% vincolato?</button>
+          <button class="ai-pill" onclick="askTutorQuick('Perché l\'IVA degli acquisti e delle vendite non entra nel Conto Economico?')">🧾 L'IVA entra nell'Utile?</button>
+          <button class="ai-pill" onclick="askTutorQuick('Come funziona la Riserva Legale del 5% e il limite del 20% del Capitale Sociale?')">🛡️ Riserva Legale 5%</button>
+          <button class="ai-pill" onclick="askTutorQuick('Come si registra in Partita Doppia il pagamento dei dividendi con ritenuta fiscale del 26%?')">📒 PD Ritenuta 26%</button>
+        </div>
+
+        <div class="ai-msgs" id="ai-msgs">
+          <div class="msg msg-ai">👋 Benvenuto in Studio! Sono il tuo <strong>Tutor IA Notaio &amp; Commercialista</strong>.
+
+Mentre progetti la tua S.p.A. o S.r.l., conosco già i tuoi numeri simulati: clicca uno dei pulsanti qui sopra o scrivimi qualsiasi dubbio su <em>Atto Costitutivo, IVA, IRES, Riserva Legale, Dividendi e Partita Doppia</em>!</div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 10px;background:#f1f5f9;border-top:1px solid #e2e8f0;font-size:0.74rem;color:var(--muted);">
+          <span id="ai-counter">Domande fatte: 0</span>
+          <button class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:0.72rem;" onclick="speakLastAi()">🔊 Ascolta ultima risposta</button>
+        </div>
+
+        <div class="ai-input-row">
+          <input id="ai-inp" class="inp" placeholder="Chiedi al Notaio & CFO..." onkeydown="if(event.key==='Enter'){sendTutorMsg();}" />
+          <button id="ai-send-btn" class="btn btn-law btn-sm" onclick="sendTutorMsg()">Invia</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- PRINTABLE DOSSIER (rendered dynamically before window.print()) -->
+    <section id="print-dossier"></section>
+  </main>
+
+  <script>
+    const VAT_CATALOG = [
+      { code: '4',  rate: 4,  label: '4% · Agricoli / Alimentari essenziali (olio, farina, ortaggi, pane)' },
+      { code: '10', rate: 10, label: '10% · Conserve, ristorazione, ospitalità alberghiera, energia' },
+      { code: '22', rate: 22, label: '22% · Aliquota ordinaria (servizi, consulenze, vino, imballaggi, IT)' }
+    ];
+
+    const state = {
+      step: 1,
+      dsa: false,
+      authed: false,
+      cls: '',
+      stud: '',
+      pin: '',
+      company: {
+        forma: 'S.p.A.',
+        denom: 'Salento BioFood',
+        sede: 'Casarano (LE)',
+        oggetto: "Produzione e commercializzazione di olio extravergine d'oliva, conserve tipiche salentine e servizi di consulenza agroalimentare",
+        soci: 'Socio Alfa (40%), Socio Beta (35%), Socio Gamma (25%)',
+        cs: 100000,
+        vn: 10,
+        rstatPct: 5
+      },
+      ops: {
+        buys: [
+          { desc: 'Acquisto olive e materie prime agricole locali', vat: 4, net: 28000 },
+          { desc: 'Acquisto bottiglie, imballaggi e consulenza marketing', vat: 22, net: 17000 }
+        ],
+        sells: [
+          { desc: 'Vendita olio EVO certificato a clienti B2B', vat: 4, net: 58000 },
+          { desc: 'Vendita conserve tipiche salentine a ristoranti', vat: 10, net: 27000 }
+        ]
+      },
+      roundStep: 0.10,
+      rlPre: 0,
+      mcq: { v1: null, v2: null },
+      verified: { s1: false, s2: false, s3: false },
+      scores: { atto: 0, gestione: 0, dividendi: 0 },
+      aiHistory: [],
+      aiDomande: 0,
+      lastAiReply: ''
+    };
+
+    let activeAudio = null;
+    const ttsCache = new Map();
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function fmtEur(n) {
+      return Number(n || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function round2(n) {
+      return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+    }
+
+    function parseNumIt(v) {
+      const s = String(v || '').trim().replace(/[€\s]/g, '');
+      if (!s) return NaN;
+      if (s.includes(',') && s.includes('.')) return Number(s.replace(/\./g, '').replace(',', '.'));
+      if (s.includes(',')) return Number(s.replace(',', '.'));
+      if ((s.match(/\./g) || []).length > 1) return Number(s.replace(/\./g, ''));
+      if (/^\d+\.\d{3}$/.test(s)) return Number(s.replace('.', ''));
+      return Number(s);
+    }
+
+    function approxEq(a, b, tol = 0.05) {
+      return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= tol;
+    }
+
+    // ==================== CORE CALCULATIONS ====================
+    function getCompanyMath() {
+      const c = state.company;
+      const minCs = c.forma === 'S.p.A.' ? 50000 : 10000;
+      const cs = Math.max(0, Number(c.cs) || 0);
+      const vn = Math.max(1, Number(c.vn) || 1);
+      const numTitoli = Math.max(1, Math.floor(cs / vn));
+      const exactDiv = cs > 0 && (cs % vn === 0);
+      const vincolato25 = round2(cs * 0.25);
+      const residuo75 = round2(cs - vincolato25);
+      const legalOk = cs >= minCs && exactDiv && String(c.denom || '').trim().length >= 2;
+      return { minCs, cs, vn, numTitoli, exactDiv, vincolato25, residuo75, legalOk };
+    }
+
+    function getCeMath() {
+      const buyDetails = state.ops.buys.map(o => {
+        const net = Math.max(0, Number(o.net) || 0);
+        const vat = Number(o.vat) || 0;
+        const iva = round2(net * vat / 100);
+        return { ...o, net, vat, iva, tot: round2(net + iva) };
+      });
+      const sellDetails = state.ops.sells.map(o => {
+        const net = Math.max(0, Number(o.net) || 0);
+        const vat = Number(o.vat) || 0;
+        const iva = round2(net * vat / 100);
+        return { ...o, net, vat, iva, tot: round2(net + iva) };
+      });
+      const totCosti = round2(buyDetails.reduce((s, x) => s + x.net, 0));
+      const totIvaCred = round2(buyDetails.reduce((s, x) => s + x.iva, 0));
+      const totRicavi = round2(sellDetails.reduce((s, x) => s + x.net, 0));
+      const totIvaDeb = round2(sellDetails.reduce((s, x) => s + x.iva, 0));
+      const rai = round2(totRicavi - totCosti);
+      const ires = rai > 0 ? round2(rai * 0.24) : 0;
+      const utileNetto = round2(rai - ires);
+      const saldoIva = round2(totIvaDeb - totIvaCred);
+      return { buyDetails, sellDetails, totCosti, totIvaCred, totRicavi, totIvaDeb, rai, ires, utileNetto, saldoIva };
+    }
+
+    function getDivMath() {
+      const cm = getCompanyMath();
+      const ce = getCeMath();
+      const utile = ce.utileNetto;
+      if (utile <= 0) {
+        return { profitable: false, utile, rl: 0, rlCap: round2(cm.cs * 0.20), rs: 0, distribuibile: 0, divUnit: 0, divLordi: 0, utileNuovo: 0, rit26: 0, nettoSoci: 0 };
+      }
+      const rlCap = round2(cm.cs * 0.20);
+      const rlPre = Math.max(0, Number(state.rlPre) || 0);
+      const rlMissing = Math.max(0, round2(rlCap - rlPre));
+      const rlRaw = round2(utile * 0.05);
+      const rl = Math.min(rlRaw, rlMissing);
+      const rs = round2(utile * (Number(state.company.rstatPct) || 0) / 100);
+      const distribuibile = Math.max(0, round2(utile - rl - rs));
+      const step = Number(state.roundStep) || 0.10;
+      const rawUnit = distribuibile / cm.numTitoli;
+      const divUnit = round2(Math.floor((rawUnit + 1e-9) / step) * step);
+      const divLordi = round2(divUnit * cm.numTitoli);
+      const utileNuovo = round2(distribuibile - divLordi);
+      const rit26 = round2(divLordi * 0.26);
+      const nettoSoci = round2(divLordi - rit26);
+      return { profitable: true, utile, rl, rlCap, rlPre, rlCapped: rl < rlRaw, rs, distribuibile, divUnit, divLordi, utileNuovo, rit26, nettoSoci };
+    }
+
+    // ==================== AUTH & STORAGE ====================
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem('contascuola_lab_atto_div_v1');
+        if (raw) {
+          const d = JSON.parse(raw);
+          if (d.company) Object.assign(state.company, d.company);
+          if (d.ops) state.ops = d.ops;
+          if (d.verified) Object.assign(state.verified, d.verified);
+          if (d.scores) Object.assign(state.scores, d.scores);
+          if (d.cls) state.cls = d.cls;
+          if (d.stud) state.stud = d.stud;
+          if (d.pin) state.pin = d.pin;
+          if (d.authed) state.authed = true;
+        }
+        // Eredita credenziali da ContaScuola o lab_spa_k se non ancora inserite
+        if (!state.cls || !state.stud) {
+          const kRaw = localStorage.getItem('contascuola_lab_spa_k_v1');
+          if (kRaw) {
+            const kd = JSON.parse(kRaw);
+            if (kd.cls) state.cls = kd.cls;
+            if (kd.stud) state.stud = kd.stud;
+            if (kd.pin) state.pin = kd.pin;
+          }
+        }
+      } catch (_) {}
+      document.getElementById('inp-cls').value = state.cls || '';
+      document.getElementById('inp-stud').value = state.stud || '';
+      document.getElementById('inp-pin').value = state.pin || '';
+      if (state.authed && state.cls && state.stud) {
+        markAuthedBadge();
+      }
+      syncInputsFromState();
+    }
+
+    function persistSaved() {
+      try {
+        localStorage.setItem('contascuola_lab_atto_div_v1', JSON.stringify({
+          company: state.company,
+          ops: state.ops,
+          verified: state.verified,
+          scores: state.scores,
+          cls: state.cls,
+          stud: state.stud,
+          pin: state.pin,
+          authed: state.authed
+        }));
+      } catch (_) {}
+    }
+
+    function markAuthedBadge() {
+      const b = document.getElementById('auth-badge');
+      b.textContent = `✅ Autenticato: ${state.stud} · ${state.cls}`;
+      b.style.background = '#dcfce7';
+      b.style.color = '#15803d';
+      b.style.borderColor = '#4ade80';
+    }
+
+    async function authenticateStudent() {
+      const cls = (document.getElementById('inp-cls').value || '').trim().toUpperCase();
+      const stud = (document.getElementById('inp-stud').value || '').trim().toUpperCase();
+      const pin = (document.getElementById('inp-pin').value || '').replace(/\D/g, '').trim();
+      const errEl = document.getElementById('auth-err');
+      errEl.classList.add('hidden');
+      if (!cls || !stud) {
+        errEl.textContent = '⚠️ Inserisci Codice Classe e Codice Studente.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      try {
+        const res = await fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'student_auth', codice_classe: cls, codice_studente: stud, student_pin: pin })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Verifica PIN non riuscita');
+        state.authed = true; state.cls = cls; state.stud = stud; state.pin = pin;
+        markAuthedBadge();
+        persistSaved();
+      } catch (err) {
+        errEl.textContent = '❌ ' + err.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    // ==================== PRESETS & SYNC ====================
+    function loadSamplePreset(kind) {
+      if (kind === 'spa') {
+        state.company = {
+          forma: 'S.p.A.',
+          denom: 'Salento BioFood',
+          sede: 'Casarano (LE)',
+          oggetto: "Produzione e commercializzazione di olio extravergine d'oliva, conserve tipiche salentine e servizi di consulenza agroalimentare",
+          soci: 'Socio Alfa (40%), Socio Beta (35%), Socio Gamma (25%)',
+          cs: 100000,
+          vn: 10,
+          rstatPct: 5
+        };
+        state.ops = {
+          buys: [
+            { desc: 'Acquisto olive e materie prime agricole locali', vat: 4, net: 28000 },
+            { desc: 'Acquisto bottiglie, imballaggi e consulenza marketing', vat: 22, net: 17000 }
+          ],
+          sells: [
+            { desc: 'Vendita olio EVO certificato a clienti B2B', vat: 4, net: 58000 },
+            { desc: 'Vendita conserve tipiche salentine a ristoranti', vat: 10, net: 27000 }
+          ]
+        };
+      } else {
+        state.company = {
+          forma: 'S.r.l.',
+          denom: 'Puglia GreenTech',
+          sede: 'Lecce (LE)',
+          oggetto: 'Progettazione software per agricoltura di precisione, sensoristica IoT e servizi digitali per strutture ricettive',
+          soci: 'Socio Delta (50%), Socio Omega (50%)',
+          cs: 20000,
+          vn: 10,
+          rstatPct: 10
+        };
+        state.ops = {
+          buys: [
+            { desc: 'Acquisto sensori IoT e server cloud annuali', vat: 22, net: 14000 },
+            { desc: 'Acquisto servizi tecnici e licenze software', vat: 22, net: 11000 }
+          ],
+          sells: [
+            { desc: 'Vendita piattaforme digitali per agriturismi', vat: 22, net: 34000 },
+            { desc: 'Consulenza e manutenzione annuale smart-farm', vat: 22, net: 16000 }
+          ]
+        };
+      }
+      state.verified = { s1: false, s2: false, s3: false };
+      state.scores = { atto: 0, gestione: 0, dividendi: 0 };
+      syncInputsFromState();
+      renderAll();
+      persistSaved();
+    }
+
+    function syncInputsFromState() {
+      document.getElementById('c-forma').value = state.company.forma;
+      document.getElementById('c-denom').value = state.company.denom;
+      document.getElementById('c-sede').value = state.company.sede;
+      document.getElementById('c-oggetto').value = state.company.oggetto;
+      document.getElementById('c-soci').value = state.company.soci;
+      document.getElementById('c-cs').value = state.company.cs;
+      document.getElementById('c-vn').value = state.company.vn;
+      document.getElementById('c-rstat').value = String(state.company.rstatPct);
+      document.getElementById('d-round').value = String(state.roundStep);
+      document.getElementById('d-rl-pre').value = String(state.rlPre);
+    }
+
+    function onCompanyChange() {
+      state.company.forma = document.getElementById('c-forma').value;
+      state.company.denom = document.getElementById('c-denom').value;
+      state.company.sede = document.getElementById('c-sede').value;
+      state.company.oggetto = document.getElementById('c-oggetto').value;
+      state.company.soci = document.getElementById('c-soci').value;
+      state.company.cs = Number(document.getElementById('c-cs').value) || 0;
+      state.company.vn = Math.max(1, Number(document.getElementById('c-vn').value) || 1);
+      state.company.rstatPct = Number(document.getElementById('c-rstat').value) || 0;
+      renderDeed();
+      renderStep3Header();
+      updateHud();
+      persistSaved();
+    }
+
+    // ==================== RENDERING ====================
+    function renderDeed() {
+      const c = state.company;
+      const m = getCompanyMath();
+      const titoloSing = c.forma === 'S.p.A.' ? 'Azione' : 'Quota unitaria';
+      const titoloPl = c.forma === 'S.p.A.' ? 'azioni ordinarie' : 'quote di partecipazione (unità di calcolo)';
+      document.getElementById('lbl-vn').textContent = `Valore Nominale 1 ${titoloSing} (€)`;
+
+      const al = document.getElementById('cs-legal-alert');
+      const errs = [];
+      if (m.cs < m.minCs) {
+        errs.push(`⚠️ Capitale Sociale sotto il minimo legale! Per una ${c.forma} il Codice Civile (${c.forma === 'S.p.A.' ? 'Art. 2327 c.c.' : 'Art. 2463 c.c.'}) richiede almeno € ${fmtEur(m.minCs)}.`);
+      }
+      if (m.cs > 0 && !m.exactDiv) {
+        errs.push(`⚠️ Il Capitale Sociale (€ ${fmtEur(m.cs)}) deve essere divisibile esattamente per il Valore Nominale (€ ${fmtEur(m.vn)}).`);
+      }
+      if (errs.length) {
+        al.innerHTML = errs.join('<br/>');
+        al.classList.remove('hidden');
+      } else {
+        al.classList.add('hidden');
+      }
+
+      const todayStr = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'long', year: 'numeric' });
+      const artRef = c.forma === 'S.p.A.' ? 'Art. 2328 c.c.' : 'Art. 2463 c.c.';
+
+      document.getElementById('deed-preview').innerHTML = `
+        <div class="deed-head">
+          <div class="deed-meta">Repubblica Italiana · Studio Notarile Didattico ContaScuola · Repertorio N. 2026/4AFM</div>
+          <div class="deed-title">ATTO COSTITUTIVO DI "${escapeHtml(c.denom || '—')} ${escapeHtml(c.forma)}"</div>
+          <div class="deed-meta">Atto pubblico redatto il ${todayStr} in ${escapeHtml(c.sede || '—')} ai sensi dell'${artRef}</div>
+        </div>
+        <div class="deed-art"><strong>Art. 1 — Costituzione e Denominazione:</strong> Tra i comparenti <em>${escapeHtml(c.soci || 'Soci fondatori')}</em> è costituita una società di capitali sotto la denominazione sociale <strong>"${escapeHtml(c.denom || '—')} ${escapeHtml(c.forma)}"</strong>.</div>
+        <div class="deed-art"><strong>Art. 2 — Sede Legale:</strong> La società ha sede legale nel Comune di <strong>${escapeHtml(c.sede || '—')}</strong>.</div>
+        <div class="deed-art"><strong>Art. 3 — Oggetto Sociale:</strong> La società ha per oggetto l'esercizio delle seguenti attività: <em>${escapeHtml(c.oggetto || '—')}</em>.</div>
+        <div class="deed-art"><strong>Art. 4 — Capitale Sociale e Conferimenti (Art. 2342 c.c.):</strong> Il Capitale Sociale è fissato in <strong>€ ${fmtEur(m.cs)}</strong>, suddiviso in <strong>${m.numTitoli.toLocaleString('it-IT')} ${titoloPl}</strong> del valore nominale di <strong>€ ${fmtEur(m.vn)}</strong> ciascuna, interamente sottoscritto in denaro. I soci attestano di dover versare subito il <strong>25%</strong> presso un istituto bancario su conto vincolato.</div>
+        <div class="deed-art"><strong>Art. 5 — Bilancio e Ripartizione Utili (Artt. 2430 &amp; 2433 c.c.):</strong> Gli utili netti risultanti dal bilancio regolarmente approvato saranno destinati: per il <strong>5%</strong> alla <em>Riserva Legale</em> fino al raggiungimento del quinto (20%) del Capitale Sociale; per il <strong>${c.rstatPct}%</strong> alla <em>Riserva Statutaria</em>; il residuo ai soci secondo delibera dell'Assemblea ordinaria.</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;">
+          <span class="deed-seal">🖋️ BOZZA NOTARILE SIMULATA · ${m.legalOk ? 'CONFORME AL CODICE CIVILE ✓' : 'DA REGOLARIZZARE ⚠️'}</span>
+          <span class="muted" style="font-size:0.78rem;">N. ${c.forma === 'S.p.A.' ? 'Azioni' : 'Quote'}: <strong>${m.numTitoli.toLocaleString('it-IT')}</strong> · Riserva Statutaria: <strong>${c.rstatPct}%</strong></span>
+        </div>
+      `;
+    }
+
+    function renderOpsInputs() {
+      const renderGroup = (list, type) => list.map((op, i) => {
+        const iva = round2((Number(op.net) || 0) * (Number(op.vat) || 0) / 100);
+        const tot = round2((Number(op.net) || 0) + iva);
+        const opts = VAT_CATALOG.map(v => `<option value="${v.rate}" ${Number(op.vat) === v.rate ? 'selected' : ''}>${v.label}</option>`).join('');
+        return `
+          <div class="op-row ${type === 'buys' ? 'op-buy' : 'op-sell'}">
+            <div class="op-grid">
+              <div class="field">
+                <label>${type === 'buys' ? `Acquisto #${i + 1}` : `Vendita #${i + 1}`} · Descrizione operazione</label>
+                <input class="inp" value="${escapeHtml(op.desc)}" oninput="updateOp('${type}', ${i}, 'desc', this.value)" />
+              </div>
+              <div class="field">
+                <label>Aliquota IVA di legge (D.P.R. 633/1972)</label>
+                <select class="inp" onchange="updateOp('${type}', ${i}, 'vat', Number(this.value))">${opts}</select>
+              </div>
+              <div class="field">
+                <label>Imponibile Netto (€)</label>
+                <input class="inp inp-num" type="number" min="0" step="500" value="${op.net}" oninput="updateOp('${type}', ${i}, 'net', Number(this.value)||0)" />
+              </div>
+              <div class="field">
+                <label>IVA &amp; Totale Fattura</label>
+                <div class="mono" style="font-size:0.78rem;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;text-align:right;">
+                  IVA ${op.vat}%: <strong>€ ${fmtEur(iva)}</strong><br/>
+                  Tot: € ${fmtEur(tot)}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('buy-ops-box').innerHTML = renderGroup(state.ops.buys, 'buys');
+      document.getElementById('sell-ops-box').innerHTML = renderGroup(state.ops.sells, 'sells');
+      renderCePreview();
+    }
+
+    function updateOp(type, idx, field, val) {
+      state.ops[type][idx][field] = val;
+      if (field !== 'desc') {
+        renderOpsInputs();
+      }
+      renderCePreview();
+      renderStep3Header();
+      persistSaved();
+    }
+
+    function renderCePreview() {
+      const ce = getCeMath();
+      const hideSolutions = !state.verified.s2;
+      const cell = (val) => hideSolutions ? '<span style="color:#64748b;font-style:italic;">Calcola tu sotto ↓</span>' : `€ ${fmtEur(val)}`;
+
+      document.getElementById('ce-preview').innerHTML = `
+        <table class="ce-table">
+          <thead>
+            <tr>
+              <th>Voce del Mini Conto Economico (solo Imponibili Netti — NO IVA)</th>
+              <th class="num-col">Importo (€)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>(+) Valore della Produzione / Ricavi Netti di Vendita</strong> (2 fatture emesse)</td><td class="num-col">${cell(ce.totRicavi)}</td></tr>
+            <tr><td><strong>(−) Costi della Produzione / Acquisti Netti</strong> (2 fatture ricevute)</td><td class="num-col">${cell(ce.totCosti)}</td></tr>
+            <tr class="ce-total"><td><strong>(=) Risultato Ante Imposte (RAI)</strong></td><td class="num-col">${cell(ce.rai)}</td></tr>
+            <tr><td>(−) Imposte sul reddito d'esercizio — <strong>IRES 24%</strong> ${ce.rai <= 0 ? '(€ 0,00 se in perdita/pareggio)' : ''}</td><td class="num-col">${cell(ce.ires)}</td></tr>
+            <tr class="${ce.utileNetto > 0 ? 'ce-net' : 'ce-loss'}"><td><strong>(=) ${ce.utileNetto >= 0 ? "UTILE NETTO D'ESERCIZIO" : "PERDITA D'ESERCIZIO"}</strong></td><td class="num-col">${cell(ce.utileNetto)}</td></tr>
+          </tbody>
+        </table>
+        <div class="muted" style="font-size:0.8rem;">
+          ℹ️ <strong>Posizione IVA separata (Stato Patrimoniale, NON Conto Economico):</strong>
+          IVA ns/credito sugli acquisti = <strong>€ ${fmtEur(ce.totIvaCred)}</strong> ·
+          IVA ns/debito sulle vendite = <strong>€ ${fmtEur(ce.totIvaDeb)}</strong> ·
+          Liquidazione IVA: <strong>${ce.saldoIva >= 0 ? 'a debito € ' + fmtEur(ce.saldoIva) : 'a credito € ' + fmtEur(Math.abs(ce.saldoIva))}</strong>.
+        </div>
+      `;
+
+      const lossEl = document.getElementById('loss-alert');
+      if (ce.utileNetto <= 0) {
+        lossEl.innerHTML = `⚠️ <strong>Attenzione — Art. 2433 c.c.:</strong> Con questi importi la tua azienda è in <strong>${ce.utileNetto < 0 ? 'PERDITA' : 'PAREGGIO'}</strong>! Per legge <strong>non possono essere pagati dividendi</strong> se non esistono utili realmente conseguiti. Aumenta gli imponibili delle vendite o riduci i costi di acquisto per generare un utile distribuibile!`;
+        lossEl.classList.remove('hidden');
+      } else {
+        lossEl.classList.add('hidden');
+      }
+    }
+
+    function renderStep3Header() {
+      state.roundStep = Number(document.getElementById('d-round')?.value || 0.10);
+      state.rlPre = Math.max(0, Number(document.getElementById('d-rl-pre')?.value || 0));
+      const cm = getCompanyMath();
+      const dm = getDivMath();
+      const c = state.company;
+      const lblPct = document.getElementById('lbl-rstat-pct');
+      if (lblPct) lblPct.textContent = String(c.rstatPct);
+
+      const block = document.getElementById('step3-loss-block');
+      const body = document.getElementById('step3-body');
+      if (!dm.profitable) {
+        block.innerHTML = `🚫 <strong>Art. 2433 c.c. — Divieto di distribuzione utili fittizi:</strong> La tua società in Tappa 2 non ha realizzato un utile netto positivo (Risultato = € ${fmtEur(dm.utile)}). Torna alla <strong>Tappa 2</strong> per rendere redditizia la gestione prima di deliberare i dividendi!`;
+        block.classList.remove('hidden');
+        body.classList.add('hidden');
+        return;
+      }
+      block.classList.add('hidden');
+      body.classList.remove('hidden');
+
+      const titoloPl = c.forma === 'S.p.A.' ? 'azioni' : 'quote unitarie';
+      document.getElementById('div-inputs-summary').innerHTML = `
+        <strong>📋 Dati collegati automaticamente dalla tua Tappa 1 e Tappa 2:</strong><br/>
+        • Società: <strong>${escapeHtml(c.denom)} ${escapeHtml(c.forma)}</strong> · Capitale Sociale: <strong>€ ${fmtEur(cm.cs)}</strong> (${cm.numTitoli.toLocaleString('it-IT')} ${titoloPl} da € ${fmtEur(cm.vn)})<br/>
+        • Tetto massimo Riserva Legale (20% del CS, Art. 2430 c.c.): <strong>€ ${fmtEur(dm.rlCap)}</strong> (già accantonata: € ${fmtEur(dm.rlPre)})<br/>
+        • <strong>Utile Netto d'Esercizio da ripartire (da Tappa 2): <span class="mono" style="font-size:1.05em;color:#15803d;">€ ${fmtEur(dm.utile)}</span></strong> · Riserva Statutaria (da tuo Statuto Art. 5): <strong>${c.rstatPct}%</strong>
+      `;
+    }
+
+    // ==================== VERIFICATIONS ====================
+    function selectMcq(key, val) {
+      state.mcq[key] = val;
+      document.querySelectorAll(`#${key}-mcq .mcq-opt`).forEach((el, idx) => {
+        el.classList.toggle('selected', idx === val);
+        const inp = el.querySelector('input');
+        if (inp) inp.checked = idx === val;
+      });
+    }
+
+    function verifyStep1() {
+      const m = getCompanyMath();
+      const fb = document.getElementById('fb-1');
+      fb.classList.remove('hidden');
+      if (!m.legalOk) {
+        fb.className = 'err-box';
+        fb.innerHTML = `❌ Sistema prima i requisiti di legge nell'Atto Costitutivo (Capitale Sociale minimo € ${fmtEur(m.minCs)} e divisibile per il Valore Nominale).`;
+        return;
+      }
+      const vVinc = parseNumIt(document.getElementById('v1-vincolato').value);
+      const vRes = parseNumIt(document.getElementById('v1-residuo').value);
+      const ok1 = approxEq(vVinc, m.vincolato25, 0.5);
+      const ok2 = approxEq(vRes, m.residuo75, 0.5);
+      const ok3 = state.mcq.v1 === 0;
+
+      const pts = (ok1 ? 1 : 0) + (ok2 ? 1 : 0) + (ok3 ? 1 : 0);
+      state.scores.atto = pts;
+      if (pts === 3) {
+        state.verified.s1 = true;
+        fb.className = 'ok-box';
+        fb.innerHTML = `🎉 Perfetto! Atto Costitutivo conforme e calcoli di costituzione esatti (3/3):<br/>
+        • <code>Banca c/c vincolato</code> (DARE, VF+): <strong>€ ${fmtEur(m.vincolato25)}</strong> (25% ex Art. 2342 c.c.)<br/>
+        • Residuo su <code>${state.company.forma === 'S.p.A.' ? 'Azionisti' : 'Soci'} c/sottoscrizione</code>: <strong>€ ${fmtEur(m.residuo75)}</strong> (75% da richiamare).`;
+      } else {
+        state.verified.s1 = false;
+        const hints = [];
+        if (!ok1) hints.push('• Controlla il 25%: moltiplica il tuo Capitale Sociale per 0,25.');
+        if (!ok2) hints.push('• Controlla il 75% residuo: Capitale Sociale − versamento 25%.');
+        if (!ok3) hints.push('• Rivedi il quesito di Partita Doppia: denaro che entra in banca è una variazione finanziaria attiva (DARE).');
+        fb.className = 'err-box';
+        fb.innerHTML = `🔎 Quasi! Risposte corrette: ${pts}/3.<br/>${hints.join('<br/>')}`;
+      }
+      updateHud();
+      persistSaved();
+    }
+
+    function verifyStep2() {
+      const ce = getCeMath();
+      const fb = document.getElementById('fb-2');
+      fb.classList.remove('hidden');
+      if (ce.utileNetto <= 0) {
+        fb.className = 'err-box';
+        fb.innerHTML = '❌ La tua azienda non è ancora in utile! Modifica gli imponibili di vendita o acquisto affinché i Ricavi Netti superino i Costi Netti.';
+        return;
+      }
+      const inRic = parseNumIt(document.getElementById('v2-ricavi').value);
+      const inCos = parseNumIt(document.getElementById('v2-costi').value);
+      const inRai = parseNumIt(document.getElementById('v2-rai').value);
+      const inIres = parseNumIt(document.getElementById('v2-ires').value);
+      const inUt = parseNumIt(document.getElementById('v2-utile').value);
+
+      const okRic = approxEq(inRic, ce.totRicavi, 0.5);
+      const okCos = approxEq(inCos, ce.totCosti, 0.5);
+      const okRai = approxEq(inRai, ce.rai, 0.5);
+      const okIres = approxEq(inIres, ce.ires, 0.5);
+      const okUt = approxEq(inUt, ce.utileNetto, 0.5);
+      const okQ = state.mcq.v2 === 0;
+
+      const hits = [okRic, okCos, okRai, okIres, okUt, okQ].filter(Boolean).length;
+      state.scores.gestione = Math.round((hits / 6) * 3 * 10) / 10;
+
+      if (hits === 6) {
+        state.verified.s2 = true;
+        fb.className = 'ok-box';
+        fb.innerHTML = `🎉 Eccellente! Mini Conto Economico 100% coerente (3/3):<br/>
+        • Ricavi Netti <strong>€ ${fmtEur(ce.totRicavi)}</strong> − Costi Netti <strong>€ ${fmtEur(ce.totCosti)}</strong> = RAI <strong>€ ${fmtEur(ce.rai)}</strong><br/>
+        • IRES 24% = <strong>€ ${fmtEur(ce.ires)}</strong> → <strong>Utile Netto d'Esercizio = € ${fmtEur(ce.utileNetto)}</strong>.<br/>
+        Ora puoi passare alla <strong>Tappa 3</strong> per deliberare la distribuzione dei dividendi!`;
+        renderCePreview();
+      } else {
+        state.verified.s2 = false;
+        const errs = [];
+        if (!okRic) errs.push('• Totale Ricavi Netti: somma i 2 imponibili di vendita (senza IVA!).');
+        if (!okCos) errs.push('• Totale Costi Netti: somma i 2 imponibili di acquisto (senza IVA!).');
+        if (!okRai) errs.push('• Utile Ante Imposte = Ricavi Netti − Costi Netti.');
+        if (!okIres) errs.push('• IRES 24% = Utile Ante Imposte × 0,24.');
+        if (!okUt) errs.push('• Utile Netto = Utile Ante Imposte − IRES 24%.');
+        if (!okQ) errs.push('• Rivedi il quesito fiscale sull’IVA.');
+        fb.className = 'err-box';
+        fb.innerHTML = `🔎 Controlla i calcoli (${hits}/6 corretti):<br/>${errs.join('<br/>')}`;
+      }
+      updateHud();
+      persistSaved();
+    }
+
+    function verifyStep3() {
+      const dm = getDivMath();
+      const fb = document.getElementById('fb-3');
+      fb.classList.remove('hidden');
+      if (!dm.profitable) {
+        fb.className = 'err-box';
+        fb.textContent = '❌ Serve un Utile Netto positivo in Tappa 2 per distribuire dividendi (Art. 2433 c.c.).';
+        return;
+      }
+
+      const inRl = parseNumIt(document.getElementById('v3-rl').value);
+      const inRs = parseNumIt(document.getElementById('v3-rs').value);
+      const inDu = parseNumIt(document.getElementById('v3-divunit').value);
+      const inDl = parseNumIt(document.getElementById('v3-divlordi').value);
+      const inUn = parseNumIt(document.getElementById('v3-nuovo').value);
+      const inRit = parseNumIt(document.getElementById('v3-rit26').value);
+      const inNet = parseNumIt(document.getElementById('v3-netto').value);
+
+      const pd1D = document.getElementById('pd1-dare').value === 'utile';
+      const pd1A = document.getElementById('pd1-avere').value === 'azionisti';
+      const pd2D = document.getElementById('pd2-dare').value === 'azionisti';
+      const pd2A = document.getElementById('pd2-avere').value === 'erario_banca';
+
+      const checks = [
+        { ok: approxEq(inRl, dm.rl, 0.5), msg: 'Riserva Legale 5% (rispettando il tetto del 20% CS)' },
+        { ok: approxEq(inRs, dm.rs, 0.5), msg: `Riserva Statutaria (${state.company.rstatPct}% dell'Utile Netto)` },
+        { ok: approxEq(inDu, dm.divUnit, 0.015), msg: `Dividendo unitario arrotondato per difetto a € ${fmtEur(state.roundStep)}` },
+        { ok: approxEq(inDl, dm.divLordi, 0.5), msg: 'Dividendi Lordi Totali (Div. unitario × N. titoli)' },
+        { ok: approxEq(inUn, dm.utileNuovo, 0.5), msg: 'Utile a nuovo (Utile distribuibile − Dividendi Lordi)' },
+        { ok: approxEq(inRit, dm.rit26, 0.5), msg: 'Ritenuta Fiscale 26% (26% dei Dividendi Lordi)' },
+        { ok: approxEq(inNet, dm.nettoSoci, 0.5), msg: 'Netto pagato ai soci via Banca (Lordi − Ritenuta 26%)' },
+        { ok: pd1D && pd1A, msg: 'Scrittura PD 1 (Delibera: DARE Utile d’esercizio / AVERE Azionisti c/dividendi + Riserve)' },
+        { ok: pd2D && pd2A, msg: 'Scrittura PD 2 (Pagamento: DARE Azionisti c/dividendi / AVERE Erario c/ritenute 26% + Banca 74%)' }
+      ];
+
+      const hits = checks.filter(x => x.ok).length;
+      state.scores.dividendi = Math.round((hits / checks.length) * 4 * 10) / 10;
+
+      if (hits === checks.length) {
+        state.verified.s3 = true;
+        fb.className = 'ok-box';
+        fb.innerHTML = `🏆 Straordinario! Delibera di riparto utili, ritenuta 26% e Partita Doppia 100% esatte (4/4)!<br/>
+        • Dividendo unitario: <strong>€ ${fmtEur(dm.divUnit)}</strong> · Dividendi Lordi: <strong>€ ${fmtEur(dm.divLordi)}</strong> · Utile a nuovo: <strong>€ ${fmtEur(dm.utileNuovo)}</strong><br/>
+        • Ritenuta 26%: <strong>€ ${fmtEur(dm.rit26)}</strong> · Netto bonificato ai soci: <strong>€ ${fmtEur(dm.nettoSoci)}</strong>.`;
+        renderPdSolutionTable();
+      } else {
+        state.verified.s3 = false;
+        const errs = checks.filter(x => !x.ok).map(x => '• Rivedi: ' + x.msg);
+        fb.className = 'err-box';
+        fb.innerHTML = `🔎 Ci sei quasi (${hits}/${checks.length} verifiche corrette):<br/>${errs.join('<br/>')}`;
+      }
+      updateHud();
+      persistSaved();
+    }
+
+    function renderPdSolutionTable() {
+      const dm = getDivMath();
+      const contoSoci = state.company.forma === 'S.p.A.' ? 'Azionisti c/dividendi' : 'Soci c/dividendi';
+      const box = document.getElementById('pd-solution-box');
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <h4 style="margin:0 0 6px;color:#15803d;">📒 Libro Giornale Certificato — Delibera &amp; Pagamento Dividendi</h4>
+        <table class="pd-table">
+          <thead>
+            <tr><th>Fase / Data</th><th>Conto</th><th>Natura</th><th class="num-col">DARE (€)</th><th class="num-col">AVERE (€)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td rowspan="${dm.rs > 0 ? (dm.utileNuovo > 0 ? 5 : 4) : (dm.utileNuovo > 0 ? 4 : 3)}"><strong>Fase 1</strong><br/>Delibera Assemblea</td><td>Utile d'esercizio</td><td>VE−</td><td class="num-col">${fmtEur(dm.utile)}</td><td class="num-col"></td></tr>
+            <tr><td>Riserva legale (Art. 2430 c.c.)</td><td>VE+</td><td class="num-col"></td><td class="num-col">${fmtEur(dm.rl)}</td></tr>
+            ${dm.rs > 0 ? `<tr><td>Riserva statutaria (${state.company.rstatPct}%)</td><td>VE+</td><td class="num-col"></td><td class="num-col">${fmtEur(dm.rs)}</td></tr>` : ''}
+            <tr><td>${contoSoci}</td><td>VF−</td><td class="num-col"></td><td class="num-col">${fmtEur(dm.divLordi)}</td></tr>
+            ${dm.utileNuovo > 0 ? `<tr><td>Utile a nuovo</td><td>VE+</td><td class="num-col"></td><td class="num-col">${fmtEur(dm.utileNuovo)}</td></tr>` : ''}
+            <tr style="border-top:2px solid #94a3b8;"><td rowspan="3"><strong>Fase 2</strong><br/>Pagamento soci</td><td>${contoSoci}</td><td>VF+</td><td class="num-col">${fmtEur(dm.divLordi)}</td><td class="num-col"></td></tr>
+            <tr><td>Erario c/ritenute da versare (26%)</td><td>VF−</td><td class="num-col"></td><td class="num-col">${fmtEur(dm.rit26)}</td></tr>
+            <tr><td>Banca X c/c (netto ai soci)</td><td>VF−</td><td class="num-col"></td><td class="num-col">${fmtEur(dm.nettoSoci)}</td></tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    // ==================== PRIMA NOTA PUSH ====================
+    async function pushCostituzioneToPrimaNota() {
+      if (!state.authed) return alert('Effettua prima il login in alto con Codice Classe, Codice Studente e PIN!');
+      const m = getCompanyMath();
+      if (!m.legalOk) return alert('Completa prima un Atto Costitutivo conforme alla legge.');
+      const azName = `${state.company.denom} ${state.company.forma}`;
+      const contoSoci = state.company.forma === 'S.p.A.' ? 'Azionisti c/sottoscrizione' : 'Soci c/sottoscrizione';
+      const today = new Date().toISOString().slice(0, 10);
+      try {
+        // 1. Sottoscrizione
+        let r = await fetch('/api/db', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'add_operazione', codice_classe: state.cls, codice_studente: state.stud, student_pin: state.pin,
+            azienda_nome: azName,
+            op: {
+              id: Date.now(), azienda_id: 1, causale: 'COSTITUZIONE', data_operazione: today,
+              descrizione: `Costituzione ${azName} — sottoscrizione Capitale Sociale`, documento: 'Atto Notarile',
+              righe: [
+                { conto: contoSoci, dare: m.cs, avere: 0 },
+                { conto: 'Capitale sociale', dare: 0, avere: m.cs }
+              ]
+            }
+          })
+        });
+        let d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Errore sottoscrizione');
+        // 2. Versamento 25% vincolato
+        r = await fetch('/api/db', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'add_operazione', codice_classe: state.cls, codice_studente: state.stud, student_pin: state.pin,
+            azienda_nome: azName,
+            op: {
+              id: Date.now() + 1, azienda_id: 1, causale: 'COSTITUZIONE', data_operazione: today,
+              descrizione: `Versamento obbligatorio 25% ex Art. 2342 c.c. (${azName})`, documento: 'Distinta Banca',
+              righe: [
+                { conto: 'Banca c/c vincolato', dare: m.vincolato25, avere: 0 },
+                { conto: contoSoci, dare: 0, avere: m.vincolato25 }
+              ]
+            }
+          })
+        });
+        d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Errore versamento 25%');
+        alert(`✅ Scritture di costituzione (sottoscrizione + versamento 25%) salvate nella tua Prima Nota di ContaScuola per "${azName}"!`);
+      } catch (err) {
+        alert('❌ Errore invio Prima Nota: ' + err.message);
+      }
+    }
+
+    async function pushDividendiToPrimaNota() {
+      if (!state.authed) return alert('Effettua prima il login in alto con Codice Classe, Codice Studente e PIN!');
+      const dm = getDivMath();
+      if (!dm.profitable) return alert('Serve un utile netto positivo per registrare il riparto utili.');
+      const azName = `${state.company.denom} ${state.company.forma}`;
+      const contoSoci = state.company.forma === 'S.p.A.' ? 'Azionisti c/dividendi' : 'Soci c/dividendi';
+      const today = new Date().toISOString().slice(0, 10);
+      const righe1 = [
+        { conto: "Utile d'esercizio", dare: dm.utile, avere: 0 },
+        { conto: 'Riserva legale', dare: 0, avere: dm.rl }
+      ];
+      if (dm.rs > 0) righe1.push({ conto: 'Riserva statutaria', dare: 0, avere: dm.rs });
+      righe1.push({ conto: contoSoci, dare: 0, avere: dm.divLordi });
+      if (dm.utileNuovo > 0) righe1.push({ conto: 'Utile a nuovo', dare: 0, avere: dm.utileNuovo });
+
+      try {
+        let r = await fetch('/api/db', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'add_operazione', codice_classe: state.cls, codice_studente: state.stud, student_pin: state.pin,
+            azienda_nome: azName,
+            op: {
+              id: Date.now(), azienda_id: 1, causale: 'RIPARTO_UTILI', data_operazione: today,
+              descrizione: `Delibera assembleare riparto utile ${azName}`, documento: 'Verbale Assemblea',
+              righe: righe1
+            }
+          })
+        });
+        let d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Errore delibera');
+
+        r = await fetch('/api/db', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'add_operazione', codice_classe: state.cls, codice_studente: state.stud, student_pin: state.pin,
+            azienda_nome: azName,
+            op: {
+              id: Date.now() + 1, azienda_id: 1, causale: 'PAGAMENTO_DIVIDENDI', data_operazione: today,
+              descrizione: `Pagamento dividendi con ritenuta 26% (${azName})`, documento: 'Bonifico SEPA',
+              righe: [
+                { conto: contoSoci, dare: dm.divLordi, avere: 0 },
+                { conto: 'Erario c/ritenute da versare', dare: 0, avere: dm.rit26 },
+                { conto: 'Banca X c/c', dare: 0, avere: dm.nettoSoci }
+              ]
+            }
+          })
+        });
+        d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Errore pagamento dividendi');
+        alert(`✅ Entrambe le scritture (Delibera Riparto + Pagamento Dividendi con ritenuta 26%) registrate in Prima Nota per "${azName}"!`);
+      } catch (err) {
+        alert('❌ Errore invio Prima Nota: ' + err.message);
+      }
+    }
+
+    // ==================== NAVIGATION, HUD & RUBRIC ====================
+    function calcGrade() {
+      const a = Number(state.scores.atto) || 0;
+      const g = Number(state.scores.gestione) || 0;
+      const d = Number(state.scores.dividendi) || 0;
+      const tot = Math.min(10, Math.round((a + g + d) * 10) / 10);
+      const passed = [state.verified.s1, state.verified.s2, state.verified.s3].filter(Boolean).length;
+      return { a, g, d, tot, passed };
+    }
+
+    function updateHud() {
+      const r = calcGrade();
+      document.getElementById('hud-company').textContent = `🏢 ${state.company.denom || 'Società'} ${state.company.forma}`;
+      document.getElementById('hud-steps').textContent = `Tappe verificate: ${r.passed} / 3`;
+      document.getElementById('hud-grade').textContent = r.tot > 0 ? `Voto stimato: ${r.tot.toFixed(1)} / 10` : 'Voto stimato: — / 10';
+      for (let i = 1; i <= 4; i++) {
+        const b = document.getElementById('st-btn-' + i);
+        b.classList.toggle('active', state.step === i);
+        if (i <= 3) b.classList.toggle('done', Boolean(state.verified['s' + i]));
+      }
+      if (state.step === 4) renderStep4();
+    }
+
+    function goStep(n) {
+      stopVoice();
+      state.step = n;
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('step-' + i).classList.toggle('hidden', i !== n);
+      }
+      if (n === 2) renderOpsInputs();
+      if (n === 3) renderStep3Header();
+      if (n === 4) renderStep4();
+      updateHud();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderStep4() {
+      const r = calcGrade();
+      const cm = getCompanyMath();
+      const ce = getCeMath();
+      const dm = getDivMath();
+      document.getElementById('rubric-grid').innerHTML = `
+        <div class="rubric-box"><div class="muted">Atto &amp; Costituzione</div><div class="big">${r.a.toFixed(1)} / 3</div></div>
+        <div class="rubric-box"><div class="muted">Gestione, IVA &amp; Utile</div><div class="big">${r.g.toFixed(1)} / 3</div></div>
+        <div class="rubric-box"><div class="muted">Dividendi &amp; Partita Doppia</div><div class="big">${r.d.toFixed(1)} / 4</div></div>
+        <div class="rubric-box" style="background:var(--ok-soft);border-color:#4ade80;"><div style="font-size:0.78rem;color:var(--ok);font-weight:800;">VOTO PROPOSTO</div><div class="big" style="color:var(--ok);">${r.tot.toFixed(1)} / 10</div></div>
+      `;
+      document.getElementById('summary-recap').innerHTML = `
+        <strong>🏛️ Sintesi della tua impresa simulata:</strong><br/>
+        • <strong>${escapeHtml(state.company.denom)} ${escapeHtml(state.company.forma)}</strong> (${escapeHtml(state.company.sede)}) · Capitale Sociale <strong>€ ${fmtEur(cm.cs)}</strong> (${cm.numTitoli.toLocaleString('it-IT')} titoli da € ${fmtEur(cm.vn)})<br/>
+        • Ricavi Netti: <strong>€ ${fmtEur(ce.totRicavi)}</strong> · Costi Netti: <strong>€ ${fmtEur(ce.totCosti)}</strong> · IRES 24%: <strong>€ ${fmtEur(ce.ires)}</strong> · <strong>Utile Netto: € ${fmtEur(ce.utileNetto)}</strong><br/>
+        • Riserva Legale: <strong>€ ${fmtEur(dm.rl)}</strong> · Riserva Statutaria: <strong>€ ${fmtEur(dm.rs)}</strong> · Dividendo unitario: <strong>€ ${fmtEur(dm.divUnit)}</strong> · Dividendi Lordi: <strong>€ ${fmtEur(dm.divLordi)}</strong> · Ritenuta 26%: <strong>€ ${fmtEur(dm.rit26)}</strong> · Netto ai soci: <strong>€ ${fmtEur(dm.nettoSoci)}</strong>
+      `;
+    }
+
+    // ==================== PRINTABLE DOSSIER ====================
+    function printDossier() {
+      const c = state.company;
+      const cm = getCompanyMath();
+      const ce = getCeMath();
+      const dm = getDivMath();
+      const r = calcGrade();
+      const contoSoci = c.forma === 'S.p.A.' ? 'Azionisti c/dividendi' : 'Soci c/dividendi';
+      const today = new Date().toLocaleDateString('it-IT');
+
+      document.getElementById('print-dossier').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:14px;">
+          <div>
+            <strong>ContaScuola · Laboratorio 4ª AFM "Notaio &amp; CFO"</strong><br/>
+            <span style="font-size:10pt;">Studente: ${escapeHtml(state.stud || 'Prova locale')} · Classe: ${escapeHtml(state.cls || '—')} · Data: ${today}</span>
+          </div>
+          <div style="text-align:right;">
+            <strong>Voto proposto: ${r.tot.toFixed(1)} / 10</strong><br/>
+            <span style="font-size:9pt;">Tappe verificate: ${r.passed}/3</span>
+          </div>
+        </div>
+
+        <div class="deed-box">${document.getElementById('deed-preview').innerHTML}</div>
+
+        <h3 style="margin:14px 0 6px;">2. Gestione Operativa (IVA D.P.R. 633/1972) &amp; Mini Conto Economico</h3>
+        <table class="ce-table">
+          <thead><tr><th>Tipo</th><th>Descrizione</th><th class="num-col">IVA</th><th class="num-col">Imponibile (€)</th><th class="num-col">Tot. Fattura (€)</th></tr></thead>
+          <tbody>
+            ${ce.buyDetails.map(x => `<tr><td>Acquisto</td><td>${escapeHtml(x.desc)}</td><td class="num-col">${x.vat}%</td><td class="num-col">${fmtEur(x.net)}</td><td class="num-col">${fmtEur(x.tot)}</td></tr>`).join('')}
+            ${ce.sellDetails.map(x => `<tr><td>Vendita</td><td>${escapeHtml(x.desc)}</td><td class="num-col">${x.vat}%</td><td class="num-col">${fmtEur(x.net)}</td><td class="num-col">${fmtEur(x.tot)}</td></tr>`).join('')}
+          </tbody>
+        </table>
+        <table class="ce-table">
+          <tbody>
+            <tr><td>Totale Ricavi Netti (senza IVA)</td><td class="num-col">€ ${fmtEur(ce.totRicavi)}</td></tr>
+            <tr><td>Totale Costi Netti (senza IVA)</td><td class="num-col">€ ${fmtEur(ce.totCosti)}</td></tr>
+            <tr><td><strong>Risultato Ante Imposte (RAI)</strong></td><td class="num-col"><strong>€ ${fmtEur(ce.rai)}</strong></td></tr>
+            <tr><td>Imposte sul reddito — IRES 24%</td><td class="num-col">€ ${fmtEur(ce.ires)}</td></tr>
+            <tr><td><strong>UTILE NETTO D'ESERCIZIO</strong></td><td class="num-col"><strong>€ ${fmtEur(ce.utileNetto)}</strong></td></tr>
+          </tbody>
+        </table>
+
+        <h3 style="margin:14px 0 6px;">3. Verbale Assemblea Ordinaria — Piano di Riparto Utili &amp; Partita Doppia</h3>
+        <table class="ce-table">
+          <tbody>
+            <tr><td>Utile Netto d'Esercizio</td><td class="num-col">€ ${fmtEur(dm.utile)}</td></tr>
+            <tr><td>Riserva Legale 5% (Art. 2430 c.c., tetto 20% CS = € ${fmtEur(dm.rlCap)})</td><td class="num-col">€ ${fmtEur(dm.rl)}</td></tr>
+            <tr><td>Riserva Statutaria (${c.rstatPct}% da Statuto Art. 5)</td><td class="num-col">€ ${fmtEur(dm.rs)}</td></tr>
+            <tr><td>Dividendi Lordi (€ ${fmtEur(dm.divUnit)} × ${cm.numTitoli.toLocaleString('it-IT')} titoli)</td><td class="num-col">€ ${fmtEur(dm.divLordi)}</td></tr>
+            <tr><td>Utile a nuovo</td><td class="num-col">€ ${fmtEur(dm.utileNuovo)}</td></tr>
+            <tr><td>Ritenuta Fiscale 26% (Erario c/ritenute da versare)</td><td class="num-col">€ ${fmtEur(dm.rit26)}</td></tr>
+            <tr><td><strong>Dividendi Netti corrisposti ai soci via Banca c/c</strong></td><td class="num-col"><strong>€ ${fmtEur(dm.nettoSoci)}</strong></td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:9.5pt;margin-top:8px;"><strong>Scritture PD principali:</strong> (1) <em>Utile d'esercizio</em> DARE € ${fmtEur(dm.utile)} a <em>Riserva legale</em> € ${fmtEur(dm.rl)}, <em>Riserva statutaria</em> € ${fmtEur(dm.rs)}, <em>${contoSoci}</em> € ${fmtEur(dm.divLordi)}, <em>Utile a nuovo</em> € ${fmtEur(dm.utileNuovo)}. (2) <em>${contoSoci}</em> DARE € ${fmtEur(dm.divLordi)} a <em>Erario c/ritenute da versare</em> € ${fmtEur(dm.rit26)} e <em>Banca X c/c</em> € ${fmtEur(dm.nettoSoci)}.</p>
+      `;
+      window.print();
+    }
+
+    // ==================== CLOUD SUBMISSION ====================
+    async function submitToCloud() {
+      const fb = document.getElementById('submit-fb');
+      fb.classList.remove('hidden');
+      if (!state.authed) {
+        fb.className = 'err-box';
+        fb.textContent = '⚠️ Autenticati prima in alto con Codice Classe, Codice Studente e PIN!';
+        document.getElementById('auth-card').scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      const r = calcGrade();
+      if (r.tot <= 0) {
+        fb.className = 'err-box';
+        fb.textContent = '⚠️ Verifica almeno una tappa prima di inviare la consegna al Docente!';
+        return;
+      }
+      const cm = getCompanyMath();
+      const ce = getCeMath();
+      const dm = getDivMath();
+      fb.className = 'warn-box';
+      fb.textContent = '⏳ Invio consegna certificata su Supabase Cloud...';
+      try {
+        const res = await fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'atto_dividendi_submit',
+            codice_classe: state.cls,
+            codice_studente: state.stud,
+            student_pin: state.pin,
+            forma_giuridica: state.company.forma,
+            denominazione: state.company.denom,
+            sede: state.company.sede,
+            oggetto: state.company.oggetto,
+            capitale_sociale: cm.cs,
+            num_titoli: cm.numTitoli,
+            riserva_stat_pct: state.company.rstatPct,
+            ricavi_netti: ce.totRicavi,
+            costi_netti: ce.totCosti,
+            ires_24: ce.ires,
+            utile_netto: ce.utileNetto,
+            dividendo_unitario: dm.divUnit,
+            dividendi_lordi: dm.divLordi,
+            ritenuta_26: dm.rit26,
+            tappe_superate: r.passed + (r.passed === 3 ? 1 : 0),
+            voto_decimi: r.tot,
+            indicatori: { atto: r.a, gestione: r.g, dividendi: r.d },
+            ai_domande: state.aiDomande,
+            modalita_dsa: state.dsa,
+            nota_studente: document.getElementById('final-note').value || ''
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Errore salvataggio Cloud');
+        fb.className = 'ok-box';
+        fb.innerHTML = `✅ Consegna certificata registrata su Supabase per <strong>${escapeHtml(state.stud)} (${escapeHtml(state.cls)})</strong>! ${data.id ? `<span class="mono">[Ricevuta #${escapeHtml(data.id)}]</span>` : ''}<br/>Società: <strong>${escapeHtml(state.company.denom)} ${escapeHtml(state.company.forma)}</strong> · Voto proposto: <strong>${r.tot.toFixed(1)}/10</strong> · Già visibile nella Console Docente!`;
+      } catch (err) {
+        fb.className = 'err-box';
+        fb.textContent = '❌ Errore invio: ' + err.message;
+      }
+    }
+
+    // ==================== GEMINI AI TUTOR ====================
+    function buildAiContext() {
+      const c = state.company;
+      const cm = getCompanyMath();
+      const ce = getCeMath();
+      const dm = getDivMath();
+      return [
+        `Tappa attiva dello studente: Tappa ${state.step} di 4.`,
+        `Società inventata: "${c.denom} ${c.forma}", sede ${c.sede}, oggetto: ${c.oggetto}.`,
+        `Capitale Sociale: € ${fmtEur(cm.cs)} (${cm.numTitoli} titoli da € ${fmtEur(cm.vn)}), 25% vincolato: € ${fmtEur(cm.vincolato25)}, Riserva Statutaria scelta: ${c.rstatPct}%.`,
+        `Acquisti: ${ce.buyDetails.map(x => `${x.desc} (imp. € ${fmtEur(x.net)}, IVA ${x.vat}%)`).join('; ')}.`,
+        `Vendite: ${ce.sellDetails.map(x => `${x.desc} (imp. € ${fmtEur(x.net)}, IVA ${x.vat}%)`).join('; ')}.`,
+        `Conto Economico simulato: Ricavi Netti € ${fmtEur(ce.totRicavi)}, Costi Netti € ${fmtEur(ce.totCosti)}, RAI € ${fmtEur(ce.rai)}, IRES 24% € ${fmtEur(ce.ires)}, Utile Netto € ${fmtEur(ce.utileNetto)}.`,
+        dm.profitable
+          ? `Piano Riparto Utili atteso: Riserva Legale € ${fmtEur(dm.rl)} (tetto 20% CS = € ${fmtEur(dm.rlCap)}), Riserva Statutaria € ${fmtEur(dm.rs)}, Arrotondamento € ${fmtEur(state.roundStep)}, Dividendo unitario € ${fmtEur(dm.divUnit)}, Dividendi Lordi € ${fmtEur(dm.divLordi)}, Utile a nuovo € ${fmtEur(dm.utileNuovo)}, Ritenuta 26% € ${fmtEur(dm.rit26)}, Netto ai soci € ${fmtEur(dm.nettoSoci)}.`
+          : 'Attenzione: al momento l\'azienda è in perdita/pareggio, quindi per Art. 2433 c.c. non può distribuire dividendi.',
+        'ISTRUZIONE PEDAGOGICA: guida lo studente con metodo socratico, spiega bene formula e articoli di legge, senza snocciolare tutti i risultati finali già pronti se lo studente non li ha ancora verificati.'
+      ].join('\n');
+    }
+
+    async function checkAiHealth() {
+      const pill = document.getElementById('ai-status-pill');
+      try {
+        const res = await fetch('/api/tutor');
+        const data = await res.json();
+        if (res.ok && data.configured) {
+          pill.textContent = '🟢 Gemini Attivo';
+          pill.style.background = 'rgba(34,197,94,0.28)';
+          pill.style.color = '#dcfce7';
+        } else {
+          pill.textContent = '🟡 Modalità Offline';
+        }
+      } catch (_) {
+        pill.textContent = '🟡 Offline';
+      }
+    }
+
+    function appendAiMsg(role, text) {
+      const box = document.getElementById('ai-msgs');
+      const div = document.createElement('div');
+      div.className = 'msg ' + (role === 'user' ? 'msg-user' : 'msg-ai');
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    function askTutorQuick(question) {
+      document.getElementById('ai-inp').value = question;
+      sendTutorMsg();
+    }
+
+    async function sendTutorMsg() {
+      const inp = document.getElementById('ai-inp');
+      const txt = (inp.value || '').trim();
+      if (!txt) return;
+      inp.value = '';
+      appendAiMsg('user', txt);
+      state.aiHistory.push({ role: 'user', content: txt });
+      state.aiDomande += 1;
+      document.getElementById('ai-counter').textContent = `Domande fatte: ${state.aiDomande}`;
+
+      const btn = document.getElementById('ai-send-btn');
+      btn.disabled = true;
+      const thinking = appendAiMsg('assistant', '⏳ Il Notaio & Commercialista sta analizzando i numeri della tua società...');
+
+      try {
+        const res = await fetch('/api/tutor', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            stile: 'notaio',
+            contesto: buildAiContext(),
+            messages: state.aiHistory.slice(-8)
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Tutor IA momentaneamente non disponibile');
+        const reply = data.risposta || 'Riprova tra un istante!';
+        thinking.textContent = reply;
+        state.lastAiReply = reply;
+        state.aiHistory.push({ role: 'assistant', content: reply });
+      } catch (err) {
+        const fbReply = buildLocalFallbackHelp(txt);
+        thinking.textContent = fbReply + `\n\n(Nota tecnica: ${err.message})`;
+        state.lastAiReply = fbReply;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function buildLocalFallbackHelp(q) {
+      const lq = q.toLowerCase();
+      if (lq.includes('25%') || lq.includes('vincol')) {
+        return '⚖️ Art. 2342 c.c.: alla costituzione di una S.p.A. o S.r.l. con conferimenti in denaro va versato subito almeno il 25% presso una banca su "Banca c/c vincolato" (DARE, VF+) a garanzia dei terzi fino all’iscrizione al Registro delle Imprese.';
+      }
+      if (lq.includes('iva')) {
+        return '🧾 L’IVA (4%, 10% o 22% per D.P.R. 633/1972) NON è un costo né un ricavo: entra solo nello Stato Patrimoniale come credito o debito verso lo Stato. Nel Conto Economico vanno solo gli imponibili netti!';
+      }
+      if (lq.includes('26%') || lq.includes('ritenut')) {
+        return '📒 Al pagamento dei dividendi a soci persone fisiche, la società trattiene il 26%: in DARE chiudi "Azionisti/Soci c/dividendi" (100%), in AVERE registri "Erario c/ritenute da versare" (26%) e "Banca X c/c" (74%).';
+      }
+      return '⚖️ Art. 2430 c.c.: dall’Utile Netto si accantona prima il 5% a Riserva Legale (fino al 20% del Capitale Sociale), poi la Riserva Statutaria. Il residuo si divide per il numero di azioni/quote (arrotondando per difetto: il resto è Utile a nuovo).';
+    }
+
+    // ==================== TTS & DSA ====================
+    function toggleDsa() {
+      state.dsa = !state.dsa;
+      document.body.classList.toggle('dsa-mode', state.dsa);
+      document.getElementById('btn-dsa').classList.toggle('active', state.dsa);
+    }
+
+    function stopVoice() {
+      if (activeAudio) { try { activeAudio.pause(); } catch (_) {} activeAudio = null; }
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+    }
+
+    function getLawSpeech(step) {
+      if (step === 1) {
+        return 'Tappa uno: costituzione della società di capitali. La S.p.A. richiede almeno cinquantamila euro di capitale sociale secondo l’articolo 2327 del Codice Civile; la S.r.l. ordinaria almeno diecimila euro secondo l’articolo 2463. Per l’articolo 2342, i soci devono versare subito almeno il 25 per cento dei conferimenti in denaro su Banca conto corrente vincolato, registrato in DARE.';
+      }
+      if (step === 2) {
+        return 'Tappa due: gestione operativa e determinazione dell’utile. Ricorda che le aliquote IVA del 4, 10 e 22 per cento sono stabilite dalla legge, non a scelta dell’azienda. Inoltre l’IVA non entra mai nel Conto Economico: per trovare l’utile devi sottrarre i costi netti dai ricavi netti e calcolare l’IRES del 24 per cento.';
+      }
+      return 'Tappa tre: riparto degli utili e dividendi. Per l’articolo 2430 del Codice Civile devi accantonare prima il 5 per cento a riserva legale, fino al limite del 20 per cento del capitale sociale, poi la riserva statutaria. Al pagamento ai soci persone fisiche si applica la ritenuta fiscale del 26 per cento nel conto Erario conto ritenute da versare in AVERE.';
+    }
+
+    function speakLastAi() {
+      if (!state.lastAiReply) return alert('Chiedi prima qualcosa al Tutor IA!');
+      speakText(state.lastAiReply);
+    }
+
+    async function speakText(rawText) {
+      stopVoice();
+      const text = String(rawText || '').replace(/[*_#`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 900);
+      if (!text) return;
+      const key = 'it-IT|Aoede|' + text;
+      const fallback = () => {
+        if (!('speechSynthesis' in window)) return;
+        const u = new SpeechSynthesisUtterance(text); u.lang = 'it-IT';
+        window.speechSynthesis.speak(u);
+      };
+      const play = (url) => { const a = new Audio(url); activeAudio = a; a.play().catch(fallback); };
+      if (ttsCache.has(key)) return play(ttsCache.get(key));
+      try {
+        const res = await fetch('/api/tts', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, voice: 'Aoede', lang: 'it-IT', style: 'caldo, chiaro, naturale e incoraggiante come un docente di economia aziendale' })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const url = URL.createObjectURL(await res.blob());
+        ttsCache.set(key, url);
+        play(url);
+      } catch (_) { fallback(); }
+    }
+
+    function renderAll() {
+      renderDeed();
+      renderOpsInputs();
+      renderStep3Header();
+      updateHud();
+    }
+
+    // INIT
+    loadSaved();
+    renderAll();
+    checkAiHealth();
+  </script>
+</body>
+</html>

@@ -1,8 +1,9 @@
-const CACHE_NAME = 'contascuola-pwa-v38';
+const CACHE_NAME = 'contascuola-pwa-v39';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './laboratori.html',
+  './lab_atto_dividendi.html',
   './lab_spa_k.html',
   './help.html',
   './galleria_vr.html',

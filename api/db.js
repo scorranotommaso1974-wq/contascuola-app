@@ -1178,6 +1178,68 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true, id: auditId, tappe_superate: tappeOk, voto_decimi: voto });
     }
 
+    if (action === 'atto_dividendi_submit') {
+      if (!codiceClasse || !codiceStudente) {
+        return res.status(400).json({ error: 'Inserisci Codice Classe e Codice Studente.' });
+      }
+      const check = await verifyStudentPin(cfg, codiceClasse, codiceStudente, studentPin, teacherPin);
+      if (!check.ok) return res.status(401).json({ error: check.error, pin_required: true });
+
+      const forma = String(body.forma_giuridica || 'S.p.A.').slice(0, 12);
+      const denom = String(body.denominazione || 'Società Simulata').trim().slice(0, 90);
+      const cs = Math.max(0, Number(body.capitale_sociale) || 0);
+      const utileNetto = Number(body.utile_netto) || 0;
+      const divUnit = Number(body.dividendo_unitario) || 0;
+      const divLordo = Number(body.dividendi_lordi) || 0;
+      const rit26 = Number(body.ritenuta_26) || 0;
+      const tappeOk = Math.max(0, Math.min(4, Number(body.tappe_superate) || 0));
+      const voto = Math.max(0, Math.min(10, Number(body.voto_decimi) || 0));
+      const ind = body.indicatori || {};
+      const aiDomande = Math.max(0, Number(body.ai_domande) || 0);
+      const dsa = Boolean(body.modalita_dsa);
+      const nota = String(body.nota_studente || '').trim().slice(0, 400);
+
+      const fmtE = (n) => Number(n || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const auditId = genId();
+      try {
+        await sbFetch(cfg, 'audit_log', 'POST', '', {
+          id: auditId,
+          app: 'contascuola',
+          codice_classe: codiceClasse,
+          codice_studente: codiceStudente,
+          azienda_nome: `${denom} ${forma}`.slice(0, 110),
+          azione: 'LAB_ATTO_DIVIDENDI_CONSEGNA',
+          categoria: 'CREA',
+          descrizione: `🏛️ Notaio & CFO (${denom} ${forma}) · CS € ${fmtE(cs)} · Utile Netto € ${fmtE(utileNetto)} · Dividendo € ${fmtE(divUnit)}/titolo (Lordi € ${fmtE(divLordo)} · Rit. 26% € ${fmtE(rit26)}) · Tappe ${tappeOk}/4 · Voto ${voto.toFixed(1)}/10 (Atto ${ind.atto || 0}/3 · Gestione ${ind.gestione || 0}/3 · Dividendi & PD ${ind.dividendi || 0}/4)${dsa ? ' [DSA/BES]' : ''} · Tutor IA: ${aiDomande} dom.${nota ? ' — Nota: ' + nota : ''}`,
+          snapshot: {
+            forma_giuridica: forma,
+            denominazione: denom,
+            sede: String(body.sede || '').slice(0, 80),
+            oggetto: String(body.oggetto || '').slice(0, 200),
+            capitale_sociale: cs,
+            num_titoli: Number(body.num_titoli) || 0,
+            riserva_stat_pct: Number(body.riserva_stat_pct) || 0,
+            ricavi_netti: Number(body.ricavi_netti) || 0,
+            costi_netti: Number(body.costi_netti) || 0,
+            ires_24: Number(body.ires_24) || 0,
+            utile_netto: utileNetto,
+            dividendo_unitario: divUnit,
+            dividendi_lordi: divLordo,
+            ritenuta_26: rit26,
+            tappe_superate: tappeOk,
+            voto_decimi: voto,
+            indicatori: ind,
+            ai_domande: aiDomande,
+            modalita_dsa: dsa,
+            nota_studente: nota
+          }
+        });
+      } catch (err) {
+        return res.status(503).json({ error: 'Errore salvataggio consegna sul Cloud Supabase: ' + err.message });
+      }
+      return res.status(200).json({ ok: true, id: auditId, tappe_superate: tappeOk, voto_decimi: voto });
+    }
+
     return res.status(400).json({ error: 'Azione non supportata: ' + action });
   } catch (err) {
     return res.status(500).json({ error: err.message || String(err) });
