@@ -1008,7 +1008,7 @@ module.exports = async function handler(req, res) {
         data_documento: String(d.data_documento || new Date().toISOString().slice(0, 10)).slice(0, 10),
         controparte: String(d.controparte).slice(0, 140),
         descrizione: String(d.descrizione || '').slice(0, 300),
-        aliquota_iva: Number(d.aliquota_iva) || 10,
+        aliquota_iva: (d.aliquota_iva !== undefined && d.aliquota_iva !== null && d.aliquota_iva !== '') ? Number(d.aliquota_iva) : 10,
         imponibile: Number(d.imponibile) || 0,
         iva: Number(d.iva) || 0,
         escluso_art15: Number(d.escluso_art15) || 0,

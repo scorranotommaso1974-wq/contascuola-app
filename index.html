@@ -316,20 +316,20 @@
                 </div>
               </div>
 
-              <!-- Ponte PMS Alberghiero: Documenti Attivi e Passivi da Contabilizzare -->
+              <!-- Ponte PMS Alberghiero & SimulaMarket: Documenti Attivi, Passivi e Bancari da Contabilizzare -->
               <div id="pms-inbox-card" class="card stack hidden" style="gap:10px;border-left:4px solid var(--primary);">
                 <div class="row-between">
                   <div class="row-wrap" style="gap:8px;align-items:center;">
-                    <strong style="font-size:13px;">🏨 Documenti dal PMS da Contabilizzare</strong>
+                    <strong style="font-size:13px;">🏨🏦 Documenti dal PMS &amp; SimulaMarket da Contabilizzare</strong>
                     <span id="pms-inbox-badge" class="pill pill-primary">0 in attesa</span>
                   </div>
                   <div class="row-wrap" style="gap:6px;">
-                    <button class="btn btn-sm" onclick="refreshPmsInbox()">🔄 Aggiorna dal PMS</button>
+                    <button class="btn btn-sm" onclick="refreshPmsInbox()">🔄 Aggiorna Coda</button>
                     <button class="btn btn-sm" onclick="togglePmsBoxManual()">Nascondi ✕</button>
                   </div>
                 </div>
                 <div id="pms-inbox-list" class="stack" style="gap:8px;font-size:12.5px;color:var(--muted);">
-                  Nessun documento in attesa dal PMS. Quando il Front Desk emette una fattura o i reparti inviano una richiesta di acquisto, apparirà qui.
+                  Nessun documento in attesa. Quando invii una fattura dal PMS, una Fattura SDI, una Chiusura Corrispettivi o un movimento da Salento SimulaMarket &amp; BancaScuola, apparirà qui.
                 </div>
               </div>
 
