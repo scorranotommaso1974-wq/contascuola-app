@@ -371,6 +371,10 @@
 
           <!-- ANTEPRIMA ATTO COSTITUTIVO NOTARILE -->
           <div class="deed-box" id="deed-preview"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 14px;">
+            <button class="btn btn-amber btn-sm" onclick="downloadDeedDoc()">📄 Scarica Atto Costitutivo (.doc / Word)</button>
+            <button class="btn btn-outline btn-sm" onclick="printDeedOnly()">🖨️ Stampa / Salva PDF solo Atto</button>
+          </div>
 
           <!-- VERIFICA TAPPA 1 -->
           <div class="verify-box">
@@ -622,6 +626,7 @@
           </div>
 
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+            <button class="btn btn-outline" onclick="downloadDeedDoc()">📄 Scarica Atto Costitutivo (.doc / Word)</button>
             <button class="btn btn-amber" onclick="printDossier()">🖨️ Stampa / Salva PDF Fascicolo Completo</button>
             <button class="btn btn-ok" onclick="submitToCloud()">☁️ Invia Consegna Certificata al Docente</button>
           </div>
@@ -1465,7 +1470,91 @@ Mentre progetti la tua S.p.A. o S.r.l., conosco già i tuoi numeri simulati: cli
       `;
     }
 
-    // ==================== PRINTABLE DOSSIER ====================
+    // ==================== DOWNLOAD & PRINT ATTO / DOSSIER ====================
+    function buildDeedFormalHtml() {
+      const c = state.company;
+      const m = getCompanyMath();
+      const titoloPl = c.forma === 'S.p.A.' ? 'azioni ordinarie' : 'quote di partecipazione (unità di calcolo)';
+      const artRef = c.forma === 'S.p.A.' ? 'Art. 2328 c.c.' : 'Art. 2463 c.c.';
+      const todayStr = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'long', year: 'numeric' });
+      const studInfo = state.stud ? `Codice Studente: ${escapeHtml(state.stud)} (${escapeHtml(state.cls || '4ª AFM')})` : 'Laboratorio Didattico 4ª AFM — ContaScuola';
+
+      return `
+        <div style="border:2px solid #8c7344;padding:22px 26px;background:#fffdf7;font-family:Georgia,'Times New Roman',serif;color:#111827;line-height:1.6;">
+          <div style="text-align:center;border-bottom:2px double #8c7344;padding-bottom:12px;margin-bottom:16px;">
+            <div style="font-size:10pt;letter-spacing:1.5px;text-transform:uppercase;color:#475569;">Repubblica Italiana · Studio Notarile Didattico ContaScuola</div>
+            <div style="font-size:10pt;color:#64748b;margin-top:2px;">Repertorio N. 2026/4AFM · ${studInfo}</div>
+            <h1 style="font-size:16pt;margin:10px 0 4px;color:#0f172a;letter-spacing:0.5px;">ATTO COSTITUTIVO DI SOCIETÀ DI CAPITALI</h1>
+            <div style="font-size:13pt;font-weight:bold;color:#1e3a8a;">"${escapeHtml(c.denom || '—')} ${escapeHtml(c.forma)}"</div>
+            <div style="font-size:9.5pt;color:#475569;margin-top:4px;">Redatto il ${todayStr} in ${escapeHtml(c.sede || '—')} ai sensi dell'${artRef}</div>
+          </div>
+
+          <p style="text-align:justify;margin:10px 0;"><strong>Art. 1 — Costituzione e Denominazione Sociale:</strong><br/>
+          Tra i soci fondatori <em>${escapeHtml(c.soci || 'Soci fondatori')}</em> è costituita una società di capitali denominata <strong>"${escapeHtml(c.denom || '—')} ${escapeHtml(c.forma)}"</strong>, regolata dalle norme del Codice Civile e dal presente Atto Costitutivo.</p>
+
+          <p style="text-align:justify;margin:10px 0;"><strong>Art. 2 — Sede Legale:</strong><br/>
+          La società ha sede legale nel Comune di <strong>${escapeHtml(c.sede || '—')}</strong>.</p>
+
+          <p style="text-align:justify;margin:10px 0;"><strong>Art. 3 — Oggetto Sociale:</strong><br/>
+          La società ha per oggetto l'esercizio delle seguenti attività economiche: <em>${escapeHtml(c.oggetto || '—')}</em>.</p>
+
+          <p style="text-align:justify;margin:10px 0;"><strong>Art. 4 — Capitale Sociale e Conferimenti (Art. 2342 c.c.):</strong><br/>
+          Il Capitale Sociale è fissato in <strong>€ ${fmtEur(m.cs)}</strong>, suddiviso in <strong>${m.numTitoli.toLocaleString('it-IT')} ${titoloPl}</strong> del valore nominale di <strong>€ ${fmtEur(m.vn)}</strong> ciascuna, interamente sottoscritto in denaro. Ai sensi dell'Art. 2342 c.c., i soci attestano il versamento immediato del <strong>25%</strong> pari a <strong>€ ${fmtEur(m.vincolato25)}</strong> su <em>Banca c/c vincolato</em>, mentre il residuo 75% (<strong>€ ${fmtEur(m.residuo75)}</strong>) sarà richiamato dagli amministratori.</p>
+
+          <p style="text-align:justify;margin:10px 0;"><strong>Art. 5 — Bilancio, Riserve e Ripartizione Utili (Artt. 2430 &amp; 2433 c.c.):</strong><br/>
+          Gli utili netti risultanti dal bilancio regolarmente approvato sono destinati: per almeno il <strong>5% (un ventesimo)</strong> alla <em>Riserva Legale</em> fino al raggiungimento del quinto del Capitale Sociale (<strong>€ ${fmtEur(round2(m.cs * 0.20))}</strong>); per il <strong>${c.rstatPct}%</strong> alla <em>Riserva Statutaria</em>; la parte residua ai soci secondo delibera dell'Assemblea ordinaria, applicando la ritenuta fiscale del 26% ove prevista dalla legge.</p>
+
+          <p style="text-align:justify;margin:10px 0;"><strong>Art. 6 — Norma Finale Didattica:</strong><br/>
+          Il presente atto è una simulazione didattica realizzata nell'ambito del laboratorio di Economia Aziendale (I.T.E. — 4ª AFM) nel rispetto del principio GDPR <em>Privacy-by-Design</em>.</p>
+
+          <table style="width:100%;margin-top:26px;border-collapse:collapse;font-size:10pt;">
+            <tr>
+              <td style="width:50%;vertical-align:top;padding-right:16px;">
+                <strong>I Soci Fondatori (Firme simulate):</strong><br/><br/>
+                _____________________________________<br/>
+                <span style="font-size:8.5pt;color:#64748b;">${escapeHtml(c.soci || '')}</span>
+              </td>
+              <td style="width:50%;vertical-align:top;text-align:right;padding-left:16px;">
+                <strong>Il Notaio Rogante (Simulazione):</strong><br/><br/>
+                _____________________________________<br/>
+                <span style="font-size:8.5pt;color:#64748b;">Studio Notarile Didattico · ${escapeHtml(c.sede || '')}</span>
+              </td>
+            </tr>
+          </table>
+        </div>
+      `;
+    }
+
+    function downloadDeedDoc() {
+      const c = state.company;
+      const safeName = String(c.denom || 'Societa').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'Societa';
+      const safeForma = String(c.forma || 'SpA').replace(/[^a-zA-Z0-9]+/g, '');
+      const docHtml = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>Atto Costitutivo ${escapeHtml(c.denom)} ${escapeHtml(c.forma)}</title>
+</head>
+<body style="margin:24px;background:#ffffff;">
+  ${buildDeedFormalHtml()}
+</body>
+</html>`;
+      const blob = new Blob(['\ufeff' + docHtml], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Atto_Costitutivo_${safeName}_${safeForma}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function printDeedOnly() {
+      document.getElementById('print-dossier').innerHTML = buildDeedFormalHtml();
+      window.print();
+    }
+
     function printDossier() {
       const c = state.company;
       const cm = getCompanyMath();
