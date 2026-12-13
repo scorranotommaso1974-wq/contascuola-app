@@ -3967,6 +3967,173 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   });
 }
 
+// ============================================================================
+// AGENTE IA: REVISORE CONTABILE (STUDENTE) & AUDIT DIDATTICO (DOCENTE)
+// ============================================================================
+let lastClassAuditReport = null;
+
+async function runStudentAuditorAgent() {
+  const card = document.getElementById('auditor-student-card');
+  const btn = document.getElementById('btn-auditor-student');
+  if (!card) return;
+  const az = (state.aziende || []).find((a) => a.id === state.activeAziendaId) || { nome: 'Azienda Attiva' };
+  const ops = getActiveOps();
+  const pendingPms = (state.pmsDocs || []).filter((d) => !d.contabilizzato);
+
+  card.classList.remove('hidden');
+  card.innerHTML = `<div style="font-size:13px;color:#3730a3;font-weight:700;">⏳ L'Agente Revisore sta ispezionando ${ops.length} scritture in Prima Nota, ${pendingPms.length} documenti in Coda PMS/SimulaMarket e le partite aperte di "${escapeHtml(az.nome)}"...</div>`;
+  if (btn) btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/auditor_agent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode: 'student_audit',
+        azienda_nome: az.nome,
+        operazioni: ops,
+        pms_pending: pendingPms.map((d) => ({ numero: d.numero_documento, controparte: d.controparte, totale: d.totale_documento, direzione: d.direzione }))
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Errore Agente Revisore');
+    const r = data.report || {};
+    const k = data.kpi || {};
+    const badgeColor = r.stato_generale === 'CRITICO' ? 'background:#fee2e2;color:#991b1b;' : (r.stato_generale === 'ATTENZIONE' ? 'background:#fef3c7;color:#92400e;' : 'background:#dcfce7;color:#166534;');
+    const sevStyle = {
+      ALTA: 'border-left:4px solid #dc2626;background:#fef2f2;',
+      MEDIA: 'border-left:4px solid #f59e0b;background:#fffbeb;',
+      INFO: 'border-left:4px solid #3b82f6;background:#eff6ff;'
+    };
+
+    card.innerHTML = `
+      <div class="row-between" style="flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:14.5px;color:#312e81;">🕵️‍♂️ Parere dell'Agente Revisore — ${escapeHtml(az.nome)}</strong>
+          <span class="pill" style="${badgeColor}font-weight:800;">${escapeHtml(r.stato_generale || 'VERIFICATO')} · Qualità ${Number(r.punteggio_qualita || 0)}/100</span>
+        </div>
+        <button class="btn btn-sm" onclick="document.getElementById('auditor-student-card').classList.add('hidden')">✕ Chiudi</button>
+      </div>
+      <p style="margin:0 0 10px;font-size:13px;color:#1e293b;">${escapeHtml(r.sintesi || '')}</p>
+      <div class="grid-4" style="margin-bottom:10px;font-size:12px;">
+        <div style="background:#fff;border:1px solid var(--border);border-radius:9px;padding:7px;text-align:center;"><div style="color:var(--muted);">Scritture</div><strong>${k.tot_scritture || 0}</strong></div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:9px;padding:7px;text-align:center;"><div style="color:var(--muted);">Coda PMS/Market</div><strong>${k.coda_pms_da_registrare || 0} da reg.</strong></div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:9px;padding:7px;text-align:center;"><div style="color:var(--muted);">Debiti Forn. Aperti</div><strong>€ ${Number(k.debiti_fornitori_aperti || 0).toLocaleString('it-IT', { minimumFractionDigits: 2 })}</strong></div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:9px;padding:7px;text-align:center;"><div style="color:var(--muted);">Saldo IVA</div><strong>€ ${Number(k.saldo_iva || 0).toLocaleString('it-IT', { minimumFractionDigits: 2 })}</strong></div>
+      </div>
+      <div class="stack" style="gap:6px;margin-bottom:9px;">
+        ${(r.rilievi || []).map((f) => `
+          <div style="${sevStyle[f.gravita] || sevStyle.INFO}padding:8px 10px;border-radius:8px;font-size:12.5px;">
+            <strong>[${escapeHtml(f.gravita || 'INFO')}] ${escapeHtml(f.titolo || '')}</strong><br/>
+            <span>${escapeHtml(f.consiglio || '')}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:9px;padding:8px 11px;font-size:12.5px;color:#312e81;">
+        <strong>🎯 Prossimo passo consigliato:</strong> ${escapeHtml(r.prossimo_passo || '')}
+      </div>
+    `;
+  } catch (err) {
+    card.innerHTML = `<div style="color:var(--error);font-size:13px;font-weight:700;">❌ ${escapeHtml(err.message)}</div>`;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function runClassAuditorAgent() {
+  const card = document.getElementById('auditor-class-card');
+  const btn = document.getElementById('btn-auditor-class');
+  if (!card) return;
+  const cls = (document.getElementById('doc-class-input')?.value || state.cloud.codiceClasse || 'CLASSE').trim().toUpperCase();
+  const logs = (state.docenteData && Array.isArray(state.docenteData.audit_log)) ? state.docenteData.audit_log : [];
+
+  card.classList.remove('hidden');
+  card.innerHTML = `<div style="font-size:13px;color:#3730a3;font-weight:700;">⏳ L'Agente Co-Docente sta analizzando ${logs.length} eventi anonimi della classe ${escapeHtml(cls)} (100% GDPR Privacy-by-Design, zero nomi reali inviati)...</div>`;
+  if (btn) btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/auditor_agent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode: 'class_audit',
+        codice_classe: cls,
+        logs: logs.slice(0, 120).map((l) => ({
+          codice_studente: l.codice_studente,
+          azione: l.azione,
+          categoria: l.categoria,
+          descrizione: l.descrizione,
+          created_at: l.created_at
+        }))
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Errore Audit IA Classe');
+    lastClassAuditReport = { cls, ...data };
+    const r = data.report || {};
+    const s = data.stats || {};
+
+    card.innerHTML = `
+      <div class="row-between" style="flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:14.5px;color:#312e81;">🤖 Report Audit Didattico IA — Classe ${escapeHtml(cls)}</strong>
+          <span class="pill pill-ok">${s.studenti_attivi || 0} codici attivi · ${s.tot_eventi || 0} eventi${s.voto_medio_lab ? ` · Media Lab ${s.voto_medio_lab}/10` : ''}</span>
+        </div>
+        <div class="row-wrap" style="gap:6px;">
+          <button class="btn btn-sm" onclick="downloadClassAuditDoc()">📄 Scarica Report (.doc)</button>
+          <button class="btn btn-sm" onclick="document.getElementById('auditor-class-card').classList.add('hidden')">✕ Chiudi</button>
+        </div>
+      </div>
+      <p style="margin:0 0 10px;font-size:13px;color:#1e293b;">${escapeHtml(r.sintesi_classe || '')}</p>
+      <div class="grid-2" style="gap:10px;font-size:12.5px;margin-bottom:10px;">
+        <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:9px 11px;">
+          <strong style="color:#166534;">✅ Punti di Forza rilevati</strong>
+          <ul style="margin:5px 0 0;padding-left:18px;">${(r.punti_forza || []).map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+        </div>
+        <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:9px 11px;">
+          <strong style="color:#92400e;">⚠️ Top Criticità su cui intervenire</strong>
+          <ul style="margin:5px 0 0;padding-left:18px;">${(r.top_criticita || []).map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+        </div>
+      </div>
+      <div class="grid-2" style="gap:10px;font-size:12.5px;">
+        <div style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:9px 11px;">
+          <strong style="color:#312e81;">📚 Piano Lezione di Recupero Consigliato</strong>
+          <ul style="margin:5px 0 0;padding-left:18px;">${(r.piano_lezione_recupero || []).map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+        </div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:9px 11px;">
+          <strong style="color:#334155;">🔎 Codici Anonimi da Monitorare</strong>
+          <div style="margin-top:5px;">${(r.attenzione_codici || []).length ? (r.attenzione_codici || []).map((c) => `<span class="pill" style="margin:2px;">${escapeHtml(c)}</span>`).join('') : '<span style="color:var(--muted);">Nessun codice critico segnalato.</span>'}</div>
+        </div>
+      </div>
+    `;
+  } catch (err) {
+    card.innerHTML = `<div style="color:var(--error);font-size:13px;font-weight:700;">❌ ${escapeHtml(err.message)}</div>`;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function downloadClassAuditDoc() {
+  if (!lastClassAuditReport) return;
+  const { cls, stats, report } = lastClassAuditReport;
+  const today = new Date().toLocaleDateString('it-IT');
+  const html = `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="it"><head><meta charset="UTF-8" /><style>body{font-family:Georgia,serif;margin:24px;color:#111827;line-height:1.55;}h1{color:#1e3a8a;border-bottom:2px solid #1e3a8a;padding-bottom:6px;}h2{color:#0f766e;margin-top:14px;}</style></head><body>
+    <h1>Report Audit Didattico IA — Classe ${escapeHtml(cls)}</h1>
+    <p><strong>Data:</strong> ${today} · <strong>Codici Studente Attivi:</strong> ${stats.studenti_attivi || 0} · <strong>Eventi Analizzati:</strong> ${stats.tot_eventi || 0} · <strong>GDPR:</strong> Dati 100% pseudonimizzati</p>
+    <h2>1. Sintesi Andamento Classe</h2><p>${escapeHtml(report.sintesi_classe || '')}</p>
+    <h2>2. Punti di Forza</h2><ul>${(report.punti_forza || []).map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+    <h2>3. Principali Criticità Contabili / Operative</h2><ul>${(report.top_criticita || []).map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+    <h2>4. Piano Lezione di Recupero Consigliato</h2><ul>${(report.piano_lezione_recupero || []).map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+    <h2>5. Codici Anonimi da Supportare</h2><p>${(report.attenzione_codici || []).join(', ') || 'Nessuno'}</p>
+  </body></html>`;
+  const blob = new Blob(['\ufeff' + html], { type: 'application/msword;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `Report_Audit_Classe_${cls}.doc`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
 window.addEventListener('DOMContentLoaded', () => {
   loadUdlPrefs();
   checkCloudHealth();

@@ -246,6 +246,7 @@
               <div style="font-size:12.5px;color:var(--muted);">Cerca i conti digitando codice (es. <span class="mono">20.01</span>) o parola chiave (es. <span class="mono">merci</span>, <span class="mono">iva</span>, <span class="mono">banca</span>).</div>
             </div>
             <div class="row-wrap">
+              <button id="btn-auditor-student" class="btn btn-sm" style="background:#eef2ff;color:#3730a3;border-color:#a5b4fc;font-weight:700;" onclick="runStudentAuditorAgent()" title="Fa ispezionare all'Agente IA la tua Prima Nota, Coda PMS e Partite Aperte">🕵️‍♂️ Agente Revisore</button>
               <button id="btn-toggle-pms" class="btn btn-sm" onclick="togglePmsBoxManual()" title="Mostra o nascondi i documenti provenienti dal PMS alberghiero">🏨 Coda PMS</button>
               <button id="btn-toggle-3d" class="btn btn-sm" onclick="toggleSplit3D()">🧊 Spazio 3D</button>
               <button class="btn btn-sm" onclick="toggleIvaCalc()">🧮 Calcolatrice IVA</button>
@@ -253,6 +254,7 @@
             </div>
           </div>
 
+          <div id="auditor-student-card" class="card hidden" style="border-left:4px solid #4f46e5;background:#f8fafc;"></div>
           <div id="banner-3d-mission" class="hidden" style="padding:10px 13px;border-radius:11px;background:var(--primary-soft);color:var(--primary);font-size:12.5px;font-weight:700;"></div>
 
           <div class="pn-split-wrap">
@@ -1283,6 +1285,7 @@
             <div class="row-wrap" style="gap:8px;align-items:center;">
               <input id="doc-class-input" class="input mono" style="width:155px;padding:7px 10px;" placeholder="es. DEVITI-3A" />
               <button class="btn btn-primary btn-sm" onclick="switchDocenteClass()">🔄 Carica Classe</button>
+              <button id="btn-auditor-class" class="btn btn-sm" style="background:#eef2ff;color:#3730a3;border-color:#a5b4fc;font-weight:700;" onclick="runClassAuditorAgent()" title="Analisi pedagogica IA sui log anonimi della classe (100% GDPR)">🤖 Audit IA Classe</button>
               <button id="btn-doc-legenda-local" class="btn btn-sm" onclick="openDocLegendaModal()" title="Abbina Codici e Cognomi solo nel browser di questo PC (100% GDPR: nessun nome sul cloud)">📋 Abbina Nomi (Solo PC)</button>
               <span id="doc-cloud-status" class="pill">Verifica Cloud...</span>
             </div>
@@ -1308,6 +1311,7 @@
 
           <!-- CONTENUTO PROTETTO CONSOLE DOCENTE -->
           <div id="doc-console-content" class="stack">
+            <div id="auditor-class-card" class="card hidden" style="border-left:4px solid #4f46e5;background:#f8fafc;"></div>
             <div id="doc-migration-banner" class="hidden" style="padding:11px 14px;border-radius:10px;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;font-size:12.5px;">
               ⚠️ <strong>Migrazione SQL consigliata:</strong> esegui una sola volta <code>supabase/schema_audit_pin.sql</code> su Supabase SQL Editor per attivare la <strong>Scatola Nera anti-eliminazioni</strong> e i <strong>PIN 4 cifre studenti</strong>. Intanto puoi già consultare lo storico delle scritture esistenti!
             </div>
