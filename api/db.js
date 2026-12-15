@@ -1087,7 +1087,7 @@ module.exports = async function handler(req, res) {
     }
 
     if (action === 'escape_submit') {
-      const escKey = body.escape_key === 'hotel' ? 'hotel' : 'societa';
+      const escKey = ['hotel', 'societa', 'granpremio_spa'].includes(body.escape_key) ? body.escape_key : 'societa';
       const cls = (codiceClasse || 'CLASSE').toUpperCase();
       const stud = String(body.codice_studente || codiceStudente || 'TEAM').trim().slice(0, 40).toUpperCase();
       const rec = {
@@ -1111,7 +1111,7 @@ module.exports = async function handler(req, res) {
     }
 
     if (action === 'escape_leaderboard') {
-      const escKey = body.escape_key === 'hotel' ? 'hotel' : 'societa';
+      const escKey = ['hotel', 'societa', 'granpremio_spa'].includes(body.escape_key) ? body.escape_key : 'societa';
       const cls = (codiceClasse || 'CLASSE').toUpperCase();
       try {
         const rows = await sbFetch(
@@ -1138,7 +1138,7 @@ module.exports = async function handler(req, res) {
 
     if (action === 'escape_reset_classe') {
       if (!isTeacherAuth(body)) return res.status(401).json({ error: 'PIN Docente non valido (predefinito: 2026).' });
-      const escKey = body.escape_key === 'hotel' ? 'hotel' : 'societa';
+      const escKey = ['hotel', 'societa', 'granpremio_spa'].includes(body.escape_key) ? body.escape_key : 'societa';
       const cls = (codiceClasse || 'CLASSE').toUpperCase();
       await sbFetch(cfg, 'escape_leaderboard', 'DELETE', `escape_key=eq.${encodeURIComponent(escKey)}&codice_classe=eq.${encodeURIComponent(cls)}`);
       return res.status(200).json({ ok: true });
@@ -1273,6 +1273,78 @@ module.exports = async function handler(req, res) {
         return res.status(503).json({ error: 'Errore salvataggio consegna sul Cloud Supabase: ' + err.message });
       }
       return res.status(200).json({ ok: true, id: auditId, moduli_superati: moduliOk, voto_decimi: voto });
+    }
+
+    if (action === 'granpremio_spa_submit') {
+      if (!codiceClasse || !codiceStudente) {
+        return res.status(400).json({ error: 'Inserisci Codice Classe e Codice Studente.' });
+      }
+      const check = await verifyStudentPin(cfg, codiceClasse, codiceStudente, studentPin, teacherPin);
+      if (!check.ok) return res.status(401).json({ error: check.error, pin_required: true });
+
+      const roundOk = Math.max(0, Math.min(6, Number(body.round_superati) || 0));
+      const traccia = String(body.traccia || 'A').slice(0, 6);
+      const tempoReale = Math.max(1, parseInt(body.tempo_reale_sec, 10) || 1);
+      const penalita = Math.max(0, parseInt(body.penalita_sec, 10) || 0);
+      const tempoEff = Math.max(1, parseInt(body.tempo_effettivo_sec, 10) || (tempoReale + penalita));
+      const errori = Math.max(0, parseInt(body.errori, 10) || 0);
+      const indizi = Math.max(0, parseInt(body.indizi, 10) || 0);
+      const voto = Math.max(0, Math.min(10, Number(body.voto_decimi) || 0));
+      const dsa = Boolean(body.modalita_dsa);
+      const nota = String(body.nota_studente || '').trim().slice(0, 350);
+      const fmtMin = (s) => `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
+      const auditId = genId();
+
+      try {
+        await sbFetch(cfg, 'audit_log', 'POST', '', {
+          id: auditId,
+          app: 'contascuola',
+          codice_classe: codiceClasse,
+          codice_studente: codiceStudente,
+          azienda_nome: `Gran Premio Società (Traccia ${traccia})`,
+          azione: 'LAB_GRANPREMIO_SPA_CONSEGNA',
+          categoria: 'CREA',
+          descrizione: `🏆 Gran Premio Società 4ª AFM (Traccia ${traccia}) · Round ${roundOk}/6 · Voto ${voto.toFixed(1)}/10 · Tempo eff. ${fmtMin(tempoEff)} (reale ${fmtMin(tempoReale)} + pen. ${penalita}s) · Errori: ${errori} · Indizi: ${indizi}${dsa ? ' [DSA/BES]' : ''}${nota ? ' — Nota: ' + nota : ''}`,
+          snapshot: {
+            traccia,
+            round_superati: roundOk,
+            voto_decimi: voto,
+            tempo_reale_sec: tempoReale,
+            penalita_sec: penalita,
+            tempo_effettivo_sec: tempoEff,
+            errori,
+            indizi,
+            modalita_dsa: dsa,
+            nota_studente: nota
+          }
+        });
+      } catch (err) {
+        return res.status(503).json({ error: 'Errore salvataggio consegna Console Docente: ' + err.message });
+      }
+
+      // Pubblica anche sul Podio Live di Classe se ha completato tutti i 6 round
+      let podioSaved = false;
+      if (roundOk >= 6) {
+        try {
+          await sbFetch(cfg, 'escape_leaderboard', 'POST', '', {
+            id: Date.now() * 100 + Math.floor(Math.random() * 100),
+            escape_key: 'granpremio_spa',
+            codice_classe: codiceClasse.toUpperCase(),
+            codice_studente: codiceStudente.toUpperCase(),
+            tempo_reale_sec: tempoReale,
+            penalita_sec: penalita,
+            tempo_effettivo_sec: tempoEff,
+            errori,
+            indizi,
+            voto: `${voto.toFixed(1)}/10`
+          });
+          podioSaved = true;
+        } catch (_) {
+          podioSaved = false;
+        }
+      }
+
+      return res.status(200).json({ ok: true, id: auditId, podio_saved: podioSaved, round_superati: roundOk, voto_decimi: voto });
     }
 
     return res.status(400).json({ error: 'Azione non supportata: ' + action });

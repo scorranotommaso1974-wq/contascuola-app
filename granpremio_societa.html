@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>🏆 Gran Premio Società di Capitali · Gara 4ª AFM | ContaScuola</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/opendyslexic" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1e3a8a;
+      --primary-soft: #dbeafe;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --err: #b91c1c;
+      --err-soft: #fee2e2;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --font-main: 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
+    }
+    body.dsa-mode {
+      --bg: #fdf6e3;
+      --surface: #fffbf0;
+      --surface-alt: #f5ebd6;
+      --border: #d6c7a9;
+      --text: #2b2118;
+      --muted: #5c4b3b;
+      --font-main: 'OpenDyslexic', 'Atkinson Hyperlegible', sans-serif;
+      letter-spacing: 0.03em;
+      line-height: 1.72;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-main);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #7c2d12 100%);
+      color: #fff;
+      padding: 16px 20px 20px;
+      border-bottom: 4px solid #f59e0b;
+    }
+    .hero-in { max-width: 1180px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+    .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); color: #fef3c7;
+    }
+    .pill-light { background: var(--surface-alt); color: var(--text); border-color: var(--border); }
+    .pill-ok { background: var(--ok-soft); color: var(--ok); border-color: #86efac; }
+    .pill-warn { background: var(--accent-soft); color: #92400e; border-color: #fcd34d; }
+    .pill-primary { background: var(--primary-soft); color: var(--primary); border-color: #93c5fd; }
+    .pill-err { background: var(--err-soft); color: var(--err); border-color: #fca5a5; }
+
+    .btn {
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      padding: 8px 14px; border-radius: 9px; border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--text); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      transition: transform 0.08s, background 0.15s;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.34); }
+    .btn-ghost:hover { background: #f59e0b; color: #0f172a; border-color: #f59e0b; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: #172554; }
+    .btn-amber { background: #d97706; color: #fff; border-color: #d97706; }
+    .btn-amber:hover { background: #b45309; }
+    .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .btn-ok:hover { background: #166534; }
+
+    .wrap { max-width: 1180px; margin: 18px auto 64px; padding: 0 18px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .card {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 15px; padding: 20px; box-shadow: 0 6px 20px rgba(15,23,42,0.06);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 13px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+
+    /* HUD STICKY */
+    .hud {
+      position: sticky; top: 8px; z-index: 30;
+      background: #0f172a; color: #fff; border-radius: 14px;
+      padding: 12px 16px; border: 2px solid #f59e0b;
+      box-shadow: 0 10px 28px rgba(15,23,42,0.22);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .hud-stat { display: flex; flex-direction: column; }
+    .hud-stat small { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: #cbd5e1; }
+    .hud-stat strong { font-size: 17px; color: #fde047; }
+
+    /* STEPPER */
+    .stepper { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+    .step-pill {
+      padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: var(--surface); font-size: 12px; font-weight: 700; text-align: left;
+      cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+    }
+    .step-pill.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .step-pill.done { border-color: #22c55e; background: var(--ok-soft); color: var(--ok); }
+    .step-pill.locked { opacity: 0.58; cursor: not-allowed; }
+
+    /* FORM & TABLES */
+    .label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
+    .input, .select {
+      width: 100%; font-family: inherit; font-size: 14px; padding: 9px 11px;
+      border-radius: 9px; border: 1.5px solid var(--border); background: #fff; color: var(--text);
+    }
+    .input:focus, .select:focus { outline: none; border-color: var(--primary); }
+    .num-inp { font-family: ui-monospace, Consolas, monospace; font-weight: 800; text-align: right; font-size: 15px; }
+
+    .scenario-box {
+      padding: 14px 16px; border-radius: 12px; border-left: 5px solid var(--primary);
+      background: var(--surface-alt); border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .boss-box {
+      border-left-color: #dc2626;
+      background: linear-gradient(135deg, #fff7ed 0%, #fef2f2 100%);
+    }
+    .invoice-tbl { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13.5px; background: #fff; }
+    .invoice-tbl th, .invoice-tbl td { padding: 8px 11px; border: 1px solid var(--border); }
+    .invoice-tbl th { background: #1e293b; color: #fff; text-align: left; font-size: 12px; }
+    .invoice-tbl td.num { text-align: right; font-family: ui-monospace, Consolas, monospace; font-weight: 700; }
+
+    .mcq-list { display: flex; flex-direction: column; gap: 7px; margin-top: 6px; }
+    .mcq-opt {
+      padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: #fff; cursor: pointer; font-size: 13.5px; text-align: left;
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+    .mcq-opt.selected { border-color: var(--primary); background: var(--primary-soft); font-weight: 700; }
+
+    .fb { padding: 12px 14px; border-radius: 11px; font-size: 13.5px; font-weight: 700; margin-top: 10px; }
+    .fb-ok { background: var(--ok-soft); color: var(--ok); border: 1.5px solid #4ade80; }
+    .fb-err { background: var(--err-soft); color: var(--err); border: 1.5px solid #fca5a5; }
+    .fb-warn { background: var(--accent-soft); color: #92400e; border: 1.5px solid #fcd34d; }
+    .fb-info { background: var(--primary-soft); color: var(--primary); border: 1.5px solid #93c5fd; }
+
+    /* PODIO LIM */
+    .podio-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .podio-tbl th, .podio-tbl td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    .podio-tbl th { background: #0f172a; color: #fde047; font-size: 12px; text-transform: uppercase; }
+    .podio-tbl tr.rank-1 { background: #fef9c3; font-weight: 800; }
+    .podio-tbl tr.rank-2 { background: #f1f5f9; font-weight: 700; }
+    .podio-tbl tr.rank-3 { background: #ffedd5; font-weight: 700; }
+
+    .formula-drawer {
+      background: #fffbeb; border: 2px solid #f59e0b; border-radius: 12px; padding: 14px 16px; font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-in">
+      <div class="topbar">
+        <div class="row-wrap">
+          <a href="./index.html" class="btn btn-ghost btn-sm">← Prima Nota</a>
+          <a href="./laboratori.html" class="btn btn-ghost btn-sm">🎮 Laboratori</a>
+          <span class="pill">🏆 Gara 4ª AFM · 6 Round + 3 Tracce Anti-Copia</span>
+        </div>
+        <div class="row-wrap">
+          <button class="btn btn-ghost btn-sm" onclick="toggleDsaMode()">👁️ Modalità UDL / DSA</button>
+          <button class="btn btn-amber btn-sm" onclick="openLimPodio()">📺 Podio Live (LIM)</button>
+        </div>
+      </div>
+      <h1 style="margin:0;font-size:22px;">🏆 Gran Premio delle Società di Capitali — Costituzione, Notaio Art. 15, Assestamento &amp; Nettisti/Lordisti</h1>
+      <p style="margin:4px 0 0;font-size:13.5px;color:#fde68a;">
+        Sfida ad alta precisione in 6 round progressivi (ispirati agli es. 50–57): ogni errore aggiunge <strong>+20s</strong> e ogni indizio <strong>+15s</strong>. Vince chi chiude i 6 round col miglior tempo effettivo!
+      </p>
+    </div>
+  </header>
+
+  <main class="wrap stack">
+    <!-- FORMULARIO COMPENSATIVO (Sempre gratis in modalità DSA; +15s se richiesto in gara) -->
+    <section id="formula-drawer" class="formula-drawer hidden">
+      <div class="row-between" style="margin-bottom:8px;">
+        <strong style="color:#92400e;font-size:14.5px;">📖 Formulario delle Regole d'Oro — Società di Capitali (Codice Civile &amp; Fisco)</strong>
+        <button class="btn btn-sm" onclick="document.getElementById('formula-drawer').classList.add('hidden')">Chiudi ✕</button>
+      </div>
+      <div class="grid-2" style="font-size:12.5px;">
+        <div>
+          • <strong>Versamento 25% (art. 2342 c.c.):</strong> si calcola <u>solo sui conferimenti in denaro</u>, MAI sugli apporti in natura (macchinari/immobili).<br/>
+          • <strong>Svincolo c/c vincolato:</strong> Interessi lordi = <code>(C × r × gg) / 36.500</code>; Ritenuta 26% in DARE (<code>Erario c/ritenute subite</code>); in Banca entra <code>C + Int. lordi − Rit. 26%</code>.<br/>
+          • <strong>Parcella Notaio (art. 15 DPR 633/72):</strong> IVA 22% e Ritenuta d'acconto 20% si calcolano <u>solo sull'onorario</u>! <code>Costi di impianto</code> = Onorario + Spese doc. + Bollo (senza IVA!).
+        </div>
+        <div>
+          • <strong>Ammortamento Costi di impianto (art. 2426 n. 5 c.c.):</strong> massimo 5 anni → aliquota max <strong>20% annuo</strong>.<br/>
+          • <strong>Riparto utili con Utili a nuovo:</strong> Riserva Legale (5%) e Statutaria si calcolano sull'<em>Utile d'esercizio</em>; poi si somma <code>Utili a nuovo</code> pregresso e si divide per il n. azioni (arrotondando per difetto a € 0,01).<br/>
+          • <strong>Nettisti vs Lordisti:</strong> la ritenuta fiscale del <strong>26%</strong> si applica <u>solo sui dividendi dei soggetti nettisti</u> (persone fisiche). Le società di capitali (lordisti) incassano il 100% lordo!
+        </div>
+      </div>
+    </section>
+
+    <!-- LOBBY DI INGRESSO -->
+    <section id="lobby-card" class="card stack">
+      <div class="row-between">
+        <div>
+          <h2 style="margin:0;font-size:19px;">🚦 Griglia di Partenza — Iscrizione Anonima alla Gara (GDPR)</h2>
+          <p style="margin:4px 0 0;font-size:13.5px;color:var(--muted);">
+            Inserisci i tuoi codici anonimi di ContaScuola. Il sistema assegna in automatico una delle <strong>3 Tracce Anti-Copia (A / B / C)</strong> con stessa difficoltà ma numeri diversi per banco.
+          </p>
+        </div>
+        <span class="pill pill-primary">🔒 Zero Nomi Reali</span>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <label class="label" for="inp-cls">Codice Classe (es. 4A-AFM)</label>
+          <input id="inp-cls" class="input" placeholder="Es. 4A-AFM" />
+        </div>
+        <div>
+          <label class="label" for="inp-stud">Codice Studente / Squadra</label>
+          <input id="inp-stud" class="input" placeholder="Es. 4A-12" />
+        </div>
+        <div>
+          <label class="label" for="inp-pin">PIN Personale (per Console Docente)</label>
+          <input id="inp-pin" type="password" class="input" placeholder="PIN fornito dal docente" />
+        </div>
+      </div>
+
+      <div class="grid-2" style="align-items:end;">
+        <div>
+          <label class="label" for="sel-track">Modalità Assegnazione Traccia</label>
+          <select id="sel-track" class="select">
+            <option value="AUTO">🎲 Automatica Anti-Copia (dal Codice Studente — Consigliata in Gara)</option>
+            <option value="A">Traccia A · PA.FE.DO. S.p.A. (Fedele Es. 50–56)</option>
+            <option value="B">Traccia B · Salento Tech S.p.A.</option>
+            <option value="C">Traccia C · Ionio AgroFood S.p.A.</option>
+          </select>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1.5px solid var(--border);cursor:pointer;font-size:13px;font-weight:700;">
+          <input type="checkbox" id="chk-dsa-lobby" onchange="setDsaMode(this.checked)" />
+          👁️ Modalità Inclusiva UDL/DSA (nasconde cronometro ansioso + formulario aperto)
+        </label>
+      </div>
+
+      <div class="row-wrap" style="margin-top:4px;">
+        <button class="btn btn-primary" style="font-size:15px;padding:11px 20px;" onclick="startRace()">🏁 Dai il Via al Gran Premio (6 Round)</button>
+        <button class="btn btn-amber" onclick="openLimPodio()">📺 Apri solo Podio Live per la LIM (Docente)</button>
+      </div>
+      <div id="lobby-fb" class="fb hidden"></div>
+    </section>
+
+    <!-- HUD GARA (Visibile durante la corsa) -->
+    <div id="race-hud" class="hud hidden">
+      <div class="row-wrap" style="gap:18px;">
+        <div class="hud-stat">
+          <small>Pilota / Traccia</small>
+          <strong id="hud-pilot" class="mono">—</strong>
+        </div>
+        <div class="hud-stat" id="hud-timer-wrap">
+          <small>Tempo Effettivo (Reale + Pen.)</small>
+          <strong id="hud-time" class="mono">00:00</strong>
+        </div>
+        <div class="hud-stat">
+          <small>Errori (+20s) · Indizi (+15s)</small>
+          <strong id="hud-pen" class="mono">0 err · 0 ind</strong>
+        </div>
+        <div class="hud-stat">
+          <small>Avanzamento</small>
+          <strong id="hud-prog" class="mono">0 / 6 Round</strong>
+        </div>
+      </div>
+      <div class="row-wrap">
+        <button class="btn btn-ghost btn-sm" onclick="requestHint()">💡 Indizio Round (<span id="hint-cost-lbl">+15s</span>)</button>
+        <button class="btn btn-ghost btn-sm" onclick="openFormulaFromRace()">📖 Formulario</button>
+        <button class="btn btn-amber btn-sm" onclick="openLimPodio()">🏆 Podio</button>
+      </div>
+    </div>
+
+    <!-- STEPPER 6 ROUND -->
+    <nav id="race-stepper" class="stepper hidden" aria-label="Round del Gran Premio"></nav>
+
+    <!-- AREA ROUND ATTIVO -->
+    <section id="round-card" class="card stack hidden"></section>
+
+    <!-- TRAGUARDO & CONSEGNA CERTIFICATA -->
+    <section id="finish-card" class="card stack hidden">
+      <div class="row-between">
+        <div>
+          <span class="pill pill-ok">🏁 TRAGUARDO RAGGIUNTO!</span>
+          <h2 style="margin:6px 0 0;font-size:22px;">🏆 Hai completato tutti i 6 Round del Gran Premio delle Società!</h2>
+        </div>
+        <div id="final-grade-badge" class="pill pill-warn mono" style="font-size:18px;padding:8px 16px;">— / 10</div>
+      </div>
+
+      <div id="final-stats-grid" class="grid-3"></div>
+
+      <div>
+        <label class="label" for="final-note">Nota tecnica per il Docente (facoltativa — no dati personali)</label>
+        <input id="final-note" class="input" placeholder="Es. Il passaggio più impegnativo è stato separare Nettisti e Lordisti nel Round 6!" />
+      </div>
+
+      <div class="row-wrap">
+        <button id="btn-submit-race" class="btn btn-ok" style="font-size:14.5px;padding:10px 18px;" onclick="submitRaceCertified()">☁️ Certifica Risultato in Console Docente &amp; Entra nel Podio Live</button>
+        <button class="btn btn-primary" onclick="exportToPrimaNota('notaio')">📤 Esporta Parcella Notaio in Prima Nota</button>
+        <button class="btn btn-primary" onclick="exportToPrimaNota('dividendi')">📤 Esporta Dividendi Nettisti/Lordisti in Prima Nota</button>
+        <button class="btn" onclick="resetRace()">↻ Nuova Corsa</button>
+      </div>
+      <div id="finish-fb" class="fb hidden"></div>
+    </section>
+
+    <!-- PODIO LIVE DI CLASSE (PROIETTABILE SU LIM) -->
+    <section id="podio-card" class="card stack hidden">
+      <div class="row-between">
+        <div>
+          <h2 style="margin:0;font-size:20px;">🏆 Podio Live di Classe — Gran Premio Società di Capitali (LIM)</h2>
+          <p style="margin:3px 0 0;font-size:13px;color:var(--muted);">
+            Classifica ordinata per <strong>Tempo Effettivo</strong> (Tempo reale + Penalità errori/indizi). Si aggiorna in tempo reale!
+          </p>
+        </div>
+        <div class="row-wrap">
+          <input id="podio-cls-inp" class="input" style="width:130px;padding:6px 9px;font-weight:700;" placeholder="Classe (4A-AFM)" />
+          <button class="btn btn-primary btn-sm" onclick="loadLeaderboard()">🔄 Aggiorna</button>
+          <button id="btn-auto-lim" class="btn btn-amber btn-sm" onclick="toggleAutoRefreshLim()">⏱️ Auto-LIM (10s): OFF</button>
+          <button class="btn btn-sm" onclick="resetClassPodio()">🗑️ Reset (Docente)</button>
+          <button class="btn btn-sm" onclick="document.getElementById('podio-card').classList.add('hidden')">Chiudi ✕</button>
+        </div>
+      </div>
+      <div id="podio-body" style="overflow-x:auto;"></div>
+    </section>
+  </main>
+
+  <script>
+    // ==================== 3 TRACCE ANTI-COPIA VERIFICATE AL CENTESIMO ====================
+    const TRACKS = {
+      A: {
+        code: 'A', company: 'PA.FE.DO. S.p.A.', srlName: 'Barigelli S.r.l.', spaR5: 'Del Gobbo S.p.A.', spaR6: 'Solex S.p.A.',
+        notary: 'Dott. Marino Zenobi', fattNum: '89',
+        cs: 150000, vn: 5, azNat: 20000, azDen: 10000,
+        gg: 20, dCost: '08/01', dSvinc: '28/01', rate: 0.50,
+        onor: 4000, spese: 1400, bollo: 2, comm: 5,
+        ammMacPct: 15, imposte: 3600,
+        srlCs: 160000, srlU: 24000, srlQ: [45, 30, 25], srlSoci: ['Socio Barigelli', 'Socio Cingolani', 'Socio Camilli'],
+        r5Az: 250000, r5U: 42000, r5Rl: 5, r5Rs: 4, r5Uan: 1325,
+        r6AzLord: 20000, r6AzNett: 20000, r6Vn: 10, r6U: 48000, r6Rl: 5, r6Rs: 2, r6Uan: 395
+      },
+      B: {
+        code: 'B', company: 'Salento Tech S.p.A.', srlName: 'Messapia Digital S.r.l.', spaR5: 'Adriatica Componenti S.p.A.', spaR6: 'Ionio Energia S.p.A.',
+        notary: 'Dott.ssa Elena De Luca', fattNum: '104',
+        cs: 200000, vn: 10, azNat: 12000, azDen: 8000,
+        gg: 30, dCost: '10/01', dSvinc: '09/02', rate: 0.80,
+        onor: 4500, spese: 1600, bollo: 2, comm: 5,
+        ammMacPct: 15, imposte: 4200,
+        srlCs: 180000, srlU: 30000, srlQ: [50, 30, 20], srlSoci: ['Socio Greco', 'Socio Russo', 'Socio Conte'],
+        r5Az: 200000, r5U: 36000, r5Rl: 5, r5Rs: 3, r5Uan: 1180,
+        r6AzLord: 15000, r6AzNett: 35000, r6Vn: 10, r6U: 60000, r6Rl: 5, r6Rs: 3, r6Uan: 420
+      },
+      C: {
+        code: 'C', company: 'Ionio AgroFood S.p.A.', srlName: 'Terra d\'Otranto S.r.l.', spaR5: 'Salento Conserve S.p.A.', spaR6: 'Mediterranea Bio S.p.A.',
+        notary: 'Dott. Paolo Rizzo', fattNum: '67',
+        cs: 180000, vn: 6, azNat: 18000, azDen: 12000,
+        gg: 25, dCost: '12/01', dSvinc: '06/02', rate: 0.60,
+        onor: 3500, spese: 1250, bollo: 2, comm: 5,
+        ammMacPct: 15, imposte: 3900,
+        srlCs: 150000, srlU: 28000, srlQ: [40, 35, 25], srlSoci: ['Socio Marra', 'Socio Toma', 'Socio Bruno'],
+        r5Az: 300000, r5U: 52000, r5Rl: 5, r5Rs: 4, r5Uan: 1450,
+        r6AzLord: 24000, r6AzNett: 16000, r6Vn: 10, r6U: 54000, r6Rl: 5, r6Rs: 2, r6Uan: 510
+      }
+    };
+
+    function round2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+    function fmtEur(n) { return Number(n || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function fmtInt(n) { return Number(n || 0).toLocaleString('it-IT'); }
+    function parseIt(v) {
+      const s = String(v || '').trim().replace(/[€\s]/g, '');
+      if (!s) return NaN;
+      if (s.includes(',') && s.includes('.')) return Number(s.replace(/\./g, '').replace(',', '.'));
+      if (s.includes(',')) return Number(s.replace(',', '.'));
+      if ((s.match(/\./g) || []).length > 1) return Number(s.replace(/\./g, ''));
+      if (/^\d+\.\d{3}$/.test(s)) return Number(s.replace('.', ''));
+      return Number(s);
+    }
+    function approxEq(a, b, tol = 0.05) { return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= tol; }
+    function fmtClock(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function computeAnswers(t) {
+      const mac = t.azNat * t.vn;
+      const den = t.azDen * t.vn;
+      const v25 = round2(den * 0.25);
+      const res75 = round2(den - v25);
+      const intLordi = round2((v25 * t.rate * t.gg) / 36500);
+      const rit26Int = round2(intLordi * 0.26);
+      const svincNet = round2(v25 + intLordi - rit26Int);
+      const ivaNot = round2(t.onor * 0.22);
+      const costiImp = round2(t.onor + t.spese + t.bollo);
+      const totParc = round2(costiImp + ivaNot);
+      const rit20 = round2(t.onor * 0.20);
+      const netNot = round2(totParc - rit20);
+      const ammImp = round2(costiImp * 0.20);
+      const impRes = round2(costiImp - ammImp);
+      const ammMac = round2((mac * t.ammMacPct) / 100);
+      const srlRl = round2(t.srlU * 0.05);
+      const srlDist = round2(t.srlU - srlRl);
+      const srlS1 = round2((srlDist * t.srlQ[0]) / 100);
+      const r5RlV = round2((t.r5U * t.r5Rl) / 100);
+      const r5RsV = round2((t.r5U * t.r5Rs) / 100);
+      const r5Dist = round2(t.r5U - r5RlV - r5RsV + t.r5Uan);
+      const r5DivU = Math.floor((r5Dist / t.r5Az) * 100) / 100;
+      const r5DivTot = round2(r5DivU * t.r5Az);
+      const r5NewUan = round2(r5Dist - r5DivTot);
+      const r6AzTot = t.r6AzLord + t.r6AzNett;
+      const r6RlV = round2((t.r6U * t.r6Rl) / 100);
+      const r6RsV = round2((t.r6U * t.r6Rs) / 100);
+      const r6Dist = round2(t.r6U - r6RlV - r6RsV + t.r6Uan);
+      const r6DivU = Math.floor((r6Dist / r6AzTot) * 100) / 100;
+      const r6DivTot = round2(r6DivU * r6AzTot);
+      const r6NewUan = round2(r6Dist - r6DivTot);
+      const r6Lord = round2(r6DivU * t.r6AzLord);
+      const r6Nett = round2(r6DivU * t.r6AzNett);
+      const r6Rit26 = round2(r6Nett * 0.26);
+      const r6Banca = round2(r6DivTot - r6Rit26);
+      return {
+        mac, den, v25, res75, intLordi, rit26Int, svincNet,
+        ivaNot, costiImp, totParc, rit20, netNot,
+        ammImp, impRes, ammMac,
+        srlRl, srlDist, srlS1,
+        r5RlV, r5RsV, r5Dist, r5DivU, r5DivTot, r5NewUan,
+        r6AzTot, r6RlV, r6RsV, r6Dist, r6DivU, r6DivTot, r6NewUan, r6Lord, r6Nett, r6Rit26, r6Banca
+      };
+    }
+
+    const ROUND_META = [
+      { id: 1, short: '1. Costituzione', label: 'Costituzione Mista (Denaro + Natura)' },
+      { id: 2, short: '2. Svincolo c/c', label: 'Svincolo Vincolato & Interessi 26%' },
+      { id: 3, short: '3. Notaio Art. 15', label: 'Parcella Notaio & Ritenuta 20%' },
+      { id: 4, short: '4. Assest. 31/12', label: 'Ammortamenti Max 20% & Imposte' },
+      { id: 5, short: '5. Riparto Utili', label: 'S.r.l. Quote & S.p.A. Utili a Nuovo' },
+      { id: 6, short: '6. BOSS Nett/Lord', label: 'Dividendi Nettisti vs Lordisti' }
+    ];
+
+    const state = {
+      started: false,
+      finished: false,
+      dsa: false,
+      cls: '',
+      stud: '',
+      pin: '',
+      trackCode: 'A',
+      currentRound: 1,
+      done: new Set(),
+      startMs: 0,
+      elapsedSec: 0,
+      errors: 0,
+      hints: 0,
+      timerHandle: null,
+      limHandle: null,
+      mcqChoice: {},
+      savedInputs: {}
+    };
+
+    function pickTrackFromStudent(studCode) {
+      const s = String(studCode || '').toUpperCase().trim();
+      let h = 0;
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 997;
+      return ['A', 'B', 'C'][h % 3];
+    }
+
+    function setDsaMode(on) {
+      state.dsa = Boolean(on);
+      document.body.classList.toggle('dsa-mode', state.dsa);
+      const chk = document.getElementById('chk-dsa-lobby');
+      if (chk) chk.checked = state.dsa;
+      const timerWrap = document.getElementById('hud-timer-wrap');
+      if (timerWrap) timerWrap.classList.toggle('hidden', state.dsa);
+      const hLbl = document.getElementById('hint-cost-lbl');
+      if (hLbl) hLbl.textContent = state.dsa ? 'gratis DSA' : '+15s';
+      if (state.dsa) document.getElementById('formula-drawer').classList.remove('hidden');
+    }
+
+    function toggleDsaMode() { setDsaMode(!state.dsa); }
+
+    function prefillCredentials() {
+      try {
+        const keys = ['contascuola_granpremio_v1', 'contascuola_lab_atto_v1', 'contascuola_lab_spa_k_v1', 'contascuola_lab_recupero_v1'];
+        for (const k of keys) {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const d = JSON.parse(raw);
+          if (d && d.cls && !document.getElementById('inp-cls').value) document.getElementById('inp-cls').value = d.cls;
+          if (d && d.stud && !document.getElementById('inp-stud').value) document.getElementById('inp-stud').value = d.stud;
+          if (d && d.pin && !document.getElementById('inp-pin').value) document.getElementById('inp-pin').value = d.pin;
+        }
+        const clsVal = document.getElementById('inp-cls').value;
+        if (clsVal) document.getElementById('podio-cls-inp').value = clsVal;
+      } catch (e) {}
+    }
+
+    function getPenaltySec() { return state.errors * 20 + state.hints * 15; }
+    function getEffectiveSec() { return state.elapsedSec + getPenaltySec(); }
+
+    function updateHud() {
+      document.getElementById('hud-pilot').textContent = `${state.stud || 'TEAM'} · Traccia ${state.trackCode}`;
+      document.getElementById('hud-time').textContent = `${fmtClock(getEffectiveSec())} (${fmtClock(state.elapsedSec)} +${getPenaltySec()}s)`;
+      document.getElementById('hud-pen').textContent = `${state.errors} err · ${state.hints} ind`;
+      document.getElementById('hud-prog').textContent = `${state.done.size} / 6 Round`;
+    }
+
+    function startRace() {
+      const cls = (document.getElementById('inp-cls').value || '').trim().toUpperCase();
+      const stud = (document.getElementById('inp-stud').value || '').trim().toUpperCase();
+      const pin = (document.getElementById('inp-pin').value || '').trim();
+      const fb = document.getElementById('lobby-fb');
+
+      if (!cls || !stud) {
+        fb.classList.remove('hidden');
+        fb.className = 'fb fb-err';
+        fb.textContent = '⚠️ Inserisci almeno Codice Classe (es. 4A-AFM) e Codice Studente anonimo (es. 4A-12) per entrare in griglia!';
+        return;
+      }
+      fb.classList.add('hidden');
+      state.cls = cls;
+      state.stud = stud;
+      state.pin = pin;
+      const selTrack = document.getElementById('sel-track').value;
+      state.trackCode = selTrack === 'AUTO' ? pickTrackFromStudent(stud) : selTrack;
+      state.started = true;
+      state.finished = false;
+      state.currentRound = 1;
+      state.done = new Set();
+      state.errors = 0;
+      state.hints = 0;
+      state.mcqChoice = {};
+      state.savedInputs = {};
+      state.startMs = Date.now();
+      state.elapsedSec = 0;
+
+      try { localStorage.setItem('contascuola_granpremio_v1', JSON.stringify({ cls, stud, pin })); } catch (e) {}
+      document.getElementById('podio-cls-inp').value = cls;
+
+      document.getElementById('lobby-card').classList.add('hidden');
+      document.getElementById('finish-card').classList.add('hidden');
+      document.getElementById('race-hud').classList.remove('hidden');
+      document.getElementById('race-stepper').classList.remove('hidden');
+      document.getElementById('round-card').classList.remove('hidden');
+
+      if (state.timerHandle) clearInterval(state.timerHandle);
+      state.timerHandle = setInterval(() => {
+        if (!state.finished) {
+          state.elapsedSec = Math.max(1, Math.floor((Date.now() - state.startMs) / 1000));
+          updateHud();
+        }
+      }, 1000);
+
+      renderStepper();
+      renderRound(1);
+      updateHud();
+    }
+
+    function renderStepper() {
+      const nav = document.getElementById('race-stepper');
+      const maxUnlocked = Math.min(6, state.done.size + 1);
+      nav.innerHTML = ROUND_META.map(r => {
+        const isDone = state.done.has(r.id);
+        const isAct = state.currentRound === r.id;
+        const isLocked = r.id > maxUnlocked;
+        return `<button class="step-pill ${isAct ? 'active' : ''} ${isDone ? 'done' : ''} ${isLocked ? 'locked' : ''}" onclick="${isLocked ? '' : `goRound(${r.id})`}">
+          <span>${isDone ? '✅' : isLocked ? '🔒' : '🏁'} ${r.short}</span>
+          <small style="font-weight:400;opacity:0.85;">${r.label.slice(0, 26)}</small>
+        </button>`;
+      }).join('');
+    }
+
+    function goRound(n) {
+      const maxUnlocked = Math.min(6, state.done.size + 1);
+      if (n > maxUnlocked) return;
+      state.currentRound = n;
+      renderStepper();
+      renderRound(n);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function pickMcq(roundId, idx) {
+      state.mcqChoice[roundId] = idx;
+      document.querySelectorAll(`#mcq-r${roundId} .mcq-opt`).forEach((el, i) => {
+        el.classList.toggle('selected', i === idx);
+      });
+    }
+
+    function openFormulaFromRace() {
+      const dr = document.getElementById('formula-drawer');
+      const wasHidden = dr.classList.contains('hidden');
+      dr.classList.toggle('hidden');
+      if (wasHidden && !state.dsa && state.started && !state.finished) {
+        state.hints += 1;
+        updateHud();
+      }
+    }
+
+    function requestHint() {
+      if (!state.dsa) {
+        state.hints += 1;
+        updateHud();
+      }
+      const t = TRACKS[state.trackCode];
+      const a = computeAnswers(t);
+      const hints = {
+        1: `💡 Suggerimento Round 1: il macchinario (€ ${fmtInt(a.mac)}) è un apporto in natura conferito subito integralmente. Il 25% vincolato (art. 2342 c.c.) si calcola SOLO sui conferimenti in denaro (€ ${fmtInt(a.den)})!`,
+        2: `💡 Suggerimento Round 2: usa la formula dell'anno civile: (€ ${fmtEur(a.v25)} × ${t.rate} × ${t.gg}) / 36.500. Poi calcola il 26% di ritenuta su quegli interessi lordi e sottraila per trovare il netto accreditato in Banca!`,
+        3: `💡 Suggerimento Round 3: l'IVA 22% e la ritenuta d'acconto 20% si calcolano SOLO sull'onorario (€ ${fmtInt(t.onor)}), NON sulle spese art. 15 (€ ${fmtInt(t.spese)}) né sul bollo (€ 2). In "Costi di impianto" entra Onorario + Spese doc. + Bollo (senza IVA).`,
+        4: `💡 Suggerimento Round 4: l'art. 2426 n. 5 c.c. fissa la durata massima dei Costi di impianto in 5 anni → aliquota max = 20% su € ${fmtEur(a.costiImp)}. Il valore residuo in SP è Costi di impianto − Fondo ammortamento.`,
+        5: `💡 Suggerimento Round 5: nella S.r.l. togli prima il 5% a Riserva Legale, poi applica il ${t.srlQ[0]}%. Nella S.p.A. calcola ${t.r5Rl}% e ${t.r5Rs}% sull'utile d'esercizio, SOMMA gli Utili a nuovo (€ ${fmtInt(t.r5Uan)}), dividi per ${fmtInt(t.r5Az)} azioni e tronca per difetto al centesimo (€ 0,01).`,
+        6: `💡 Suggerimento BOSS Round 6: dopo aver trovato il dividendo unitario (troncato a € 0,01), moltiplicalo per le sole ${fmtInt(t.r6AzNett)} azioni dei NETTISTI e applica il 26% SOLO su quella quota! I ${fmtInt(t.r6AzLord)} titoli della società lordista NON subiscono ritenuta!`
+      };
+      const box = document.getElementById('hint-box');
+      if (box) {
+        box.classList.remove('hidden');
+        box.className = 'fb fb-warn';
+        box.textContent = hints[state.currentRound];
+      }
+    }
+
+    function renderRound(n) {
+      const t = TRACKS[state.trackCode];
+      const a = computeAnswers(t);
+      const card = document.getElementById('round-card');
+      const isDone = state.done.has(n);
+      let html = '';
+
+      if (n === 1) {
+        html = `
+          <div class="row-between">
+            <h2 style="margin:0;font-size:19px;">🏁 Round 1 / 6 — Costituzione Mista (Denaro + Apporto in Natura)</h2>
+            <span class="pill pill-primary">Art. 2342 &amp; 2343 c.c. · Traccia ${t.code}</span>
+          </div>
+          <div class="scenario-box">
+            In data <strong>${t.dCost}</strong> con atto notarile del <strong>${t.notary}</strong> si costituisce la <strong>${t.company}</strong> con capitale sociale di <strong>€ ${fmtInt(t.cs)}</strong> suddiviso in azioni del valore nominale di <strong>€ ${t.vn}</strong>.<br/>
+            • <strong>${fmtInt(t.azNat)} azioni</strong> sono sottoscritte da un socio che apporta un <strong>macchinario</strong> valutato dall'esperto designato dal tribunale per <strong>€ ${fmtInt(a.mac)}</strong>.<br/>
+            • Le restanti <strong>${fmtInt(t.azDen)} azioni</strong> sono sottoscritte in <strong>denaro</strong> da due soci in parti uguali, con esecuzione immediata dei versamenti legali nel c/c bancario vincolato.
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="label" for="r1-v25">1. Importo versato in Banca c/c vincolato (25% di legge) (€)</label>
+              <input id="r1-v25" class="input num-inp" placeholder="0,00" value="${state.savedInputs['r1-v25'] || ''}" />
+            </div>
+            <div>
+              <label class="label" for="r1-res">2. Saldo residuo di "Azionisti c/sottoscrizione" dopo la costituzione (€)</label>
+              <input id="r1-res" class="input num-inp" placeholder="0,00" value="${state.savedInputs['r1-res'] || ''}" />
+            </div>
+          </div>
+          <div>
+            <label class="label">3. Verifica Partita Doppia — Quale scrittura registra l'apporto del macchinario e il versamento legale?</label>
+            <div id="mcq-r1" class="mcq-list">
+              <button type="button" class="mcq-opt" onclick="pickMcq(1,0)">A) DARE: Macchinari (€ ${fmtInt(a.mac)}) + Banca c/c vincolato (€ ${fmtInt(a.v25)}) | AVERE: Azionisti c/sottoscrizione (€ ${fmtInt(a.mac + a.v25)})</button>
+              <button type="button" class="mcq-opt" onclick="pickMcq(1,1)">B) DARE: Macchinari (€ ${fmtInt(a.mac)}) + Banca c/c vincolato (25% dell'intero CS) | AVERE: Capitale sociale</button>
+              <button type="button" class="mcq-opt" onclick="pickMcq(1,2)">C) DARE: Azionisti c/sottoscrizione | AVERE: Macchinari + Banca c/c vincolato</button>
+            </div>
+          </div>`;
+      } else if (n === 2) {
+        html = `
+          <div class="row-between">
+            <h2 style="margin:0;font-size:19px;">🏦 Round 2 / 6 — Svincolo c/c Vincolato, Interessi 26% &amp; Richiamo Residui</h2>
+            <span class="pill pill-primary">Anno Civile 365 gg · Traccia ${t.code}</span>
+          </div>
+          <div class="scenario-box">
+            La fase costitutiva della <strong>${t.company}</strong> termina il <strong>${t.dSvinc}</strong> (dopo <strong>${t.gg} giorni</strong> dal versamento di <strong>€ ${fmtEur(a.v25)}</strong>): gli amministratori ottengono lo svincolo del c/c vincolato su cui sono maturati interessi attivi al tasso annuo lordo del <strong>${fmtEur(t.rate)}%</strong> (anno civile 365 giorni, ritenuta fiscale <strong>26%</strong>), accreditando il netto sul c/c ordinario della S.p.A.<br/>
+            Il giorno successivo richiamano inoltre i versamenti residui in denaro (<strong>€ ${fmtEur(a.res75)}</strong>).
+          </div>
+          <div class="grid-3">
+            <div>
+              <label class="label" for="r2-intl">1. Interessi attivi lordi maturati (365 gg) (€)</label>
+              <input id="r2-intl" class="input num-inp" placeholder="0,00" value="${state.savedInputs['r2-intl'] || ''}" />
+            </div>
+            <div>
+              <label class="label" for="r2-rit">2. Ritenuta fiscale 26% sugli interessi (€)</label>
+              <input id="r2-rit" class="input num-inp" placeholder="0,00" value="${state.savedInputs['r2-rit'] || ''}" />
+            </div>
+            <div>
+              <label class="label" for="r2-net">3. Somma netta accreditata in Banca X c/c allo svincolo (€)</label>
+              <input id="r2-net" class="input num-inp" placeholder="0,00" value="${state.savedInputs['r2-net'] || ''}" />
+            </div>
+          </div>
+          <div>
+            <label class="label">4. Verifica Partita Doppia — Dove si registra la ritenuta 26% subita sugli interessi e quale conto apre il richiamo del 75%?</label>
+            <div id="mcq-r2" class="mcq-list">
+              <button type="button" class="mcq-opt" onclick="pickMcq(2,0)">A) Erario c/ritenute subite in AVERE (debito); al richiamo si apre Debiti v/soci in AVERE</button>
+              <button type="button" class="mcq-opt" onclick="pickMcq(2,1)">B) Erario c/ritenute subite in DARE (credito d'imposta VF+); al richiamo si addebita Azionisti c/versamenti richiamati in DARE (e si chiude Azionisti c/sottoscrizione in AVERE)</button>
+              <button type="button" class="mcq-opt" onclick="pickMcq(2,2)">C) La ritenuta 26% non si registra in contabilità perché la versa direttamente la banca</button>
+            </div>
+          </div>`;
+      } else if (n === 3) {
+        html = `
+          <div class="row-between">
+            <h2 style="margin:0;font-size:19px;">📜 Round 3 / 6 — La Trappola della Parcella del Notaio (Art. 15 &amp; Rit. 20%)</h2>
+            <span class="pill pill-warn">Classico Esame di Stato · Traccia ${t.code}</span>
+          </div>
+          <div class="scenario-box">
+            La <strong>${t.company}</strong> riceve e paga con bonifico bancario la parcella n. <strong>${t.fattNum}</strong> del notaio <strong>${t.notary}</strong>. Per il bonifico la banca applica una commissione di <strong>€ ${fmtEur(t.comm)}</strong>. Ricostruisci i valori esatti dello schema:
+            <table class="invoice-tbl">
+              <thead><tr><th>Voce della Parcella Notarile n. ${t.fattNum}</th><th style="text-align:right;">Importo (€)</th></tr></thead>
+              <tbody>
+                <tr><td>Compenso per il lavoro svolto (Onorario soggetto a IVA 22% e Ritenuta 20%)</td><td class="num">€ ${fmtEur(t.onor)}</td></tr>
+                <tr><td>IVA 22% (calcolata solo sul compenso!)</td><td class="num"><em>da calcolare</em></td></tr>
+                <tr><td>Rimborso costi sostenuti per Vs ordine e conto (ex art. 15 DPR 633/72 — escluso IVA)</td><td class="num">€ ${fmtEur(t.spese)}</td></tr>
+                <tr><td>Imposta di bollo (esclusa IVA)</td><td class="num">€ ${fmtEur(t.bollo)}</td></tr>
+                <tr><td><strong>Ritenuta d'acconto 20%</strong> (calcolata solo sul compenso!)</td><td class="num"><em>− da calcolare</em></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="label" for="r3-imp">1. Importo da capitalizzare in "Costi di impianto" (DARE) (€)</label>
+              <input id="r3-imp" class="input num-inp" placeholder="0,00" value="${state.savedInputs['r3-imp'] || ''}" />
+            </div>
+            <div>
+              <label class="label" for="r3-iva">2. IVA ns/credito (22% solo sull'onorario) (€)</label>
+              <input id="r3-iva" class="input num-inp" placeholder="0,00" value="${state.savedInputs['r3-iva'] || ''}" />
+            </div>
+            <div>
+              <label class="label" for="r3-rit">3. Ritenuta d'acconto 20% (Erario c/ritenute da versare) (€)</label>
+              <input id="r3-rit" class="input num-inp" placeholder="0,00" value="${state.savedInputs['r3-rit'] || ''}" />
+            </div>
+            <div>
+              <label class="label" for="r3-net">4. Netto da pagare al notaio (esclusa commissione € ${t.comm}) (€)</label>
+              <input id="r3-net" class="input num-inp" placeholder="0,00" value="${state.savedInputs['r3-net'] || ''}" />
+            </div>
+          </div>
+          <div>
+            <label class="label">5. Verifica Partita Doppia — Come si registra il pagamento della parcella con bonifico (+ commissione € ${t.comm})?</label>
+            <div id="mcq-r3" class="mcq-list">
+              <button type="button" class="mcq-opt" onclick="pickMcq(3,0)">A) DARE: Debiti v/fornitori (totale parcella) + Commissioni bancarie (€ ${t.comm}) | AVERE: Erario c/ritenute da versare (20% onorario) + Banca X c/c (netto notaio + € ${t.comm})</button>
+              <button type="button" class="mcq-opt" onclick="pickMcq(3,1)">B) DARE: Costi di impianto | AVERE: Banca X c/c per l'intero importo senza rilevare la ritenuta</button>
+              <button type="button" class="mcq-opt" onclick="pickMcq(3,2)">C) DARE: Debiti v/fornitori + Erario c/ritenute da versare | AVERE: Banca X c/c</button>
+            </div>
+          </div>`;
+      } else if (n === 4) {
+        html = `
+          <div class="row-between">
+            <h2 style="margin:0;font-size:19px;">📅 Round 4 / 6 — Assestamento 31/12 &amp; Valore in Stato Patrimoniale</h2>
+            <span class="pill pill-primary">Art. 2426 n. 5 c.c. · Traccia ${t.code}</span>
+          </div>
+          <div class="scenario-box">
+            Al <strong>31/12</strong> la <strong>${t.company}</strong> redige le scritture di assestamento:<br/>
+            • Ammortamento dei <strong>Costi di impianto</strong> (valore originario <strong>€ ${fmtEur(a.costiImp)}</strong>) nella <strong>misura massima stabilita dal Codice Civile</strong> (art. 2426 n. 5 c.c.);<br/>
+            • Ammortamento del <strong>Macchinario</strong> (valore <strong>€ ${fmtInt(a.mac)}</strong>) con coefficiente <strong>${t.ammMacPct}%</strong>;<br/>
+            • Liquidazione delle <strong>imposte sul reddito</strong> di competenza dell'esercizio pari a <strong>€ ${fmtInt(t.imposte)}</strong>.
+          </div>
+          <div class="grid-3">
+            <div>
+              <label class="label" for="r4-aimp">1. Quota ammortamento Costi di impianto (max c.c.) (€)</label>
+              <input id="r4-aimp" class="input num-inp" placeholder="0,00" value="${state.savedInputs['r4-aimp'] || ''}" />
+            </div>
+            <div>
+              <label class="label" for="r4-res">2. Valore netto "Costi di impianto" in SP al 31/12 (€)</label>
+              <input id="r4-res" class="input num-inp" placeholder="0,00" value="${state.savedInputs['r4-res'] || ''}" />
+            </div>
+            <div>
+              <label class="label" for="r4-amac">3. Quota ammortamento Macchinari (${t.ammMacPct}%) (€)</label>
+              <input id="r4-amac" class="input num-inp" placeholder="0,00" value="${state.savedInputs['r4-amac'] || ''}" />
+            </div>
+          </div>
+          <div>
+            <label class="label">4. Verifica Partita Doppia — Come si rilevano al 31/12 le imposte d'esercizio di € ${fmtInt(t.imposte)}?</label>
+            <div id="mcq-r4" class="mcq-list">
+              <button type="button" class="mcq-opt" onclick="pickMcq(4,0)">A) DARE: Debiti per imposte (€ ${fmtInt(t.imposte)}) | AVERE: Banca X c/c (€ ${fmtInt(t.imposte)})</button>
+              <button type="button" class="mcq-opt" onclick="pickMcq(4,1)">B) DARE: Imposte d'esercizio (VE− € ${fmtInt(t.imposte)}) | AVERE: Debiti per imposte (VF− € ${fmtInt(t.imposte)})</button>
+              <button type="button" class="mcq-opt" onclick="pickMcq(4,2)">C) DARE: IVA ns/debito (€ ${fmtInt(t.imposte)}) | AVERE: Imposte d'esercizio (€ ${fmtInt(t.imposte)})</button>
+            </div>
+          </div>`;
+      } else if (n === 5) {
+        html = `
+          <div class="row-between">
+            <h2 style="margin:0;font-size:19px;">📊 Round 5 / 6 — Riparto Utili S.r.l. &amp; S.p.A. con Utili a Nuovo</h2>
+            <span class="pill pill-primary">Arrotondamento € 0,01 · Traccia ${t.code}</span>
+          </div>
+          <div class="scenario-box">
+            <strong>Parte A (S.r.l. a quote diseguali):</strong> La <strong>${t.srlName}</strong> (CS € ${fmtInt(t.srlCs)}, soci: ${t.srlSoci[0]} ${t.srlQ[0]}%, ${t.srlSoci[1]} ${t.srlQ[1]}%, ${t.srlSoci[2]} ${t.srlQ[2]}%) registra un utile di <strong>€ ${fmtInt(t.srlU)}</strong>. Dopo aver accantonato il <strong>5% a Riserva Legale</strong>, ripartisce il residuo proporzionalmente sui conti <code>Socio c/utili</code>.<br/><br/>
+            <strong>Parte B (S.p.A. con Utili a nuovo pregressi):</strong> La <strong>${t.spaR5}</strong> (<strong>${fmtInt(t.r5Az)} azioni</strong>) chiude con utile d'esercizio di <strong>€ ${fmtInt(t.r5U)}</strong> e ha in bilancio <strong>Utili a nuovo</strong> dell'anno precedente per <strong>€ ${fmtInt(t.r5Uan)}</strong>. L'assemblea delibera: <strong>${t.r5Rl}%</strong> a Riserva Legale, <strong>${t.r5Rs}%</strong> a Riserva Statutaria (entrambi sull'utile d'esercizio), e il residuo agli azionisti arrotondando il dividendo unitario per difetto a <strong>€ 0,01</strong>.
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="label" for="r5-s1">1. (S.r.l.) Utile spettante a ${t.srlSoci[0]} (${t.srlQ[0]}% dopo RL 5%) (€)</label>
+              <input id="r5-s1" class="input num-inp" placeholder="0,00" value="${state.savedInputs['r5-s1'] || ''}" />
+            </div>
+            <div>
+              <label class="label" for="r5-dist">2. (S.p.A.) Utile complessivo distribuibile (incl. Utili a nuovo) (€)</label>
+              <input id="r5-dist" class="input num-inp" placeholder="0,00" value="${state.savedInputs['r5-dist'] || ''}" />
+            </div>
+            <div>
+              <label class="label" for="r5-divu">3. (S.p.A.) Dividendo unitario arrotondato per difetto a € 0,01 (€)</label>
+              <input id="r5-divu" class="input num-inp" placeholder="0,00" value="${state.savedInputs['r5-divu'] || ''}" />
+            </div>
+            <div>
+              <label class="label" for="r5-uan">4. (S.p.A.) Nuovo residuo portato a "Utili a nuovo" (€)</label>
+              <input id="r5-uan" class="input num-inp" placeholder="0,00" value="${state.savedInputs['r5-uan'] || ''}" />
+            </div>
+          </div>`;
+      } else if (n === 6) {
+        html = `
+          <div class="row-between">
+            <h2 style="margin:0;font-size:19px;color:#b91c1c;">🔥 BOSS FINALE (Round 6 / 6) — Dividendi: Soggetti Nettisti vs Lordisti!</h2>
+            <span class="pill pill-err">Prova Decisiva · Traccia ${t.code}</span>
+          </div>
+          <div class="scenario-box boss-box">
+            La <strong>${t.spaR6}</strong> ha un capitale sociale composto da <strong>${fmtInt(a.r6AzTot)} azioni</strong> (v.n. € ${t.r6Vn}):<br/>
+            • <strong>${fmtInt(t.r6AzLord)} azioni</strong> sono possedute da un'<strong>altra società di capitali (SOGGETTO LORDISTA → ritenuta 0%)</strong>;<br/>
+            • <strong>${fmtInt(t.r6AzNett)} azioni</strong> sono possedute da <strong>persone fisiche non imprenditori (SOGGETTI NETTISTI → ritenuta fiscale 26%)</strong>.<br/><br/>
+            L'esercizio chiude con un utile di <strong>€ ${fmtInt(t.r6U)}</strong> (+ <strong>€ ${fmtInt(t.r6Uan)}</strong> di <code>Utili a nuovo</code> pregressi). Si accantona il <strong>${t.r6Rl}% a Riserva Legale</strong> e il <strong>${t.r6Rs}% a Riserva Statutaria</strong>; il residuo viene distribuito con dividendo arrotondato per difetto a <strong>€ 0,01</strong> e pagato tramite banca.
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="label" for="r6-divu">1. Dividendo unitario arrotondato a € 0,01 (€)</label>
+              <input id="r6-divu" class="input num-inp" placeholder="0,00" value="${state.savedInputs['r6-divu'] || ''}" />
+            </div>
+            <div>
+              <label class="label" for="r6-tot">2. Totale Dividendi Lordi ("Azionisti c/dividendi") (€)</label>
+              <input id="r6-tot" class="input num-inp" placeholder="0,00" value="${state.savedInputs['r6-tot'] || ''}" />
+            </div>
+            <div>
+              <label class="label" for="r6-rit">3. Ritenuta fiscale 26% ("Erario c/ritenute da versare" — SOLO Nettisti!) (€)</label>
+              <input id="r6-rit" class="input num-inp" placeholder="0,00" value="${state.savedInputs['r6-rit'] || ''}" />
+            </div>
+            <div>
+              <label class="label" for="r6-banca">4. Uscita netta complessiva da "Banca X c/c" (€)</label>
+              <input id="r6-banca" class="input num-inp" placeholder="0,00" value="${state.savedInputs['r6-banca'] || ''}" />
+            </div>
+          </div>
+          <div>
+            <label class="label">5. Verifica Partita Doppia Finale — Quale scrittura chiude il pagamento dei dividendi a Nettisti e Lordisti?</label>
+            <div id="mcq-r6" class="mcq-list">
+              <button type="button" class="mcq-opt" onclick="pickMcq(6,0)">A) DARE: Azionisti c/dividendi (100% lordi) | AVERE: Erario c/ritenute da versare (26% su TUTTI i dividendi) + Banca X c/c (74%)</button>
+              <button type="button" class="mcq-opt" onclick="pickMcq(6,1)">B) DARE: Azionisti c/dividendi (100% lordi) | AVERE: Erario c/ritenute da versare (26% SOLO quota Nettisti) + Banca X c/c (100% Lordisti + 74% Nettisti)</button>
+              <button type="button" class="mcq-opt" onclick="pickMcq(6,2)">C) DARE: Utile d'esercizio + Banca X c/c | AVERE: Azionisti c/dividendi</button>
+            </div>
+          </div>`;
+      }
+
+      html += `
+        <div class="row-wrap" style="margin-top:8px;">
+          <button class="btn btn-primary" style="font-size:14.5px;padding:10px 18px;" onclick="verifyRound(${n})">${n === 6 ? '🏆 Taglia il Traguardo (Verifica Boss Finale)' : `✅ Verifica & Sblocca Round ${n + 1}`}</button>
+          ${isDone && n < 6 ? `<button class="btn btn-ok" onclick="goRound(${n + 1})">Vai a Round ${n + 1} →</button>` : ''}
+        </div>
+        <div id="hint-box" class="fb hidden"></div>
+        <div id="round-fb" class="fb hidden"></div>
+      `;
+
+      card.innerHTML = html;
+      if (state.mcqChoice[n] !== undefined) pickMcq(n, state.mcqChoice[n]);
+    }
+
+    function saveRoundInputs(ids) {
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) state.savedInputs[id] = el.value;
+      });
+    }
+
+    function verifyRound(n) {
+      const t = TRACKS[state.trackCode];
+      const a = computeAnswers(t);
+      const fb = document.getElementById('round-fb');
+      fb.classList.remove('hidden');
+
+      let errorsList = [];
+      if (n === 1) {
+        saveRoundInputs(['r1-v25', 'r1-res']);
+        if (!approxEq(parseIt(state.savedInputs['r1-v25']), a.v25)) errorsList.push('Versamento 25% vincolato (ricorda: solo sul denaro!)');
+        if (!approxEq(parseIt(state.savedInputs['r1-res']), a.res75)) errorsList.push('Saldo residuo Azionisti c/sottoscrizione (75% del denaro)');
+        if (state.mcqChoice[1] !== 0) errorsList.push('Scrittura PD costituzione/versamenti');
+      } else if (n === 2) {
+        saveRoundInputs(['r2-intl', 'r2-rit', 'r2-net']);
+        if (!approxEq(parseIt(state.savedInputs['r2-intl']), a.intLordi, 0.06)) errorsList.push('Interessi attivi lordi (anno civile 365 gg)');
+        if (!approxEq(parseIt(state.savedInputs['r2-rit']), a.rit26Int, 0.06)) errorsList.push('Ritenuta fiscale 26% sugli interessi');
+        if (!approxEq(parseIt(state.savedInputs['r2-net']), a.svincNet, 0.10)) errorsList.push('Importo netto accreditato in Banca');
+        if (state.mcqChoice[2] !== 1) errorsList.push('Regola PD su Erario c/ritenute subite e richiamo');
+      } else if (n === 3) {
+        saveRoundInputs(['r3-imp', 'r3-iva', 'r3-rit', 'r3-net']);
+        if (!approxEq(parseIt(state.savedInputs['r3-imp']), a.costiImp)) errorsList.push('Costi di impianto (Onorario + Spese art. 15 + Bollo, senza IVA!)');
+        if (!approxEq(parseIt(state.savedInputs['r3-iva']), a.ivaNot)) errorsList.push('IVA 22% (solo sull\'onorario!)');
+        if (!approxEq(parseIt(state.savedInputs['r3-rit']), a.rit20)) errorsList.push('Ritenuta 20% (solo sull\'onorario!)');
+        if (!approxEq(parseIt(state.savedInputs['r3-net']), a.netNot)) errorsList.push('Netto da pagare al notaio (Totale parcella − Ritenuta 20%)');
+        if (state.mcqChoice[3] !== 0) errorsList.push('Scrittura PD pagamento notaio + commissione € 5');
+      } else if (n === 4) {
+        saveRoundInputs(['r4-aimp', 'r4-res', 'r4-amac']);
+        if (!approxEq(parseIt(state.savedInputs['r4-aimp']), a.ammImp)) errorsList.push('Ammortamento Costi di impianto (aliquota max art. 2426 c.c. = 20%)');
+        if (!approxEq(parseIt(state.savedInputs['r4-res']), a.impRes)) errorsList.push('Valore netto residuo Costi di impianto in SP');
+        if (!approxEq(parseIt(state.savedInputs['r4-amac']), a.ammMac)) errorsList.push(`Ammortamento Macchinari (${t.ammMacPct}% su € ${fmtInt(a.mac)})`);
+        if (state.mcqChoice[4] !== 1) errorsList.push('Scrittura PD liquidazione imposte sul reddito');
+      } else if (n === 5) {
+        saveRoundInputs(['r5-s1', 'r5-dist', 'r5-divu', 'r5-uan']);
+        if (!approxEq(parseIt(state.savedInputs['r5-s1']), a.srlS1)) errorsList.push(`Quota ${t.srlSoci[0]} nella S.r.l. (dopo RL 5%)`);
+        if (!approxEq(parseIt(state.savedInputs['r5-dist']), a.r5Dist)) errorsList.push('Utile complessivo distribuibile S.p.A. (incl. Utili a nuovo)');
+        if (!approxEq(parseIt(state.savedInputs['r5-divu']), a.r5DivU, 0.005)) errorsList.push('Dividendo unitario arrotondato per difetto a € 0,01');
+        if (!approxEq(parseIt(state.savedInputs['r5-uan']), a.r5NewUan)) errorsList.push('Nuovo residuo a Utili a nuovo');
+      } else if (n === 6) {
+        saveRoundInputs(['r6-divu', 'r6-tot', 'r6-rit', 'r6-banca']);
+        if (!approxEq(parseIt(state.savedInputs['r6-divu']), a.r6DivU, 0.005)) errorsList.push('Dividendo unitario € 0,01');
+        if (!approxEq(parseIt(state.savedInputs['r6-tot']), a.r6DivTot)) errorsList.push('Totale Dividendi Lordi (Azionisti c/dividendi)');
+        if (!approxEq(parseIt(state.savedInputs['r6-rit']), a.r6Rit26)) errorsList.push('Ritenuta 26% (SOLO sui Nettisti, 0% sui Lordisti!)');
+        if (!approxEq(parseIt(state.savedInputs['r6-banca']), a.r6Banca)) errorsList.push('Uscita netta Banca X c/c (Totale lordi − Ritenuta Nettisti)');
+        if (state.mcqChoice[6] !== 1) errorsList.push('Scrittura PD pagamento Nettisti + Lordisti');
+      }
+
+      if (errorsList.length > 0) {
+        state.errors += 1;
+        updateHud();
+        fb.className = 'fb fb-err';
+        fb.innerHTML = `❌ Non ancora! Penalità ${state.dsa ? '(registrata senza timer ansioso)' : '+20s'}. Ricontrolla:<br/>• ${errorsList.join('<br/>• ')}`;
+        return;
+      }
+
+      state.done.add(n);
+      renderStepper();
+      updateHud();
+
+      if (n < 6) {
+        fb.className = 'fb fb-ok';
+        fb.textContent = `✅ Round ${n} superato alla perfezione! Passo subito al Round ${n + 1}...`;
+        setTimeout(() => goRound(n + 1), 900);
+      } else {
+        finishRace();
+      }
+    }
+
+    function calcFinalGrade() {
+      // Base 10/10 per tutti i 6 round completati, lieve decurtazione solo per errori/indizi ripetuti (min 6.5/10 se completata!)
+      const ded = state.errors * 0.35 + (state.dsa ? 0 : state.hints * 0.25);
+      return Math.max(6.5, Math.min(10, Math.round((10 - ded) * 10) / 10));
+    }
+
+    function finishRace() {
+      state.finished = true;
+      if (state.timerHandle) clearInterval(state.timerHandle);
+      state.elapsedSec = Math.max(1, Math.floor((Date.now() - state.startMs) / 1000));
+      updateHud();
+
+      const grade = calcFinalGrade();
+      document.getElementById('round-card').classList.add('hidden');
+      document.getElementById('finish-card').classList.remove('hidden');
+      document.getElementById('final-grade-badge').textContent = `Voto: ${grade.toFixed(1)} / 10`;
+
+      document.getElementById('final-stats-grid').innerHTML = `
+        <div class="scenario-box">
+          <small class="label">Pilota &amp; Traccia Anti-Copia</small>
+          <strong class="mono" style="font-size:17px;">${state.stud} (${state.cls}) · Traccia ${state.trackCode}</strong>
+        </div>
+        <div class="scenario-box">
+          <small class="label">Tempo Effettivo Ufficiale</small>
+          <strong class="mono" style="font-size:17px;color:var(--primary);">${fmtClock(getEffectiveSec())}</strong>
+          <div style="font-size:12px;color:var(--muted);">Reale ${fmtClock(state.elapsedSec)} + Penalità ${getPenaltySec()}s</div>
+        </div>
+        <div class="scenario-box">
+          <small class="label">Precisione</small>
+          <strong class="mono" style="font-size:17px;color:var(--ok);">6 / 6 Round · ${state.errors} err · ${state.hints} ind</strong>
+        </div>
+      `;
+      openLimPodio(true);
+    }
+
+    async function submitRaceCertified() {
+      const fb = document.getElementById('finish-fb');
+      fb.classList.remove('hidden');
+      if (!state.pin) {
+        const entered = window.prompt('Inserisci il tuo PIN Personale di ContaScuola per certificare la consegna in Console Docente:');
+        if (!entered) {
+          fb.className = 'fb fb-warn';
+          fb.textContent = '⚠️ Consegna annullata: serve il PIN studente per scrivere nella Console Docente.';
+          return;
+        }
+        state.pin = entered.trim();
+        try { localStorage.setItem('contascuola_granpremio_v1', JSON.stringify({ cls: state.cls, stud: state.stud, pin: state.pin })); } catch (e) {}
+      }
+
+      const btn = document.getElementById('btn-submit-race');
+      btn.disabled = true;
+      fb.className = 'fb fb-info';
+      fb.textContent = '⏳ Invio consegna certificata in Console Docente e pubblicazione sul Podio Live...';
+
+      const grade = calcFinalGrade();
+      try {
+        const res = await fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'granpremio_spa_submit',
+            codice_classe: state.cls,
+            codice_studente: state.stud,
+            student_pin: state.pin,
+            traccia: state.trackCode,
+            round_superati: state.done.size,
+            tempo_reale_sec: state.elapsedSec,
+            penalita_sec: getPenaltySec(),
+            tempo_effettivo_sec: getEffectiveSec(),
+            errori: state.errors,
+            indizi: state.hints,
+            voto_decimi: grade,
+            modalita_dsa: state.dsa,
+            nota_studente: (document.getElementById('final-note').value || '').trim()
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Errore invio certificato');
+        fb.className = 'fb fb-ok';
+        fb.textContent = `✅ Consegna certificata registrata in Console Docente (${state.cls} · ${state.stud} · Voto ${grade.toFixed(1)}/10)${data.podio_saved ? ' e pubblicata sul Podio Live di Classe!' : '!'}`;
+        loadLeaderboard();
+      } catch (err) {
+        fb.className = 'fb fb-err';
+        fb.textContent = '❌ ' + (err.message || 'Errore di connessione.');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function exportToPrimaNota(kind) {
+      const t = TRACKS[state.trackCode];
+      const a = computeAnswers(t);
+      const payload = kind === 'notaio' ? {
+        source: 'granpremio_societa_notaio',
+        causale: 'FA',
+        descrizione: `Parcella notaio n. ${t.fattNum} (${t.company}) — Art. 15 & Costi impianto`,
+        righe: [
+          { codice: '01.01', conto: 'Costi di impianto', nat: 'ATTIVO', dare: a.costiImp, avere: 0 },
+          { codice: '06.01', conto: 'IVA ns/credito', nat: 'IVA', dare: a.ivaNot, avere: 0 },
+          { codice: '14.01', conto: 'Debiti v/fornitori', nat: 'PASSIVO', dare: 0, avere: a.totParc }
+        ]
+      } : {
+        source: 'granpremio_societa_dividendi',
+        causale: 'DIVID',
+        descrizione: `Pagamento dividendi ${t.spaR6} (Lordisti + Nettisti rit. 26%)`,
+        righe: [
+          { codice: '14.20', conto: 'Azionisti c/dividendi', nat: 'PASSIVO', dare: a.r6DivTot, avere: 0 },
+          { codice: '16.05', conto: 'Erario c/ritenute da versare', nat: 'PASSIVO', dare: 0, avere: a.r6Rit26 },
+          { codice: '08.20', conto: 'Banca X c/c', nat: 'ATTIVO', dare: 0, avere: a.r6Banca }
+        ]
+      };
+      try { localStorage.setItem('contascuola_pending_spa_entry', JSON.stringify(payload)); } catch (e) {}
+      const fb = document.getElementById('finish-fb');
+      fb.classList.remove('hidden');
+      fb.className = 'fb fb-info';
+      fb.innerHTML = '📤 Scrittura inviata alla coda di ContaScuola! Apri <a href="./index.html" style="color:inherit;">Prima Nota</a> per completarla.';
+    }
+
+    // ==================== PODIO LIVE (LIM) ====================
+    function openLimPodio(keepScroll) {
+      const card = document.getElementById('podio-card');
+      card.classList.remove('hidden');
+      const clsInp = document.getElementById('podio-cls-inp');
+      if (!clsInp.value) clsInp.value = state.cls || (document.getElementById('inp-cls').value || '4A-AFM').trim().toUpperCase();
+      loadLeaderboard();
+      if (!keepScroll) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function loadLeaderboard() {
+      const cls = (document.getElementById('podio-cls-inp').value || state.cls || '4A-AFM').trim().toUpperCase();
+      const body = document.getElementById('podio-body');
+      body.innerHTML = '<p style="font-size:13px;color:var(--muted);">⏳ Caricamento classifica live di classe ' + cls + '...</p>';
+      try {
+        const res = await fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'escape_leaderboard',
+            escape_key: 'granpremio_spa',
+            codice_classe: cls
+          })
+        });
+        const data = await res.json();
+        const rows = Array.isArray(data.classifica) ? data.classifica : [];
+        if (!rows.length) {
+          body.innerHTML = `<div class="fb fb-info">🏁 Nessun arrivo ancora registrato per la classe <strong>${cls}</strong>. Appena i primi studenti completano il Round 6 e inviano la consegna, il podio apparirà qui in tempo reale!</div>`;
+          return;
+        }
+        body.innerHTML = `
+          <table class="podio-tbl">
+            <thead>
+              <tr>
+                <th>Pos.</th>
+                <th>Codice Studente / Squadra</th>
+                <th>Tempo Effettivo</th>
+                <th>Tempo Reale</th>
+                <th>Penalità</th>
+                <th>Errori / Indizi</th>
+                <th>Voto</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((r, i) => {
+                const medal = i === 0 ? '🥇 1°' : i === 1 ? '🥈 2°' : i === 2 ? '🥉 3°' : `${i + 1}°`;
+                const clsRow = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : '';
+                return `<tr class="${clsRow}">
+                  <td>${medal}</td>
+                  <td class="mono">${String(r.codice_studente || '')}</td>
+                  <td class="mono" style="color:var(--primary);font-size:15px;">${fmtClock(r.tempo_effettivo_sec)}</td>
+                  <td class="mono">${fmtClock(r.tempo_reale_sec)}</td>
+                  <td class="mono">+${r.penalita_sec || 0}s</td>
+                  <td class="mono">${r.errori || 0} err · ${r.indizi || 0} ind</td>
+                  <td class="mono">${String(r.voto || '—')}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>`;
+      } catch (err) {
+        body.innerHTML = '<div class="fb fb-err">❌ Impossibile leggere la classifica live: ' + (err.message || 'errore rete') + '</div>';
+      }
+    }
+
+    function toggleAutoRefreshLim() {
+      const btn = document.getElementById('btn-auto-lim');
+      if (state.limHandle) {
+        clearInterval(state.limHandle);
+        state.limHandle = null;
+        btn.textContent = '⏱️ Auto-LIM (10s): OFF';
+      } else {
+        loadLeaderboard();
+        state.limHandle = setInterval(loadLeaderboard, 10000);
+        btn.textContent = '🟢 Auto-LIM (10s): ON';
+      }
+    }
+
+    async function resetClassPodio() {
+      const cls = (document.getElementById('podio-cls-inp').value || '').trim().toUpperCase();
+      if (!cls) return;
+      const pin = window.prompt(`PIN Docente per azzerare il podio della classe ${cls}:`);
+      if (!pin) return;
+      try {
+        const res = await fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'escape_reset_classe',
+            escape_key: 'granpremio_spa',
+            codice_classe: cls,
+            teacher_pin: pin.trim()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'PIN Docente errato');
+        loadLeaderboard();
+      } catch (err) {
+        window.alert('Errore reset podio: ' + (err.message || err));
+      }
+    }
+
+    function resetRace() {
+      if (state.timerHandle) clearInterval(state.timerHandle);
+      state.started = false;
+      state.finished = false;
+      document.getElementById('race-hud').classList.add('hidden');
+      document.getElementById('race-stepper').classList.add('hidden');
+      document.getElementById('round-card').classList.add('hidden');
+      document.getElementById('finish-card').classList.add('hidden');
+      document.getElementById('lobby-card').classList.remove('hidden');
+    }
+
+    prefillCredentials();
+  </script>
+  <script src="./udl_sync.js"></script>
+</body>
+</html>

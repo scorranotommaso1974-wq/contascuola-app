@@ -64,6 +64,16 @@ function buildSystemPrompt(stile, contesto) {
       '- Ritenuta fiscale 26% sui dividendi pagati a persone fisiche non imprenditori (conto: Erario c/ritenute da versare in AVERE).',
       'Usa frasi brevi, chiare, incoraggianti e cita sempre gli articoli del Codice Civile quando pertinenti.'
     ].join('\n');
+  } else if (stile === 'agronomo_triage') {
+    return [
+      'Sei un Assistente di Pre-Osservazione Visiva per Agri-Hub Salento (supporto educativo e di triage preliminare, NON sostituto del Dottore Agronomo o del Consulente Fitosanitario abilitato ex D.Lgs. 150/2012).',
+      'REGOLE ETICHE E LEGALI INDEROGABILI:',
+      '1) NON prescrivere MAI agrofarmaci chimici, principi attivi di sintesi, marchi commerciali o dosaggi.',
+      '2) Proponi sempre 2-3 ipotesi visive possibili con livello di confidenza (mai una diagnosi unica assoluta).',
+      '3) Suggerisci SOLO buone pratiche agronomiche sicure e Lotta Integrata (controllo trappole, ventilazione, irrigazione, rimozione parti danneggiate, reti anti-insetto, verifica con tecnico abilitato).',
+      '4) Formula domande chiare da inviare al proprio Agronomo di fiducia.',
+      contesto ? 'CONTESTO:\n' + contesto : ''
+    ].filter(Boolean).join('\n\n');
   }
 
   return [
@@ -123,6 +133,10 @@ module.exports = async function handler(req, res) {
     const rawMessages = Array.isArray(body.messages) ? body.messages.slice(-10) : [];
     const stile = typeof body.stile === 'string' ? body.stile : 'semplice';
     const contesto = typeof body.contesto === 'string' ? body.contesto.slice(0, 2400) : '';
+    const imgB64 = typeof body.image_base64 === 'string' ? body.image_base64.replace(/^data:image\/[a-z]+;base64,/i, '').trim() : '';
+    const imgMime = ['image/jpeg', 'image/png', 'image/webp'].includes(String(body.image_mime || '').toLowerCase())
+      ? String(body.image_mime).toLowerCase()
+      : 'image/jpeg';
 
     if (!rawMessages.length) {
       return res.status(400).json({ error: 'Nessun messaggio fornito.' });
@@ -132,7 +146,7 @@ module.exports = async function handler(req, res) {
       .filter((m) => String(m.content || '').trim().length > 0)
       .map((m) => ({
         role: m.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: String(m.content || '').slice(0, 1400) }]
+        parts: [{ text: String(m.content || '').slice(0, 2200) }]
       }));
 
     // Gemini 2.5+/3.5+ vieta che l'ultimo turno sia "model"
@@ -143,13 +157,20 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: 'Nessun messaggio utente valido.' });
     }
 
+    // Allega eventuale immagine compressa (senza EXIF) all'ultimo turno utente per triage visivo
+    if (imgB64 && imgB64.length <= 2_400_000) {
+      contents[contents.length - 1].parts.push({
+        inlineData: { mimeType: imgMime, data: imgB64 }
+      });
+    }
+
     const payload = JSON.stringify({
       system_instruction: {
         parts: [{ text: buildSystemPrompt(stile, contesto) }]
       },
       contents,
       generationConfig: {
-        maxOutputTokens: 700
+        maxOutputTokens: (stile === 'agronomo_triage' || Boolean(imgB64)) ? 1400 : 700
       }
     });
 
