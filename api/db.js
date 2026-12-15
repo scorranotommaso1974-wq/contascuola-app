@@ -1347,6 +1347,95 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true, id: auditId, podio_saved: podioSaved, round_superati: roundOk, voto_decimi: voto });
     }
 
+    if (action === 'maincourante_race_submit') {
+      const cls = String(body.codice_classe || codiceClasse || '').trim().toUpperCase();
+      const stud = String(body.codice_studente || codiceStudente || '').trim().toUpperCase().slice(0, 40);
+      if (!cls || !stud) return res.status(400).json({ error: 'Codice Classe e Codice Studente obbligatori.' });
+
+      const scenOk = Math.max(0, Math.min(4, parseInt(body.scenari_superati, 10) || 0));
+      const punti = Math.max(0, parseInt(body.punteggio_kahoot, 10) || 0);
+      const tempoSec = Math.max(1, parseInt(body.tempo_secondi, 10) || 1);
+
+      try {
+        await sbFetch(cfg, 'escape_leaderboard', 'POST', '', {
+          id: Date.now() * 100 + Math.floor(Math.random() * 100),
+          escape_key: 'maincourante_race',
+          codice_classe: cls,
+          codice_studente: stud,
+          tempo_reale_sec: tempoSec,
+          penalita_sec: scenOk,
+          tempo_effettivo_sec: punti,
+          errori: 0,
+          indizi: 0,
+          voto: `${scenOk}/4`
+        });
+      } catch (err) {
+        return res.status(503).json({ error: 'Errore salvataggio classifica Main Courante: ' + err.message });
+      }
+
+      // Registra anche in Console Docente (audit_log) al completamento dei 4 scenari
+      if (scenOk >= 4) {
+        try {
+          const fmtMin = (s) => `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
+          await sbFetch(cfg, 'audit_log', 'POST', '', {
+            id: genId(),
+            app: 'contascuola',
+            codice_classe: cls,
+            codice_studente: stud,
+            azienda_nome: 'Sfida Main Courante 3ª Turismo',
+            azione: 'LAB_MAINCOURANTE_RACE',
+            categoria: 'CREA',
+            descrizione: `🏨 Sfida Main Courante → Fattura & PD (3ª Turismo) · Scenari ${scenOk}/4 · Punteggio ${punti} pt · Tempo ${fmtMin(tempoSec)}`,
+            snapshot: { scenari_superati: scenOk, punteggio_kahoot: punti, tempo_secondi: tempoSec }
+          });
+        } catch (_) {}
+      }
+
+      return res.status(200).json({ ok: true });
+    }
+
+    if (action === 'maincourante_race_leaderboard') {
+      const cls = String(body.codice_classe || codiceClasse || '').trim().toUpperCase();
+      if (!cls) return res.status(200).json({ ok: true, rows: [] });
+      try {
+        const raw = await sbFetch(
+          cfg,
+          'escape_leaderboard',
+          'GET',
+          `escape_key=eq.maincourante_race&codice_classe=eq.${encodeURIComponent(cls)}&order=penalita_sec.desc,tempo_effettivo_sec.desc,tempo_reale_sec.asc&limit=250`
+        );
+        const bestByStud = new Map();
+        (raw || []).forEach((r) => {
+          const k = String(r.codice_studente || '').toUpperCase();
+          if (!k) return;
+          const cand = {
+            studente: k,
+            scenari_ok: Number(r.penalita_sec) || 0,
+            punti: Number(r.tempo_effettivo_sec) || 0,
+            tempo_sec: Number(r.tempo_reale_sec) || 0,
+            ora: r.created_at
+              ? new Date(r.created_at).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+              : '—'
+          };
+          const prev = bestByStud.get(k);
+          if (
+            !prev ||
+            cand.scenari_ok > prev.scenari_ok ||
+            (cand.scenari_ok === prev.scenari_ok && cand.punti > prev.punti) ||
+            (cand.scenari_ok === prev.scenari_ok && cand.punti === prev.punti && cand.tempo_sec < prev.tempo_sec)
+          ) {
+            bestByStud.set(k, cand);
+          }
+        });
+        const rows = Array.from(bestByStud.values()).sort(
+          (a, b) => (b.scenari_ok - a.scenari_ok) || (b.punti - a.punti) || (a.tempo_sec - b.tempo_sec)
+        );
+        return res.status(200).json({ ok: true, rows: rows.slice(0, 40) });
+      } catch (err) {
+        return res.status(200).json({ ok: false, rows: [], error: err.message });
+      }
+    }
+
     return res.status(400).json({ error: 'Azione non supportata: ' + action });
   } catch (err) {
     return res.status(500).json({ error: err.message || String(err) });

@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Sfida Live Main Courante → Fattura &amp; Partita Doppia · 3ª Turismo | ContaScuola</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0f766e;
+      --primary-soft: #ccfbf1;
+      --navy: #1d4ed8;
+      --navy-soft: #dbeafe;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --err: #b91c1c;
+      --err-soft: #fee2e2;
+      --law: #6d28d9;
+      --law-soft: #ede9fe;
+    }
+    body.dsa-mode {
+      --bg: #fdf8ef;
+      --surface: #fffdf8;
+      letter-spacing: 0.03em;
+      word-spacing: 0.08em;
+      line-height: 1.72;
+      font-size: 16.5px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #0f766e 58%, #1d4ed8 100%);
+      color: #fff;
+      padding: 16px 20px 20px;
+      border-bottom: 4px solid #f59e0b;
+    }
+    .hero-in { max-width: 1280px; margin: 0 auto; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 10px;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); color: #fef3c7;
+    }
+    .pill-ok { background: var(--ok-soft); color: var(--ok); border-color: #86efac; }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); border-color: #fcd34d; }
+    .pill-primary { background: var(--primary-soft); color: var(--primary); border-color: #5eead4; }
+    .pill-navy { background: var(--navy-soft); color: var(--navy); border-color: #93c5fd; }
+
+    .btn {
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      padding: 8px 13px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      transition: transform 0.08s, background 0.15s;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.32); }
+    .btn-ghost:hover, .btn-ghost.active { background: #f59e0b; color: #0f172a; border-color: #fde047; }
+    .btn-amber { background: #f59e0b; color: #0f172a; border-color: #fde047; }
+    .btn-amber:hover { background: #fbbf24; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: #115e59; }
+    .btn-navy { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn-navy:hover { background: #1e40af; }
+    .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .btn-ok:hover { background: #166534; }
+
+    .wrap { max-width: 1280px; margin: 18px auto 60px; padding: 0 18px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; box-shadow: 0 4px 16px rgba(15,23,42,0.05);
+    }
+
+    /* KAHOOT HUD & AVATAR COACH */
+    .kahoot-bar {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+      color: #fff; border-radius: 14px; padding: 14px 18px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      border: 2px solid #818cf8; box-shadow: 0 8px 24px rgba(49,46,129,0.18);
+    }
+    .timer-box {
+      background: rgba(255,255,255,0.12); border: 1.5px solid rgba(255,255,255,0.3);
+      border-radius: 11px; padding: 6px 14px; text-align: center;
+    }
+    .timer-val { font-size: 20px; font-weight: 900; color: #fde047; font-family: ui-monospace, Consolas, monospace; }
+    .pts-val { font-size: 20px; font-weight: 900; color: #4ade80; font-family: ui-monospace, Consolas, monospace; }
+
+    /* AVATAR BANNER LIVE */
+    .coach-banner {
+      background: linear-gradient(135deg, #fffbeb 0%, #f0fdfa 100%);
+      border: 2px solid #f59e0b; border-radius: 14px; padding: 12px 16px;
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      box-shadow: 0 6px 18px rgba(245,158,11,0.12);
+      transition: border-color 0.25s, background 0.25s;
+    }
+    .coach-banner.mood-urgent {
+      background: linear-gradient(135deg, #fef2f2 0%, #fffbeb 100%);
+      border-color: #ef4444;
+    }
+    .coach-banner.mood-win {
+      background: linear-gradient(135deg, #f0fdf4 0%, #ecfeff 100%);
+      border-color: #16a34a;
+    }
+    .coach-avatar {
+      width: 68px; height: 68px; flex-shrink: 0; border-radius: 16px;
+      background: #fff; border: 2px solid #f59e0b; padding: 3px;
+      animation: coachBob 2.2s ease-in-out infinite;
+    }
+    .coach-avatar.talking {
+      border-color: #0f766e;
+      box-shadow: 0 0 0 5px rgba(15,118,110,0.22);
+      animation: coachTalk 0.6s ease-in-out infinite;
+    }
+    @keyframes coachBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes coachTalk { 0%,100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.06) rotate(-2deg); } }
+
+    .podium-card {
+      background: linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%);
+      color: #fff; border: 2px solid #f59e0b; border-radius: 16px; padding: 18px;
+    }
+    .podium-top3 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 14px 0;
+    }
+    .pod-slot {
+      border-radius: 13px; padding: 14px; text-align: center; border: 2px solid;
+    }
+    .pod-1 { background: rgba(250,204,21,0.16); border-color: #facc15; }
+    .pod-2 { background: rgba(226,232,240,0.14); border-color: #cbd5e1; }
+    .pod-3 { background: rgba(217,119,6,0.16); border-color: #f59e0b; }
+
+    /* SCENARIO TABS */
+    .scen-nav {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 9px;
+    }
+    .scen-btn {
+      padding: 11px 13px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: var(--surface); text-align: left; cursor: pointer;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .scen-btn.active { border-color: var(--primary); background: var(--primary-soft); }
+    .scen-btn.done:not(.active) { border-color: #4ade80; background: var(--ok-soft); }
+
+    /* MAIN COURANTE & FATTURA BOXES */
+    .mc-sheet {
+      background: #fffdf7; border: 2px solid #d6c59c; border-radius: 12px; padding: 14px 16px;
+    }
+    .mc-header {
+      border-bottom: 2px dashed #d6c59c; padding-bottom: 8px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .law-box {
+      background: var(--law-soft); border: 1.5px solid #c4b5fd; color: #2e1065;
+      border-radius: 11px; padding: 11px 14px; font-size: 13px;
+    }
+
+    .input, .select {
+      font-family: inherit; font-size: 13.5px; padding: 8px 10px;
+      border-radius: 9px; border: 1.5px solid var(--border); background: #fff; color: var(--text); width: 100%;
+    }
+    .input:focus, .select:focus { outline: none; border-color: var(--primary); }
+    .num-inp { font-family: ui-monospace, Consolas, monospace; font-weight: 800; text-align: right; }
+    .label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
+
+    .table-wrap { overflow-x: auto; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; color: var(--text); }
+    .tbl th, .tbl td { padding: 8px 10px; border: 1px solid var(--border); text-align: left; }
+    .tbl th { background: var(--surface-alt); font-size: 11px; text-transform: uppercase; color: var(--muted); }
+    .tbl td.num, .tbl th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: ui-monospace, Consolas, monospace; font-weight: 700; }
+
+    .fb { padding: 12px 14px; border-radius: 11px; font-size: 13.5px; font-weight: 700; margin-top: 10px; }
+    .fb-ok { background: var(--ok-soft); color: var(--ok); border: 1.5px solid #4ade80; }
+    .fb-err { background: var(--err-soft); color: var(--err); border: 1.5px solid #fca5a5; }
+    .fb-info { background: var(--navy-soft); color: var(--navy); border: 1.5px solid #93c5fd; }
+
+    .mcq-item {
+      padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: #fff; cursor: pointer; display: flex; gap: 8px; align-items: flex-start; font-size: 13px;
+    }
+    .mcq-item.selected { border-color: var(--primary); background: var(--primary-soft); font-weight: 700; }
+
+    .badge-iva {
+      display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 800;
+    }
+    .b-10 { background: #dcfce7; color: #15803d; }
+    .b-22 { background: #dbeafe; color: #1d4ed8; }
+    .b-15 { background: #fef3c7; color: #b45309; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-in">
+      <div class="topbar">
+        <div class="row-wrap">
+          <a href="./index.html" class="btn btn-ghost btn-sm">← ContaScuola</a>
+          <a href="./laboratori.html" class="btn btn-ghost btn-sm">🎮 Laboratori</a>
+          <span class="pill">🏨 3ª Turismo · Sfida Live Front Office &amp; Contabilità</span>
+        </div>
+        <div class="row-wrap">
+          <button class="btn btn-amber btn-sm" onclick="togglePodium()">🏆 Podio Live Classe (LIM)</button>
+          <button id="btn-voice-auto" class="btn btn-ghost btn-sm active" onclick="toggleAutoVoice()">🎙️ Voce Coach: ON</button>
+          <button id="btn-dsa" class="btn btn-ghost btn-sm" onclick="toggleDsa()">♿ DSA</button>
+          <button class="btn btn-ghost btn-sm" onclick="stopSpeak()">🔇 Stop</button>
+        </div>
+      </div>
+      <h1 style="margin:0;font-size:21px;">⚡ Sfida a Tempo: Dalla Main Courante alla Fattura &amp; Partita Doppia</h1>
+      <p style="margin:4px 0 0;font-size:13.5px;color:#ccfbf1;">
+        Completa i 4 scenari di check-out senza errori nel minor tempo possibile: <strong>Precisione (750 pt) + Bonus Velocità (250 pt)</strong> per ogni scenario!
+      </p>
+    </div>
+  </header>
+
+  <main class="wrap stack">
+    <!-- IDENTIFICAZIONE RAPIDA + CRONOMETRO + PUNTEGGIO KAHOOT -->
+    <div class="kahoot-bar">
+      <div class="row-wrap" style="gap:10px;">
+        <div>
+          <span style="font-size:11px;text-transform:uppercase;color:#c7d2fe;display:block;font-weight:700;">Codice Classe</span>
+          <input id="inp-cls" class="input mono" style="width:125px;padding:6px 8px;font-weight:800;" value="3ATUR" placeholder="es. 3ATUR" />
+        </div>
+        <div>
+          <span style="font-size:11px;text-transform:uppercase;color:#c7d2fe;display:block;font-weight:700;">Codice / Nickname</span>
+          <input id="inp-stud" class="input mono" style="width:140px;padding:6px 8px;font-weight:800;" placeholder="es. 3A-07" />
+        </div>
+        <div style="align-self:flex-end;">
+          <button id="btn-start-race" class="btn btn-amber" onclick="startChallenge()">🚀 Avvia Cronometro Sfida</button>
+        </div>
+      </div>
+
+      <div class="row-wrap" style="gap:12px;">
+        <div class="timer-box">
+          <div style="font-size:10.5px;text-transform:uppercase;color:#c7d2fe;">Tempo Gara</div>
+          <div id="hud-timer" class="timer-val tabular-nums">00:00</div>
+        </div>
+        <div class="timer-box">
+          <div style="font-size:10.5px;text-transform:uppercase;color:#c7d2fe;">Punteggio Sfida</div>
+          <div id="hud-pts" class="pts-val tabular-nums">0 pt</div>
+        </div>
+        <div class="timer-box">
+          <div style="font-size:10.5px;text-transform:uppercase;color:#c7d2fe;">Scenari 100%</div>
+          <div id="hud-done" class="timer-val tabular-nums" style="color:#38bdf8;">0 / 4</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AVATAR COACH: CAPO RICEVIMENTO CHE SPRONA IN TEMPO REALE -->
+    <div id="coach-banner" class="coach-banner">
+      <div id="coach-avatar" class="coach-avatar"></div>
+      <div style="flex:1;min-width:220px;">
+        <div class="row-wrap" style="gap:6px;margin-bottom:3px;">
+          <strong style="font-size:14px;color:#0f172a;">👨‍💼 Cap. Lorenzo · Front Office Manager</strong>
+          <span id="coach-mood-pill" class="pill pill-warn" style="font-size:11px;">Turno Check-out Mattina</span>
+        </div>
+        <div id="coach-speech" style="font-size:13.5px;color:#1e293b;font-weight:600;">
+          «Buongiorno team! Abbiamo 4 check-out da chiudere prima che arrivi il pullman del transfer. Inserisci il tuo codice qui sopra, avvia il cronometro e fai volare la Main Courante in fattura!»
+        </div>
+      </div>
+      <div class="row-wrap">
+        <button class="btn btn-sm" onclick="coachBoost()">⚡ Dammi la carica / Indizio</button>
+        <button class="btn btn-sm" onclick="speakCoachMessage()">🔊 Ascolta Coach</button>
+      </div>
+    </div>
+
+    <!-- PODIO LIVE CLASSE (PROIETTABILE ALLA LIM) -->
+    <section id="podium-section" class="podium-card hidden">
+      <div class="row-between">
+        <div>
+          <span class="pill" style="background:rgba(250,204,21,0.22);border-color:#facc15;color:#fef08a;">🏆 CLASSIFICA LIVE · PRECISIONE + VELOCITÀ</span>
+          <h2 style="margin:6px 0 0;font-size:19px;">Podio della Classe <span id="pod-cls-lbl" class="mono" style="color:#fde047;">3ATUR</span></h2>
+          <div style="font-size:12px;color:#cbd5e1;">Ordinamento: 1° Scenari completati al 100% · 2° Punteggio totale (Precisione + Velocità) · 3° Tempo impiegato</div>
+        </div>
+        <div class="row-wrap">
+          <button class="btn btn-amber btn-sm" onclick="refreshLeaderboard()">🔄 Aggiorna Podio Live</button>
+          <button class="btn btn-ghost btn-sm" onclick="togglePodium()">Chiudi Podio ✕</button>
+        </div>
+      </div>
+
+      <div id="podium-top3" class="podium-top3"></div>
+
+      <div class="table-wrap" style="margin-top:10px;">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th style="width:65px;">Pos.</th>
+              <th>Studente</th>
+              <th class="num">Scenari 100%</th>
+              <th class="num">Punteggio</th>
+              <th class="num">Tempo</th>
+              <th>Ora Consegna</th>
+            </tr>
+          </thead>
+          <tbody id="podium-tbody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span id="pod-sync-note" style="font-size:12px;color:#94a3b8;">Ogni verifica completata invia automaticamente il risultato in classifica.</span>
+        <button class="btn btn-ok btn-sm" onclick="submitFinalRace()">🏁 Registra Consegna Ufficiale sul Podio</button>
+      </div>
+    </section>
+
+    <!-- PROMEMORIA FISCALE RAPIDO -->
+    <div class="law-box">
+      <strong>⚖️ Bussola Fiscale al Check-out (D.P.R. 633/1972):</strong>
+      <span class="badge-iva b-10">IVA 10%</span> Pernottamento in hotel, prima colazione, ristorante/bar interno ·
+      <span class="badge-iva b-22">IVA 22%</span> Noleggio sala meeting, lavanderia/minibar extra, massaggi Spa ·
+      <span class="badge-iva b-15">Escluso Art. 15</span> Imposta di soggiorno comunale (non entra nei ricavi né nell'imponibile IVA).
+    </div>
+
+    <!-- SELETTORE 4 SCENARI -->
+    <nav class="scen-nav" id="scen-nav" aria-label="Scenari di esercitazione"></nav>
+
+    <!-- CONTENUTO SCENARIO ATTIVO -->
+    <div id="scen-workspace" class="stack"></div>
+  </main>
+
+  <script src="./piano_conti_ite.js" onerror="console.info('Uso piano conti interno')"></script>
+  <script>
+    const SCENARIOS = [
+      {
+        id: 1,
+        short: '1. Ospite Privato + Art. 15',
+        badge: 'Scenario 1 · Camera 104',
+        title: 'Scenario 1 — Ospite Individuale con Imposta di Soggiorno (Art. 15)',
+        guest: 'Sig.ra Elena Conti · Camera 104 (2 notti, 2 persone)',
+        paymentDesc: 'Incasso immediato al check-out tramite POS (Banca X c/c)',
+        story: 'La Sig.ra Conti lascia la Camera 104 dopo 2 pernottamenti. Dalla Main Courante risultano addebiti lordi comprensivi di IVA 10% più l’imposta di soggiorno esclusa ex art. 15. Scorpora l’imponibile, calcola IVA, totale fattura e registra in Partita Doppia.',
+        hint: 'Somma i 3 servizi alberghieri (132 + 66 + 132 = € 330 lordi), dividi per 1,10 per trovare l’imponibile (€ 300), e tieni separati gli € 8,00 dell’imposta di soggiorno (Art. 15)!',
+        charges: [
+          { day: '14/12', desc: 'Pernottamento e prima colazione (1ª notte)', gross: 132.00, vatType: '10' },
+          { day: '14/12', desc: 'Cena al ristorante dell’hotel (2 coperti)', gross: 66.00, vatType: '10' },
+          { day: '15/12', desc: 'Pernottamento e prima colazione (2ª notte)', gross: 132.00, vatType: '10' },
+          { day: '15/12', desc: 'Imposta di soggiorno Comune di Lecce (2 notti × 2 pax × € 2,00)', gross: 8.00, vatType: '15' }
+        ],
+        expected: { imp10: 300.00, imp22: 0.00, ivaTot: 30.00, art15: 8.00, totDoc: 338.00 },
+        pdTask: {
+          prompt: 'Completa la scrittura di emissione fattura con contestuale incasso POS su Banca X c/c:',
+          rows: [
+            { conto: '06.01 Banca X c/c (Incasso POS VF+)', dare: 338.00, avere: 0 },
+            { conto: '30.01 Ricavi soggiorni e ristorazione (VE+)', dare: 0, avere: 300.00 },
+            { conto: '16.02 IVA ns/debito 10% (VF−)', dare: 0, avere: 30.00 },
+            { conto: '14.08 Debiti v/Comune c/imposta soggiorno (VF−)', dare: 0, avere: 8.00 }
+          ]
+        },
+        mcq: {
+          q: 'Perché gli € 8,00 dell’imposta di soggiorno NON concorrono a formare i ricavi dell’hotel né l’imponibile IVA?',
+          opts: [
+            'Perché l’hotel incassa l’imposta per conto del Comune (esclusa ex art. 15 D.P.R. 633/72): è un debito verso l’ente locale, non un ricavo',
+            'Perché i soggiorni sotto i 3 giorni sono esenti da ogni imposta',
+            'Perché l’imposta di soggiorno si scarica solo a fine anno nel modello F24 insieme all’IRES'
+          ],
+          correct: 0
+        },
+        pnPayload: {
+          causale: 'HV',
+          descrizione: 'Fattura check-out Camera 104 (soggiorno + ristorante IVA 10% + imp. soggiorno art. 15)',
+          righe: [
+            { codice: '06.01', conto: 'Banca X c/c', nat: 'ATTIVO', dare: 338, avere: 0 },
+            { codice: '30.01', conto: 'Ricavi soggiorni e ristorazione', nat: 'RICAVO', dare: 0, avere: 300 },
+            { codice: '16.02', conto: 'IVA ns/debito', nat: 'IVA', dare: 0, avere: 30 },
+            { codice: '14.08', conto: 'Debiti v/Comune c/imposta soggiorno', nat: 'PASSIVO', dare: 0, avere: 8 }
+          ]
+        }
+      },
+      {
+        id: 2,
+        short: '2. Cliente Business (10% + 22%)',
+        badge: 'Scenario 2 · Camera 208',
+        title: 'Scenario 2 — Ospite Aziendale con Doppia Aliquota IVA (10% e 22%)',
+        guest: 'Dott. Marco Ferri (Puglia Tech S.r.l.) · Camera 208',
+        paymentDesc: 'Fattura elettronica a 30 giorni (Crediti v/clienti)',
+        story: 'Il Dott. Ferri richiede fattura intestata alla sua azienda con pagamento a 30 giorni. Oltre al pernottamento e al ristorante (IVA 10%), la Main Courante riporta il noleggio di una saletta meeting e servizi extra/lavanderia (IVA 22%).',
+        hint: 'Separa i due gruppi IVA: 165 + 55 = € 220 lordi al 10% (dividi per 1,10); 122 + 61 = € 183 lordi al 22% (dividi per 1,22). E ricorda che paga a 30 giorni!',
+        charges: [
+          { day: '15/12', desc: 'Camera DUS Executive (1 notte + colazione)', gross: 165.00, vatType: '10' },
+          { day: '15/12', desc: 'Pranzo di lavoro al ristorante interno', gross: 55.00, vatType: '10' },
+          { day: '15/12', desc: 'Noleggio saletta meeting attrezzata (mezza giornata)', gross: 122.00, vatType: '22' },
+          { day: '15/12', desc: 'Servizio stireria/lavanderia rapida e minibar extra', gross: 61.00, vatType: '22' },
+          { day: '15/12', desc: 'Imposta di soggiorno (1 notte × € 3,00)', gross: 3.00, vatType: '15' }
+        ],
+        expected: { imp10: 200.00, imp22: 150.00, ivaTot: 53.00, art15: 3.00, totDoc: 406.00 },
+        pdTask: {
+          prompt: 'Registra l’emissione della fattura differita a 30 giorni verso Puglia Tech S.r.l.:',
+          rows: [
+            { conto: '05.01 Crediti v/clienti (VF+)', dare: 406.00, avere: 0 },
+            { conto: '30.01 Ricavi soggiorni e ristorazione (10%) (VE+)', dare: 0, avere: 200.00 },
+            { conto: '30.05 Ricavi servizi congressuali ed extra (22%) (VE+)', dare: 0, avere: 150.00 },
+            { conto: '16.02 IVA ns/debito (10% + 22%) (VF−)', dare: 0, avere: 53.00 },
+            { conto: '14.08 Debiti v/Comune c/imposta soggiorno (VF−)', dare: 0, avere: 3.00 }
+          ]
+        },
+        mcq: {
+          q: 'Qual è l’importo complessivo dell’IVA ns/debito che l’hotel dovrà liquidare allo Stato per questa fattura?',
+          opts: [
+            '€ 53,00 (€ 20,00 al 10% + € 33,00 al 22%)',
+            '€ 35,00 (10% su tutto l’imponibile di € 350,00)',
+            '€ 77,00 (22% su tutto l’imponibile di € 350,00)'
+          ],
+          correct: 0
+        },
+        pnPayload: {
+          causale: 'HV',
+          descrizione: 'Fattura business Camera 208 Puglia Tech S.r.l. (IVA mista 10%/22% + imp. soggiorno)',
+          righe: [
+            { codice: '05.01', conto: 'Crediti v/clienti', nat: 'ATTIVO', dare: 406, avere: 0 },
+            { codice: '30.01', conto: 'Ricavi soggiorni e ristorazione', nat: 'RICAVO', dare: 0, avere: 200 },
+            { codice: '30.05', conto: 'Ricavi servizi congressuali ed extra', nat: 'RICAVO', dare: 0, avere: 150 },
+            { codice: '16.02', conto: 'IVA ns/debito', nat: 'IVA', dare: 0, avere: 53 },
+            { codice: '14.08', conto: 'Debiti v/Comune c/imposta soggiorno', nat: 'PASSIVO', dare: 0, avere: 3 }
+          ]
+        }
+      },
+      {
+        id: 3,
+        short: '3. Gruppo Tour Operator + Acconto',
+        badge: 'Scenario 3 · Storno Acconto',
+        title: 'Scenario 3 — Gruppo Tour Operator con Acconto già Fatturato',
+        guest: 'Gruppo "Salento Discovery Tour" (4 camere doppie · 8 pax)',
+        paymentDesc: 'Fattura a saldo al Tour Operator (bonifico a 30 gg)',
+        story: 'Un Tour Operator aveva già versato un acconto di € 440,00 (€ 400,00 imponibile + € 40,00 IVA 10%), registrato in "Clienti c/acconti". Chiudi la Main Courante del gruppo e calcola il saldo da fatturare al check-out!',
+        hint: 'I servizi totali del gruppo valgono € 1.000 imponibili, ma € 400 erano già stati fatturati con l’acconto: calcola l’IVA 10% solo sul saldo imponibile (€ 600) e chiudi Clienti c/acconti in DARE!',
+        charges: [
+          { day: '15/12', desc: '4 Camere Doppie Mezza Pensione (8 pax)', gross: 880.00, vatType: '10' },
+          { day: '15/12', desc: 'Degustazione prodotti tipici e transfer privato hotel', gross: 220.00, vatType: '10' },
+          { day: '15/12', desc: 'Storno acconto già fatturato (€ 400,00 imp. + € 40,00 IVA 10%)', gross: -440.00, vatType: '10' },
+          { day: '15/12', desc: 'Imposta di soggiorno gruppo (8 pax × 1 notte × € 2,00)', gross: 16.00, vatType: '15' }
+        ],
+        expected: { imp10: 600.00, imp22: 0.00, ivaTot: 60.00, art15: 16.00, totDoc: 676.00 },
+        pdTask: {
+          prompt: 'Registra la fattura a saldo del gruppo (chiudendo il conto Clienti c/acconti in DARE per € 400,00!):',
+          rows: [
+            { conto: '05.01 Crediti v/clienti (Saldo ancora da incassare VF+)', dare: 676.00, avere: 0 },
+            { conto: '14.05 Clienti c/acconti (Storno acconto imponibile VF+)', dare: 400.00, avere: 0 },
+            { conto: '30.01 Ricavi soggiorni e ristorazione (Totale ricavo 100% VE+)', dare: 0, avere: 1000.00 },
+            { conto: '16.02 IVA ns/debito (Solo sul saldo imponibile € 600 VF−)', dare: 0, avere: 60.00 },
+            { conto: '14.08 Debiti v/Comune c/imposta soggiorno (VF−)', dare: 0, avere: 16.00 }
+          ]
+        },
+        mcq: {
+          q: 'Nella fattura a saldo dopo un acconto già fatturato, su quale importo si calcola l’IVA 10% al check-out?',
+          opts: [
+            'Solo sulla differenza imponibile non ancora fatturata (€ 1.000 − € 400 = € 600 → IVA € 60)',
+            'Sull’intero importo di € 1.000, pagando due volte l’IVA sull’acconto',
+            'Anche sull’imposta di soggiorno di € 16'
+          ],
+          correct: 0
+        },
+        pnPayload: {
+          causale: 'HV',
+          descrizione: 'Fattura saldo Gruppo Salento Discovery Tour con storno acconto € 400',
+          righe: [
+            { codice: '05.01', conto: 'Crediti v/clienti', nat: 'ATTIVO', dare: 676, avere: 0 },
+            { codice: '14.05', conto: 'Clienti c/acconti', nat: 'PASSIVO', dare: 400, avere: 0 },
+            { codice: '30.01', conto: 'Ricavi soggiorni e ristorazione', nat: 'RICAVO', dare: 0, avere: 1000 },
+            { codice: '16.02', conto: 'IVA ns/debito', nat: 'IVA', dare: 0, avere: 60 },
+            { codice: '14.08', conto: 'Debiti v/Comune c/imposta soggiorno', nat: 'PASSIVO', dare: 0, avere: 16 }
+          ]
+        }
+      },
+      {
+        id: 4,
+        short: '4. Caccia all’Errore Reception',
+        badge: 'Scenario 4 · Audit Notturno',
+        title: 'Scenario 4 — Audit Main Courante: Correggi gli Errori del Check-out!',
+        guest: 'Sig. Luca Moretti · Camera 302 (1 notte)',
+        paymentDesc: 'Incasso immediato tramite Bonifico Istantaneo (Banca X c/c)',
+        story: 'Il turno di notte ha lasciato una bozza sbagliata per la Camera 302: aveva applicato IVA 10% sull’imposta di soggiorno e dimenticato lo scontrino del bar serale (€ 22,00 IVA 10% inclusa). Ricostruisci fattura esatta e registrazione contabile!',
+        hint: 'Camera (€ 110) + Bar (€ 22) = € 132 lordi al 10% (€ 120 imp. + € 12 IVA); Spa (€ 61 lordi al 22% = € 50 imp. + € 11 IVA); Imposta di soggiorno € 2 senza IVA!',
+        charges: [
+          { day: '15/12', desc: 'Pernottamento Camera Superior (1 notte)', gross: 110.00, vatType: '10' },
+          { day: '15/12', desc: 'Addebito Bar Hall dimenticato (da includere!)', gross: 22.00, vatType: '10' },
+          { day: '15/12', desc: 'Massaggio benessere Spa (aliquota ordinaria 22%)', gross: 61.00, vatType: '22' },
+          { day: '15/12', desc: 'Imposta di soggiorno comunale (esclusa ex art. 15)', gross: 2.00, vatType: '15' }
+        ],
+        expected: { imp10: 120.00, imp22: 50.00, ivaTot: 23.00, art15: 2.00, totDoc: 195.00 },
+        pdTask: {
+          prompt: 'Registra la fattura corretta incassata subito sul conto corrente bancario:',
+          rows: [
+            { conto: '06.01 Banca X c/c (Incasso bonifico istantaneo VF+)', dare: 195.00, avere: 0 },
+            { conto: '30.01 Ricavi soggiorni e ristorazione (10%) (VE+)', dare: 0, avere: 120.00 },
+            { conto: '30.05 Ricavi servizi Spa ed extra (22%) (VE+)', dare: 0, avere: 50.00 },
+            { conto: '16.02 IVA ns/debito (10% + 22%) (VF−)', dare: 0, avere: 23.00 },
+            { conto: '14.08 Debiti v/Comune c/imposta soggiorno (VF−)', dare: 0, avere: 2.00 }
+          ]
+        },
+        mcq: {
+          q: 'Cosa succede in contabilità se dimentichi di contabilizzare lo scontrino del bar di € 22,00 addebitato in camera?',
+          opts: [
+            'L’hotel incassa € 22,00 in meno rispetto ai servizi erogati e risulta una squadratura tra Main Courante e fatturazione',
+            'Non cambia nulla perché i consumi del bar sono sempre gratuiti',
+            'Aumenta automaticamente il credito IVA dell’hotel'
+          ],
+          correct: 0
+        },
+        pnPayload: {
+          causale: 'HV',
+          descrizione: 'Fattura rettificata check-out Camera 302 (soggiorno + bar + spa + imp. soggiorno)',
+          righe: [
+            { codice: '06.01', conto: 'Banca X c/c', nat: 'ATTIVO', dare: 195, avere: 0 },
+            { codice: '30.01', conto: 'Ricavi soggiorni e ristorazione', nat: 'RICAVO', dare: 0, avere: 120 },
+            { codice: '30.05', conto: 'Ricavi servizi Spa ed extra', nat: 'RICAVO', dare: 0, avere: 50 },
+            { codice: '16.02', conto: 'IVA ns/debito', nat: 'IVA', dare: 0, avere: 23 },
+            { codice: '14.08', conto: 'Debiti v/Comune c/imposta soggiorno', nat: 'PASSIVO', dare: 0, avere: 2 }
+          ]
+        }
+      }
+    ];
+
+    const state = {
+      activeIdx: 0,
+      dsa: false,
+      autoVoice: true,
+      raceStartedAt: null,
+      elapsedSec: 0,
+      timerHandle: null,
+      passed: new Set(),
+      scenPoints: { 1: 0, 2: 0, 3: 0, 4: 0 },
+      scenTimes: { 1: null, 2: null, 3: null, 4: null },
+      mcqChoices: {},
+      lastCoachText: 'Buongiorno team! Abbiamo 4 check-out da chiudere prima che arrivi il pullman del transfer. Inserisci il tuo codice qui sopra, avvia il cronometro e fai volare la Main Courante in fattura!'
+    };
+
+    let activeAudio = null;
+    const ttsCache = new Map();
+
+    // ==================== AVATAR SVG & COACH DINAMICO ====================
+    function renderCoachSvg(mood) {
+      // mood: 'normal' | 'urgent' | 'win'
+      const tieColor = mood === 'urgent' ? '#ef4444' : (mood === 'win' ? '#16a34a' : '#0f766e');
+      const mouth = mood === 'win'
+        ? `<path d="M26 37 Q32 43 38 37" fill="none" stroke="#15803d" stroke-width="2.4" stroke-linecap="round"/>`
+        : (mood === 'urgent'
+          ? `<ellipse cx="32" cy="38.5" rx="3.5" ry="2.8" fill="#991b1b"/>`
+          : `<path d="M27 37.5 Q32 41 37 37.5" fill="none" stroke="#78350f" stroke-width="2.2" stroke-linecap="round"/>`);
+      const brows = mood === 'urgent'
+        ? `<line x1="24" y1="26" x2="29" y2="28" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/><line x1="40" y1="26" x2="35" y2="28" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>`
+        : '';
+
+      return `
+        <svg viewBox="0 0 64 64" style="width:100%;height:100%;" aria-hidden="true">
+          <circle cx="32" cy="32" r="30" fill="${mood === 'urgent' ? '#fee2e2' : (mood === 'win' ? '#dcfce7' : '#fef3c7')}"/>
+          <circle cx="32" cy="30" r="14" fill="#fed7aa"/>
+          <path d="M18 26 C20 13, 44 13, 46 26 C40 20, 24 20, 18 26 Z" fill="#1e293b"/>
+          ${brows}
+          <circle cx="27" cy="30.5" r="1.8" fill="#0f172a"/>
+          <circle cx="37" cy="30.5" r="1.8" fill="#0f172a"/>
+          ${mouth}
+          <path d="M15 57 C18 45, 46 45, 49 57" fill="#0f172a"/>
+          <polygon points="29,46 35,46 32,56" fill="${tieColor}"/>
+          <circle cx="48" cy="18" r="7" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+          <text x="48" y="21" text-anchor="middle" font-size="8" font-weight="900" fill="#0f172a">⚡</text>
+        </svg>
+      `;
+    }
+
+    function updateCoach(text, mood = 'normal', pillText = 'Turno Check-out', speakNow = false) {
+      state.lastCoachText = text;
+      const banner = document.getElementById('coach-banner');
+      const av = document.getElementById('coach-avatar');
+      const pill = document.getElementById('coach-mood-pill');
+      banner.classList.remove('mood-urgent', 'mood-win');
+      if (mood === 'urgent') banner.classList.add('mood-urgent');
+      if (mood === 'win') banner.classList.add('mood-win');
+      av.innerHTML = renderCoachSvg(mood);
+      pill.textContent = pillText;
+      document.getElementById('coach-speech').textContent = `«${text}»`;
+      if (speakNow && state.autoVoice) {
+        speakCoachMessage();
+      }
+    }
+
+    function coachBoost() {
+      const sc = SCENARIOS[state.activeIdx];
+      updateCoach(
+        `Forza ${document.getElementById('inp-stud').value || 'ragazzi'}, non mollare! ${sc.hint}`,
+        'urgent',
+        `Indizio Rapido · Scenario ${sc.id}`,
+        true
+      );
+    }
+
+    function toggleAutoVoice() {
+      state.autoVoice = !state.autoVoice;
+      const btn = document.getElementById('btn-voice-auto');
+      btn.classList.toggle('active', state.autoVoice);
+      btn.textContent = state.autoVoice ? '🎙️ Voce Coach: ON' : '🔇 Voce Coach: OFF';
+      if (!state.autoVoice) stopSpeak();
+    }
+
+    function parseIt(v) {
+      const s = String(v || '').trim().replace(/[€\s]/g, '');
+      if (!s) return NaN;
+      if (s.includes(',') && s.includes('.')) return Number(s.replace(/\./g, '').replace(',', '.'));
+      if (s.includes(',')) return Number(s.replace(',', '.'));
+      if (/^\d+\.\d{3}$/.test(s)) return Number(s.replace('.', ''));
+      return Number(s);
+    }
+    const fmt = (n) => Number(n || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const approx = (a, b) => Number.isFinite(a) && Math.abs(a - b) <= 0.05;
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const mm = String(Math.floor(s / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      return `${mm}:${ss}`;
+    }
+
+    function startChallenge() {
+      if (state.raceStartedAt) return;
+      state.raceStartedAt = Date.now();
+      const btn = document.getElementById('btn-start-race');
+      btn.textContent = '⏱️ Sfida in corso...';
+      btn.disabled = true;
+
+      const stud = (document.getElementById('inp-stud').value || 'squadra').trim();
+      updateCoach(
+        `Cronometro avviato per ${stud}! Dai, primo check-out alla Camera 104: scorpora l’IVA al 10% e tieni fuori l’imposta di soggiorno!`,
+        'normal',
+        '⏱️ Gara Partita!',
+        true
+      );
+
+      state.timerHandle = setInterval(() => {
+        state.elapsedSec = Math.floor((Date.now() - state.raceStartedAt) / 1000);
+        document.getElementById('hud-timer').textContent = formatMMSS(state.elapsedSec);
+
+        // Incitamenti automatici a tempo stile game-show
+        if (state.elapsedSec === 45 && state.passed.size === 0) {
+          updateCoach('45 secondi sul cronometro! Ricorda: per scorporare l’IVA al 10% basta dividere il lordo per 1,10. Dai che il bonus velocità è ancora altissimo!', 'urgent', '⚡ 45 sec · Spingi!', true);
+        } else if (state.elapsedSec === 120 && state.passed.size < 2) {
+          updateCoach('Siamo a 2 minuti! I clienti al banco scalpitano: chiudi subito questo castelletto e passa alla Partita Doppia!', 'urgent', '🔥 2 min · Accelera!', true);
+        } else if (state.elapsedSec === 240 && state.passed.size < 4) {
+          updateCoach('4 minuti di turno! Non bloccarti sui dettagli: se hai un dubbio clicca su "Dammi la carica / Indizio" e conquista il podio!', 'urgent', '⏰ 4 min · Volata finale!', true);
+        }
+      }, 1000);
+    }
+
+    function ensureTimerRunning() {
+      if (!state.raceStartedAt) startChallenge();
+    }
+
+    function getTotalPoints() {
+      return Object.values(state.scenPoints).reduce((s, x) => s + x, 0);
+    }
+
+    function toggleDsa() {
+      state.dsa = !state.dsa;
+      document.body.classList.toggle('dsa-mode', state.dsa);
+      document.getElementById('btn-dsa').classList.toggle('active', state.dsa);
+    }
+
+    function togglePodium() {
+      const sec = document.getElementById('podium-section');
+      sec.classList.toggle('hidden');
+      if (!sec.classList.contains('hidden')) {
+        refreshLeaderboard();
+        sec.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function updateHud() {
+      const done = state.passed.size;
+      document.getElementById('hud-done').textContent = `${done} / 4`;
+      document.getElementById('hud-pts').textContent = `${getTotalPoints().toLocaleString('it-IT')} pt`;
+
+      document.getElementById('scen-nav').innerHTML = SCENARIOS.map((sc, idx) => {
+        const isDone = state.passed.has(sc.id);
+        const isAct = idx === state.activeIdx;
+        const ptsLbl = state.scenPoints[sc.id] > 0 ? ` · ${state.scenPoints[sc.id]} pt` : '';
+        return `
+          <button class="scen-btn ${isAct ? 'active' : ''} ${isDone ? 'done' : ''}" onclick="selectScenario(${idx})">
+            <strong style="font-size:13px;">${isDone ? '✅ ' : ''}${sc.short}${ptsLbl}</strong>
+            <small style="color:var(--muted);">${sc.badge}</small>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectScenario(idx) {
+      stopSpeak();
+      state.activeIdx = idx;
+      renderScenario();
+      updateHud();
+    }
+
+    function renderScenario() {
+      const sc = SCENARIOS[state.activeIdx];
+      const chosenMcq = state.mcqChoices[sc.id];
+
+      document.getElementById('scen-workspace').innerHTML = `
+        <div class="grid-2">
+          <!-- COLONNA SINISTRA: MAIN COURANTE (ADDEBITI) -->
+          <section class="card stack">
+            <div class="row-between">
+              <span class="pill pill-primary">${sc.badge}</span>
+              <span class="pill pill-warn">${sc.paymentDesc}</span>
+            </div>
+            <h2 style="margin:0;font-size:18px;">${sc.title}</h2>
+            <p style="margin:0;font-size:13.5px;color:var(--muted);">${sc.story}</p>
+
+            <div class="mc-sheet">
+              <div class="mc-header">
+                <div>
+                  <strong style="font-size:14px;">📋 MAIN COURANTE — Lista Addebiti Front Office</strong>
+                  <div style="font-size:12px;color:var(--muted);">${sc.guest}</div>
+                </div>
+                <span class="pill">Valuta: EUR (€)</span>
+              </div>
+              <div class="table-wrap">
+                <table class="tbl">
+                  <thead>
+                    <tr>
+                      <th>Data</th>
+                      <th>Addebito in Camera / Reparto</th>
+                      <th>Regime IVA</th>
+                      <th class="num">Addebito Lordo (€)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${sc.charges.map(c => {
+                      const bCls = c.vatType === '10' ? 'b-10' : (c.vatType === '22' ? 'b-22' : 'b-15');
+                      const bLbl = c.vatType === '15' ? 'Escl. Art. 15' : `IVA ${c.vatType}% incl.`;
+                      return `
+                        <tr>
+                          <td class="mono">${c.day}</td>
+                          <td>${c.desc}</td>
+                          <td><span class="badge-iva ${bCls}">${bLbl}</span></td>
+                          <td class="num">${fmt(c.gross)}</td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+              <div style="margin-top:8px;font-size:12px;color:var(--muted);">
+                💡 <strong>Formula scorporo:</strong> <code>Imponibile = Lordo ÷ 1,10</code> (IVA 10%) oppure <code>Lordo ÷ 1,22</code> (IVA 22%).
+              </div>
+            </div>
+          </section>
+
+          <!-- COLONNA DESTRA: EMISSIONE FATTURA + PARTITA DOPPIA -->
+          <section class="card stack" oninput="ensureTimerRunning()">
+            <h3 style="margin:0;font-size:16.5px;color:var(--primary);">1️⃣ Passo 1 — Costruisci il Castelletto della Fattura</h3>
+            <div class="grid-3">
+              <div>
+                <label class="label" for="f-imp10">Imponibile IVA 10% (€)</label>
+                <input id="f-imp10" class="input num-inp" placeholder="0,00" />
+              </div>
+              <div>
+                <label class="label" for="f-imp22">Imponibile IVA 22% (€)</label>
+                <input id="f-imp22" class="input num-inp" placeholder="0,00" />
+              </div>
+              <div>
+                <label class="label" for="f-iva">Totale IVA a Debito (€)</label>
+                <input id="f-iva" class="input num-inp" placeholder="0,00" />
+              </div>
+              <div>
+                <label class="label" for="f-art15">Escluso Art. 15 (€)</label>
+                <input id="f-art15" class="input num-inp" placeholder="0,00" />
+              </div>
+              <div style="grid-column:span 2;">
+                <label class="label" for="f-tot">Totale Fattura da Incassare / Saldo (€)</label>
+                <input id="f-tot" class="input num-inp" placeholder="0,00" />
+              </div>
+            </div>
+
+            <h3 style="margin:6px 0 0;font-size:16.5px;color:var(--navy);">2️⃣ Passo 2 — Registra in Partita Doppia</h3>
+            <div style="font-size:12.5px;color:var(--muted);">${sc.pdTask.prompt}</div>
+            <div class="table-wrap">
+              <table class="tbl">
+                <thead>
+                  <tr>
+                    <th>Conto Piano Conti ITE</th>
+                    <th class="num" style="width:125px;">DARE (€)</th>
+                    <th class="num" style="width:125px;">AVERE (€)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${sc.pdTask.rows.map((r, i) => `
+                    <tr>
+                      <td><strong>${r.conto}</strong></td>
+                      <td><input id="pd-d-${i}" class="input num-inp" style="padding:6px 8px;" placeholder="0,00" /></td>
+                      <td><input id="pd-a-${i}" class="input num-inp" style="padding:6px 8px;" placeholder="0,00" /></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <div>
+              <label class="label">3️⃣ Quesito Fiscale &amp; Controllo:</label>
+              <div style="font-size:13px;font-weight:700;margin-bottom:6px;">${sc.mcq.q}</div>
+              <div class="stack" style="gap:6px;" id="sc-mcq-list">
+                ${sc.mcq.opts.map((opt, oi) => `
+                  <div class="mcq-item ${chosenMcq === oi ? 'selected' : ''}" onclick="pickMcq(${oi})">
+                    <span>${String.fromCharCode(65 + oi)})</span>
+                    <span>${opt}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="row-wrap" style="margin-top:4px;">
+              <button class="btn btn-primary" onclick="verifyCurrentScenario()">⚡ Verifica &amp; Registra Tempo</button>
+              <button class="btn btn-navy" onclick="pushToContaScuola()">📤 Invia a Prima Nota ContaScuola</button>
+              ${state.activeIdx < SCENARIOS.length - 1
+                ? `<button class="btn btn-ok" onclick="selectScenario(${state.activeIdx + 1})">Scenario Successivo →</button>`
+                : `<button class="btn btn-amber" onclick="togglePodium()">🏆 Vedi Podio Finale</button>`}
+            </div>
+            <div id="sc-fb" class="fb hidden"></div>
+          </section>
+        </div>
+      `;
+    }
+
+    function pickMcq(idx) {
+      ensureTimerRunning();
+      const sc = SCENARIOS[state.activeIdx];
+      state.mcqChoices[sc.id] = idx;
+      document.querySelectorAll('#sc-mcq-list .mcq-item').forEach((el, i) => {
+        el.classList.toggle('selected', i === idx);
+      });
+    }
+
+    function verifyCurrentScenario() {
+      ensureTimerRunning();
+      const sc = SCENARIOS[state.activeIdx];
+      const e = sc.expected;
+
+      const okInv = [
+        approx(parseIt(document.getElementById('f-imp10').value), e.imp10),
+        approx(parseIt(document.getElementById('f-imp22').value), e.imp22),
+        approx(parseIt(document.getElementById('f-iva').value), e.ivaTot),
+        approx(parseIt(document.getElementById('f-art15').value), e.art15),
+        approx(parseIt(document.getElementById('f-tot').value), e.totDoc)
+      ];
+      const invHits = okInv.filter(Boolean).length;
+
+      let pdHits = 0;
+      sc.pdTask.rows.forEach((r, i) => {
+        const d = parseIt(document.getElementById('pd-d-' + i).value) || 0;
+        const a = parseIt(document.getElementById('pd-a-' + i).value) || 0;
+        if (approx(d, r.dare) && approx(a, r.avere)) pdHits += 1;
+      });
+
+      const mcqOk = state.mcqChoices[sc.id] === sc.mcq.correct;
+      const totalChecks = 5 + sc.pdTask.rows.length + 1;
+      const totalHits = invHits + pdHits + (mcqOk ? 1 : 0);
+
+      const fb = document.getElementById('sc-fb');
+      fb.classList.remove('hidden');
+
+      if (totalHits === totalChecks) {
+        if (state.scenTimes[sc.id] === null) {
+          state.scenTimes[sc.id] = state.elapsedSec;
+        }
+        const t = state.scenTimes[sc.id];
+        const speedBonus = Math.max(25, Math.round(250 * Math.max(0, 1 - (t / 600))));
+        const pts = 750 + speedBonus;
+        state.scenPoints[sc.id] = pts;
+        state.passed.add(sc.id);
+
+        fb.className = 'fb fb-ok';
+        fb.innerHTML = `🏆 <strong>Scenario ${sc.id} Completato al 100% in ${formatMMSS(t)}!</strong><br/>Punteggio ottenuto: <strong>${pts} pt</strong> (750 pt precisione + ${speedBonus} pt bonus velocità).`;
+
+        if (state.passed.size === 4) {
+          if (state.timerHandle) clearInterval(state.timerHandle);
+          updateCoach(
+            `INCREDIBILE! Hai chiuso tutti e 4 i check-out con ${getTotalPoints()} punti in ${formatMMSS(state.elapsedSec)}! Apri subito il Podio Live della classe per vedere la tua posizione!`,
+            'win',
+            '🏆 4/4 Completati!',
+            true
+          );
+        } else {
+          updateCoach(
+            `Grandissimo! Check-out Scenario ${sc.id} perfetto (+${pts} pt)! Non fermarti adesso, clicca subito su Scenario Successivo prima che i compagni ti superino!`,
+            'win',
+            `✅ +${pts} pt conquistati!`,
+            true
+          );
+        }
+
+        syncScoreToLeaderboard();
+      } else {
+        state.passed.delete(sc.id);
+        const partialPts = Math.round((totalHits / totalChecks) * 500);
+        state.scenPoints[sc.id] = Math.max(state.scenPoints[sc.id], partialPts);
+
+        const hints = [];
+        if (invHits < 5) hints.push(`• Castelletto Fattura: ${invHits}/5 campi esatti (Imponibile 10% = € ${fmt(e.imp10)}, Imponibile 22% = € ${fmt(e.imp22)}, IVA = € ${fmt(e.ivaTot)}, Art. 15 = € ${fmt(e.art15)}, Totale = € ${fmt(e.totDoc)}).`);
+        if (pdHits < sc.pdTask.rows.length) hints.push(`• Partita Doppia: ${pdHits}/${sc.pdTask.rows.length} righe esatte.`);
+        if (!mcqOk) hints.push('• Quesito fiscale: rivedi la risposta selezionata.');
+        fb.className = 'fb fb-err';
+        fb.innerHTML = `🔎 Ci sei quasi (${totalHits}/${totalChecks} verifiche corrette · servono tutte corrette per sbloccare il bonus velocità!):<br/>${hints.join('<br/>')}`;
+
+        updateCoach(
+          `Alt! Il Direttore Amministrativo ha bloccato la fattura: hai ${totalHits} su ${totalChecks} voci esatte. Controlla subito l’errore qui sotto e rilancia la verifica!`,
+          'urgent',
+          '⚠️ Fattura da correggere',
+          true
+        );
+      }
+      updateHud();
+    }
+
+    // ==================== CLASSIFICA & PODIO LIVE ====================
+    function getLocalBoardKey() {
+      const cls = (document.getElementById('inp-cls').value || '3ATUR').trim().toUpperCase();
+      return 'contascuola_mc_race_' + cls;
+    }
+
+    async function syncScoreToLeaderboard() {
+      const cls = (document.getElementById('inp-cls').value || '3ATUR').trim().toUpperCase();
+      const stud = (document.getElementById('inp-stud').value || 'STUDENTE-DEMO').trim().toUpperCase();
+      const entry = {
+        studente: stud,
+        classe: cls,
+        scenari_ok: state.passed.size,
+        punti: getTotalPoints(),
+        tempo_sec: state.elapsedSec,
+        ora: new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      };
+
+      try {
+        const list = JSON.parse(localStorage.getItem(getLocalBoardKey()) || '[]');
+        const idx = list.findIndex(x => x.studente === stud);
+        if (idx >= 0) list[idx] = entry;
+        else list.push(entry);
+        localStorage.setItem(getLocalBoardKey(), JSON.stringify(list));
+      } catch (_) {}
+
+      try {
+        await fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'maincourante_race_submit',
+            codice_classe: cls,
+            codice_studente: stud,
+            scenari_superati: entry.scenari_ok,
+            punteggio_kahoot: entry.punti,
+            tempo_secondi: entry.tempo_sec
+          })
+        });
+      } catch (_) {}
+
+      if (!document.getElementById('podium-section').classList.contains('hidden')) {
+        refreshLeaderboard();
+      }
+    }
+
+    async function submitFinalRace() {
+      await syncScoreToLeaderboard();
+      refreshLeaderboard();
+      document.getElementById('pod-sync-note').textContent = '✅ Risultato ufficiale registrato in classifica!';
+    }
+
+    async function refreshLeaderboard() {
+      const cls = (document.getElementById('inp-cls').value || '3ATUR').trim().toUpperCase();
+      document.getElementById('pod-cls-lbl').textContent = cls;
+      let rows = [];
+
+      try {
+        const res = await fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'maincourante_race_leaderboard', codice_classe: cls })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.rows)) rows = data.rows;
+        }
+      } catch (_) {}
+
+      try {
+        const localRows = JSON.parse(localStorage.getItem(getLocalBoardKey()) || '[]');
+        localRows.forEach(lr => {
+          const existing = rows.find(r => r.studente === lr.studente);
+          if (!existing) rows.push(lr);
+          else if (lr.punti > existing.punti) Object.assign(existing, lr);
+        });
+      } catch (_) {}
+
+      rows.sort((a, b) => (b.scenari_ok - a.scenari_ok) || (b.punti - a.punti) || (a.tempo_sec - b.tempo_sec));
+
+      const top3El = document.getElementById('podium-top3');
+      const medals = ['🥇 1° Posto', '🥈 2° Posto', '🥉 3° Posto'];
+      const classes = ['pod-1', 'pod-2', 'pod-3'];
+      top3El.innerHTML = [0, 1, 2].map(i => {
+        const r = rows[i];
+        return `
+          <div class="pod-slot ${classes[i]}">
+            <div style="font-size:13px;font-weight:800;margin-bottom:4px;">${medals[i]}</div>
+            <div class="mono" style="font-size:17px;font-weight:900;">${r ? r.studente : 'In attesa...'}</div>
+            <div style="font-size:13px;color:#fde047;margin-top:4px;">${r ? `${r.punti.toLocaleString('it-IT')} pt · ${r.scenari_ok}/4` : '—'}</div>
+            <div style="font-size:11.5px;color:#cbd5e1;">${r ? `Tempo: ${formatMMSS(r.tempo_sec)}` : ''}</div>
+          </div>
+        `;
+      }).join('');
+
+      const tbody = document.getElementById('podium-tbody');
+      tbody.innerHTML = rows.length === 0
+        ? '<tr><td colspan="6" style="color:var(--muted);">Nessuna consegna ancora registrata. Completa uno scenario per salire sul podio!</td></tr>'
+        : rows.map((r, idx) => `
+          <tr>
+            <td><strong>#${idx + 1}</strong></td>
+            <td class="mono"><strong>${r.studente}</strong></td>
+            <td class="num">${r.scenari_ok} / 4</td>
+            <td class="num" style="color:var(--ok);">${r.punti.toLocaleString('it-IT')} pt</td>
+            <td class="num">${formatMMSS(r.tempo_sec)}</td>
+            <td class="mono">${r.ora || '—'}</td>
+          </tr>
+        `).join('');
+    }
+
+    function pushToContaScuola() {
+      const sc = SCENARIOS[state.activeIdx];
+      const payload = {
+        source: 'lab_maincourante_fattura',
+        causale: sc.pnPayload.causale,
+        descrizione: sc.pnPayload.descrizione,
+        righe: sc.pnPayload.righe
+      };
+      try { localStorage.setItem('contascuola_pending_spa_entry', JSON.stringify(payload)); } catch (e) {}
+      const fb = document.getElementById('sc-fb');
+      fb.classList.remove('hidden');
+      fb.className = 'fb fb-info';
+      fb.innerHTML = `📤 Scrittura "${sc.pnPayload.descrizione}" inviata a ContaScuola! Apri <a href="./index.html" style="color:inherit;">Prima Nota</a> per completare la registrazione.`;
+    }
+
+    // ==================== VOCE NEURALE GEMINI + FALLBACK ====================
+    async function speakCoachMessage() {
+      await speakTextClean(state.lastCoachText);
+    }
+
+    function speakScenario() {
+      const sc = SCENARIOS[state.activeIdx];
+      speakTextClean(`${sc.title}. ${sc.guest}. ${sc.story}`);
+    }
+
+    async function speakTextClean(rawText) {
+      stopSpeak();
+      const text = String(rawText || '').replace(/[*_#`«»]/g, '').replace(/\s+/g, ' ').trim().slice(0, 750);
+      if (!text) return;
+      const av = document.getElementById('coach-avatar');
+      const fallback = () => {
+        if (!('speechSynthesis' in window)) return;
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'it-IT';
+        u.rate = 1.04;
+        u.onstart = () => av?.classList.add('talking');
+        u.onend = () => av?.classList.remove('talking');
+        window.speechSynthesis.speak(u);
+      };
+      const key = 'it-IT|Puck|' + text;
+      const play = (url) => {
+        const a = new Audio(url);
+        activeAudio = a;
+        a.onplay = () => av?.classList.add('talking');
+        a.onended = () => { av?.classList.remove('talking'); activeAudio = null; };
+        a.onerror = () => { av?.classList.remove('talking'); fallback(); };
+        a.play().catch(fallback);
+      };
+      if (ttsCache.has(key)) return play(ttsCache.get(key));
+      try {
+        const res = await fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text,
+            voice: 'Puck',
+            lang: 'it-IT',
+            style: 'energico, simpatico e incoraggiante come un Capo Ricevimento d’albergo durante una sfida a tempo'
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const url = URL.createObjectURL(await res.blob());
+        ttsCache.set(key, url);
+        play(url);
+      } catch (_) {
+        fallback();
+      }
+    }
+
+    function stopSpeak() {
+      document.getElementById('coach-avatar')?.classList.remove('talking');
+      if (activeAudio) { try { activeAudio.pause(); } catch (_) {} activeAudio = null; }
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+    }
+
+    document.getElementById('coach-avatar').innerHTML = renderCoachSvg('normal');
+    selectScenario(0);
+  </script>
+  <script src="./udl_sync.js"></script>
+</body>
+</html>
