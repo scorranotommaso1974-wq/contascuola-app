@@ -46,6 +46,8 @@
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
     .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.3); }
     .btn-ghost:hover, .btn-ghost.active { background: #f59e0b; border-color: #fde047; color: #0f172a; }
+    .btn-crisis { background: #dc2626; color: #fff; border-color: #fca5a5; box-shadow: 0 2px 10px rgba(220,38,38,0.35); }
+    .btn-crisis:hover { background: #b91c1c; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: #1e40af; }
     .btn-ok { background: var(--ok); color: #fff; }
@@ -56,6 +58,23 @@
     .btn-amber:hover { background: #b45309; }
     .btn-outline { background: #fff; color: var(--ink); border-color: var(--border); }
     .btn-outline:hover { background: #f8fafc; }
+
+    /* CRISIS ARENA BANNER */
+    .crisis-arena {
+      background: linear-gradient(135deg, #450a0a 0%, #7f1d1d 100%);
+      color: #fff; border: 2px solid #f87171; border-radius: var(--radius);
+      padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 10px 26px rgba(127,29,29,0.22);
+    }
+    .crisis-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 12px;
+    }
+    .crisis-card {
+      background: rgba(255,255,255,0.09); border: 1.5px solid rgba(254,202,202,0.35);
+      border-radius: 12px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    }
+    .crisis-card.active-mission {
+      background: rgba(254,243,199,0.18); border-color: #facc15;
+    }
 
     /* MAIN LAYOUT: 2 COLUMNS (WORKSPACE + AI TUTOR SIDEBAR) */
     .wrap { max-width: 1320px; margin: 0 auto; padding: 16px 16px 52px; }
@@ -185,6 +204,8 @@
       border: 1px solid #a5b4fc; background: #fff; color: #3730a3; cursor: pointer; text-align: left;
     }
     .ai-pill:hover { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .ai-pill.socio-pill { background: #fef3c7; border-color: #f59e0b; color: #78350f; }
+    .ai-pill.socio-pill:hover { background: #d97706; color: #fff; }
     .ai-msgs {
       padding: 11px; overflow-y: auto; flex: 1; min-height: 220px; max-height: 410px;
       display: flex; flex-direction: column; gap: 9px; background: #f8fafc;
@@ -204,14 +225,13 @@
     .rubric-box { background: #f8fafc; border: 1.5px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
     .rubric-box .big { font-size: 1.45rem; font-weight: 900; color: var(--primary); margin-top: 4px; }
 
-    /* PRINT DOSSIER (ONLY VISIBLE IN PRINT OR WHEN PREVIEWED) */
+    /* PRINT DOSSIER */
     #print-dossier { display: none; }
     @media print {
       body { background: #fff !important; color: #000 !important; font-size: 11pt; }
-      .hero, .no-print, .ai-sidebar, .stepper, .hud-bar, #auth-card, #stage-container { display: none !important; }
+      .hero, .no-print, .ai-sidebar, .stepper, .hud-bar, #auth-card, #stage-container, #crisis-arena { display: none !important; }
       .wrap, .workspace-grid { display: block !important; max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
       #print-dossier { display: block !important; }
-      .print-page-break { page-break-before: always; }
       .deed-box { border: 1.5px solid #333; box-shadow: none; background: #fff; }
       .ce-table th, .ce-table td, .pd-table th, .pd-table td { border: 1px solid #333; }
     }
@@ -227,6 +247,7 @@
           <span class="pill">🏛️ 4ª AFM · Laboratorio Creativo con Tutor IA</span>
         </div>
         <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+          <button id="btn-crisis-toggle" class="btn btn-crisis btn-sm" onclick="toggleCrisisArena()">🔥 Assemblea Infuocata (3 Sfide)</button>
           <button id="btn-preset-spa" class="btn btn-ghost" onclick="loadSamplePreset('spa')">✨ Esempio S.p.A.</button>
           <button id="btn-preset-srl" class="btn btn-ghost" onclick="loadSamplePreset('srl')">✨ Esempio S.r.l.</button>
           <button id="btn-dsa" class="btn btn-ghost" onclick="toggleDsa()">♿ DSA</button>
@@ -241,6 +262,45 @@
   </header>
 
   <main class="wrap">
+    <!-- ARENA SFIDE: ASSEMBLEA INFUOCATA (CACCIA ALL'ERRORE / CRISI SOCIETARIA) -->
+    <section id="crisis-arena" class="crisis-arena hidden no-print">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div>
+          <strong style="font-size:1.08rem;color:#fef08a;">🔥 Modalità Sfida · Assemblea Infuocata (Tu sei il Notaio &amp; CFO)</strong>
+          <div style="font-size:0.85rem;color:#fecaca;">I soci hanno combinato pasticci legali e fiscali. Scegli un caso di crisi, individua l'errore e rimetti in regola la società prima che arrivi la Guardia di Finanza o il Tribunale!</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="toggleCrisisArena()">Chiudi Arena ✕</button>
+      </div>
+      <div class="crisis-grid">
+        <div id="mission-card-1" class="crisis-card">
+          <div>
+            <span style="font-size:0.74rem;font-weight:800;color:#fde047;text-transform:uppercase;">Caso 1 · Caccia all'Errore Notarile</span>
+            <strong style="display:block;font-size:0.96rem;margin:3px 0;">🕵️ "Il Socio Furbo" (S.p.A. fuori legge)</strong>
+            <p style="margin:0;font-size:0.82rem;color:#fee2e2;">I soci vogliono costituire una <strong>S.p.A.</strong> con soli <strong>€ 35.000</strong> di capitale e azioni da € 8. Correggi l'Atto nell'Art. 4 e calcola il vero 25% vincolato!</p>
+          </div>
+          <button class="btn btn-amber btn-sm" onclick="startCrisisMission(1)">⚡ Avvia Caso 1 (Tappa 1)</button>
+        </div>
+
+        <div id="mission-card-2" class="crisis-card">
+          <div>
+            <span style="font-size:0.74rem;font-weight:800;color:#fde047;text-transform:uppercase;">Caso 2 · Divieto Utili Fittizi (Art. 2433 c.c.)</span>
+            <strong style="display:block;font-size:0.96rem;margin:3px 0;">📉 "Bilancio in Rosso, Vogliono Dividendi"</strong>
+            <p style="margin:0;font-size:0.82rem;color:#fee2e2;">L'azienda perde <strong>€ 8.000</strong> ma i soci pretendono il dividendo! Risanala aumentando le vendite e calcola IRES 24% e Utile Netto.</p>
+          </div>
+          <button class="btn btn-amber btn-sm" onclick="startCrisisMission(2)">⚡ Avvia Caso 2 (Tappa 2)</button>
+        </div>
+
+        <div id="mission-card-3" class="crisis-card">
+          <div>
+            <span style="font-size:0.74rem;font-weight:800;color:#fde047;text-transform:uppercase;">Caso 3 · Scontro sul Bonifico (Ritenuta 26%)</span>
+            <strong style="display:block;font-size:0.96rem;margin:3px 0;">💸 "Dove sono finiti i nostri € 20.000?"</strong>
+            <p style="margin:0;font-size:0.82rem;color:#fee2e2;">Utile Netto € 20.000 su S.p.A. da € 100.000: calcola Riserva Legale, Statutaria, Ritenuta 26% e Netto reale sul conto dei soci.</p>
+          </div>
+          <button class="btn btn-amber btn-sm" onclick="startCrisisMission(3)">⚡ Avvia Caso 3 (Tappa 3)</button>
+        </div>
+      </div>
+    </section>
+
     <!-- LOGIN PRIVACY BY DESIGN -->
     <section id="auth-card" class="card no-print">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
@@ -645,6 +705,7 @@
         </div>
 
         <div class="ai-pills" id="ai-quick-pills">
+          <button class="ai-pill socio-pill" onclick="triggerAngryShareholder()">🔥 Simula Socio Impaziente!</button>
           <button class="ai-pill" onclick="askTutorQuick('Perché per legge devo versare subito il 25% in Banca c/c vincolato?')">⚖️ Perché il 25% vincolato?</button>
           <button class="ai-pill" onclick="askTutorQuick('Perché l\'IVA degli acquisti e delle vendite non entra nel Conto Economico?')">🧾 L'IVA entra nell'Utile?</button>
           <button class="ai-pill" onclick="askTutorQuick('Come funziona la Riserva Legale del 5% e il limite del 20% del Capitale Sociale?')">🛡️ Riserva Legale 5%</button>
@@ -654,7 +715,7 @@
         <div class="ai-msgs" id="ai-msgs">
           <div class="msg msg-ai">👋 Benvenuto in Studio! Sono il tuo <strong>Tutor IA Notaio &amp; Commercialista</strong>.
 
-Mentre progetti la tua S.p.A. o S.r.l., conosco già i tuoi numeri simulati: clicca uno dei pulsanti qui sopra o scrivimi qualsiasi dubbio su <em>Atto Costitutivo, IVA, IRES, Riserva Legale, Dividendi e Partita Doppia</em>!</div>
+Mentre progetti la tua S.p.A. o S.r.l., conosco già i tuoi numeri simulati: prova le <strong>3 Sfide in alto (Assemblea Infuocata)</strong> oppure clicca <em>🔥 Simula Socio Impaziente!</em> per mettere alla prova le tue risposte!</div>
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 10px;background:#f1f5f9;border-top:1px solid #e2e8f0;font-size:0.74rem;color:var(--muted);">
@@ -687,6 +748,7 @@ Mentre progetti la tua S.p.A. o S.r.l., conosco già i tuoi numeri simulati: cli
       cls: '',
       stud: '',
       pin: '',
+      activeMission: null,
       company: {
         forma: 'S.p.A.',
         denom: 'Salento BioFood',
@@ -746,6 +808,115 @@ Mentre progetti la tua S.p.A. o S.r.l., conosco già i tuoi numeri simulati: cli
 
     function approxEq(a, b, tol = 0.05) {
       return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= tol;
+    }
+
+    // ==================== CRISIS ARENA (ASSEMBLEA INFUOCATA) ====================
+    function toggleCrisisArena() {
+      const arena = document.getElementById('crisis-arena');
+      arena.classList.toggle('hidden');
+      if (!arena.classList.contains('hidden')) {
+        arena.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function startCrisisMission(num) {
+      state.activeMission = num;
+      [1, 2, 3].forEach(i => {
+        const el = document.getElementById('mission-card-' + i);
+        if (el) el.classList.toggle('active-mission', i === num);
+      });
+      state.verified = { s1: false, s2: false, s3: false };
+      state.scores = { atto: 0, gestione: 0, dividendi: 0 };
+
+      if (num === 1) {
+        state.company = {
+          forma: 'S.p.A.',
+          denom: 'Adriatico Esports Arena',
+          sede: 'Lecce (LE)',
+          oggetto: 'Organizzazione tornei e-sport, produzione contenuti streaming e merchandising digitale',
+          soci: 'Socio Alfa (50%), Socio Beta (50%)',
+          cs: 35000,
+          vn: 8,
+          rstatPct: 5
+        };
+        syncInputsFromState();
+        renderAll();
+        goStep(1);
+        appendAiMsg('assistant', '🚨 CASO 1 ATTIVO — "Il Socio Furbo":\n\nI soci hanno portato in Studio questa bozza di S.p.A. da € 35.000 con azioni da € 8! Guarda il box rosso nell\'Atto Costitutivo: quali due norme del Codice Civile stanno violando? Correggi Capitale Sociale e Valore Nominale, poi verifica Tappa 1!');
+      } else if (num === 2) {
+        state.company = {
+          forma: 'S.r.l.',
+          denom: 'Salento StreetFood',
+          sede: 'Gallipoli (LE)',
+          oggetto: 'Ristorazione veloce gourmet e laboratorio artigianale prodotti tipici',
+          soci: 'Socio Alfa (60%), Socio Beta (40%)',
+          cs: 20000,
+          vn: 10,
+          rstatPct: 5
+        };
+        state.ops = {
+          buys: [
+            { desc: 'Acquisto materie prime alimentari', vat: 4, net: 26000 },
+            { desc: 'Affitto locale e utenze energetiche', vat: 22, net: 12000 }
+          ],
+          sells: [
+            { desc: 'Incassi ristorazione e asporto', vat: 10, net: 20000 },
+            { desc: 'Catering eventi estivi', vat: 10, net: 10000 }
+          ]
+        };
+        syncInputsFromState();
+        renderAll();
+        goStep(2);
+        appendAiMsg('assistant', '🚨 CASO 2 ATTIVO — "Bilancio in Rosso":\n\nI soci vogliono staccarsi un dividendo subito, ma i costi netti (€ 38.000) superano i ricavi netti (€ 30.000)! Per l\'Art. 2433 c.c. è vietato distribuire utili fittizi. Aumenta gli imponibili delle vendite finché non ottieni un Utile Ante Imposte di almeno € 10.000, poi calcola IRES 24% e Utile Netto!');
+      } else if (num === 3) {
+        state.company = {
+          forma: 'S.p.A.',
+          denom: 'Ionio Renewable Energy',
+          sede: 'Taurisano (LE)',
+          oggetto: 'Progettazione e installazione impianti fotovoltaici e comunità energetiche',
+          soci: 'Socio Alfa (50%), Socio Beta (50%)',
+          cs: 100000,
+          vn: 10,
+          rstatPct: 5
+        };
+        // Imponibili calibrati per ottenere Utile Netto esatto di € 19.000 (RAI € 25.000 - IRES 24% € 6.000)
+        state.ops = {
+          buys: [
+            { desc: 'Acquisto pannelli solari e inverter', vat: 10, net: 45000 },
+            { desc: 'Servizi tecnici e logistica cantiere', vat: 22, net: 10000 }
+          ],
+          sells: [
+            { desc: 'Installazione impianti chiavi in mano', vat: 10, net: 60000 },
+            { desc: 'Manutenzione e monitoraggio rete', vat: 22, net: 20000 }
+          ]
+        };
+        state.verified.s1 = true;
+        state.verified.s2 = true;
+        state.scores.atto = 3;
+        state.scores.gestione = 3;
+        syncInputsFromState();
+        renderAll();
+        goStep(3);
+        appendAiMsg('assistant', '🚨 CASO 3 ATTIVO — "Scontro sul Bonifico":\n\nL\'azienda ha chiuso con € 19.000 di Utile Netto (RAI € 25.000 − IRES € 6.000). Un socio protesta: "Perché non ci dividiamo € 19.000 netti sul conto corrente?". Compila il Piano di Riparto in Tappa 3 per dimostrargli quanto va a Riserva Legale, Statutaria, Utile a nuovo e Ritenuta Fiscale 26%!');
+      }
+      persistSaved();
+    }
+
+    function triggerAngryShareholder() {
+      const dm = getDivMath();
+      const c = state.company;
+      const msg = dm.profitable
+        ? `🗣️ [SOCIO ALFA ENTRA IN STUDIO FURIOSO]:
+"Scusate eh! Abbiamo appena chiuso il bilancio di ${c.denom} ${c.forma} con € ${fmtEur(dm.utile)} di utile! Io ho il 40% delle quote: domani mattina voglio il mio 40% intero sul mio conto corrente personale, senza trattenute né riserve! Chi me lo impedisce?!"
+
+👉 Prova a rispondermi qui sotto spiegandomi 3 vincoli di legge (Riserva Legale, Statutaria e Ritenuta 26%), oppure chiedi al Notaio come zittirmi!`
+        : `🗣️ [SOCIO ALFA ENTRA IN STUDIO FURIOSO]:
+"Non mi interessa se quest'anno siamo in perdita! Io ho investito i miei risparmi in ${c.denom} ${c.forma} e voglio comunque un acconto sui dividendi di € 5.000!"
+
+👉 Rispondimi citando l'Art. 2433 del Codice Civile!`;
+      appendAiMsg('assistant', msg);
+      state.aiHistory.push({ role: 'assistant', content: msg });
+      document.getElementById('ai-inp').focus();
     }
 
     // ==================== CORE CALCULATIONS ====================
@@ -825,7 +996,6 @@ Mentre progetti la tua S.p.A. o S.r.l., conosco già i tuoi numeri simulati: cli
           if (d.pin) state.pin = d.pin;
           if (d.authed) state.authed = true;
         }
-        // Eredita credenziali da ContaScuola o lab_spa_k se non ancora inserite
         if (!state.cls || !state.stud) {
           const kRaw = localStorage.getItem('contascuola_lab_spa_k_v1');
           if (kRaw) {
@@ -898,6 +1068,7 @@ Mentre progetti la tua S.p.A. o S.r.l., conosco già i tuoi numeri simulati: cli
 
     // ==================== PRESETS & SYNC ====================
     function loadSamplePreset(kind) {
+      state.activeMission = null;
       if (kind === 'spa') {
         state.company = {
           forma: 'S.p.A.',
@@ -1318,7 +1489,6 @@ Mentre progetti la tua S.p.A. o S.r.l., conosco già i tuoi numeri simulati: cli
       const contoSoci = state.company.forma === 'S.p.A.' ? 'Azionisti c/sottoscrizione' : 'Soci c/sottoscrizione';
       const today = new Date().toISOString().slice(0, 10);
       try {
-        // 1. Sottoscrizione
         let r = await fetch('/api/db', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1336,7 +1506,6 @@ Mentre progetti la tua S.p.A. o S.r.l., conosco già i tuoi numeri simulati: cli
         });
         let d = await r.json();
         if (!r.ok) throw new Error(d.error || 'Errore sottoscrizione');
-        // 2. Versamento 25% vincolato
         r = await fetch('/api/db', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1427,7 +1596,8 @@ Mentre progetti la tua S.p.A. o S.r.l., conosco già i tuoi numeri simulati: cli
 
     function updateHud() {
       const r = calcGrade();
-      document.getElementById('hud-company').textContent = `🏢 ${state.company.denom || 'Società'} ${state.company.forma}`;
+      const missionTag = state.activeMission ? ` · 🔥 Caso ${state.activeMission}` : '';
+      document.getElementById('hud-company').textContent = `🏢 ${state.company.denom || 'Società'} ${state.company.forma}${missionTag}`;
       document.getElementById('hud-steps').textContent = `Tappe verificate: ${r.passed} / 3`;
       document.getElementById('hud-grade').textContent = r.tot > 0 ? `Voto stimato: ${r.tot.toFixed(1)} / 10` : 'Voto stimato: — / 10';
       for (let i = 1; i <= 4; i++) {
@@ -1682,7 +1852,7 @@ Mentre progetti la tua S.p.A. o S.r.l., conosco già i tuoi numeri simulati: cli
       const ce = getCeMath();
       const dm = getDivMath();
       return [
-        `Tappa attiva dello studente: Tappa ${state.step} di 4.`,
+        `Tappa attiva dello studente: Tappa ${state.step} di 4.${state.activeMission ? ` Sta affrontando il Caso di Crisi #${state.activeMission}.` : ''}`,
         `Società inventata: "${c.denom} ${c.forma}", sede ${c.sede}, oggetto: ${c.oggetto}.`,
         `Capitale Sociale: € ${fmtEur(cm.cs)} (${cm.numTitoli} titoli da € ${fmtEur(cm.vn)}), 25% vincolato: € ${fmtEur(cm.vincolato25)}, Riserva Statutaria scelta: ${c.rstatPct}%.`,
         `Acquisti: ${ce.buyDetails.map(x => `${x.desc} (imp. € ${fmtEur(x.net)}, IVA ${x.vat}%)`).join('; ')}.`,
@@ -1691,7 +1861,7 @@ Mentre progetti la tua S.p.A. o S.r.l., conosco già i tuoi numeri simulati: cli
         dm.profitable
           ? `Piano Riparto Utili atteso: Riserva Legale € ${fmtEur(dm.rl)} (tetto 20% CS = € ${fmtEur(dm.rlCap)}), Riserva Statutaria € ${fmtEur(dm.rs)}, Arrotondamento € ${fmtEur(state.roundStep)}, Dividendo unitario € ${fmtEur(dm.divUnit)}, Dividendi Lordi € ${fmtEur(dm.divLordi)}, Utile a nuovo € ${fmtEur(dm.utileNuovo)}, Ritenuta 26% € ${fmtEur(dm.rit26)}, Netto ai soci € ${fmtEur(dm.nettoSoci)}.`
           : 'Attenzione: al momento l\'azienda è in perdita/pareggio, quindi per Art. 2433 c.c. non può distribuire dividendi.',
-        'ISTRUZIONE PEDAGOGICA: guida lo studente con metodo socratico, spiega bene formula e articoli di legge, senza snocciolare tutti i risultati finali già pronti se lo studente non li ha ancora verificati.'
+        'ISTRUZIONE PEDAGOGICA: guida lo studente con metodo socratico e coinvolgente (puoi anche calarti nel ruolo del Socio Alfa impaziente se lo studente risponde a lui), spiega bene formula e articoli di legge, senza snocciolare tutti i risultati finali già pronti se lo studente non li ha ancora verificati.'
       ].join('\n');
     }
 
@@ -1759,7 +1929,9 @@ Mentre progetti la tua S.p.A. o S.r.l., conosco già i tuoi numeri simulati: cli
         state.aiHistory.push({ role: 'assistant', content: reply });
       } catch (err) {
         const fbReply = buildLocalFallbackHelp(txt);
-        thinking.textContent = fbReply + `\n\n(Nota tecnica: ${err.message})`;
+        thinking.textContent = fbReply + `
+
+(Nota tecnica: ${err.message})`;
         state.lastAiReply = fbReply;
       } finally {
         btn.disabled = false;

@@ -42,6 +42,8 @@
     }
     .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.3); }
     .btn-ghost:hover, .btn-ghost.active { background: #f59e0b; border-color: #fde047; color: #0f172a; }
+    .btn-sprint { background: #f59e0b; color: #0f172a; border-color: #fde047; box-shadow: 0 2px 10px rgba(245,158,11,0.35); }
+    .btn-sprint:hover { background: #fbbf24; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: #1e40af; }
     .btn-ok { background: var(--ok); color: #fff; }
@@ -53,6 +55,14 @@
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 18px; box-shadow: 0 6px 20px rgba(15,23,42,0.06); margin-bottom: 16px;
+    }
+
+    /* SPRINT BANNER (NOVITA' PROGRAMMA 8-9-10) */
+    .sprint-banner {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+      color: #fff; border: 2px solid #818cf8; border-radius: var(--radius);
+      padding: 14px 16px; margin-bottom: 16px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
     }
 
     /* LOGIN BAR */
@@ -80,6 +90,7 @@
     }
     .st-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .st-chip.done { background: var(--ok-soft); color: var(--ok); border-color: #4ade80; }
+    .st-chip.adv-tag { border-style: dashed; }
 
     /* STAGE CONTENT */
     .traccia-box {
@@ -129,6 +140,7 @@
       <div class="topbar">
         <div class="pill">🎄 SFIDA 4ª AFM · ECONOMIA AZIENDALE &amp; DIRITTO SOCIETARIO (K S.p.A.)</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sprint" onclick="startAdvancedSprint()">⚡ Sfida Novità Programma (Tappe 8–10)</button>
           <button class="btn btn-ghost" id="btn-dsa" onclick="toggleDsa()">♿ Modalità DSA/BES</button>
           <a href="/laboratori.html" class="btn btn-ghost">🧪 Tutti i Laboratori</a>
           <a href="/" class="btn btn-ghost">📒 Prima Nota ContaScuola</a>
@@ -168,6 +180,15 @@
       <div id="auth-err" class="fb fb-err hidden"></div>
     </section>
 
+    <!-- BANNER SPRINT RAPIDO -->
+    <div id="sprint-banner" class="sprint-banner hidden no-print">
+      <div>
+        <strong style="font-size:0.98rem;color:#fde047;">⚡ Modalità Sprint · Novità del Programma (Tappe 8, 9 e 10)</strong>
+        <div style="font-size:0.84rem;color:#e0e7ff;">Sei andato dritto agli argomenti avanzati: <strong>Aumento CS sopra la pari</strong>, <strong>Prestito Obbligazionario con Aggio &amp; Rateo</strong> e <strong>Riduzione CS + Cedola</strong>! Puoi comunque tornare alle tappe 1–7 in qualsiasi momento.</div>
+      </div>
+      <button class="btn btn-ghost" onclick="document.getElementById('sprint-banner').classList.add('hidden')">Ok, via! ✕</button>
+    </div>
+
     <!-- HUD PROGRESSO STICKY -->
     <div class="hud-bar no-print" id="hud-bar">
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
@@ -191,7 +212,7 @@
     <section class="card hidden" id="submit-card">
       <h2 style="margin:0 0 8px;color:var(--ok);">📤 Consegna Certificata — Griglia di Valutazione I.T.E. De Viti De Marco</h2>
       <p style="margin:0 0 12px;font-size:0.88rem;color:var(--muted);">
-        Il punteggio è calcolato automaticamente sui 3 indicatori ufficiali della tua prova (<strong>Contenuto /3 · Competenze giuridiche e PD /4 · Precisione calcoli /3</strong>). Per gli alunni con PDP/DSA l'uso degli strumenti compensativi è pienamente supportato e segnalato al docente.
+        Il punteggio è calcolato automaticamente sui 3 indicatori ufficiali della tua prova (<strong>Contenuto /3 · Competenze giuridiche e PD /4 · Precisione calcolo /3</strong>). Per gli alunni con PDP/DSA l'uso degli strumenti compensativi è pienamente supportato e segnalato al docente.
       </p>
       <div class="rubric-grid" id="rubric-grid"></div>
       <div class="field" style="margin:12px 0;">
@@ -242,7 +263,7 @@
           correct: 1
         },
         pnOp: {
-          causale: 'VR', data: '2024-02-05', desc: 'Costituzione K S.p.A. — Sottoscrizione Capitale Sociale', doc: 'Atto cost. K S.p.A.',
+          causale: 'COSTIT', data: '2024-02-05', desc: 'Costituzione K S.p.A. — Sottoscrizione Capitale Sociale', doc: 'Atto cost. K S.p.A.',
           righe: [
             { conto: 'Azionisti c/sottoscrizione', dare: 32500000, avere: 0 },
             { conto: 'Capitale sociale', dare: 0, avere: 32500000 }
@@ -418,11 +439,22 @@
             'Per evitare di pagare l\'IVA sulle vendite dell\'anno successivo'
           ],
           correct: 0
+        },
+        pnOp: {
+          causale: 'RIPARTO', data: '2025-03-10', desc: 'Delibera riparto utile 2024 K S.p.A. (vincolo art. 2426 c.c.)', doc: 'Verbale Ass. 10/03',
+          righe: [
+            { conto: "Utile d'esercizio", dare: 10290000, avere: 0 },
+            { conto: 'Riserva legale', dare: 0, avere: 514500 },
+            { conto: 'Riserva statutaria', dare: 0, avere: 1440600 },
+            { conto: 'Riserva straordinaria', dare: 0, avere: 34160 },
+            { conto: 'Azionisti c/dividendi', dare: 0, avere: 8294000 },
+            { conto: 'Utile a nuovo', dare: 0, avere: 6740 }
+          ]
         }
       },
       {
-        id: 8, short: '8. Aumento CS', date: '30/04 – 31/05/2025',
-        title: 'Aumento Capitale Sociale Sopra la Pari (Anticipazione Programma)',
+        id: 8, short: '8. Aumento CS', date: '30/04 – 31/05/2025', advanced: true,
+        title: 'Aumento Capitale Sociale Sopra la Pari (Novità Programma)',
         traccia: 'In data 30 aprile 2025 l\'assemblea straordinaria delibera un aumento di capitale sociale di € 5.500.000 (v.n. € 25) con prezzo di emissione pari a € 28. Gli azionisti effettuano subito i versamenti di legge. Il 31 maggio saldano il residuo.',
         law: '<strong>Artt. 2438–2441 & Art. 2439 co. 1 Codice Civile (Novità del programma!):</strong> l\'aumento di capitale a pagamento richiede la delibera dell\'<strong>assemblea straordinaria</strong> (con atto notarile) ed è possibile solo se le vecchie azioni sono già state interamente liberate. Quando il prezzo di emissione (€ 28) supera il valore nominale (€ 25), la differenza (€ 3/azione) crea la <strong>Riserva sovrapprezzo azioni</strong> (art. 2431 c.c.). <strong>Regola d\'oro art. 2439 c.c.:</strong> alla sottoscrizione va versato subito (direttamente in <em>Banca c/c aziendale</em>, non vincolato!) almeno il <strong>25% del valore nominale + il 100% del sovrapprezzo</strong>!',
         calc: '• Numero nuove azioni = € 5.500.000 / € 25 = <strong>220.000 azioni</strong><br>• Sovrapprezzo unitario = € 28 − € 25 = € 3 → Riserva sovrapprezzo azioni = 220.000 × 3 = <strong>€ 660.000</strong><br>• Totale sottoscrizione = € 5.500.000 + € 660.000 = <strong>€ 6.160.000</strong><br>• Versamento immediato di legge (30/04) = (25% × 5.500.000 = € 1.375.000) + € 660.000 = <strong>€ 2.035.000</strong><br>• Saldo finale (31/05) = 75% × 5.500.000 = <strong>€ 4.125.000</strong>',
@@ -446,10 +478,18 @@
             'Su un conto vincolato presso il notaio per 5 anni'
           ],
           correct: 1
+        },
+        pnOp: {
+          causale: 'COSTIT', data: '2025-04-30', desc: 'Aumento CS K S.p.A. sopra la pari (v.n. € 25, emissione € 28)', doc: 'Delibera Ass. Straord.',
+          righe: [
+            { conto: 'Azionisti c/sottoscrizione', dare: 6160000, avere: 0 },
+            { conto: 'Capitale sociale', dare: 0, avere: 5500000 },
+            { conto: 'Riserva sovrapprezzo azioni', dare: 0, avere: 660000 }
+          ]
         }
       },
       {
-        id: 9, short: '9. Obbligazioni', date: '01/10 – 31/12/2025',
+        id: 9, short: '9. Obbligazioni', date: '01/10 – 31/12/2025', advanced: true,
         title: 'Prestito Obbligazionario Sopra la Pari (Aggio) & Rateo 31/12',
         traccia: '01/10/2025: emissione prestito obbligazionario di € 12.500.000 composto da 62.500 obbligazioni v.n. € 200, prezzo di emissione € 230, godimento 01/10–01/04 (tasso annuo 9%). 02/10: incasso tramite banca. 31/12: rilevazione interessi di competenza (rateo passivo).',
         law: '<strong>Artt. 2410–2412 Codice Civile (Novità del programma!):</strong> le obbligazioni sono titoli di <strong>capitale di debito</strong> (l\'obbligazionista è un creditore che riceve interessi fissi, NON un socio!). Di norma l\'emissione è deliberata dagli amministratori entro il limite del <strong>doppio del capitale sociale + riserve</strong> (art. 2412 c.c.). Se il prezzo di emissione (€ 230) è maggiore del valore nominale (€ 200), nasce un <strong>Aggio di emissione</strong> (componente positivo pluriennale). Al 31/12, poiché la cedola semestrale (01/10→01/04) scade posticipatamente nell\'esercizio seguente, per il principio di competenza (art. 2423-bis c.c.) occorre rilevare il <strong>Rateo passivo</strong> per i 3 mesi già maturati (ott–nov–dic)!',
@@ -474,10 +514,18 @@
             'Solo sull\'aggio di emissione (€ 1.875.000)'
           ],
           correct: 1
+        },
+        pnOp: {
+          causale: 'OBBLIG', data: '2025-10-01', desc: 'Emissione prestito obbligazionario 9% sopra la pari K S.p.A.', doc: 'Delibera CdA 01/10',
+          righe: [
+            { conto: 'Obbligazionisti c/sottoscrizione', dare: 14375000, avere: 0 },
+            { conto: 'Prestiti obbligazionari', dare: 0, avere: 12500000 },
+            { conto: 'Aggio su prestiti', dare: 0, avere: 1875000 }
+          ]
         }
       },
       {
-        id: 10, short: '10. Riduzione & Cedola', date: '31/03 – 01/04/2026',
+        id: 10, short: '10. Riduzione & Cedola', date: '31/03 – 01/04/2026', advanced: true,
         title: 'Riduzione CS per Estrazione a Sorte & Pagamento Cedola Semestrale',
         traccia: 'In data 31 marzo 2026 si riduce il capitale sociale rimborsando 127.000 azioni (v.n. € 25) estratte a sorte. In data 01 aprile 2026 si paga la cedola semestrale di interessi al tasso annuo del 9% (chiudendo il rateo passivo del 31/12).',
         law: '<strong>Art. 2445 Codice Civile (Riduzione volontaria CS):</strong> la riduzione del capitale sociale esuberante con rimborso ai soci è deliberata dall\'assemblea straordinaria e può essere eseguita solo dopo <strong>90 giorni</strong> dall\'iscrizione al Registro Imprese, purché nessun creditore sociale faccia opposizione (a tutela della garanzia patrimoniale!). Al <strong>01/04/2026</strong> la cedola semestrale (6 mesi = € 562.500) estingue per metà il <strong>Rateo passivo</strong> già rilevato al 31/12/2025 (€ 281.250) e rileva solo i 3 mesi di competenza 2026 (€ 281.250)!',
@@ -519,11 +567,33 @@
     function loadSaved() {
       try {
         const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        if (s.cls) document.getElementById('inp-cls').value = s.cls;
-        if (s.stud) document.getElementById('inp-stud').value = s.stud;
+        if (s.cls) state.cls = s.cls;
+        if (s.stud) state.stud = s.stud;
+        if (s.pin) state.pin = s.pin;
+        if (s.authed) state.authed = true;
         if (s.results) state.results = s.results;
         if (typeof s.activeIdx === 'number') state.activeIdx = s.activeIdx;
+
+        // Condivisione automatica credenziali con lab_atto_dividendi
+        if (!state.cls || !state.stud) {
+          const alt = JSON.parse(localStorage.getItem('contascuola_lab_atto_div_v1') || '{}');
+          if (alt.cls) state.cls = alt.cls;
+          if (alt.stud) state.stud = alt.stud;
+          if (alt.pin) state.pin = alt.pin;
+          if (alt.authed && alt.cls && alt.stud) state.authed = true;
+        }
       } catch (_) {}
+
+      document.getElementById('inp-cls').value = state.cls || '';
+      document.getElementById('inp-stud').value = state.stud || '';
+      document.getElementById('inp-pin').value = state.pin || '';
+      if (state.authed && state.cls && state.stud) {
+        const b = document.getElementById('auth-badge');
+        b.textContent = `✅ Autenticato: ${state.stud} · ${state.cls}`;
+        b.style.background = '#dcfce7';
+        b.style.color = '#15803d';
+        b.style.borderColor = '#4ade80';
+      }
     }
 
     function persistSaved() {
@@ -531,6 +601,8 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           cls: state.cls || document.getElementById('inp-cls').value,
           stud: state.stud || document.getElementById('inp-stud').value,
+          pin: state.pin || document.getElementById('inp-pin').value,
+          authed: state.authed,
           results: state.results,
           activeIdx: state.activeIdx
         }));
@@ -541,6 +613,12 @@
       state.dsa = !state.dsa;
       document.body.classList.toggle('dsa-mode', state.dsa);
       document.getElementById('btn-dsa').classList.toggle('active', state.dsa);
+    }
+
+    function startAdvancedSprint() {
+      const banner = document.getElementById('sprint-banner');
+      banner.classList.remove('hidden');
+      goStage(7); // Indice 7 = Tappa 8 (Aumento CS sopra la pari)
     }
 
     async function authenticateStudent() {
@@ -576,12 +654,9 @@
     function parseNumIt(v) {
       const s = String(v || '').trim().replace(/[€\s]/g, '');
       if (!s) return NaN;
-      // Gestisce formati italiani (es. 32.500.000,00 o 6,38) e internazionali (6.38)
       if (s.includes(',') && s.includes('.')) return Number(s.replace(/\./g, '').replace(',', '.'));
       if (s.includes(',')) return Number(s.replace(',', '.'));
-      // Se ha più di un punto (es. 32.500.000) sono separatori migliaia
       if ((s.match(/\./g) || []).length > 1) return Number(s.replace(/\./g, ''));
-      // Se ha un solo punto seguito da esattamente 3 cifre e valore >= 1000 (es. 5.000)
       if (/^\d+\.\d{3}$/.test(s)) return Number(s.replace('.', ''));
       return Number(s);
     }
@@ -593,10 +668,9 @@
       const calcRatio = vals.length
         ? vals.reduce((s, r) => s + (r.calcScore || 0), 0) / STAGES.length
         : 0;
-      // Griglia docente: Contenuto /3 · Competenze giuridiche & PD /4 · Precisione calcolo /3
-      const ind1 = Math.round((1 + (passedCount / STAGES.length) * 2) * 10) / 10; // 1.0 .. 3.0
-      const ind2 = Math.round((1 + ((passedCount * 0.6 + mcqOkCount * 0.4) / STAGES.length) * 3) * 10) / 10; // 1.0 .. 4.0
-      const ind3 = Math.round((1 + calcRatio * 2) * 10) / 10; // 1.0 .. 3.0
+      const ind1 = Math.round((1 + (passedCount / STAGES.length) * 2) * 10) / 10;
+      const ind2 = Math.round((1 + ((passedCount * 0.6 + mcqOkCount * 0.4) / STAGES.length) * 3) * 10) / 10;
+      const ind3 = Math.round((1 + calcRatio * 2) * 10) / 10;
       const tot = passedCount === 0 ? 0 : Math.min(10, Math.round((ind1 + ind2 + ind3) * 10) / 10);
       const aiutiUsati = vals.filter(r => r.usedLaw || r.usedCalc || r.usedPd).length;
       return { passedCount, mcqOkCount, ind1, ind2, ind3, tot, aiutiUsati };
@@ -614,7 +688,7 @@
 
       document.getElementById('stage-nav').innerHTML = STAGES.map((st, idx) => {
         const done = state.results[st.id] && state.results[st.id].passed;
-        return `<button class="st-chip ${idx === state.activeIdx ? 'active' : ''} ${done ? 'done' : ''}" onclick="goStage(${idx})">${done ? '✅ ' : ''}${st.short}</button>`;
+        return `<button class="st-chip ${idx === state.activeIdx ? 'active' : ''} ${done ? 'done' : ''} ${st.advanced ? 'adv-tag' : ''}" onclick="goStage(${idx})">${done ? '✅ ' : (st.advanced ? '⚡ ' : '')}${st.short}</button>`;
       }).join('');
     }
 
@@ -632,7 +706,10 @@
       const card = document.getElementById('stage-card');
       card.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-          <span class="pill" style="background:var(--primary-soft);color:var(--primary);border-color:#93c5fd;">TAPPA ${st.id} DI ${STAGES.length} · 📅 ${st.date}</span>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span class="pill" style="background:var(--primary-soft);color:var(--primary);border-color:#93c5fd;">TAPPA ${st.id} DI ${STAGES.length} · 📅 ${st.date}</span>
+            ${st.advanced ? '<span class="pill" style="background:#fef3c7;color:#92400e;border-color:#f59e0b;">⚡ Novità Programma</span>' : ''}
+          </div>
           <span style="font-size:0.8rem;color:${saved.passed ? 'var(--ok)' : 'var(--muted)'};font-weight:700;">
             ${saved.passed ? '✅ Tappa superata!' : '⏳ In corso'}
           </span>

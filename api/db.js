@@ -1240,6 +1240,41 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true, id: auditId, tappe_superate: tappeOk, voto_decimi: voto });
     }
 
+    if (action === 'recupero_pd_submit') {
+      if (!codiceClasse || !codiceStudente) {
+        return res.status(400).json({ error: 'Inserisci Codice Classe e Codice Studente.' });
+      }
+      const check = await verifyStudentPin(cfg, codiceClasse, codiceStudente, studentPin, teacherPin);
+      if (!check.ok) return res.status(401).json({ error: check.error, pin_required: true });
+
+      const moduliOk = Math.max(0, Math.min(6, Number(body.moduli_superati) || 0));
+      const voto = Math.max(0, Math.min(10, Number(body.voto_decimi) || 0));
+      const punteggi = body.punteggi_moduli || {};
+      const nota = String(body.nota_studente || '').trim().slice(0, 400);
+      const auditId = genId();
+      try {
+        await sbFetch(cfg, 'audit_log', 'POST', '', {
+          id: auditId,
+          app: 'contascuola',
+          codice_classe: codiceClasse,
+          codice_studente: codiceStudente,
+          azienda_nome: 'Corso Intensivo Recupero PD',
+          azione: 'LAB_RECUPERO_PD_CONSEGNA',
+          categoria: 'CREA',
+          descrizione: `🧭 Corso Intensivo Recupero Partita Doppia · Moduli superati: ${moduliOk}/6 · Valutazione formativa: ${voto.toFixed(1)}/10 (M1:${punteggi[1] || 0} M2:${punteggi[2] || 0} M3:${punteggi[3] || 0} M4:${punteggi[4] || 0} M5:${punteggi[5] || 0} M6:${punteggi[6] || 0})${nota ? ' — Nota: ' + nota : ''}`,
+          snapshot: {
+            moduli_superati: moduliOk,
+            voto_decimi: voto,
+            punteggi_moduli: punteggi,
+            nota_studente: nota
+          }
+        });
+      } catch (err) {
+        return res.status(503).json({ error: 'Errore salvataggio consegna sul Cloud Supabase: ' + err.message });
+      }
+      return res.status(200).json({ ok: true, id: auditId, moduli_superati: moduliOk, voto_decimi: voto });
+    }
+
     return res.status(400).json({ error: 'Azione non supportata: ' + action });
   } catch (err) {
     return res.status(500).json({ error: err.message || String(err) });

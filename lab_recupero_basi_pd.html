@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>Corso Intensivo Partita Doppia · Dall'Azienda all'Assestamento | ContaScuola</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --err: #b91c1c;
+      --err-soft: #fee2e2;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* HEADER */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 65%, #0369a1 100%);
+      color: #fff;
+      padding: 16px 20px 20px;
+      border-bottom: 4px solid #38bdf8;
+    }
+    .hero-in { max-width: 1240px; margin: 0 auto; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 10px;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.28); color: #e0f2fe;
+    }
+    .pill-ok { background: var(--ok-soft); color: var(--ok); border-color: #86efac; }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); border-color: #fcd34d; }
+    .pill-primary { background: var(--primary-soft); color: var(--primary); border-color: #93c5fd; }
+    .pill-purple { background: var(--purple-soft); color: var(--purple); border-color: #c4b5fd; }
+
+    .btn {
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      padding: 8px 13px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      transition: transform 0.08s, background 0.15s;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.32); }
+    .btn-ghost:hover { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .btn-ok:hover { background: #166534; }
+
+    .wrap { max-width: 1240px; margin: 18px auto 60px; padding: 0 18px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; box-shadow: 0 4px 16px rgba(15,23,42,0.05);
+    }
+
+    /* STEPPER */
+    .stepper {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px;
+    }
+    .step-btn {
+      padding: 10px 11px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: var(--surface); text-align: left; cursor: pointer;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .step-btn.active { border-color: var(--primary); background: var(--primary-soft); }
+    .step-btn.done:not(.active) { border-color: #4ade80; background: var(--ok-soft); }
+
+    /* SCHEMI VISIVI */
+    .concept-box {
+      padding: 13px 15px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .t-account {
+      border: 2px solid var(--text); border-radius: 10px; overflow: hidden; background: #fff;
+    }
+    .t-head {
+      background: #0f172a; color: #fff; text-align: center; padding: 7px 10px;
+      font-weight: 800; font-size: 13.5px;
+    }
+    .t-cols { display: grid; grid-template-columns: 1fr 1fr; }
+    .t-col-d { padding: 10px 12px; border-right: 2px solid var(--text); background: #eff6ff; }
+    .t-col-a { padding: 10px 12px; background: #fffbeb; }
+
+    .input, .select {
+      font-family: inherit; font-size: 13.5px; padding: 8px 10px;
+      border-radius: 9px; border: 1.5px solid var(--border); background: #fff; color: var(--text); width: 100%;
+    }
+    .input:focus, .select:focus { outline: none; border-color: var(--primary); }
+    .num-inp { font-family: ui-monospace, Consolas, monospace; font-weight: 800; text-align: right; }
+    .label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
+
+    .table-wrap { overflow-x: auto; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .tbl th, .tbl td { padding: 9px 11px; border: 1px solid var(--border); text-align: left; }
+    .tbl th { background: var(--surface-alt); font-size: 11.5px; text-transform: uppercase; color: var(--muted); }
+    .tbl td.num, .tbl th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: ui-monospace, Consolas, monospace; font-weight: 700; }
+
+    .fb { padding: 12px 14px; border-radius: 11px; font-size: 13.5px; font-weight: 700; margin-top: 10px; }
+    .fb-ok { background: var(--ok-soft); color: var(--ok); border: 1.5px solid #4ade80; }
+    .fb-err { background: var(--err-soft); color: var(--err); border: 1.5px solid #fca5a5; }
+    .fb-info { background: var(--primary-soft); color: var(--primary); border: 1.5px solid #93c5fd; }
+
+    .mcq-item {
+      padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: #fff; cursor: pointer; display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px;
+    }
+    .mcq-item.selected { border-color: var(--primary); background: var(--primary-soft); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-in">
+      <div class="topbar">
+        <div class="row-wrap">
+          <a href="./index.html" class="btn btn-ghost btn-sm">← Torna a ContaScuola</a>
+          <a href="./laboratori.html" class="btn btn-ghost btn-sm">🎮 Tutti i Laboratori</a>
+          <span class="pill">🎯 Corso Intensivo 4ª AFM · Recupero Fondamenti</span>
+        </div>
+        <div class="row-wrap">
+          <button class="btn btn-ghost btn-sm" onclick="speakCurrentModule()">🔊 Ascolta Spiegazione</button>
+          <button class="btn btn-ghost btn-sm" onclick="stopSpeak()">🔇 Stop</button>
+        </div>
+      </div>
+      <h1 style="margin:0;font-size:21px;">🧭 Dal Zero al Libro Giornale: Azienda, Impresa Individuale, Società &amp; Assestamento</h1>
+      <p style="margin:4px 0 0;font-size:13.5px;color:#bae6fd;">
+        6 moduli pratici pensati per ricostruire con chiarezza le basi della Partita Doppia, fino alle scritture di assestamento al 31/12.
+      </p>
+    </div>
+  </header>
+
+  <main class="wrap stack">
+    <!-- BARRA STATO & AVANZAMENTO -->
+    <div class="card row-between" style="padding:12px 16px;">
+      <div class="row-wrap">
+        <strong style="font-size:14px;">Avanzamento Recupero:</strong>
+        <span id="prog-pill" class="pill pill-primary tabular-nums">0 / 6 Moduli Superati</span>
+        <span id="grade-pill" class="pill pill-ok tabular-nums">Valutazione formativa: — / 10</span>
+      </div>
+      <div class="row-wrap">
+        <button class="btn btn-sm" onclick="resetProgress()">↻ Azzera esercizi</button>
+      </div>
+    </div>
+
+    <!-- NAVIGAZIONE 6 MODULI -->
+    <nav class="stepper" aria-label="Moduli del laboratorio">
+      <button id="mbtn-1" class="step-btn active" onclick="goMod(1)">
+        <strong style="font-size:13px;">Modulo 1 · Le Basi</strong>
+        <small style="color:var(--muted);">Azienda, Impresa &amp; Società</small>
+      </button>
+      <button id="mbtn-2" class="step-btn" onclick="goMod(2)">
+        <strong style="font-size:13px;">Modulo 2 · Il Metodo</strong>
+        <small style="color:var(--muted);">La bussola Dare &amp; Avere</small>
+      </button>
+      <button id="mbtn-3" class="step-btn" onclick="goMod(3)">
+        <strong style="font-size:13px;">Modulo 3 · Ciclo Passivo</strong>
+        <small style="color:var(--muted);">Acquisti + IVA &amp; Pagamenti</small>
+      </button>
+      <button id="mbtn-4" class="step-btn" onclick="goMod(4)">
+        <strong style="font-size:13px;">Modulo 4 · Ciclo Attivo</strong>
+        <small style="color:var(--muted);">Vendite + IVA &amp; Incassi</small>
+      </button>
+      <button id="mbtn-5" class="step-btn" onclick="goMod(5)">
+        <strong style="font-size:13px;">Modulo 5 · Assestamento</strong>
+        <small style="color:var(--muted);">Ammort., Rimanenze &amp; Risconti</small>
+      </button>
+      <button id="mbtn-6" class="step-btn" onclick="goMod(6)">
+        <strong style="font-size:13px;">Modulo 6 · Prova Finale</strong>
+        <small style="color:var(--muted);">Mini-bilancio &amp; Prima Nota</small>
+      </button>
+    </nav>
+
+    <!-- =====================================================================
+         MODULO 1: DALL'AZIENDA ALL'IMPRESA INDIVIDUALE E ALLE SOCIETA'
+         ===================================================================== -->
+    <section id="mod-1" class="card stack">
+      <div class="row-between">
+        <h2 style="margin:0;font-size:18.5px;">Modulo 1 — Dall'Azienda all'Impresa Individuale fino alle Società</h2>
+        <span class="pill pill-primary">Art. 2555 &amp; Art. 2082 c.c.</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="concept-box" style="border-left:4px solid #0284c7;">
+          <strong style="color:#0369a1;font-size:14.5px;">1. Che cos'è l'AZIENDA?</strong>
+          <p style="font-size:13px;margin:6px 0 0;">
+            È lo <strong>strumento</strong> (il complesso dei beni: locale, computer, furgone, merci in magazzino, denaro in cassa) organizzato per svolgere un'attività economica.
+          </p>
+        </div>
+        <div class="concept-box" style="border-left:4px solid #15803d;">
+          <strong style="color:#15803d;font-size:14.5px;">2. Impresa INDIVIDUALE</strong>
+          <p style="font-size:13px;margin:6px 0 0;">
+            C'è <strong>un solo titolare</strong> che mette i soldi iniziali (<code>Patrimonio netto</code>) e rischia tutto il suo patrimonio personale. La costituzione è immediata.
+          </p>
+        </div>
+        <div class="concept-box" style="border-left:4px solid #6d28d9;">
+          <strong style="color:#6d28d9;font-size:14.5px;">3. Le SOCIETÀ (S.n.c., S.r.l., S.p.A.)</strong>
+          <p style="font-size:13px;margin:6px 0 0;">
+            Due o più persone (o un socio unico nelle S.r.l./S.p.A.) conferiscono mezzi per creare un <code>Capitale sociale</code>. Nelle <strong>società di capitali</strong> (S.r.l. e S.p.A.) risponde solo il patrimonio della società!
+          </p>
+        </div>
+      </div>
+
+      <div class="concept-box" style="background:#eff6ff;border-color:#93c5fd;">
+        <strong>Confronto lampo in contabilità al momento della nascita (Costituzione):</strong>
+        <div class="table-wrap" style="margin-top:8px;">
+          <table class="tbl" style="background:#fff;">
+            <thead>
+              <tr>
+                <th>Aspetto</th>
+                <th>Impresa Individuale (es. Ditta Rossi)</th>
+                <th>Società di Capitali (es. Alfa S.r.l. / Beta S.p.A.)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Chi conferisce i soldi?</strong></td>
+                <td>Il singolo titolare direttamente in Cassa o Banca.</td>
+                <td>I soci/azionisti sottoscrivono quote o azioni.</td>
+              </tr>
+              <tr>
+                <td><strong>Conto in DARE (Entrata)</strong></td>
+                <td><code>Banca X c/c</code> oppure <code>Denaro in cassa</code></td>
+                <td><code>Soci c/sottoscrizione</code> (poi <code>Banca c/c vincolato</code> 25%)</td>
+              </tr>
+              <tr>
+                <td><strong>Conto in AVERE (Fonte)</strong></td>
+                <td><code>Patrimonio netto</code></td>
+                <td><code>Capitale sociale</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ESERCIZIO PRATICO MODULO 1 -->
+      <div class="concept-box" style="background:#fff;">
+        <h3 style="margin:0 0 8px;font-size:15.5px;color:var(--primary);">✍️ Verifica Modulo 1 — Riconosci il soggetto e la scrittura di avvio</h3>
+        <div class="stack" style="gap:10px;">
+          <div>
+            <label class="label">1. Marco Rossi apre da solo un negozio di informatica versando € 30.000 sul conto corrente aziendale. Quale conto va in AVERE?</label>
+            <div class="stack" style="gap:6px;" id="q1-opts">
+              <div class="mcq-item" onclick="pickM1(0)"><span>A)</span> <span><code>Patrimonio netto</code> (perché è un'impresa individuale con un solo titolare)</span></div>
+              <div class="mcq-item" onclick="pickM1(1)"><span>B)</span> <span><code>Debiti v/fornitori</code> (perché la banca presta i soldi a Marco)</span></div>
+              <div class="mcq-item" onclick="pickM1(2)"><span>C)</span> <span><code>Merci c/vendite</code> (perché sono i primi ricavi dell'anno)</span></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label class="label" for="m1-societa">2. Se invece tre amici fondano la "Salento Tech S.r.l." con € 20.000, come si chiama il conto in AVERE?</label>
+              <select id="m1-societa" class="select">
+                <option value="">— Scegli il conto —</option>
+                <option value="cs">Capitale sociale</option>
+                <option value="merci">Merci c/acquisti</option>
+                <option value="clienti">Crediti v/clienti</option>
+              </select>
+            </div>
+            <div>
+              <label class="label" for="m1-vinc">3. Nella S.r.l. / S.p.A., quale % minima dei conferimenti in denaro va versata subito in banca?</label>
+              <select id="m1-vinc" class="select">
+                <option value="">— Scegli percentuale —</option>
+                <option value="25">25% (sul conto corrente vincolato)</option>
+                <option value="5">5% (a titolo di IVA)</option>
+                <option value="0">0% (si versa tutto dopo 5 anni)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-wrap">
+            <button class="btn btn-primary" onclick="checkMod1()">✅ Verifica Modulo 1</button>
+            <button class="btn btn-ok" onclick="goMod(2)">Vai al Modulo 2 →</button>
+          </div>
+          <div id="fb-mod-1" class="fb hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULO 2: LA BUSSOLA DARE E AVERE (ZERO MEMORIA, SOLO LOGICA)
+         ===================================================================== -->
+    <section id="mod-2" class="card stack hidden">
+      <div class="row-between">
+        <h2 style="margin:0;font-size:18.5px;">Modulo 2 — La Bussola della Partita Doppia (Dare vs Avere)</h2>
+        <span class="pill pill-primary">Totale DARE = Totale AVERE</span>
+      </div>
+
+      <p style="margin:0;font-size:14px;">
+        In ogni operazione aziendale guardi lo stesso fatto da <strong>due punti di vista</strong>: da una parte i <strong>soldi/crediti/debiti</strong> (Aspetto Finanziario), dall'altra il <strong>motivo economico</strong> per cui quei soldi si muovono (Aspetto Economico: costi, ricavi o patrimonio).
+      </p>
+
+      <div class="t-account">
+        <div class="t-head">SCHEMA UNIVERSALE DEL MASTRINO (DARE A SINISTRA · AVERE A DESTRA)</div>
+        <div class="t-cols">
+          <div class="t-col-d">
+            <strong style="color:#1d4ed8;font-size:15px;">⬅️ DARE (Sinistra)</strong>
+            <ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px;">
+              <li><strong>VF+</strong> · Entrano soldi in Cassa o Banca</li>
+              <li><strong>VF+</strong> · Nasce un Credito verso clienti</li>
+              <li><strong>VF+</strong> · Diminuisce (paghi) un Debito verso fornitori</li>
+              <li><strong>VE−</strong> · Sostieni un Costo (merci, affitti, bollette)</li>
+            </ul>
+          </div>
+          <div class="t-col-a">
+            <strong style="color:#b45309;font-size:15px;">➡️ AVERE (Destra)</strong>
+            <ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px;">
+              <li><strong>VF−</strong> · Escono soldi da Cassa o Banca</li>
+              <li><strong>VF−</strong> · Nasce un Debito verso fornitori</li>
+              <li><strong>VF−</strong> · Diminuisce (incassi) un Credito verso clienti</li>
+              <li><strong>VE+</strong> · Ottieni un Ricavo (vendite) o Patrimonio</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALLENATORE RAPIDO 5 CASI -->
+      <div class="concept-box" style="background:#fff;">
+        <h3 style="margin:0 0 8px;font-size:15.5px;color:var(--primary);">🧭 Palestra Lampo — Colloca ciascuna voce in DARE o AVERE</h3>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Fatto di gestione</th>
+                <th>Conto da registrare</th>
+                <th>Sezione (Dare / Avere)</th>
+                <th>Variazione</th>
+              </tr>
+            </thead>
+            <tbody id="m2-tbody"></tbody>
+          </table>
+        </div>
+        <div class="row-wrap" style="margin-top:10px;">
+          <button class="btn btn-primary" onclick="checkMod2()">✅ Verifica Modulo 2</button>
+          <button class="btn btn-ok" onclick="goMod(3)">Vai al Modulo 3 →</button>
+        </div>
+        <div id="fb-mod-2" class="fb hidden"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULO 3: CICLO PASSIVO — ACQUISTI + IVA E PAGAMENTI
+         ===================================================================== -->
+    <section id="mod-3" class="card stack hidden">
+      <div class="row-between">
+        <h2 style="margin:0;font-size:18.5px;">Modulo 3 — Ciclo Passivo: Fattura di Acquisto + IVA &amp; Pagamento</h2>
+        <span class="pill pill-warn">Acquisto → Debito → Pagamento</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="concept-box" style="border-left:4px solid #dc2626;">
+          <strong>Fase A · Ricevimento Fattura di Acquisto</strong>
+          <p style="font-size:13px;margin:6px 0 0;">
+            Compri merci per <strong>€ 1.000 + IVA 22% (€ 220)</strong> = Totale fattura <strong>€ 1.220</strong>.<br/>
+            • L'IVA sugli acquisti è un <strong>credito verso lo Stato</strong> (<code>IVA ns/credito</code>, VF+ in DARE), NON un costo!<br/>
+            • Il costo vero è solo l'imponibile (<code>Merci c/acquisti</code> € 1.000 in DARE).<br/>
+            • Al fornitore devi il totale fattura (<code>Debiti v/fornitori</code> € 1.220 in AVERE).
+          </p>
+        </div>
+        <div class="concept-box" style="border-left:4px solid #15803d;">
+          <strong>Fase B · Pagamento al Fornitore (Bonifico)</strong>
+          <p style="font-size:13px;margin:6px 0 0;">
+            Paghi la fattura di <strong>€ 1.220</strong> con bonifico bancario.<br/>
+            • Il debito verso il fornitore si chiude → <code>Debiti v/fornitori</code> <strong>€ 1.220 in DARE</strong> (VF+).<br/>
+            • Escono soldi dal conto corrente → <code>Banca X c/c</code> <strong>€ 1.220 in AVERE</strong> (VF−).<br/>
+            <em>Nota: nel pagamento l'IVA non si tocca più!</em>
+          </p>
+        </div>
+      </div>
+
+      <!-- SIMULATORE GUIDATO ACQUISTO + PAGAMENTO -->
+      <div class="concept-box" style="background:#fff;">
+        <h3 style="margin:0 0 6px;font-size:15.5px;color:var(--primary);">✍️ Esercizio Guidato — Registra Acquisto e Pagamento</h3>
+        <p style="margin:0 0 10px;font-size:13.5px;">
+          <strong>Traccia:</strong> Il 10/04 ricevi fattura dal fornitore Bianchi per acquisto merci di <strong>€ 2.000,00 + IVA 22%</strong>. Il 20/04 saldi l'intera fattura tramite bonifico bancario.
+        </p>
+
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Data / Fase</th>
+                <th>Conto</th>
+                <th class="num" style="width:150px;">DARE (€)</th>
+                <th class="num" style="width:150px;">AVERE (€)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td rowspan="3"><strong>10/04</strong><br/>Fattura Acquisto</td>
+                <td><code>20.01</code> Merci c/acquisti (Costo VE−)</td>
+                <td><input id="m3-d1" class="input num-inp" placeholder="0,00" /></td>
+                <td><input id="m3-a1" class="input num-inp" placeholder="0,00" /></td>
+              </tr>
+              <tr>
+                <td><code>16.01</code> IVA ns/credito (VF+)</td>
+                <td><input id="m3-d2" class="input num-inp" placeholder="0,00" /></td>
+                <td><input id="m3-a2" class="input num-inp" placeholder="0,00" /></td>
+              </tr>
+              <tr>
+                <td><code>14.01</code> Debiti v/fornitori (VF−)</td>
+                <td><input id="m3-d3" class="input num-inp" placeholder="0,00" /></td>
+                <td><input id="m3-a3" class="input num-inp" placeholder="0,00" /></td>
+              </tr>
+              <tr style="border-top:2px solid #64748b;">
+                <td rowspan="2"><strong>20/04</strong><br/>Pagamento Bonifico</td>
+                <td><code>14.01</code> Debiti v/fornitori (chiude debito VF+)</td>
+                <td><input id="m3-d4" class="input num-inp" placeholder="0,00" /></td>
+                <td><input id="m3-a4" class="input num-inp" placeholder="0,00" /></td>
+              </tr>
+              <tr>
+                <td><code>06.01</code> Banca X c/c (uscita denaro VF−)</td>
+                <td><input id="m3-d5" class="input num-inp" placeholder="0,00" /></td>
+                <td><input id="m3-a5" class="input num-inp" placeholder="0,00" /></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="row-wrap" style="margin-top:10px;">
+          <button class="btn btn-primary" onclick="checkMod3()">✅ Verifica Modulo 3</button>
+          <button class="btn btn-ok" onclick="goMod(4)">Vai al Modulo 4 →</button>
+        </div>
+        <div id="fb-mod-3" class="fb hidden"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULO 4: CICLO ATTIVO — VENDITE + IVA E INCASSI
+         ===================================================================== -->
+    <section id="mod-4" class="card stack hidden">
+      <div class="row-between">
+        <h2 style="margin:0;font-size:18.5px;">Modulo 4 — Ciclo Attivo: Fattura di Vendita + IVA &amp; Incasso</h2>
+        <span class="pill pill-ok">Vendita → Credito → Incasso</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="concept-box" style="border-left:4px solid #15803d;">
+          <strong>Fase A · Emissione Fattura di Vendita</strong>
+          <p style="font-size:13px;margin:6px 0 0;">
+            Vendi merci per <strong>€ 3.000 + IVA 22% (€ 660)</strong> = Totale fattura <strong>€ 3.660</strong>.<br/>
+            • Il cliente ti deve tutto il totale fattura → <code>Crediti v/clienti</code> <strong>€ 3.660 in DARE</strong> (VF+).<br/>
+            • Il tuo ricavo è solo l'imponibile → <code>Merci c/vendite</code> <strong>€ 3.000 in AVERE</strong> (VE+).<br/>
+            • L'IVA incassata dal cliente appartiene allo Stato → <code>IVA ns/debito</code> <strong>€ 660 in AVERE</strong> (VF−).
+          </p>
+        </div>
+        <div class="concept-box" style="border-left:4px solid #1d4ed8;">
+          <strong>Fase B · Incasso dal Cliente (Bonifico)</strong>
+          <p style="font-size:13px;margin:6px 0 0;">
+            Il cliente ti paga la fattura di <strong>€ 3.660</strong> con bonifico.<br/>
+            • Entrano soldi sul tuo conto corrente → <code>Banca X c/c</code> <strong>€ 3.660 in DARE</strong> (VF+).<br/>
+            • Il credito verso il cliente si estingue → <code>Crediti v/clienti</code> <strong>€ 3.660 in AVERE</strong> (VF−).
+          </p>
+        </div>
+      </div>
+
+      <!-- SIMULATORE GUIDATO VENDITA + INCASSO -->
+      <div class="concept-box" style="background:#fff;">
+        <h3 style="margin:0 0 6px;font-size:15.5px;color:var(--primary);">✍️ Esercizio Guidato — Registra Vendita e Incasso</h3>
+        <p style="margin:0 0 10px;font-size:13.5px;">
+          <strong>Traccia:</strong> Il 12/04 emetti fattura al cliente Verdi per vendita merci di <strong>€ 4.000,00 + IVA 22%</strong>. Il 25/04 incassi l'intero importo con bonifico bancario.
+        </p>
+
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Data / Fase</th>
+                <th>Conto</th>
+                <th class="num" style="width:150px;">DARE (€)</th>
+                <th class="num" style="width:150px;">AVERE (€)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td rowspan="3"><strong>12/04</strong><br/>Fattura Vendita</td>
+                <td><code>05.01</code> Crediti v/clienti (VF+)</td>
+                <td><input id="m4-d1" class="input num-inp" placeholder="0,00" /></td>
+                <td><input id="m4-a1" class="input num-inp" placeholder="0,00" /></td>
+              </tr>
+              <tr>
+                <td><code>30.01</code> Merci c/vendite (Ricavo VE+)</td>
+                <td><input id="m4-d2" class="input num-inp" placeholder="0,00" /></td>
+                <td><input id="m4-a2" class="input num-inp" placeholder="0,00" /></td>
+              </tr>
+              <tr>
+                <td><code>16.02</code> IVA ns/debito (VF−)</td>
+                <td><input id="m4-d3" class="input num-inp" placeholder="0,00" /></td>
+                <td><input id="m4-a3" class="input num-inp" placeholder="0,00" /></td>
+              </tr>
+              <tr style="border-top:2px solid #64748b;">
+                <td rowspan="2"><strong>25/04</strong><br/>Incasso Bonifico</td>
+                <td><code>06.01</code> Banca X c/c (entrata denaro VF+)</td>
+                <td><input id="m4-d4" class="input num-inp" placeholder="0,00" /></td>
+                <td><input id="m4-a4" class="input num-inp" placeholder="0,00" /></td>
+              </tr>
+              <tr>
+                <td><code>05.01</code> Crediti v/clienti (chiude credito VF−)</td>
+                <td><input id="m4-d5" class="input num-inp" placeholder="0,00" /></td>
+                <td><input id="m4-a5" class="input num-inp" placeholder="0,00" /></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="row-wrap" style="margin-top:10px;">
+          <button class="btn btn-primary" onclick="checkMod4()">✅ Verifica Modulo 4</button>
+          <button class="btn btn-ok" onclick="goMod(5)">Vai al Modulo 5 (Assestamento 31/12) →</button>
+        </div>
+        <div id="fb-mod-4" class="fb hidden"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULO 5: SCRITTURE DI ASSESTAMENTO AL 31/12
+         ===================================================================== -->
+    <section id="mod-5" class="card stack hidden">
+      <div class="row-between">
+        <h2 style="margin:0;font-size:18.5px;">Modulo 5 — Scritture di Assestamento al 31/12 (Competenza Economica)</h2>
+        <span class="pill pill-purple">Art. 2423-bis c.c. · Chiusura Anno</span>
+      </div>
+
+      <p style="margin:0;font-size:14px;">
+        Al <strong>31 dicembre</strong>, prima di calcolare l'utile dell'anno, bisogna sistemare i costi e i ricavi in base al <strong>principio di competenza economica</strong>: nell'anno devono restare solo i costi e i ricavi che appartengono davvero a quell'esercizio!
+      </p>
+
+      <div class="grid-3">
+        <div class="concept-box" style="border-left:4px solid #1d4ed8;">
+          <strong style="color:#1d4ed8;font-size:14.5px;">1. Ammortamento (Cespiti)</strong>
+          <p style="font-size:13px;margin:6px 0 0;">
+            Un computer o un furgone dura più anni: non puoi scaricare tutto il costo nel primo anno! Ogni 31/12 rilevi solo la <strong>quota annua</strong>.<br/>
+            • <strong>DARE:</strong> <code>Ammortamento ...</code> (Costo VE−)<br/>
+            • <strong>AVERE:</strong> <code>Fondo amm. ...</code> (VE+)
+          </p>
+        </div>
+        <div class="concept-box" style="border-left:4px solid #15803d;">
+          <strong style="color:#15803d;font-size:14.5px;">2. Rimanenze Finali (Magazzino)</strong>
+          <p style="font-size:13px;margin:6px 0 0;">
+            Le merci comprate ma <strong>non ancora vendute</strong> al 31/12 non sono un costo di quest'anno, ma un bene che userai l'anno prossimo.<br/>
+            • <strong>DARE:</strong> <code>Merci</code> (Attivo SP, VE−)<br/>
+            • <strong>AVERE:</strong> <code>Merci c/rimanenze finali</code> (VE+)
+          </p>
+        </div>
+        <div class="concept-box" style="border-left:4px solid #b45309;">
+          <strong style="color:#b45309;font-size:14.5px;">3. Risconto Attivo (Costi a cavallo)</strong>
+          <p style="font-size:13px;margin:6px 0 0;">
+            Se paghi in anticipo un affitto o un'assicurazione che copre anche mesi dell'anno prossimo, al 31/12 <strong>togli la parte futura</strong>.<br/>
+            • <strong>DARE:</strong> <code>Risconti attivi</code> (SP, VE−)<br/>
+            • <strong>AVERE:</strong> <code>Assicurazioni / Fitti passivi</code> (VE+)
+          </p>
+        </div>
+      </div>
+
+      <!-- ESERCIZIO GUIDATO ASSESTAMENTO -->
+      <div class="concept-box" style="background:#fff;">
+        <h3 style="margin:0 0 6px;font-size:15.5px;color:var(--primary);">✍️ Esercizio Guidato — Registra le 3 Scritture al 31/12</h3>
+        <ol style="margin:0 0 10px;padding-left:20px;font-size:13.5px;">
+          <li><strong>Ammortamento:</strong> Si ammortizzano macchine d'ufficio del costo storico di <strong>€ 5.000,00</strong> con aliquota del <strong>20%</strong>.</li>
+          <li><strong>Rimanenze finali:</strong> In magazzino risultano merci invendute valutate <strong>€ 600,00</strong>.</li>
+          <li><strong>Risconto attivo:</strong> Il 01/10 è stato pagato un premio assicurativo annuale di <strong>€ 1.200,00</strong> (12 mesi: 3 mesi di quest'anno + <strong>9 mesi dell'anno prossimo</strong> da rinviare).</li>
+        </ol>
+
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Operazione 31/12</th>
+                <th>Conto</th>
+                <th class="num" style="width:150px;">DARE (€)</th>
+                <th class="num" style="width:150px;">AVERE (€)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td rowspan="2"><strong>1. Ammortamento</strong><br/>(20% di € 5.000)</td>
+                <td><code>46.04</code> Ammortamento macchine d'ufficio (VE−)</td>
+                <td><input id="m5a-d1" class="input num-inp" placeholder="0,00" /></td>
+                <td><input id="m5a-a1" class="input num-inp" placeholder="0,00" /></td>
+              </tr>
+              <tr>
+                <td><code>02.14</code> Fondo amm. macchine d'ufficio (VE+)</td>
+                <td><input id="m5a-d2" class="input num-inp" placeholder="0,00" /></td>
+                <td><input id="m5a-a2" class="input num-inp" placeholder="0,00" /></td>
+              </tr>
+              <tr style="border-top:2px solid #64748b;">
+                <td rowspan="2"><strong>2. Rimanenze</strong><br/>(Merci in magazzino)</td>
+                <td><code>03.01</code> Merci (Attivo Patrimoniale VE−)</td>
+                <td><input id="m5a-d3" class="input num-inp" placeholder="0,00" /></td>
+                <td><input id="m5a-a3" class="input num-inp" placeholder="0,00" /></td>
+              </tr>
+              <tr>
+                <td><code>30.08</code> Merci c/rimanenze finali (Rettifica costi VE+)</td>
+                <td><input id="m5a-d4" class="input num-inp" placeholder="0,00" /></td>
+                <td><input id="m5a-a4" class="input num-inp" placeholder="0,00" /></td>
+              </tr>
+              <tr style="border-top:2px solid #64748b;">
+                <td rowspan="2"><strong>3. Risconto Attivo</strong><br/>(9 mesi su 12 di € 1.200)</td>
+                <td><code>08.02</code> Risconti attivi (Quota rinviata al futuro VE−)</td>
+                <td><input id="m5a-d5" class="input num-inp" placeholder="0,00" /></td>
+                <td><input id="m5a-a5" class="input num-inp" placeholder="0,00" /></td>
+              </tr>
+              <tr>
+                <td><code>21.05</code> Assicurazioni (Storno costo non di competenza VE+)</td>
+                <td><input id="m5a-d6" class="input num-inp" placeholder="0,00" /></td>
+                <td><input id="m5a-a6" class="input num-inp" placeholder="0,00" /></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="row-wrap" style="margin-top:10px;">
+          <button class="btn btn-primary" onclick="checkMod5Assest()">✅ Verifica Modulo 5</button>
+          <button class="btn btn-ok" onclick="goMod(6)">Vai al Modulo 6 (Prova Finale) →</button>
+        </div>
+        <div id="fb-mod-5a" class="fb hidden"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULO 6: PROVA FINALE RIEPILOGATIVA + INVIO A CONTASCUOLA
+         ===================================================================== -->
+    <section id="mod-6" class="card stack hidden">
+      <div class="row-between">
+        <h2 style="margin:0;font-size:18.5px;">Modulo 6 — Prova Finale Riepilogativa ("Salva l'Anno")</h2>
+        <span class="pill pill-purple">Test Completo + Ponte Prima Nota</span>
+      </div>
+
+      <p style="margin:0;font-size:14px;">
+        Metti insieme tutto: costituzione, acquisto, vendita, regolamento e assestamento finale al 31/12. Quando superi la prova puoi esportare le scritture direttamente nella Prima Nota di ContaScuola.
+      </p>
+
+      <div class="concept-box" style="background:#f8fafc;">
+        <strong>Caso Aziendale "Ditta Individuale Nuova Era":</strong>
+        <ol style="margin:6px 0 0;padding-left:20px;font-size:13.5px;">
+          <li>Il titolare avvia l'impresa individuale versando <strong>€ 10.000,00</strong> in <code>Banca X c/c</code> (Patrimonio netto € 10.000,00).</li>
+          <li>Acquista merci per <strong>€ 1.500,00 + IVA 22%</strong> e paga subito con bonifico bancario.</li>
+          <li>Vende merci per <strong>€ 2.500,00 + IVA 22%</strong> e incassa subito con bonifico bancario.</li>
+          <li>Al 31/12 rileva <strong>Rimanenze finali di merci</strong> per <strong>€ 400,00</strong>.</li>
+        </ol>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="label" for="m6-iva-cred">1. A quanto ammonta l'IVA ns/credito sull'acquisto? (€)</label>
+          <input id="m6-iva-cred" class="input num-inp" placeholder="0,00" />
+        </div>
+        <div>
+          <label class="label" for="m6-iva-deb">2. A quanto ammonta l'IVA ns/debito sulla vendita? (€)</label>
+          <input id="m6-iva-deb" class="input num-inp" placeholder="0,00" />
+        </div>
+        <div>
+          <label class="label" for="m6-banca">3. Saldo finale di Banca X c/c (€ 10.000 − pagamento + incasso)? (€)</label>
+          <input id="m6-banca" class="input num-inp" placeholder="0,00" />
+        </div>
+        <div>
+          <label class="label" for="m6-utile">4. Utile economico dell'anno (Ricavi € 2.500 − Costi € 1.500 + Rimanenze € 400)? (€)</label>
+          <input id="m6-utile" class="input num-inp" placeholder="0,00" />
+        </div>
+      </div>
+
+      <div class="row-wrap" style="margin-top:6px;">
+        <button class="btn btn-primary" onclick="checkMod6Final()">🏆 Verifica Prova Finale</button>
+        <button class="btn btn-ok" onclick="exportToContaScuola('fv')">📤 Esporta Vendita in Prima Nota</button>
+        <button class="btn btn-primary" onclick="exportToContaScuola('as')">📤 Esporta Assestamento 31/12 in Prima Nota</button>
+      </div>
+      <div id="fb-mod-6" class="fb hidden"></div>
+
+      <!-- CONSEGNA CERTIFICATA IN CONSOLE DOCENTE (GDPR Privacy-by-Design) -->
+      <div class="concept-box" style="margin-top:10px;border-color:#86efac;background:#f0fdf4;">
+        <div class="row-between" style="margin-bottom:8px;">
+          <strong style="color:#15803d;font-size:14.5px;">☁️ Consegna Certificata al Docente (Console ContaScuola)</strong>
+          <span class="pill pill-ok">🔒 Solo Codici Anonimi (GDPR)</span>
+        </div>
+        <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">
+          Quando hai completato i moduli, inserisci il tuo <strong>Codice Classe</strong>, il tuo <strong>Codice Studente</strong> e il <strong>PIN</strong> per inviare il risultato (moduli superati e valutazione in decimi) direttamente alla Console Docente.
+        </p>
+        <div class="grid-3">
+          <div>
+            <label class="label" for="rec-cls">Codice Classe (es. 4A-AFM)</label>
+            <input id="rec-cls" data-keep-reset="1" class="input" placeholder="Es. 4A-AFM" />
+          </div>
+          <div>
+            <label class="label" for="rec-stud">Codice Studente (anonimo)</label>
+            <input id="rec-stud" data-keep-reset="1" class="input" placeholder="Es. 4A-12" />
+          </div>
+          <div>
+            <label class="label" for="rec-pin">PIN Personale</label>
+            <input id="rec-pin" data-keep-reset="1" type="password" class="input" placeholder="PIN fornito dal docente" />
+          </div>
+        </div>
+        <div style="margin-top:8px;">
+          <label class="label" for="rec-note">Nota per il Docente (facoltativa — non inserire nome e cognome)</label>
+          <input id="rec-note" class="input" placeholder="Es. Ho ripassato i risconti attivi e il saldo di banca nel modulo 6" />
+        </div>
+        <div class="row-wrap" style="margin-top:10px;">
+          <button id="btn-rec-submit" class="btn btn-ok" onclick="submitRecuperoToCloud()">☁️ Invia Risultato alla Console Docente</button>
+        </div>
+        <div id="fb-rec-cloud" class="fb hidden"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./piano_conti_ite.js" onerror="console.info('Uso codici interni')"></script>
+  <script>
+    const state = {
+      mod: 1,
+      m1Choice: null,
+      passed: new Set(),
+      scores: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 }
+    };
+
+    const M2_ITEMS = [
+      { id: 'r1', fact: 'Versamento capitale iniziale sul conto corrente', conto: 'Banca X c/c', side: 'dare', varType: 'VF+' },
+      { id: 'r2', fact: 'Ricevuta fattura di acquisto merci', conto: 'Merci c/acquisti', side: 'dare', varType: 'VE-' },
+      { id: 'r3', fact: 'Debito sorto verso il fornitore per la fattura', conto: 'Debiti v/fornitori', side: 'avere', varType: 'VF-' },
+      { id: 'r4', fact: 'Emessa fattura di vendita merci al cliente', conto: 'Merci c/vendite', side: 'avere', varType: 'VE+' },
+      { id: 'r5', fact: 'Incasso della fattura tramite bonifico', conto: 'Crediti v/clienti', side: 'avere', varType: 'VF-' }
+    ];
+
+    function parseIt(v) {
+      const s = String(v || '').trim().replace(/[€\s]/g, '');
+      if (!s) return 0;
+      if (s.includes(',') && s.includes('.')) return Number(s.replace(/\./g, '').replace(',', '.'));
+      if (s.includes(',')) return Number(s.replace(',', '.'));
+      if (/^\d+\.\d{3}$/.test(s)) return Number(s.replace('.', ''));
+      return Number(s) || 0;
+    }
+    const eq = (a, b) => Math.abs(Number(a) - Number(b)) <= 0.05;
+
+    function goMod(n) {
+      stopSpeak();
+      state.mod = n;
+      [1, 2, 3, 4, 5, 6].forEach(i => {
+        document.getElementById('mod-' + i).classList.toggle('hidden', i !== n);
+        const btn = document.getElementById('mbtn-' + i);
+        btn.classList.toggle('active', i === n);
+        btn.classList.toggle('done', state.passed.has(i));
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateHud() {
+      const cnt = state.passed.size;
+      document.getElementById('prog-pill').textContent = `${cnt} / 6 Moduli Superati`;
+      const totPts = Object.values(state.scores).reduce((s, x) => s + x, 0);
+      const grade10 = Math.min(10, Math.round((totPts / 12) * 10 * 10) / 10);
+      document.getElementById('grade-pill').textContent = grade10 > 0
+        ? `Valutazione formativa: ${grade10.toFixed(1)} / 10`
+        : 'Valutazione formativa: — / 10';
+      [1, 2, 3, 4, 5, 6].forEach(i => {
+        document.getElementById('mbtn-' + i).classList.toggle('done', state.passed.has(i));
+      });
+    }
+
+    function resetProgress() {
+      state.passed.clear();
+      state.scores = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+      state.m1Choice = null;
+      document.querySelectorAll('input:not([data-keep-reset])').forEach(inp => inp.value = '');
+      document.querySelectorAll('select').forEach(sel => sel.selectedIndex = 0);
+      document.querySelectorAll('.fb').forEach(f => f.classList.add('hidden'));
+      document.querySelectorAll('.mcq-item').forEach(el => el.classList.remove('selected'));
+      updateHud();
+      goMod(1);
+    }
+
+    // MODULO 1
+    function pickM1(idx) {
+      state.m1Choice = idx;
+      document.querySelectorAll('#q1-opts .mcq-item').forEach((el, i) => {
+        el.classList.toggle('selected', i === idx);
+      });
+    }
+
+    function checkMod1() {
+      const ok1 = state.m1Choice === 0;
+      const ok2 = document.getElementById('m1-societa').value === 'cs';
+      const ok3 = document.getElementById('m1-vinc').value === '25';
+      const hits = [ok1, ok2, ok3].filter(Boolean).length;
+      state.scores[1] = Math.round((hits / 3) * 2 * 10) / 10;
+      const fb = document.getElementById('fb-mod-1');
+      fb.classList.remove('hidden');
+      if (hits === 3) {
+        state.passed.add(1);
+        fb.className = 'fb fb-ok';
+        fb.textContent = '✅ Ottimo! Hai chiaro il passaggio dall’impresa individuale (Patrimonio netto) alle società (Capitale sociale e versamento 25% ex art. 2342 c.c.).';
+      } else {
+        state.passed.delete(1);
+        fb.className = 'fb fb-err';
+        fb.textContent = `🔎 Risposte corrette: ${hits}/3. Rileggi i tre riquadri in alto: nell’impresa individuale si usa Patrimonio netto, nelle società Capitale sociale con versamento iniziale del 25%.`;
+      }
+      updateHud();
+    }
+
+    // MODULO 2
+    function renderMod2() {
+      document.getElementById('m2-tbody').innerHTML = M2_ITEMS.map(item => `
+        <tr>
+          <td>${item.fact}</td>
+          <td><code>${item.conto}</code></td>
+          <td>
+            <select id="m2-s-${item.id}" class="select">
+              <option value="">— Seleziona —</option>
+              <option value="dare">⬅️ DARE (Sinistra)</option>
+              <option value="avere">➡️ AVERE (Destra)</option>
+            </select>
+          </td>
+          <td>
+            <select id="m2-v-${item.id}" class="select">
+              <option value="">— Seleziona —</option>
+              <option value="VF+">VF+ (Entrata denaro / +Crediti / -Debiti)</option>
+              <option value="VF-">VF- (Uscita denaro / +Debiti / -Crediti)</option>
+              <option value="VE-">VE- (Costo d'esercizio)</option>
+              <option value="VE+">VE+ (Ricavo d'esercizio / Patrimonio)</option>
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function checkMod2() {
+      let hits = 0;
+      M2_ITEMS.forEach(item => {
+        const s = document.getElementById('m2-s-' + item.id).value;
+        const v = document.getElementById('m2-v-' + item.id).value;
+        if (s === item.side && v === item.varType) hits += 1;
+      });
+      state.scores[2] = Math.round((hits / M2_ITEMS.length) * 2 * 10) / 10;
+      const fb = document.getElementById('fb-mod-2');
+      fb.classList.remove('hidden');
+      if (hits === M2_ITEMS.length) {
+        state.passed.add(2);
+        fb.className = 'fb fb-ok';
+        fb.textContent = '✅ Perfetto! Hai padroneggiato la bussola Dare/Avere e le variazioni finanziarie ed economiche (5/5).';
+      } else {
+        state.passed.delete(2);
+        fb.className = 'fb fb-err';
+        fb.textContent = `🔎 Righe esatte: ${hits}/${M2_ITEMS.length}. Controlla sia la colonna Dare/Avere sia il tipo di variazione (VF o VE).`;
+      }
+      updateHud();
+    }
+
+    // MODULO 3 (Acquisto € 2.000 + IVA 22% € 440 = € 2.440)
+    function checkMod3() {
+      const checks = [
+        eq(parseIt(document.getElementById('m3-d1').value), 2000) && eq(parseIt(document.getElementById('m3-a1').value), 0),
+        eq(parseIt(document.getElementById('m3-d2').value), 440)  && eq(parseIt(document.getElementById('m3-a2').value), 0),
+        eq(parseIt(document.getElementById('m3-d3').value), 0)    && eq(parseIt(document.getElementById('m3-a3').value), 2440),
+        eq(parseIt(document.getElementById('m3-d4').value), 2440) && eq(parseIt(document.getElementById('m3-a4').value), 0),
+        eq(parseIt(document.getElementById('m3-d5').value), 0)    && eq(parseIt(document.getElementById('m3-a5').value), 2440)
+      ];
+      const hits = checks.filter(Boolean).length;
+      state.scores[3] = Math.round((hits / 5) * 2 * 10) / 10;
+      const fb = document.getElementById('fb-mod-3');
+      fb.classList.remove('hidden');
+      if (hits === 5) {
+        state.passed.add(3);
+        fb.className = 'fb fb-ok';
+        fb.textContent = '✅ Eccellente! Fattura di acquisto (€ 2.000 + € 440 IVA = € 2.440) e successivo bonifico registrati senza errori!';
+      } else {
+        state.passed.delete(3);
+        fb.className = 'fb fb-err';
+        fb.textContent = `🔎 Righe corrette: ${hits}/5. Ricorda: Merci c/acquisti (€ 2.000) e IVA ns/credito (€ 440) vanno in DARE; Debiti v/fornitori (€ 2.440) nasce in AVERE e si chiude in DARE al pagamento.`;
+      }
+      updateHud();
+    }
+
+    // MODULO 4 (Vendita € 4.000 + IVA 22% € 880 = € 4.880)
+    function checkMod4() {
+      const checks = [
+        eq(parseIt(document.getElementById('m4-d1').value), 4880) && eq(parseIt(document.getElementById('m4-a1').value), 0),
+        eq(parseIt(document.getElementById('m4-d2').value), 0)    && eq(parseIt(document.getElementById('m4-a2').value), 4000),
+        eq(parseIt(document.getElementById('m4-d3').value), 0)    && eq(parseIt(document.getElementById('m4-a3').value), 880),
+        eq(parseIt(document.getElementById('m4-d4').value), 4880) && eq(parseIt(document.getElementById('m4-a4').value), 0),
+        eq(parseIt(document.getElementById('m4-d5').value), 0)    && eq(parseIt(document.getElementById('m4-a5').value), 4880)
+      ];
+      const hits = checks.filter(Boolean).length;
+      state.scores[4] = Math.round((hits / 5) * 2 * 10) / 10;
+      const fb = document.getElementById('fb-mod-4');
+      fb.classList.remove('hidden');
+      if (hits === 5) {
+        state.passed.add(4);
+        fb.className = 'fb fb-ok';
+        fb.textContent = '✅ Perfetto! Fattura di vendita (€ 4.000 + € 880 IVA = € 4.880) e incasso in Banca c/c completamente in pari!';
+      } else {
+        state.passed.delete(4);
+        fb.className = 'fb fb-err';
+        fb.textContent = `🔎 Righe corrette: ${hits}/5. Ricorda: Crediti v/clienti (€ 4.880) va in DARE; Merci c/vendite (€ 4.000) e IVA ns/debito (€ 880) vanno in AVERE.`;
+      }
+      updateHud();
+    }
+
+    // MODULO 5: ASSESTAMENTO (Amm. € 1.000; Rimanenze € 600; Risconto attivo 9/12 di 1.200 = € 900)
+    function checkMod5Assest() {
+      const checks = [
+        eq(parseIt(document.getElementById('m5a-d1').value), 1000) && eq(parseIt(document.getElementById('m5a-a1').value), 0),
+        eq(parseIt(document.getElementById('m5a-d2').value), 0)    && eq(parseIt(document.getElementById('m5a-a2').value), 1000),
+        eq(parseIt(document.getElementById('m5a-d3').value), 600)  && eq(parseIt(document.getElementById('m5a-a3').value), 0),
+        eq(parseIt(document.getElementById('m5a-d4').value), 0)    && eq(parseIt(document.getElementById('m5a-a4').value), 600),
+        eq(parseIt(document.getElementById('m5a-d5').value), 900)  && eq(parseIt(document.getElementById('m5a-a5').value), 0),
+        eq(parseIt(document.getElementById('m5a-d6').value), 0)    && eq(parseIt(document.getElementById('m5a-a6').value), 900)
+      ];
+      const hits = checks.filter(Boolean).length;
+      state.scores[5] = Math.round((hits / 6) * 2 * 10) / 10;
+      const fb = document.getElementById('fb-mod-5a');
+      fb.classList.remove('hidden');
+      if (hits === 6) {
+        state.passed.add(5);
+        fb.className = 'fb fb-ok';
+        fb.textContent = '✅ Straordinario! Hai registrato correttamente Ammortamento (€ 1.000), Rimanenze finali (€ 600) e Risconto attivo per i 9 mesi futuri (€ 900)!';
+      } else {
+        state.passed.delete(5);
+        fb.className = 'fb fb-err';
+        fb.textContent = `🔎 Righe corrette: ${hits}/6. Suggerimenti: Ammortamento = 5.000 × 20% = 1.000; Rimanenze = 600; Risconto attivo = 1.200 × 9/12 = 900 (i 9 mesi dell'anno prossimo!).`;
+      }
+      updateHud();
+    }
+
+    // MODULO 6: PROVA FINALE (Acq 1500+330=1830; Ven 2500+550=3050; Banca = 10000 - 1830 + 3050 = 11220; Utile = 2500 - 1500 + 400 = 1400)
+    function checkMod6Final() {
+      const ok1 = eq(parseIt(document.getElementById('m6-iva-cred').value), 330);
+      const ok2 = eq(parseIt(document.getElementById('m6-iva-deb').value), 550);
+      const ok3 = eq(parseIt(document.getElementById('m6-banca').value), 11220);
+      const ok4 = eq(parseIt(document.getElementById('m6-utile').value), 1400);
+      const hits = [ok1, ok2, ok3, ok4].filter(Boolean).length;
+      state.scores[6] = Math.round((hits / 4) * 2 * 10) / 10;
+      const fb = document.getElementById('fb-mod-6');
+      fb.classList.remove('hidden');
+      if (hits === 4) {
+        state.passed.add(6);
+        fb.className = 'fb fb-ok';
+        fb.textContent = '🏆 Prova Finale Superata! Banca € 11.220,00 e Utile d’esercizio € 1.400,00 (grazie alle € 400 di rimanenze finali che sospendono parte del costo).';
+      } else {
+        state.passed.delete(6);
+        fb.className = 'fb fb-err';
+        fb.textContent = `🔎 Risposte esatte: ${hits}/4. Suggerimento: la Banca è 10.000 − 1.830 + 3.050 = 11.220, mentre l'Utile è Ricavi (2.500) − Costi (1.500) + Rimanenze finali (400) = 1.400!`;
+      }
+      updateHud();
+    }
+
+    function exportToContaScuola(kind) {
+      const payload = kind === 'as' ? {
+        source: 'lab_recupero_basi_pd_assest',
+        causale: 'AS',
+        descrizione: 'Assestamento 31/12: Ammortamento, Rimanenze e Risconto attivo (Modulo Recupero)',
+        righe: [
+          { codice: '46.04', conto: "Ammortamento macchine d'ufficio", nat: 'COSTO', dare: 1000, avere: 0 },
+          { codice: '02.14', conto: "Fondo amm. macchine d'ufficio", nat: 'PASSIVO', dare: 0, avere: 1000 },
+          { codice: '03.01', conto: 'Merci', nat: 'ATTIVO', dare: 600, avere: 0 },
+          { codice: '30.08', conto: 'Merci c/rimanenze finali', nat: 'RICAVO', dare: 0, avere: 600 },
+          { codice: '08.02', conto: 'Risconti attivi', nat: 'ATTIVO', dare: 900, avere: 0 },
+          { codice: '21.05', conto: 'Assicurazioni', nat: 'COSTO', dare: 0, avere: 900 }
+        ]
+      } : {
+        source: 'lab_recupero_basi_pd',
+        causale: 'FV',
+        descrizione: 'Fattura di vendita merci + IVA 22% (Modulo Recupero Basi PD)',
+        righe: [
+          { codice: '05.01', conto: 'Crediti v/clienti', nat: 'ATTIVO', dare: 3050, avere: 0 },
+          { codice: '30.01', conto: 'Merci c/vendite', nat: 'RICAVO', dare: 0, avere: 2500 },
+          { codice: '16.02', conto: 'IVA ns/debito', nat: 'IVA', dare: 0, avere: 550 }
+        ]
+      };
+      try { localStorage.setItem('contascuola_pending_spa_entry', JSON.stringify(payload)); } catch (e) {}
+      const fb = document.getElementById('fb-mod-6');
+      fb.classList.remove('hidden');
+      fb.className = 'fb fb-info';
+      fb.innerHTML = '📤 Scrittura inviata a ContaScuola! Torna su <a href="./index.html" style="color:inherit;">Prima Nota</a> per completare la registrazione.';
+    }
+
+    function speakCurrentModule() {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const sec = document.getElementById('mod-' + state.mod);
+      if (!sec) return;
+      const u = new SpeechSynthesisUtterance((sec.innerText || '').slice(0, 850));
+      u.lang = 'it-IT';
+      window.speechSynthesis.speak(u);
+    }
+    function stopSpeak() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+
+    function prefillRecCredentials() {
+      try {
+        const keys = ['contascuola_lab_recupero_v1', 'contascuola_lab_atto_v1', 'contascuola_lab_spa_k_v1'];
+        for (const k of keys) {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const d = JSON.parse(raw);
+          if (d && d.cls && !document.getElementById('rec-cls').value) document.getElementById('rec-cls').value = d.cls;
+          if (d && d.stud && !document.getElementById('rec-stud').value) document.getElementById('rec-stud').value = d.stud;
+          if (d && d.pin && !document.getElementById('rec-pin').value) document.getElementById('rec-pin').value = d.pin;
+        }
+      } catch (e) {}
+    }
+
+    async function submitRecuperoToCloud() {
+      const cls = (document.getElementById('rec-cls').value || '').trim().toUpperCase();
+      const stud = (document.getElementById('rec-stud').value || '').trim().toUpperCase();
+      const pin = (document.getElementById('rec-pin').value || '').trim();
+      const nota = (document.getElementById('rec-note').value || '').trim();
+      const fb = document.getElementById('fb-rec-cloud');
+      fb.classList.remove('hidden');
+
+      if (!cls || !stud || !pin) {
+        fb.className = 'fb fb-err';
+        fb.textContent = '⚠️ Inserisci Codice Classe, Codice Studente e PIN prima di inviare la consegna.';
+        return;
+      }
+
+      const totPts = Object.values(state.scores).reduce((s, x) => s + x, 0);
+      const grade10 = Math.min(10, Math.round((totPts / 12) * 10 * 10) / 10);
+      const btn = document.getElementById('btn-rec-submit');
+      btn.disabled = true;
+      fb.className = 'fb fb-info';
+      fb.textContent = '⏳ Invio consegna certificata alla Console Docente in corso...';
+
+      try {
+        localStorage.setItem('contascuola_lab_recupero_v1', JSON.stringify({ cls, stud, pin }));
+      } catch (e) {}
+
+      try {
+        const res = await fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'recupero_pd_submit',
+            codice_classe: cls,
+            codice_studente: stud,
+            student_pin: pin,
+            moduli_superati: state.passed.size,
+            voto_decimi: grade10,
+            punteggi_moduli: state.scores,
+            nota_studente: nota
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Impossibile inviare la consegna');
+        fb.className = 'fb fb-ok';
+        fb.textContent = `✅ Consegna certificata registrata in Console Docente! (${cls} · ${stud} · ${state.passed.size}/6 moduli · Voto ${grade10.toFixed(1)}/10)`;
+      } catch (err) {
+        fb.className = 'fb fb-err';
+        fb.textContent = '❌ ' + (err.message || 'Errore di rete durante l\'invio al Cloud.');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    renderMod2();
+    prefillRecCredentials();
+    updateHud();
+  </script>
+  <script src="./udl_sync.js"></script>
+</body>
+</html>
