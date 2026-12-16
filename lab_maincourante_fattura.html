@@ -959,8 +959,9 @@
         localStorage.setItem(getLocalBoardKey(), JSON.stringify(list));
       } catch (_) {}
 
+      let cloudOk = false;
       try {
-        await fetch('/api/db', {
+        const res = await fetch('/api/db', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -972,17 +973,21 @@
             tempo_secondi: entry.tempo_sec
           })
         });
+        cloudOk = res.ok;
       } catch (_) {}
 
       if (!document.getElementById('podium-section').classList.contains('hidden')) {
         refreshLeaderboard();
       }
+      return cloudOk;
     }
 
     async function submitFinalRace() {
-      await syncScoreToLeaderboard();
+      const ok = await syncScoreToLeaderboard();
       refreshLeaderboard();
-      document.getElementById('pod-sync-note').textContent = '✅ Risultato ufficiale registrato in classifica!';
+      document.getElementById('pod-sync-note').textContent = ok
+        ? '✅ Risultato ufficiale registrato sul cloud e in Console Docente!'
+        : '⚠️ Salvato in locale su questo PC: sincronizzazione cloud momentaneamente non riuscita.';
     }
 
     async function refreshLeaderboard() {
@@ -1118,8 +1123,48 @@
       if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
     }
 
+    async function recoverLocalScoresToCloud() {
+      let synced = 0;
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k || !k.startsWith('contascuola_mc_race_')) continue;
+          const fallbackCls = k.replace('contascuola_mc_race_', '').trim().toUpperCase();
+          const list = JSON.parse(localStorage.getItem(k) || '[]');
+          if (!Array.isArray(list)) continue;
+          for (const item of list) {
+            if (!item || !item.studente) continue;
+            const cls = String(item.classe || fallbackCls || '3ATUR').trim().toUpperCase();
+            try {
+              const res = await fetch('/api/db', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  action: 'maincourante_race_submit',
+                  codice_classe: cls,
+                  codice_studente: String(item.studente).trim().toUpperCase(),
+                  scenari_superati: Number(item.scenari_ok) || 0,
+                  punteggio_kahoot: Number(item.punti) || 0,
+                  tempo_secondi: Number(item.tempo_sec) || 1
+                })
+              });
+              if (res.ok) synced++;
+            } catch (_) {}
+          }
+        }
+        if (synced > 0) {
+          const note = document.getElementById('pod-sync-note');
+          if (note) note.textContent = `☁️ Recuperate automaticamente ${synced} consegne salvate in memoria su questo PC!`;
+          if (!document.getElementById('podium-section').classList.contains('hidden')) {
+            refreshLeaderboard();
+          }
+        }
+      } catch (_) {}
+    }
+
     document.getElementById('coach-avatar').innerHTML = renderCoachSvg('normal');
     selectScenario(0);
+    recoverLocalScoresToCloud();
   </script>
   <script src="./udl_sync.js"></script>
 </body>

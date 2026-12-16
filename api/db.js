@@ -1114,6 +1114,42 @@ module.exports = async function handler(req, res) {
       const escKey = ['hotel', 'societa', 'granpremio_spa'].includes(body.escape_key) ? body.escape_key : 'societa';
       const cls = (codiceClasse || 'CLASSE').toUpperCase();
       try {
+        if (escKey === 'granpremio_spa') {
+          const auditRows = await sbFetch(
+            cfg,
+            'audit_log',
+            'GET',
+            `app=eq.contascuola&azione=eq.LAB_GRANPREMIO_SPA_CONSEGNA&codice_classe=eq.${encodeURIComponent(cls)}&order=created_at.desc&limit=300`
+          );
+          const mapped = (auditRows || [])
+            .map((r) => {
+              const s = r.snapshot || {};
+              return {
+                codice_studente: String(r.codice_studente || '').toUpperCase(),
+                tempo_reale_sec: Number(s.tempo_reale_sec) || 1,
+                penalita_sec: Number(s.penalita_sec) || 0,
+                tempo_effettivo_sec: Number(s.tempo_effettivo_sec) || 999999,
+                errori: Number(s.errori) || 0,
+                indizi: Number(s.indizi) || 0,
+                voto: s.voto_decimi ? `${Number(s.voto_decimi).toFixed(1)}/10` : '—',
+                round_superati: Number(s.round_superati) || 0,
+                created_at: r.created_at
+              };
+            })
+            .filter((r) => r.codice_studente && r.round_superati >= 6)
+            .sort((a, b) => (a.tempo_effettivo_sec - b.tempo_effettivo_sec) || (a.errori - b.errori));
+          const bestByStud = new Map();
+          mapped.forEach((r) => {
+            if (!bestByStud.has(r.codice_studente)) bestByStud.set(r.codice_studente, r);
+          });
+          return res.status(200).json({
+            ok: true,
+            codice_classe: cls,
+            totale_tentativi: mapped.length,
+            classifica: Array.from(bestByStud.values()).slice(0, 30)
+          });
+        }
+
         const rows = await sbFetch(
           cfg,
           'escape_leaderboard',
@@ -1140,7 +1176,11 @@ module.exports = async function handler(req, res) {
       if (!isTeacherAuth(body)) return res.status(401).json({ error: 'PIN Docente non valido (predefinito: 2026).' });
       const escKey = ['hotel', 'societa', 'granpremio_spa'].includes(body.escape_key) ? body.escape_key : 'societa';
       const cls = (codiceClasse || 'CLASSE').toUpperCase();
-      await sbFetch(cfg, 'escape_leaderboard', 'DELETE', `escape_key=eq.${encodeURIComponent(escKey)}&codice_classe=eq.${encodeURIComponent(cls)}`);
+      if (escKey === 'granpremio_spa') {
+        await sbFetch(cfg, 'audit_log', 'DELETE', `app=eq.contascuola&azione=eq.LAB_GRANPREMIO_SPA_CONSEGNA&codice_classe=eq.${encodeURIComponent(cls)}`);
+      } else {
+        await sbFetch(cfg, 'escape_leaderboard', 'DELETE', `escape_key=eq.${encodeURIComponent(escKey)}&codice_classe=eq.${encodeURIComponent(cls)}`);
+      }
       return res.status(200).json({ ok: true });
     }
 
@@ -1322,115 +1362,81 @@ module.exports = async function handler(req, res) {
         return res.status(503).json({ error: 'Errore salvataggio consegna Console Docente: ' + err.message });
       }
 
-      // Pubblica anche sul Podio Live di Classe se ha completato tutti i 6 round
-      let podioSaved = false;
-      if (roundOk >= 6) {
-        try {
-          await sbFetch(cfg, 'escape_leaderboard', 'POST', '', {
-            id: Date.now() * 100 + Math.floor(Math.random() * 100),
-            escape_key: 'granpremio_spa',
-            codice_classe: codiceClasse.toUpperCase(),
-            codice_studente: codiceStudente.toUpperCase(),
-            tempo_reale_sec: tempoReale,
-            penalita_sec: penalita,
-            tempo_effettivo_sec: tempoEff,
-            errori,
-            indizi,
-            voto: `${voto.toFixed(1)}/10`
-          });
-          podioSaved = true;
-        } catch (_) {
-          podioSaved = false;
-        }
-      }
-
-      return res.status(200).json({ ok: true, id: auditId, podio_saved: podioSaved, round_superati: roundOk, voto_decimi: voto });
+      // Il podio Gran Premio legge direttamente da audit_log (zero vincoli CHECK su escape_leaderboard)
+      return res.status(200).json({ ok: true, id: auditId, podio_saved: roundOk >= 6, round_superati: roundOk, voto_decimi: voto });
     }
 
     if (action === 'maincourante_race_submit') {
-      const cls = String(body.codice_classe || codiceClasse || '').trim().toUpperCase();
+      const cls = codiceClasse || cleanCode(body.codice_classe);
       const stud = String(body.codice_studente || codiceStudente || '').trim().toUpperCase().slice(0, 40);
       if (!cls || !stud) return res.status(400).json({ error: 'Codice Classe e Codice Studente obbligatori.' });
 
       const scenOk = Math.max(0, Math.min(4, parseInt(body.scenari_superati, 10) || 0));
       const punti = Math.max(0, parseInt(body.punteggio_kahoot, 10) || 0);
       const tempoSec = Math.max(1, parseInt(body.tempo_secondi, 10) || 1);
+      const fmtMin = (s) => `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
+      const auditId = genId();
 
+      // Salva direttamente in audit_log (nessun vincolo CHECK su escape_key + subito visibile in Console Docente e Podio Live!)
       try {
-        await sbFetch(cfg, 'escape_leaderboard', 'POST', '', {
-          id: Date.now() * 100 + Math.floor(Math.random() * 100),
-          escape_key: 'maincourante_race',
+        await sbFetch(cfg, 'audit_log', 'POST', '', {
+          id: auditId,
+          app: 'contascuola',
           codice_classe: cls,
           codice_studente: stud,
-          tempo_reale_sec: tempoSec,
-          penalita_sec: scenOk,
-          tempo_effettivo_sec: punti,
-          errori: 0,
-          indizi: 0,
-          voto: `${scenOk}/4`
+          azienda_nome: 'Sfida Main Courante 3ª Turismo',
+          azione: 'LAB_MAINCOURANTE_RACE',
+          categoria: 'CREA',
+          descrizione: `🏨 Sfida Main Courante → Fattura & PD (3ª Turismo) · Scenari ${scenOk}/4 · Punteggio ${punti} pt · Tempo ${fmtMin(tempoSec)}`,
+          snapshot: { scenari_superati: scenOk, punteggio_kahoot: punti, tempo_secondi: tempoSec }
         });
       } catch (err) {
         return res.status(503).json({ error: 'Errore salvataggio classifica Main Courante: ' + err.message });
       }
 
-      // Registra anche in Console Docente (audit_log) già dal 1° scenario superato (1/4..4/4)
-      if (scenOk >= 1) {
-        try {
-          const fmtMin = (s) => `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
-          await sbFetch(cfg, 'audit_log', 'POST', '', {
-            id: genId(),
-            app: 'contascuola',
-            codice_classe: cls,
-            codice_studente: stud,
-            azienda_nome: 'Sfida Main Courante 3ª Turismo',
-            azione: 'LAB_MAINCOURANTE_RACE',
-            categoria: 'CREA',
-            descrizione: `🏨 Sfida Main Courante → Fattura & PD (3ª Turismo) · Scenari ${scenOk}/4 · Punteggio ${punti} pt · Tempo ${fmtMin(tempoSec)}`,
-            snapshot: { scenari_superati: scenOk, punteggio_kahoot: punti, tempo_secondi: tempoSec }
-          });
-        } catch (_) {}
-      }
-
-      return res.status(200).json({ ok: true });
+      return res.status(200).json({ ok: true, id: auditId });
     }
 
     if (action === 'maincourante_race_leaderboard') {
-      const cls = String(body.codice_classe || codiceClasse || '').trim().toUpperCase();
+      const cls = codiceClasse || cleanCode(body.codice_classe);
       if (!cls) return res.status(200).json({ ok: true, rows: [] });
       try {
+        const clsFilter = cls === 'TUTTE' ? '' : `&codice_classe=eq.${encodeURIComponent(cls)}`;
         const raw = await sbFetch(
           cfg,
-          'escape_leaderboard',
+          'audit_log',
           'GET',
-          `escape_key=eq.maincourante_race&codice_classe=eq.${encodeURIComponent(cls)}&order=penalita_sec.desc,tempo_effettivo_sec.desc,tempo_reale_sec.asc&limit=250`
+          `app=eq.contascuola&azione=eq.LAB_MAINCOURANTE_RACE${clsFilter}&order=created_at.desc&limit=400`
         );
         const bestByStud = new Map();
         (raw || []).forEach((r) => {
           const k = String(r.codice_studente || '').toUpperCase();
           if (!k) return;
+          const s = r.snapshot || {};
           const cand = {
-            studente: k,
-            scenari_ok: Number(r.penalita_sec) || 0,
-            punti: Number(r.tempo_effettivo_sec) || 0,
-            tempo_sec: Number(r.tempo_reale_sec) || 0,
+            studente: cls === 'TUTTE' ? `${k} (${r.codice_classe || ''})` : k,
+            scenari_ok: Number(s.scenari_superati) || 0,
+            punti: Number(s.punteggio_kahoot) || 0,
+            tempo_sec: Number(s.tempo_secondi) || 0,
             ora: r.created_at
               ? new Date(r.created_at).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
               : '—'
           };
-          const prev = bestByStud.get(k);
+          const mapKey = `${String(r.codice_classe || '').toUpperCase()}|${k}`;
+          const prev = bestByStud.get(mapKey);
           if (
             !prev ||
             cand.scenari_ok > prev.scenari_ok ||
             (cand.scenari_ok === prev.scenari_ok && cand.punti > prev.punti) ||
             (cand.scenari_ok === prev.scenari_ok && cand.punti === prev.punti && cand.tempo_sec < prev.tempo_sec)
           ) {
-            bestByStud.set(k, cand);
+            bestByStud.set(mapKey, cand);
           }
         });
         const rows = Array.from(bestByStud.values()).sort(
           (a, b) => (b.scenari_ok - a.scenari_ok) || (b.punti - a.punti) || (a.tempo_sec - b.tempo_sec)
         );
-        return res.status(200).json({ ok: true, rows: rows.slice(0, 40) });
+        return res.status(200).json({ ok: true, rows: rows.slice(0, 60) });
       } catch (err) {
         return res.status(200).json({ ok: false, rows: [], error: err.message });
       }
