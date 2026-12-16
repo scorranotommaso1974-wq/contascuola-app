@@ -368,9 +368,9 @@
           prompt: 'Completa la scrittura di emissione fattura con contestuale incasso POS su Banca X c/c:',
           rows: [
             { conto: '06.01 Banca X c/c (Incasso POS VF+)', dare: 338.00, avere: 0 },
-            { conto: '30.01 Ricavi soggiorni e ristorazione (VE+)', dare: 0, avere: 300.00 },
+            { conto: '30.09/30.10 Ricavi alloggio (€ 240) e ristorazione (€ 60) (VE+)', dare: 0, avere: 300.00 },
             { conto: '16.02 IVA ns/debito 10% (VF−)', dare: 0, avere: 30.00 },
-            { conto: '14.08 Debiti v/Comune c/imposta soggiorno (VF−)', dare: 0, avere: 8.00 }
+            { conto: '14.13 Debiti v/Comune per imposta di soggiorno (VF−)', dare: 0, avere: 8.00 }
           ]
         },
         mcq: {
@@ -387,9 +387,10 @@
           descrizione: 'Fattura check-out Camera 104 (soggiorno + ristorante IVA 10% + imp. soggiorno art. 15)',
           righe: [
             { codice: '06.01', conto: 'Banca X c/c', nat: 'ATTIVO', dare: 338, avere: 0 },
-            { codice: '30.01', conto: 'Ricavi soggiorni e ristorazione', nat: 'RICAVO', dare: 0, avere: 300 },
+            { codice: '30.09', conto: 'Ricavi prestazioni alberghiere (Alloggio)', nat: 'RICAVO', dare: 0, avere: 240 },
+            { codice: '30.10', conto: 'Ricavi ristorazione e bar', nat: 'RICAVO', dare: 0, avere: 60 },
             { codice: '16.02', conto: 'IVA ns/debito', nat: 'IVA', dare: 0, avere: 30 },
-            { codice: '14.08', conto: 'Debiti v/Comune c/imposta soggiorno', nat: 'PASSIVO', dare: 0, avere: 8 }
+            { codice: '14.13', conto: 'Debiti v/Comune per imposta di soggiorno', nat: 'PASSIVO', dare: 0, avere: 8 }
           ]
         }
       },
@@ -414,10 +415,10 @@
           prompt: 'Registra l’emissione della fattura differita a 30 giorni verso Puglia Tech S.r.l.:',
           rows: [
             { conto: '05.01 Crediti v/clienti (VF+)', dare: 406.00, avere: 0 },
-            { conto: '30.01 Ricavi soggiorni e ristorazione (10%) (VE+)', dare: 0, avere: 200.00 },
-            { conto: '30.05 Ricavi servizi congressuali ed extra (22%) (VE+)', dare: 0, avere: 150.00 },
+            { conto: '30.09/30.10 Ricavi alloggio (€ 150) e ristorante (€ 50) (10% · VE+)', dare: 0, avere: 200.00 },
+            { conto: '30.03 Ricavi per prestazioni (meeting/extra 22% · VE+)', dare: 0, avere: 150.00 },
             { conto: '16.02 IVA ns/debito (10% + 22%) (VF−)', dare: 0, avere: 53.00 },
-            { conto: '14.08 Debiti v/Comune c/imposta soggiorno (VF−)', dare: 0, avere: 3.00 }
+            { conto: '14.13 Debiti v/Comune per imposta di soggiorno (VF−)', dare: 0, avere: 3.00 }
           ]
         },
         mcq: {
@@ -434,10 +435,11 @@
           descrizione: 'Fattura business Camera 208 Puglia Tech S.r.l. (IVA mista 10%/22% + imp. soggiorno)',
           righe: [
             { codice: '05.01', conto: 'Crediti v/clienti', nat: 'ATTIVO', dare: 406, avere: 0 },
-            { codice: '30.01', conto: 'Ricavi soggiorni e ristorazione', nat: 'RICAVO', dare: 0, avere: 200 },
-            { codice: '30.05', conto: 'Ricavi servizi congressuali ed extra', nat: 'RICAVO', dare: 0, avere: 150 },
+            { codice: '30.09', conto: 'Ricavi prestazioni alberghiere (Alloggio)', nat: 'RICAVO', dare: 0, avere: 150 },
+            { codice: '30.10', conto: 'Ricavi ristorazione e bar', nat: 'RICAVO', dare: 0, avere: 50 },
+            { codice: '30.03', conto: 'Ricavi per prestazioni', nat: 'RICAVO', dare: 0, avere: 150 },
             { codice: '16.02', conto: 'IVA ns/debito', nat: 'IVA', dare: 0, avere: 53 },
-            { codice: '14.08', conto: 'Debiti v/Comune c/imposta soggiorno', nat: 'PASSIVO', dare: 0, avere: 3 }
+            { codice: '14.13', conto: 'Debiti v/Comune per imposta di soggiorno', nat: 'PASSIVO', dare: 0, avere: 3 }
           ]
         }
       },
@@ -461,10 +463,10 @@
           prompt: 'Registra la fattura a saldo del gruppo (chiudendo il conto Clienti c/acconti in DARE per € 400,00!):',
           rows: [
             { conto: '05.01 Crediti v/clienti (Saldo ancora da incassare VF+)', dare: 676.00, avere: 0 },
-            { conto: '14.05 Clienti c/acconti (Storno acconto imponibile VF+)', dare: 400.00, avere: 0 },
-            { conto: '30.01 Ricavi soggiorni e ristorazione (Totale ricavo 100% VE+)', dare: 0, avere: 1000.00 },
+            { conto: '14.04 Clienti c/acconti (Storno acconto imponibile VF+)', dare: 400.00, avere: 0 },
+            { conto: '30.09/30.10 Ricavi alloggio (€ 800) e degustazione (€ 200) (VE+)', dare: 0, avere: 1000.00 },
             { conto: '16.02 IVA ns/debito (Solo sul saldo imponibile € 600 VF−)', dare: 0, avere: 60.00 },
-            { conto: '14.08 Debiti v/Comune c/imposta soggiorno (VF−)', dare: 0, avere: 16.00 }
+            { conto: '14.13 Debiti v/Comune per imposta di soggiorno (VF−)', dare: 0, avere: 16.00 }
           ]
         },
         mcq: {
@@ -481,10 +483,11 @@
           descrizione: 'Fattura saldo Gruppo Salento Discovery Tour con storno acconto € 400',
           righe: [
             { codice: '05.01', conto: 'Crediti v/clienti', nat: 'ATTIVO', dare: 676, avere: 0 },
-            { codice: '14.05', conto: 'Clienti c/acconti', nat: 'PASSIVO', dare: 400, avere: 0 },
-            { codice: '30.01', conto: 'Ricavi soggiorni e ristorazione', nat: 'RICAVO', dare: 0, avere: 1000 },
+            { codice: '14.04', conto: 'Clienti c/acconti', nat: 'PASSIVO', dare: 400, avere: 0 },
+            { codice: '30.09', conto: 'Ricavi prestazioni alberghiere (Alloggio)', nat: 'RICAVO', dare: 0, avere: 800 },
+            { codice: '30.10', conto: 'Ricavi ristorazione e bar', nat: 'RICAVO', dare: 0, avere: 200 },
             { codice: '16.02', conto: 'IVA ns/debito', nat: 'IVA', dare: 0, avere: 60 },
-            { codice: '14.08', conto: 'Debiti v/Comune c/imposta soggiorno', nat: 'PASSIVO', dare: 0, avere: 16 }
+            { codice: '14.13', conto: 'Debiti v/Comune per imposta di soggiorno', nat: 'PASSIVO', dare: 0, avere: 16 }
           ]
         }
       },
@@ -508,10 +511,10 @@
           prompt: 'Registra la fattura corretta incassata subito sul conto corrente bancario:',
           rows: [
             { conto: '06.01 Banca X c/c (Incasso bonifico istantaneo VF+)', dare: 195.00, avere: 0 },
-            { conto: '30.01 Ricavi soggiorni e ristorazione (10%) (VE+)', dare: 0, avere: 120.00 },
-            { conto: '30.05 Ricavi servizi Spa ed extra (22%) (VE+)', dare: 0, avere: 50.00 },
+            { conto: '30.09/30.10 Ricavi alloggio (€ 100) e bar (€ 20) (10% · VE+)', dare: 0, avere: 120.00 },
+            { conto: '30.11 Ricavi centro benessere e Spa (22% · VE+)', dare: 0, avere: 50.00 },
             { conto: '16.02 IVA ns/debito (10% + 22%) (VF−)', dare: 0, avere: 23.00 },
-            { conto: '14.08 Debiti v/Comune c/imposta soggiorno (VF−)', dare: 0, avere: 2.00 }
+            { conto: '14.13 Debiti v/Comune per imposta di soggiorno (VF−)', dare: 0, avere: 2.00 }
           ]
         },
         mcq: {
@@ -528,10 +531,11 @@
           descrizione: 'Fattura rettificata check-out Camera 302 (soggiorno + bar + spa + imp. soggiorno)',
           righe: [
             { codice: '06.01', conto: 'Banca X c/c', nat: 'ATTIVO', dare: 195, avere: 0 },
-            { codice: '30.01', conto: 'Ricavi soggiorni e ristorazione', nat: 'RICAVO', dare: 0, avere: 120 },
-            { codice: '30.05', conto: 'Ricavi servizi Spa ed extra', nat: 'RICAVO', dare: 0, avere: 50 },
+            { codice: '30.09', conto: 'Ricavi prestazioni alberghiere (Alloggio)', nat: 'RICAVO', dare: 0, avere: 100 },
+            { codice: '30.10', conto: 'Ricavi ristorazione e bar', nat: 'RICAVO', dare: 0, avere: 20 },
+            { codice: '30.11', conto: 'Ricavi centro benessere e Spa', nat: 'RICAVO', dare: 0, avere: 50 },
             { codice: '16.02', conto: 'IVA ns/debito', nat: 'IVA', dare: 0, avere: 23 },
-            { codice: '14.08', conto: 'Debiti v/Comune c/imposta soggiorno', nat: 'PASSIVO', dare: 0, avere: 2 }
+            { codice: '14.13', conto: 'Debiti v/Comune per imposta di soggiorno', nat: 'PASSIVO', dare: 0, avere: 2 }
           ]
         }
       }
