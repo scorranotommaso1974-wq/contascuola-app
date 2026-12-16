@@ -21,6 +21,7 @@ window.PIANO_CONTI_ITE = [
   { codice: '01.15', nome: 'Automezzi',                         nat: 'ATTIVO',  sez: 'D', gruppo: 'Immobilizzazioni' },
 
   // 02. FONDI AMMORTAMENTO (RETTIFICA ATTIVO · A)
+  { codice: '02.01', nome: 'Fondo amm.to costi di impianto',    nat: 'PASSIVO', sez: 'A', gruppo: 'Fondi Ammortamento' },
   { codice: '02.10', nome: 'Fondo amm.to fabbricati',           nat: 'PASSIVO', sez: 'A', gruppo: 'Fondi Ammortamento' },
   { codice: '02.11', nome: 'Fondo amm.to impianti e macchinari',nat: 'PASSIVO', sez: 'A', gruppo: 'Fondi Ammortamento' },
   { codice: '02.12', nome: 'Fondo amm.to attrezzature commerciali', nat: 'PASSIVO', sez: 'A', gruppo: 'Fondi Ammortamento' },
@@ -169,6 +170,7 @@ window.PIANO_CONTI_ITE = [
   { codice: '20.33', nome: 'Ammortamento arredamento',          nat: 'COSTO',   sez: 'D', gruppo: 'Ammortamenti' },
   { codice: '20.34', nome: 'Ammortamento fabbricati',           nat: 'COSTO',   sez: 'D', gruppo: 'Ammortamenti' },
   { codice: '20.35', nome: 'Ammortamento software',             nat: 'COSTO',   sez: 'D', gruppo: 'Ammortamenti' },
+  { codice: '20.36', nome: 'Ammortamento costi di impianto',    nat: 'COSTO',   sez: 'D', gruppo: 'Ammortamenti' },
   { codice: '20.40', nome: 'Svalutazione crediti',              nat: 'COSTO',   sez: 'D', gruppo: 'Accantonamenti' },
   { codice: '20.41', nome: 'Accantonamento per rischi e oneri', nat: 'COSTO',   sez: 'D', gruppo: 'Accantonamenti' },
 

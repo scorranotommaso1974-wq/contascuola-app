@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Il Ciclo della Valigia — Sandbox Visiva Turismo, IVA &amp; Partita Doppia | ContaScuola</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/opendyslexic" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f0fdfa;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0f766e;
+      --primary-soft: #ccfbf1;
+      --accent: #1d4ed8;
+      --accent-soft: #dbeafe;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --font-main: 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
+    }
+    body[data-theme="crema"] {
+      --bg: #fdf6e3; --surface: #fffbf0; --surface-alt: #f5ebd6;
+      --border: #d6c7a9; --text: #2b2118; --muted: #5c4b3b;
+      --primary: #0f766e; --primary-soft: #d1fae5;
+    }
+    body[data-theme="dark"] {
+      --bg: #0f172a; --surface: #1e293b; --surface-alt: #334155;
+      --border: #475569; --text: #f8fafc; --muted: #cbd5e1;
+      --primary: #2dd4bf; --primary-soft: #134e4a;
+      --accent: #60a5fa; --accent-soft: #1e3a8a;
+      --success: #4ade80; --success-soft: #14532d;
+      --warning: #fbbf24; --warning-soft: #78350f;
+      --danger: #f87171; --danger-soft: #7f1d1d;
+      --purple: #c4b5fd; --purple-soft: #3b0764;
+    }
+    body[data-theme="contrast"] {
+      --bg: #000000; --surface: #0a0a0a; --surface-alt: #171717;
+      --border: #facc15; --text: #ffffff; --muted: #fde047;
+      --primary: #facc15; --primary-soft: #27272a;
+      --accent: #38bdf8; --accent-soft: #1e293b;
+    }
+    body[data-font="lexend"] { --font-main: 'Lexend', sans-serif; }
+    body[data-font="dyslexic"] { --font-main: 'OpenDyslexic', sans-serif; }
+    body.udl-spacing { letter-spacing: 0.04em; word-spacing: 0.1em; line-height: 1.75; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-main);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    #reading-ruler {
+      position: fixed; left: 0; right: 0; height: 36px;
+      background: rgba(250, 204, 21, 0.24);
+      border-top: 2px solid var(--primary);
+      border-bottom: 2px solid var(--primary);
+      pointer-events: none; z-index: 9999; display: none;
+    }
+    body.udl-ruler #reading-ruler { display: block; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .topbar-inner {
+      max-width: 1240px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #0f766e, #0284c7); color: #fff;
+      font-weight: 800; display: grid; place-items: center; font-size: 20px;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.28);
+    }
+    body[data-theme="contrast"] .brand-logo { background: #facc15; color: #000; }
+
+    .udl-bar {
+      max-width: 1240px; margin: 10px auto 0;
+      padding: 10px 12px; border-radius: 10px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; font-size: 12.5px;
+    }
+
+    .container { max-width: 1240px; margin: 16px auto 64px; padding: 0 14px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .btn {
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      padding: 8px 13px; border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none;
+      transition: background 0.15s, transform 0.1s, border-color 0.15s;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { opacity: 0.92; background: var(--primary); }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-accent:hover { opacity: 0.92; background: var(--accent); }
+    .btn-ok { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-ok:hover { opacity: 0.92; background: var(--success); }
+    body[data-theme="contrast"] .btn-primary,
+    body[data-theme="contrast"] .btn-accent,
+    body[data-theme="contrast"] .btn-ok { color: #000; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-xs { padding: 4px 8px; font-size: 11.5px; border-radius: 6px; }
+
+    .input {
+      font-family: inherit; font-size: 13.5px;
+      padding: 8px 10px; border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+    }
+
+    /* Scenario switcher */
+    .scenario-tabs {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px;
+    }
+    .sc-tab {
+      text-align: left; padding: 12px 14px; border-radius: 14px;
+      border: 2px solid var(--border); background: var(--surface);
+      color: var(--text); cursor: pointer; font-family: inherit;
+      transition: border-color 0.15s, transform 0.12s, background 0.15s;
+    }
+    .sc-tab:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .sc-tab.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.14);
+    }
+    .sc-tab-badge {
+      display: inline-block; font-size: 11px; font-weight: 800;
+      padding: 2px 8px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      margin-bottom: 5px;
+    }
+
+    /* Stage step bar */
+    .step-nav {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    @media (max-width: 720px) {
+      .step-nav { grid-template-columns: repeat(2, 1fr); }
+    }
+    .step-pill {
+      padding: 10px 11px; border-radius: 12px;
+      border: 2px solid var(--border); background: var(--surface);
+      color: var(--text); cursor: pointer; text-align: left; font-family: inherit;
+      transition: all 0.15s;
+    }
+    .step-pill.active { border-color: var(--primary); background: var(--primary-soft); }
+    .step-pill.solved { border-color: var(--success); background: var(--success-soft); }
+    .step-pill-num { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+    .step-pill-title { font-size: 13px; font-weight: 700; margin-top: 2px; }
+
+    /* Animated SVG Scene Stage */
+    .scene-box {
+      position: relative;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: linear-gradient(180deg, #e0f2fe 0%, #f0fdfa 58%, #fef3c7 100%);
+      padding: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 230px;
+      overflow: hidden;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    body[data-theme="dark"] .scene-box {
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 65%, #134e4a 100%);
+    }
+    .scene-box.solved-glow {
+      border-color: var(--success);
+      box-shadow: 0 0 0 4px rgba(21, 128, 61, 0.16);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes slideTruck {
+      0% { transform: translateX(-18px); }
+      50% { transform: translateX(6px); }
+      100% { transform: translateX(0px); }
+    }
+    @keyframes coinHop {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-9px) scale(1.06); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.85; }
+      50% { opacity: 1; }
+    }
+    .anim-float { animation: floatSlow 3s ease-in-out infinite; }
+    .anim-slide { animation: slideTruck 1.2s ease-out forwards; }
+    .anim-coin { animation: coinHop 1.8s ease-in-out infinite; }
+    .anim-pulse { animation: pulseGlow 2s ease-in-out infinite; }
+
+    /* Balance Scale */
+    .scale-card {
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      padding: 10px 12px;
+      text-align: center;
+      transition: border-color 0.25s, background 0.25s;
+    }
+    .scale-card.ok { border-color: var(--success); background: var(--success-soft); }
+    .scale-card.warn { border-color: var(--warning); background: var(--warning-soft); }
+    #scale-beam-group {
+      transform-origin: 180px 36px;
+      transition: transform 0.45s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    /* Account chips (tap friendly for smartphones!) */
+    .token-tray {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      padding: 10px; border-radius: 12px;
+      background: var(--surface-alt); border: 1px dashed var(--border);
+    }
+    .token-chip {
+      padding: 8px 11px; border-radius: 11px;
+      border: 1.5px solid var(--border); background: var(--surface);
+      color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px;
+      transition: transform 0.1s, border-color 0.15s, box-shadow 0.15s;
+      max-width: 100%;
+    }
+    .token-chip:hover { border-color: var(--primary); transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,0.08); }
+    .token-chip.used { opacity: 0.48; border-style: dashed; }
+    .token-sub { font-size: 11px; font-weight: 600; color: var(--muted); }
+
+    /* Dare / Avere drop panels */
+    .da-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 680px) { .da-grid { grid-template-columns: 1fr; } }
+    .da-col {
+      border-radius: 14px; padding: 12px;
+      border: 2px solid var(--border); background: var(--surface);
+      min-height: 155px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .da-col.dare { border-top: 5px solid #1d4ed8; }
+    .da-col.avere { border-top: 5px solid #0f766e; }
+    .da-col.drag-over { background: var(--primary-soft); border-color: var(--primary); }
+
+    .placed-item {
+      padding: 8px 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-alt);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 12.5px;
+    }
+    .placed-item.good { border-color: var(--success); background: var(--success-soft); }
+    .placed-item.bad { border-color: var(--danger); background: var(--danger-soft); }
+
+    /* Nature badges */
+    .nat {
+      display: inline-block; font-size: 10.5px; font-weight: 800;
+      padding: 2px 6px; border-radius: 6px; letter-spacing: 0.02em;
+    }
+    .nat-VFP { background: #dbeafe; color: #1e40af; }
+    .nat-VFM { background: #ffedd5; color: #9a3412; }
+    .nat-VEP { background: #dcfce7; color: #166534; }
+    .nat-VEM { background: #fee2e2; color: #991b1b; }
+    body[data-theme="dark"] .nat-VFP { background: #1e3a8a; color: #bfdbfe; }
+    body[data-theme="dark"] .nat-VFM { background: #7c2d12; color: #fed7aa; }
+    body[data-theme="dark"] .nat-VEP { background: #14532d; color: #bbf7d0; }
+    body[data-theme="dark"] .nat-VEM { background: #7f1d1d; color: #fecaca; }
+
+    /* Feedback box */
+    .fb {
+      padding: 12px 14px; border-radius: 12px;
+      font-size: 13.5px; font-weight: 600; border: 1.5px solid transparent;
+    }
+    .fb-ok { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+    .fb-err { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+    .fb-info { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+    /* T-Accounts (Mastrini) */
+    .mastrini-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px;
+    }
+    .t-acc {
+      border: 1px solid var(--border); border-radius: 12px;
+      background: var(--surface); overflow: hidden; font-size: 12px;
+    }
+    .t-head {
+      background: var(--surface-alt); padding: 6px 8px;
+      font-weight: 800; text-align: center; border-bottom: 2px solid var(--text);
+      font-size: 11.5px;
+    }
+    .t-body { display: grid; grid-template-columns: 1fr 1fr; min-height: 54px; }
+    .t-side { padding: 6px 7px; }
+    .t-side.d { border-right: 2px solid var(--text); text-align: right; }
+    .t-side.a { text-align: right; }
+    .t-foot {
+      border-top: 1px dashed var(--border); padding: 4px 8px;
+      font-size: 11px; font-weight: 700; display: flex; justify-content: space-between;
+      background: var(--surface-alt);
+    }
+
+    /* Journal Table (Schema Scritture Generate) */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+    table.journal {
+      width: 100%; border-collapse: collapse; font-size: 13px;
+      background: var(--surface);
+    }
+    table.journal th {
+      background: var(--surface-alt); text-align: left;
+      padding: 9px 10px; border-bottom: 2px solid var(--border);
+      font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted);
+    }
+    table.journal td {
+      padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle;
+    }
+    table.journal tr.step-sep td {
+      background: var(--primary-soft); font-weight: 800; color: var(--primary);
+      font-size: 12.5px; padding: 7px 10px;
+    }
+    table.journal tr.pending-row td { opacity: 0.55; font-style: italic; }
+    table.journal td.num, table.journal th.num { text-align: right; white-space: nowrap; }
+
+    /* KPI mini cards */
+    .kpi {
+      border-radius: 12px; padding: 11px 13px;
+      border: 1px solid var(--border); background: var(--surface-alt);
+    }
+    .kpi-lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 3px; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card { box-shadow: none; border: 1px solid #999; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div id="reading-ruler" aria-hidden="true"></div>
+
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">🧳</div>
+        <div>
+          <div style="font-weight:800;font-size:15.5px;line-height:1.15;">Il Ciclo della Valigia — Turismo, IVA &amp; Partita Doppia</div>
+          <div style="font-size:12px;color:var(--muted);">Ambiente Animato Interattivo · Conti Reali ContaScuola · Schema Libro Giornale Live</div>
+        </div>
+      </div>
+      <div class="row-wrap">
+        <button class="btn btn-sm" id="btn-sfx" onclick="toggleSfx()">🔊 Suoni: ON</button>
+        <button class="btn btn-sm" onclick="speakCurrentStory()">🎙️ Ascolta Tappa</button>
+        <button class="btn btn-sm" onclick="toggleUdlBar()">♿ UDL / DSA</button>
+        <a class="btn btn-sm" href="./laboratori.html">🧪 Laboratori</a>
+        <a class="btn btn-sm btn-primary" href="./index.html">📒 Prima Nota</a>
+      </div>
+    </div>
+
+    <div id="udl-bar" class="udl-bar hidden">
+      <div class="row-wrap">
+        <strong>Tema:</strong>
+        <button class="btn btn-xs" onclick="setTheme('default')">Chiaro</button>
+        <button class="btn btn-xs" onclick="setTheme('crema')">Crema DSA</button>
+        <button class="btn btn-xs" onclick="setTheme('dark')">Scuro</button>
+        <button class="btn btn-xs" onclick="setTheme('contrast')">Alto Contrasto</button>
+      </div>
+      <div class="row-wrap">
+        <strong>Font:</strong>
+        <button class="btn btn-xs" onclick="setFont('default')">Atkinson</button>
+        <button class="btn btn-xs" onclick="setFont('lexend')">Lexend</button>
+        <button class="btn btn-xs" onclick="setFont('dyslexic')">OpenDyslexic</button>
+        <button class="btn btn-xs" onclick="document.body.classList.toggle('udl-spacing')">Spaziatura+</button>
+        <button class="btn btn-xs" onclick="document.body.classList.toggle('udl-ruler')">Righello</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container stack">
+
+    <!-- 1. IDENTIFICAZIONE STUDENTE & SELETTORE SCENARIO -->
+    <section class="card stack">
+      <div class="row-between no-print">
+        <div>
+          <h1 style="margin:0;font-size:18px;">Scegli la storia turistica da animare e registrare</h1>
+          <p style="margin:3px 0 0;font-size:13px;color:var(--muted);">
+            Completa le 4 tappe di ogni ciclo: vedrai muoversi le scene, quadrare la bilancia, riempirsi i Mastrini e costruirsi automaticamente lo <strong>Schema delle Scritture Generate</strong>.
+          </p>
+        </div>
+        <div class="row-wrap">
+          <input id="inp-classe" class="input mono" style="width:110px;text-transform:uppercase;" placeholder="Classe" value="3ATUR" aria-label="Codice Classe" />
+          <input id="inp-studente" class="input mono" style="width:165px;text-transform:uppercase;" placeholder="Nome / Codice" aria-label="Codice Studente" />
+          <button class="btn btn-ok btn-sm" onclick="submitToCloud()">☁️ Consegna al Docente</button>
+        </div>
+      </div>
+      <div id="cloud-fb" class="fb hidden no-print"></div>
+
+      <div class="scenario-tabs no-print" id="scenario-tabs"></div>
+      <div class="step-nav no-print" id="step-nav"></div>
+    </section>
+
+    <!-- 2. PALCOSCENICO ANIMATO + BILANCIA DARE/AVERE -->
+    <section class="grid-2 no-print">
+      <div class="card stack" style="gap:12px;">
+        <div class="row-between">
+          <span id="stage-badge" class="nat nat-VFP" style="font-size:12px;padding:4px 9px;">Tappa 1 / 4</span>
+          <div class="row-wrap">
+            <button class="btn btn-xs" onclick="showHint()">💡 Aiuto Rapido</button>
+            <button class="btn btn-xs" onclick="autoFillCurrentStep()" title="Compila la scrittura per studiarla">✨ Mostra Soluzione</button>
+          </div>
+        </div>
+        <h2 id="stage-title" style="margin:0;font-size:18px;"></h2>
+        <div id="stage-svg-box" class="scene-box" aria-live="polite"></div>
+        <div id="stage-story" style="font-size:14px;background:var(--surface-alt);padding:12px;border-radius:12px;border-left:4px solid var(--primary);"></div>
+        <div id="stage-hint" class="fb fb-info hidden"></div>
+      </div>
+
+      <div class="card stack" style="gap:12px;">
+        <!-- Bilancia Animata -->
+        <div id="scale-card" class="scale-card">
+          <div class="row-between" style="font-size:12.5px;font-weight:800;margin-bottom:4px;">
+            <span style="color:#1d4ed8;">DARE: <span id="lbl-dare" class="mono tabular-nums">€ 0,00</span></span>
+            <span id="scale-status">⚖️ Inserisci i conti</span>
+            <span style="color:#0f766e;">AVERE: <span id="lbl-avere" class="mono tabular-nums">€ 0,00</span></span>
+          </div>
+          <svg viewBox="0 0 360 96" style="max-width:340px;width:100%;height:auto;" aria-hidden="true">
+            <rect x="130" y="84" width="100" height="8" rx="4" fill="#64748b"/>
+            <rect x="175" y="34" width="10" height="52" rx="3" fill="#475569"/>
+            <g id="scale-beam-group">
+              <rect x="46" y="32" width="268" height="8" rx="4" fill="#0f766e"/>
+              <circle cx="180" cy="36" r="7" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+              <!-- Piatto Dare -->
+              <line x1="68" y1="40" x2="48" y2="66" stroke="#64748b" stroke-width="2"/>
+              <line x1="68" y1="40" x2="88" y2="66" stroke="#64748b" stroke-width="2"/>
+              <path d="M40 66 Q68 80 96 66 Z" fill="#1d4ed8"/>
+              <text x="68" y="61" text-anchor="middle" font-size="10" font-weight="800" fill="#1d4ed8">DARE</text>
+              <!-- Piatto Avere -->
+              <line x1="292" y1="40" x2="272" y2="66" stroke="#64748b" stroke-width="2"/>
+              <line x1="292" y1="40" x2="312" y2="66" stroke="#64748b" stroke-width="2"/>
+              <path d="M264 66 Q292 80 320 66 Z" fill="#0f766e"/>
+              <text x="292" y="61" text-anchor="middle" font-size="10" font-weight="800" fill="#0f766e">AVERE</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Vassoio Mattoncini Conto (Tap + Drag&Drop per Smartphone e PC) -->
+        <div>
+          <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;color:var(--muted);">
+            🧩 MATTONCINI CONTO — Tocca <span style="color:#1d4ed8;">+DARE</span> o <span style="color:#0f766e;">+AVERE</span> (oppure trascina):
+          </div>
+          <div id="token-tray" class="token-tray"></div>
+        </div>
+
+        <!-- Colonne Dare e Avere -->
+        <div class="da-grid">
+          <div class="da-col dare" id="drop-dare" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="handleDrop(event,'D')">
+            <div class="row-between">
+              <strong style="color:#1d4ed8;font-size:13.5px;">📥 DARE (Sinistra)</strong>
+              <span class="mono" style="font-size:11px;color:var(--muted);">VF+ · VE−</span>
+            </div>
+            <div id="list-dare" class="stack" style="gap:6px;"></div>
+          </div>
+          <div class="da-col avere" id="drop-avere" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="handleDrop(event,'A')">
+            <div class="row-between">
+              <strong style="color:#0f766e;font-size:13.5px;">📤 AVERE (Destra)</strong>
+              <span class="mono" style="font-size:11px;color:var(--muted);">VF− · VE+</span>
+            </div>
+            <div id="list-avere" class="stack" style="gap:6px;"></div>
+          </div>
+        </div>
+
+        <div class="row-wrap">
+          <button class="btn btn-primary" onclick="verifyStep()">✅ Verifica Scrittura</button>
+          <button class="btn" onclick="resetCurrentStep()">🔄 Svuota Tappa</button>
+          <button class="btn btn-accent" onclick="sendCurrentStepToPrimaNota()">📤 Invia a Prima Nota ContaScuola</button>
+          <button class="btn btn-ok hidden" id="btn-next-step" onclick="nextStep()">Tappa Successiva →</button>
+        </div>
+        <div id="step-fb" class="fb hidden"></div>
+      </div>
+    </section>
+
+    <!-- 3. CRUSCOTTO ECONOMICO LIVE (BANCA, COMUNE, IVA, UTILE) -->
+    <section class="card stack">
+      <div class="row-between">
+        <div>
+          <h2 style="margin:0;font-size:16.5px;">📊 Cruscotto Live dell'Hotel (aggiornato dalle tappe risolte)</h2>
+          <div id="scenario-eureka" style="font-size:13px;color:var(--muted);margin-top:2px;"></div>
+        </div>
+        <div id="progress-pill" class="nat nat-VEP" style="font-size:12px;padding:4px 10px;">0 / 4 Tappe completate</div>
+      </div>
+      <div class="grid-3" id="kpi-grid"></div>
+    </section>
+
+    <!-- 4. SCHEMA DELLE SCRITTURE GENERATE (LIBRO GIORNALE COMPLETO) -->
+    <section class="card stack" id="journal-section">
+      <div class="row-between">
+        <div>
+          <h2 style="margin:0;font-size:17px;">📜 Schema delle Scritture Generate (Libro Giornale del Ciclo)</h2>
+          <p style="margin:3px 0 0;font-size:13px;color:var(--muted);">
+            Ogni scrittura completata appare qui in formato Libro Giornale con <strong>Codice, Conto reale ContaScuola, Variazione (VF/VE), Dare e Avere</strong>.
+          </p>
+        </div>
+        <div class="row-wrap no-print">
+          <button class="btn btn-sm" id="btn-reveal-all" onclick="toggleRevealAllJournal()">👁️ Mostra Schema Completo (Tutte le 4 Tappe)</button>
+          <button class="btn btn-sm" onclick="window.print()">🖨️ Stampa Scheda Scritture</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="journal">
+          <thead>
+            <tr>
+              <th style="width:90px;">Tappa / Caus.</th>
+              <th style="width:80px;">Codice</th>
+              <th>Conto (Piano dei Conti ContaScuola)</th>
+              <th style="width:90px;">Variazione</th>
+              <th>Significato Operativo</th>
+              <th class="num" style="width:110px;">Dare (€)</th>
+              <th class="num" style="width:110px;">Avere (€)</th>
+              <th class="no-print" style="width:92px;">Prima Nota</th>
+            </tr>
+          </thead>
+          <tbody id="journal-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. MASTRINI A T IN TEMPO REALE -->
+    <section class="card stack">
+      <div class="row-between">
+        <div>
+          <h2 style="margin:0;font-size:16.5px;">📚 Mastrini a T del Ciclo (Situazione Contabile Live)</h2>
+          <p style="margin:2px 0 0;font-size:12.5px;color:var(--muted);">
+            Osserva come i conti transitori (<code>14.01 Debiti v/fornitori</code>, <code>14.04 Clienti c/acconti</code>, <code>14.13 Comune</code>, <code>16.01/16.02 IVA</code>) si aprono e poi si chiudono a zero!
+          </p>
+        </div>
+      </div>
+      <div id="mastrini-grid" class="mastrini-grid"></div>
+    </section>
+  </main>
+
+  <script src="./piano_conti_ite.js"></script>
+  <script>
+    // =========================================================================
+    // CONTI REALI ALLINEATI AL 100% CON piano_conti_ite.js DI CONTASCUOLA
+    // =========================================================================
+    const fmt = (n) => '€ ' + Number(n || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtNum = (n) => Number(n || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const SCENARIOS = {
+      weekend: {
+        id: 'weekend',
+        icon: '🏨',
+        level: 'Livello Base · 3ª Turismo',
+        title: '1. Il Weekend in Hotel',
+        subtitle: 'Derrate, Check-out POS con Art. 15, Pagamento Comune e F24 IVA',
+        eureka: '💡 Osserva il finale: Banca netta € 200,00 = Utile € 200,00! Né l’IVA (€ 20 allo Stato) né l’Imposta di soggiorno (€ 8 al Comune) sono ricavi dell’hotel.',
+        steps: [
+          {
+            num: 1,
+            short: '1. Arrivo Derrate',
+            causale: 'HA',
+            doc: 'Fattura Acquisto n. 41',
+            title: 'Tappa 1 — Arriva il furgone delle derrate alimentari (IVA 10%)',
+            story: 'Il fornitore salentino consegna frutta, olio e prodotti per colazioni e cene: imponibile <strong>€ 200,00</strong> + <strong>IVA 10% (€ 20,00)</strong> = totale fattura <strong>€ 220,00</strong> con pagamento differito a 30 giorni.',
+            hint: 'In DARE metti il Costo (20.05 Derrate € 200) e l’IVA ns/credito (16.01 € 20). In AVERE metti il debito totale verso il fornitore (14.01 € 220).',
+            rows: [
+              { side: 'D', codice: '20.05', conto: 'Derrate alimentari e bevande c/acquisti', nat: 'COSTO', varTag: 'VE−', amount: 200, desc: 'Costo derrate cucina e colazioni' },
+              { side: 'D', codice: '16.01', conto: 'IVA ns/credito', nat: 'IVA', varTag: 'VF+', amount: 20, desc: 'IVA 10% detraibile su acquisto' },
+              { side: 'A', codice: '14.01', conto: 'Debiti v/fornitori', nat: 'PASSIVO', varTag: 'VF−', amount: 220, desc: 'Debito v/fornitore alimentare (30 gg)' }
+            ]
+          },
+          {
+            num: 2,
+            short: '2. Check-out POS',
+            causale: 'HV',
+            doc: 'Fattura Check-out n. 104',
+            title: 'Tappa 2 — Check-out Ospiti con POS e Imposta di Soggiorno (Art. 15)',
+            story: 'Gli ospiti lasciano la camera pagando subito col <strong>POS (Banca X c/c)</strong>: pernottamento <strong>€ 300,00</strong>, cena al ristorante <strong>€ 100,00</strong>, IVA 10% <strong>€ 40,00</strong> e imposta di soggiorno <strong>€ 8,00</strong> (esclusa IVA ex Art. 15). Totale incassato: <strong>€ 448,00</strong>.',
+            hint: 'In DARE entra l’intero incasso POS in Banca (06.01 € 448). In AVERE separa Alloggio (€ 300), Ristorazione (€ 100), IVA ns/debito (€ 40) e Debiti v/Comune (€ 8).',
+            rows: [
+              { side: 'D', codice: '06.01', conto: 'Banca X c/c', nat: 'ATTIVO', varTag: 'VF+', amount: 448, desc: 'Incasso immediato tramite POS al check-out' },
+              { side: 'A', codice: '30.09', conto: 'Ricavi prestazioni alberghiere (Alloggio)', nat: 'RICAVO', varTag: 'VE+', amount: 300, desc: 'Ricavo camere (imponibile 10%)' },
+              { side: 'A', codice: '30.10', conto: 'Ricavi ristorazione e bar', nat: 'RICAVO', varTag: 'VE+', amount: 100, desc: 'Ricavo cene e bar (imponibile 10%)' },
+              { side: 'A', codice: '16.02', conto: 'IVA ns/debito', nat: 'IVA', varTag: 'VF−', amount: 40, desc: 'IVA 10% incassata per conto dello Stato' },
+              { side: 'A', codice: '14.13', conto: 'Debiti v/Comune per imposta di soggiorno', nat: 'PASSIVO', varTag: 'VF−', amount: 8, desc: 'Imposta Art. 15 da riversare al Comune' }
+            ]
+          },
+          {
+            num: 3,
+            short: '3. Pagamento & Comune',
+            causale: 'PG',
+            doc: 'Bonifici Bancari n. 12-13',
+            title: 'Tappa 3 — Pagamento fornitore e riversamento al Comune',
+            story: 'L’hotel dispone due bonifici dal conto <strong>Banca X c/c</strong>: paga il fornitore delle derrate (<strong>€ 220,00</strong>) e riversa l’imposta di soggiorno al Comune (<strong>€ 8,00</strong>). Uscita totale di banca: <strong>€ 228,00</strong>.',
+            hint: 'I due debiti si chiudono in DARE (14.01 € 220 e 14.13 € 8 → i loro mastrini vanno a ZERO!). In AVERE esce denaro dalla Banca (06.01 € 228).',
+            rows: [
+              { side: 'D', codice: '14.01', conto: 'Debiti v/fornitori', nat: 'PASSIVO', varTag: 'VF+', amount: 220, desc: 'Estinzione debito fornitore derrate' },
+              { side: 'D', codice: '14.13', conto: 'Debiti v/Comune per imposta di soggiorno', nat: 'PASSIVO', varTag: 'VF+', amount: 8, desc: 'Riversamento imposta di soggiorno al Comune' },
+              { side: 'A', codice: '06.01', conto: 'Banca X c/c', nat: 'ATTIVO', varTag: 'VF−', amount: 228, desc: 'Uscita complessiva per i due bonifici' }
+            ]
+          },
+          {
+            num: 4,
+            short: '4. F24 IVA & Utile',
+            causale: 'IV',
+            doc: 'Modello F24 IVA',
+            title: 'Tappa 4 — Liquidazione e versamento IVA allo Stato (F24)',
+            story: 'A fine mese l’hotel compensa l’<strong>IVA ns/debito (€ 40,00)</strong> con l’<strong>IVA ns/credito (€ 20,00)</strong> e versa la differenza di <strong>€ 20,00</strong> allo Stato tramite Modello F24 da Banca X c/c.',
+            hint: 'Chiudi IVA ns/debito in DARE (€ 40), chiudi IVA ns/credito in AVERE (€ 20) e versa la differenza dalla Banca in AVERE (€ 20).',
+            rows: [
+              { side: 'D', codice: '16.02', conto: 'IVA ns/debito', nat: 'IVA', varTag: 'VF+', amount: 40, desc: 'Chiusura IVA a debito del periodo' },
+              { side: 'A', codice: '16.01', conto: 'IVA ns/credito', nat: 'IVA', varTag: 'VF−', amount: 20, desc: 'Compensazione IVA a credito sugli acquisti' },
+              { side: 'A', codice: '06.01', conto: 'Banca X c/c', nat: 'ATTIVO', varTag: 'VF−', amount: 20, desc: 'Versamento netto F24 all’Erario' }
+            ]
+          }
+        ]
+      },
+
+      gruppo: {
+        id: 'gruppo',
+        icon: '🚌',
+        level: 'Livello Intermedio · 3ª/4ª Turismo',
+        title: '2. Gruppo Tour Operator + Acconto',
+        subtitle: 'Acconto anticipato, Transfer esterno, Fattura a saldo con storno, Incasso 30 gg',
+        eureka: '💡 Osserva il mastrino 14.04 Clienti c/acconti: si apre in Avere (€ 400) alla prenotazione e si chiude a ZERO in Dare al check-out, evitando di pagare due volte l’IVA!',
+        steps: [
+          {
+            num: 1,
+            short: '1. Acconto Gruppo',
+            causale: 'HV',
+            doc: 'Fattura Acconto n. 18',
+            title: 'Tappa 1 — Incasso dell’acconto prima dell’arrivo del pullman',
+            story: 'Il Tour Operator “Salento Discovery” versa un acconto di <strong>€ 440,00</strong> con bonifico (<strong>€ 400,00</strong> imponibile + <strong>€ 40,00</strong> IVA 10%). Attenzione: non è ancora un ricavo, ma un debito verso il cliente!',
+            hint: 'In DARE entra il bonifico in Banca (06.01 € 440). In AVERE nascono Clienti c/acconti (14.04 € 400) e IVA ns/debito sull’acconto (16.02 € 40).',
+            rows: [
+              { side: 'D', codice: '06.01', conto: 'Banca X c/c', nat: 'ATTIVO', varTag: 'VF+', amount: 440, desc: 'Bonifico ricevuto dal Tour Operator come acconto' },
+              { side: 'A', codice: '14.04', conto: 'Clienti c/acconti', nat: 'PASSIVO', varTag: 'VF−', amount: 400, desc: 'Obbligo di prestare il soggiorno futuro (no ricavo!)' },
+              { side: 'A', codice: '16.02', conto: 'IVA ns/debito', nat: 'IVA', varTag: 'VF−', amount: 40, desc: 'IVA 10% obbligatoria sulla fattura di acconto' }
+            ]
+          },
+          {
+            num: 2,
+            short: '2. Servizio Transfer',
+            causale: 'SR',
+            doc: 'Fattura Transfer n. 92',
+            title: 'Tappa 2 — Acquisto servizio transfer e guida esterna (IVA 22%)',
+            story: 'Per accogliere il gruppo, l’hotel acquista un servizio transfer privato con guida: <strong>€ 150,00</strong> + <strong>IVA 22% (€ 33,00)</strong> = <strong>€ 183,00</strong>, pagato subito con bonifico bancario.',
+            hint: 'In DARE metti Costi per servizi (20.10 € 150) e IVA ns/credito (16.01 € 33). In AVERE esce Banca X c/c (06.01 € 183).',
+            rows: [
+              { side: 'D', codice: '20.10', conto: 'Costi per servizi', nat: 'COSTO', varTag: 'VE−', amount: 150, desc: 'Servizio transfer e guida per il gruppo' },
+              { side: 'D', codice: '16.01', conto: 'IVA ns/credito', nat: 'IVA', varTag: 'VF+', amount: 33, desc: 'IVA 22% detraibile sul servizio esterno' },
+              { side: 'A', codice: '06.01', conto: 'Banca X c/c', nat: 'ATTIVO', varTag: 'VF−', amount: 183, desc: 'Pagamento immediato con bonifico' }
+            ]
+          },
+          {
+            num: 3,
+            short: '3. Saldo & Storno',
+            causale: 'HV',
+            doc: 'Fattura Saldo n. 119',
+            title: 'Tappa 3 — Check-out del gruppo e Fattura a Saldo (30 gg)',
+            story: 'Il soggiorno vale <strong>€ 800,00</strong> (alloggio) + <strong>€ 200,00</strong> (degustazione) = € 1.000,00 totali. Stornando l’acconto di € 400, l’IVA 10% si calcola solo sul saldo (€ 600 → <strong>€ 60,00</strong>), più <strong>€ 16,00</strong> imposta di soggiorno. Resta un credito di <strong>€ 676,00</strong>.',
+            hint: 'In DARE metti Crediti v/clienti (€ 676) e chiudi Clienti c/acconti (€ 400). In AVERE rileva il 100% dei ricavi (€ 800 + € 200), IVA sul saldo (€ 60) e Comune (€ 16).',
+            rows: [
+              { side: 'D', codice: '05.01', conto: 'Crediti v/clienti', nat: 'ATTIVO', varTag: 'VF+', amount: 676, desc: 'Saldo ancora da incassare dal Tour Operator' },
+              { side: 'D', codice: '14.04', conto: 'Clienti c/acconti', nat: 'PASSIVO', varTag: 'VF+', amount: 400, desc: 'Storno e chiusura a zero dell’acconto iniziale' },
+              { side: 'A', codice: '30.09', conto: 'Ricavi prestazioni alberghiere (Alloggio)', nat: 'RICAVO', varTag: 'VE+', amount: 800, desc: 'Ricavo integrale 4 camere doppie' },
+              { side: 'A', codice: '30.10', conto: 'Ricavi ristorazione e bar', nat: 'RICAVO', varTag: 'VE+', amount: 200, desc: 'Ricavo degustazione prodotti tipici salentini' },
+              { side: 'A', codice: '16.02', conto: 'IVA ns/debito', nat: 'IVA', varTag: 'VF−', amount: 60, desc: 'IVA 10% calcolata solo sul saldo (€ 600)' },
+              { side: 'A', codice: '14.13', conto: 'Debiti v/Comune per imposta di soggiorno', nat: 'PASSIVO', varTag: 'VF−', amount: 16, desc: 'Imposta soggiorno gruppo (8 pax × € 2)' }
+            ]
+          },
+          {
+            num: 4,
+            short: '4. Incasso Saldo',
+            causale: 'IN',
+            doc: 'Bonifico Tour Operator',
+            title: 'Tappa 4 — Incasso del saldo dal Tour Operator a 30 giorni',
+            story: 'A scadenza il Tour Operator salda la fattura con bonifico bancario di <strong>€ 676,00</strong>. Il credito commerciale si estingue e la liquidità entra sul conto corrente dell’hotel.',
+            hint: 'Semplice permutazione finanziaria: DARE Banca X c/c (06.01 € 676) e AVERE Crediti v/clienti (05.01 € 676).',
+            rows: [
+              { side: 'D', codice: '06.01', conto: 'Banca X c/c', nat: 'ATTIVO', varTag: 'VF+', amount: 676, desc: 'Incasso del bonifico a saldo dal Tour Operator' },
+              { side: 'A', codice: '05.01', conto: 'Crediti v/clienti', nat: 'ATTIVO', varTag: 'VF−', amount: 676, desc: 'Chiusura a zero del credito verso il cliente' }
+            ]
+          }
+        ]
+      },
+
+      ota: {
+        id: 'ota',
+        icon: '🌐',
+        level: 'Livello Avanzato · 3ª/4ª Turismo',
+        title: '3. Portale OTA (Booking) + Extra Spa',
+        subtitle: 'Doppia aliquota 10% + 22%, Commissione OTA 15%, Regolamento e Margine Reale',
+        eureka: '💡 Guarda quanto incide la commissione OTA (€ 60) sull’utile: senza prenotazione diretta perdi il 15% sulla camera, mentre l’extra Spa (€ 100 senza provvigione OTA) salva il margine!',
+        steps: [
+          {
+            num: 1,
+            short: '1. Soggiorno + Spa',
+            causale: 'HV',
+            doc: 'Fattura Check-out n. 208',
+            title: 'Tappa 1 — Check-out Ospite OTA con Doppia Aliquota IVA (10% e 22%)',
+            story: 'Una coppia prenotata tramite portale OTA paga col POS: soggiorno <strong>€ 400,00</strong> (IVA 10% = € 40), percorso Spa <strong>€ 100,00</strong> (IVA 22% = € 22) e imposta di soggiorno <strong>€ 4,00</strong>. Totale IVA <strong>€ 62,00</strong>, totale incasso <strong>€ 566,00</strong>.',
+            hint: 'DARE Banca (€ 566). AVERE Alloggio (30.09 € 400), Spa (30.11 € 100), IVA ns/debito totale (16.02 € 62) e Comune (14.13 € 4).',
+            rows: [
+              { side: 'D', codice: '06.01', conto: 'Banca X c/c', nat: 'ATTIVO', varTag: 'VF+', amount: 566, desc: 'Incasso POS soggiorno + percorso benessere Spa' },
+              { side: 'A', codice: '30.09', conto: 'Ricavi prestazioni alberghiere (Alloggio)', nat: 'RICAVO', varTag: 'VE+', amount: 400, desc: 'Ricavo camera soggetto a IVA 10%' },
+              { side: 'A', codice: '30.11', conto: 'Ricavi centro benessere e Spa', nat: 'RICAVO', varTag: 'VE+', amount: 100, desc: 'Upselling Spa in hotel (IVA ordinaria 22%)' },
+              { side: 'A', codice: '16.02', conto: 'IVA ns/debito', nat: 'IVA', varTag: 'VF−', amount: 62, desc: 'IVA mista: € 40 (10%) + € 22 (22%)' },
+              { side: 'A', codice: '14.13', conto: 'Debiti v/Comune per imposta di soggiorno', nat: 'PASSIVO', varTag: 'VF−', amount: 4, desc: 'Imposta di soggiorno Art. 15' }
+            ]
+          },
+          {
+            num: 2,
+            short: '2. Commissione OTA',
+            causale: 'SR',
+            doc: 'Fattura OTA n. 881',
+            title: 'Tappa 2 — Arriva la fattura di provvigione del portale OTA (15% + IVA 22%)',
+            story: 'Il portale OTA fattura il <strong>15%</strong> sul soggiorno (€ 400 × 15% = <strong>€ 60,00</strong>) più <strong>IVA 22% (€ 13,20)</strong> = <strong>€ 73,20</strong> di debito verso il portale. Sulla Spa venduta in reception invece l’OTA non prende commissioni!',
+            hint: 'DARE Provvigioni passive OTA (20.17 € 60) e IVA ns/credito (16.01 € 13,20). AVERE Debiti v/fornitori (14.01 € 73,20).',
+            rows: [
+              { side: 'D', codice: '20.17', conto: 'Provvigioni passive OTA (Booking/Expedia)', nat: 'COSTO', varTag: 'VE−', amount: 60, desc: 'Commissione intermediazione 15% sulla camera' },
+              { side: 'D', codice: '16.01', conto: 'IVA ns/credito', nat: 'IVA', varTag: 'VF+', amount: 13.2, desc: 'IVA 22% detraibile sulla fattura OTA' },
+              { side: 'A', codice: '14.01', conto: 'Debiti v/fornitori', nat: 'PASSIVO', varTag: 'VF−', amount: 73.2, desc: 'Debito verso il portale OTA' }
+            ]
+          },
+          {
+            num: 3,
+            short: '3. Pagamenti',
+            causale: 'PG',
+            doc: 'Addebito SDD + Comune',
+            title: 'Tappa 3 — Pagamento commissione OTA e riversamento al Comune',
+            story: 'Dal conto bancario partono l’addebito SDD della commissione OTA (<strong>€ 73,20</strong>) e il riversamento dell’imposta di soggiorno al Comune (<strong>€ 4,00</strong>): totale uscita <strong>€ 77,20</strong>.',
+            hint: 'Chiudi in DARE Debiti v/fornitori (€ 73,20) e Debiti v/Comune (€ 4,00). In AVERE esce Banca X c/c (€ 77,20).',
+            rows: [
+              { side: 'D', codice: '14.01', conto: 'Debiti v/fornitori', nat: 'PASSIVO', varTag: 'VF+', amount: 73.2, desc: 'Estinzione debito verso il portale OTA' },
+              { side: 'D', codice: '14.13', conto: 'Debiti v/Comune per imposta di soggiorno', nat: 'PASSIVO', varTag: 'VF+', amount: 4, desc: 'Riversamento tassa di soggiorno al Comune' },
+              { side: 'A', codice: '06.01', conto: 'Banca X c/c', nat: 'ATTIVO', varTag: 'VF−', amount: 77.2, desc: 'Uscita bancaria SDD OTA + Comune' }
+            ]
+          },
+          {
+            num: 4,
+            short: '4. F24 & Margine OTA',
+            causale: 'IV',
+            doc: 'Modello F24 IVA',
+            title: 'Tappa 4 — Liquidazione IVA (F24) e verifica del margine reale',
+            story: 'L’hotel compensa <strong>IVA ns/debito (€ 62,00)</strong> con <strong>IVA ns/credito (€ 13,20)</strong> e versa la differenza di <strong>€ 48,80</strong> tramite F24. Guarda il margine netto finale rimasto sul conto!',
+            hint: 'DARE IVA ns/debito (€ 62). AVERE IVA ns/credito (€ 13,20) e Banca X c/c (€ 48,80).',
+            rows: [
+              { side: 'D', codice: '16.02', conto: 'IVA ns/debito', nat: 'IVA', varTag: 'VF+', amount: 62, desc: 'Chiusura IVA a debito (10% + 22%)' },
+              { side: 'A', codice: '16.01', conto: 'IVA ns/credito', nat: 'IVA', varTag: 'VF−', amount: 13.2, desc: 'Compensazione IVA a credito su fattura OTA' },
+              { side: 'A', codice: '06.01', conto: 'Banca X c/c', nat: 'ATTIVO', varTag: 'VF−', amount: 48.8, desc: 'Versamento netto F24 all’Erario' }
+            ]
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // STATO APPLICAZIONE
+    // =========================================================================
+    const state = {
+      scId: 'weekend',
+      stepIdx: 0,
+      sfx: true,
+      revealAllJournal: false,
+      solved: { weekend: new Set(), gruppo: new Set(), ota: new Set() },
+      placed: { D: [], A: [] } // { uid, codice, conto, nat, varTag, amount, desc }
+    };
+
+    function getSc() { return SCENARIOS[state.scId]; }
+    function getStep() { return getSc().steps[state.stepIdx]; }
+
+    // =========================================================================
+    // AUDIO & VOCE GUIDA
+    // =========================================================================
+    let audioCtx = null;
+    function playTone(freq, type = 'sine', duration = 0.12, delay = 0) {
+      if (!state.sfx) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type; o.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        g.gain.setValueAtTime(0.08, audioCtx.currentTime + delay);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(audioCtx.currentTime + delay);
+        o.stop(audioCtx.currentTime + delay + duration + 0.02);
+      } catch (_) {}
+    }
+    function playDrop() { playTone(360, 'triangle', 0.09); }
+    function playWin() { playTone(523.25, 'sine', 0.14, 0); playTone(659.25, 'sine', 0.14, 0.11); playTone(783.99, 'sine', 0.22, 0.22); }
+    function playErr() { playTone(210, 'sawtooth', 0.16, 0); playTone(170, 'sawtooth', 0.18, 0.12); }
+
+    function toggleSfx() {
+      state.sfx = !state.sfx;
+      document.getElementById('btn-sfx').textContent = state.sfx ? '🔊 Suoni: ON' : '🔇 Suoni: OFF';
+    }
+
+    function speakCurrentStory() {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const st = getStep();
+        const plain = (st.title + '. ' + st.story).replace(/<[^>]+>/g, '');
+        const u = new SpeechSynthesisUtterance(plain);
+        u.lang = 'it-IT'; u.rate = 0.98;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // BARRA UDL / DSA
+    // =========================================================================
+    function toggleUdlBar() { document.getElementById('udl-bar').classList.toggle('hidden'); }
+    function setTheme(t) {
+      if (t === 'default') document.body.removeAttribute('data-theme');
+      else document.body.setAttribute('data-theme', t);
+    }
+    function setFont(f) {
+      if (f === 'default') document.body.removeAttribute('data-font');
+      else document.body.setAttribute('data-font', f);
+    }
+    document.addEventListener('mousemove', (e) => {
+      const r = document.getElementById('reading-ruler');
+      if (r) r.style.top = (e.clientY - 18) + 'px';
+    });
+
+    // =========================================================================
+    // SCENE SVG ANIMATE (12 SCENE TURISTICHE SU MISURA!)
+    // =========================================================================
+    function renderStageSvg(scId, stepNum, solved) {
+      const badge = solved
+        ? `<g><rect x="148" y="8" width="184" height="26" rx="13" fill="#15803d"/><text x="240" y="25" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">✅ SCRITTURA REGISTRATA!</text></g>`
+        : `<g><rect x="136" y="8" width="208" height="24" rx="12" fill="#0f172a" opacity="0.78"/><text x="240" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fde047">⚡ Completa Dare e Avere per animare</text></g>`;
+
+      // Hotel building reusable block
+      const hotelSvg = `
+        <rect x="330" y="56" width="122" height="122" rx="10" fill="#0f766e"/>
+        <rect x="342" y="42" width="98" height="20" rx="6" fill="#f59e0b"/>
+        <text x="391" y="56" text-anchor="middle" font-size="10.5" font-weight="900" fill="#0f172a">HOTEL SALENTO</text>
+        <rect x="346" y="74" width="22" height="20" rx="3" fill="#fef08a"/>
+        <rect x="380" y="74" width="22" height="20" rx="3" fill="#fef08a"/>
+        <rect x="414" y="74" width="22" height="20" rx="3" fill="#fef08a"/>
+        <rect x="346" y="106" width="22" height="20" rx="3" fill="#bae6fd"/>
+        <rect x="380" y="106" width="22" height="20" rx="3" fill="#bae6fd"/>
+        <rect x="414" y="106" width="22" height="20" rx="3" fill="#bae6fd"/>
+        <rect x="376" y="140" width="30" height="38" rx="4" fill="#1e293b"/>
+      `;
+
+      // SCENARIO 1: WEEKEND IN HOTEL
+      if (scId === 'weekend') {
+        if (stepNum === 1) {
+          return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+            <rect x="0" y="170" width="480" height="30" fill="#94a3b8"/>
+            <line x1="10" y1="185" x2="470" y2="185" stroke="#fff" stroke-width="3" stroke-dasharray="18 14"/>
+            ${hotelSvg}
+            <g class="${solved ? 'anim-slide' : ''}">
+              <rect x="34" y="102" width="112" height="58" rx="8" fill="#1d4ed8"/>
+              <rect x="146" y="120" width="42" height="40" rx="6" fill="#2563eb"/>
+              <rect x="155" y="127" width="24" height="15" rx="3" fill="#e0f2fe"/>
+              <circle cx="66" cy="164" r="13" fill="#1e293b"/><circle cx="66" cy="164" r="5" fill="#cbd5e1"/>
+              <circle cx="164" cy="164" r="13" fill="#1e293b"/><circle cx="164" cy="164" r="5" fill="#cbd5e1"/>
+              <text x="90" y="128" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">🍅 DERRATE</text>
+              <text x="90" y="146" text-anchor="middle" font-size="11" font-weight="700" fill="#fde047">€ 200 + IVA € 20</text>
+            </g>
+            <g class="${solved ? 'anim-float' : ''}">
+              <rect x="206" y="84" width="106" height="46" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+              <text x="259" y="104" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">🧾 Fattura 30 gg</text>
+              <text x="259" y="120" text-anchor="middle" font-size="12" font-weight="900" fill="#b45309">Debito € 220,00</text>
+            </g>
+            ${badge}
+          </svg>`;
+        }
+        if (stepNum === 2) {
+          return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+            <rect x="0" y="168" width="480" height="32" fill="#e2e8f0"/>
+            <!-- Valigia animata -->
+            <g class="${solved ? 'anim-float' : ''}">
+              <rect x="44" y="96" width="66" height="72" rx="10" fill="#ea580c" stroke="#9a3412" stroke-width="2.5"/>
+              <rect x="64" y="76" width="26" height="20" rx="5" fill="none" stroke="#334155" stroke-width="4"/>
+              <line x1="62" y1="96" x2="62" y2="168" stroke="#fed7aa" stroke-width="4"/>
+              <line x1="92" y1="96" x2="92" y2="168" stroke="#fed7aa" stroke-width="4"/>
+              <text x="77" y="138" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">CHECK-OUT</text>
+            </g>
+            <!-- POS Banca -->
+            <rect x="148" y="66" width="126" height="102" rx="12" fill="#1e293b"/>
+            <rect x="160" y="78" width="102" height="40" rx="6" fill="${solved ? '#22c55e' : '#38bdf8'}"/>
+            <text x="211" y="96" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">💳 POS BANCA</text>
+            <text x="211" y="112" text-anchor="middle" font-size="13" font-weight="900" fill="#0f172a">€ 448,00</text>
+            <text x="211" y="140" text-anchor="middle" font-size="10.5" fill="#cbd5e1">Alloggio € 300 + Cena € 100</text>
+            <text x="211" y="156" text-anchor="middle" font-size="10.5" fill="#fde047">IVA 10%: € 40</text>
+            <!-- Salvadanaio Comune -->
+            <g class="${solved ? 'anim-coin' : ''}">
+              <rect x="314" y="78" width="132" height="86" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+              <text x="380" y="102" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">🏛️ CASSA COMUNE</text>
+              <text x="380" y="124" text-anchor="middle" font-size="16" font-weight="900" fill="#b45309">+ € 8,00</text>
+              <text x="380" y="144" text-anchor="middle" font-size="10" font-weight="700" fill="#78350f">Art. 15 (NON è ricavo!)</text>
+            </g>
+            ${badge}
+          </svg>`;
+        }
+        if (stepNum === 3) {
+          return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+            <!-- Banca al centro -->
+            <rect x="34" y="64" width="128" height="106" rx="14" fill="#1d4ed8"/>
+            <text x="98" y="92" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">🏦 BANCA X C/C</text>
+            <text x="98" y="118" text-anchor="middle" font-size="16" font-weight="900" fill="#fde047">− € 228,00</text>
+            <text x="98" y="144" text-anchor="middle" font-size="10.5" fill="#dbeafe">Uscita 2 bonifici</text>
+            <!-- Frecce -->
+            <path d="M168 96 L286 82" stroke="#0f766e" stroke-width="4" stroke-dasharray="6 4"/>
+            <path d="M168 134 L286 146" stroke="#d97706" stroke-width="4" stroke-dasharray="6 4"/>
+            <!-- Fornitore saldato -->
+            <g class="${solved ? 'anim-float' : ''}">
+              <rect x="292" y="52" width="156" height="58" rx="12" fill="${solved ? '#dcfce7' : '#ffffff'}" stroke="#15803d" stroke-width="2"/>
+              <text x="370" y="75" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">🚚 Fornitore Derrate</text>
+              <text x="370" y="95" text-anchor="middle" font-size="12" font-weight="900" fill="#15803d">${solved ? 'SALDATO € 220 → Debito € 0' : 'Da pagare € 220,00'}</text>
+            </g>
+            <!-- Comune saldato -->
+            <g class="${solved ? 'anim-coin' : ''}">
+              <rect x="292" y="122" width="156" height="58" rx="12" fill="${solved ? '#dcfce7' : '#fef3c7'}" stroke="#d97706" stroke-width="2"/>
+              <text x="370" y="145" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">🏛️ Comune (Art. 15)</text>
+              <text x="370" y="165" text-anchor="middle" font-size="12" font-weight="900" fill="#b45309">${solved ? 'RIVERSATO € 8 → Debito € 0' : 'Da riversare € 8,00'}</text>
+            </g>
+            ${badge}
+          </svg>`;
+        }
+        return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+          <rect x="28" y="58" width="130" height="114" rx="14" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+          <text x="93" y="84" text-anchor="middle" font-size="11.5" font-weight="800" fill="#4c1d95">🧾 COMPENSAZIONE</text>
+          <text x="93" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">IVA Debito: € 40</text>
+          <text x="93" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">− IVA Credito: € 20</text>
+          <text x="93" y="154" text-anchor="middle" font-size="13.5" font-weight="900" fill="#6d28d9">= F24 € 20,00</text>
+          <g class="${solved ? 'anim-coin' : ''}">
+            <rect x="184" y="64" width="114" height="102" rx="14" fill="#1e293b"/>
+            <text x="241" y="96" text-anchor="middle" font-size="12" font-weight="800" fill="#fde047">🏛️ ERARIO</text>
+            <text x="241" y="122" text-anchor="middle" font-size="16" font-weight="900" fill="#ffffff">F24 € 20</text>
+            <text x="241" y="146" text-anchor="middle" font-size="10.5" fill="#94a3b8">${solved ? 'Versato da Banca!' : 'In attesa F24'}</text>
+          </g>
+          <g class="${solved ? 'anim-float' : ''}">
+            <rect x="322" y="58" width="132" height="114" rx="14" fill="#dcfce7" stroke="#15803d" stroke-width="2.5"/>
+            <text x="388" y="86" text-anchor="middle" font-size="11.5" font-weight="800" fill="#166534">🏆 UTILE WEEKEND</text>
+            <text x="388" y="116" text-anchor="middle" font-size="18" font-weight="900" fill="#15803d">€ 200,00</text>
+            <text x="388" y="140" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">Ricavi 400 − Costi 200</text>
+            <text x="388" y="158" text-anchor="middle" font-size="10" font-weight="800" fill="#0f766e">Saldo Banca = € 200!</text>
+          </g>
+          ${badge}
+        </svg>`;
+      }
+
+      // SCENARIO 2: GRUPPO TOUR OPERATOR
+      if (scId === 'gruppo') {
+        if (stepNum === 1) {
+          return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+            <rect x="26" y="78" width="154" height="84" rx="14" fill="#0284c7"/>
+            <text x="103" y="106" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">🚌 TOUR OPERATOR</text>
+            <text x="103" y="128" text-anchor="middle" font-size="11.5" fill="#e0f2fe">Prenota 4 camere (8 pax)</text>
+            <text x="103" y="148" text-anchor="middle" font-size="13" font-weight="900" fill="#fde047">Bonifico € 440,00</text>
+            <g class="${solved ? 'anim-coin' : ''}">
+              <rect x="218" y="64" width="234" height="112" rx="14" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+              <text x="335" y="90" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">🏦 CASSAFORTE ACCONTI (14.04)</text>
+              <text x="335" y="116" text-anchor="middle" font-size="15" font-weight="900" fill="#0f172a">Clienti c/acconti: € 400,00</text>
+              <text x="335" y="138" text-anchor="middle" font-size="12" font-weight="800" fill="#b45309">+ IVA ns/debito 10%: € 40,00</text>
+              <text x="335" y="160" text-anchor="middle" font-size="10.5" fill="#475569">Non è ancora un ricavo: il gruppo arriverà!</text>
+            </g>
+            ${badge}
+          </svg>`;
+        }
+        if (stepNum === 2) {
+          return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+            <rect x="0" y="168" width="480" height="32" fill="#94a3b8"/>
+            <g class="${solved ? 'anim-slide' : ''}">
+              <rect x="44" y="94" width="166" height="66" rx="12" fill="#f59e0b"/>
+              <rect x="60" y="106" width="38" height="24" rx="4" fill="#e0f2fe"/>
+              <rect x="108" y="106" width="38" height="24" rx="4" fill="#e0f2fe"/>
+              <rect x="156" y="106" width="42" height="24" rx="4" fill="#e0f2fe"/>
+              <circle cx="82" cy="164" r="14" fill="#1e293b"/><circle cx="174" cy="164" r="14" fill="#1e293b"/>
+              <text x="127" y="148" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">🚐 TRANSFER &amp; GUIDA</text>
+            </g>
+            <g class="${solved ? 'anim-float' : ''}">
+              <rect x="242" y="66" width="210" height="96" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+              <text x="347" y="92" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">🧾 Servizio Esterno (IVA 22%)</text>
+              <text x="347" y="116" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">Costo € 150 + IVA € 33</text>
+              <text x="347" y="142" text-anchor="middle" font-size="13" font-weight="900" fill="#b91c1c">Bonifico uscito: € 183,00</text>
+            </g>
+            ${badge}
+          </svg>`;
+        }
+        if (stepNum === 3) {
+          return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+            <rect x="22" y="62" width="144" height="114" rx="14" fill="${solved ? '#dcfce7' : '#fef3c7'}" stroke="#0f766e" stroke-width="2"/>
+            <text x="94" y="88" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">🔓 STORNO ACCONTO</text>
+            <text x="94" y="116" text-anchor="middle" font-size="15" font-weight="900" fill="#15803d">14.04 → € 400 D</text>
+            <text x="94" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">${solved ? 'Mastrino 14.04 = € 0!' : 'Chiude l’acconto!'}</text>
+            <g class="${solved ? 'anim-float' : ''}">
+              <rect x="184" y="54" width="274" height="126" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>
+              <text x="321" y="80" text-anchor="middle" font-size="12" font-weight="900" fill="#1d4ed8">🧾 FATTURA A SALDO GRUPPO (30 gg)</text>
+              <text x="321" y="102" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Alloggio € 800 + Degustazione € 200 = € 1.000</text>
+              <text x="321" y="122" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">IVA 10% solo sul saldo (€ 600) = € 60,00</text>
+              <text x="321" y="142" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">Imposta soggiorno (8 pax): € 16,00</text>
+              <text x="321" y="166" text-anchor="middle" font-size="13.5" font-weight="900" fill="#1d4ed8">Credito residuo cliente: € 676,00</text>
+            </g>
+            ${badge}
+          </svg>`;
+        }
+        return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+          <rect x="30" y="66" width="160" height="104" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="110" y="94" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">📄 05.01 CREDITI</text>
+          <text x="110" y="124" text-anchor="middle" font-size="15" font-weight="900" fill="${solved ? '#15803d' : '#0f172a'}">${solved ? 'SALDATO € 0,00' : 'Aperto € 676,00'}</text>
+          <text x="110" y="148" text-anchor="middle" font-size="10.5" fill="#475569">Saldo a 30 giorni</text>
+          <text x="240" y="124" text-anchor="middle" font-size="26">➡️</text>
+          <g class="${solved ? 'anim-coin' : ''}">
+            <rect x="288" y="66" width="164" height="104" rx="14" fill="#dcfce7" stroke="#15803d" stroke-width="2.5"/>
+            <text x="370" y="94" text-anchor="middle" font-size="12" font-weight="800" fill="#166534">🏦 BANCA X C/C</text>
+            <text x="370" y="124" text-anchor="middle" font-size="17" font-weight="900" fill="#15803d">+ € 676,00</text>
+            <text x="370" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">Margine Gruppo: € 850!</text>
+          </g>
+          ${badge}
+        </svg>`;
+      }
+
+      // SCENARIO 3: PORTALE OTA + EXTRA SPA
+      if (stepNum === 1) {
+        return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+          ${hotelSvg}
+          <g class="${solved ? 'anim-float' : ''}">
+            <rect x="24" y="60" width="142" height="114" rx="14" fill="#1e3a8a"/>
+            <text x="95" y="88" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">🌐 PORTALE OTA</text>
+            <text x="95" y="114" text-anchor="middle" font-size="13" font-weight="900" fill="#fde047">Camera € 400 (10%)</text>
+            <text x="95" y="138" text-anchor="middle" font-size="12" font-weight="800" fill="#67e8f9">+ 🧖 Spa € 100 (22%)</text>
+            <text x="95" y="160" text-anchor="middle" font-size="10.5" fill="#cbd5e1">Art. 15: € 4 · IVA: € 62</text>
+          </g>
+          <g class="${solved ? 'anim-coin' : ''}">
+            <rect x="182" y="76" width="132" height="84" rx="14" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+            <text x="248" y="104" text-anchor="middle" font-size="11.5" font-weight="800" fill="#166534">💳 INCASSO POS</text>
+            <text x="248" y="130" text-anchor="middle" font-size="17" font-weight="900" fill="#15803d">€ 566,00</text>
+            <text x="248" y="149" text-anchor="middle" font-size="10" fill="#166534">Doppia aliquota 10%+22%</text>
+          </g>
+          ${badge}
+        </svg>`;
+      }
+      if (stepNum === 2) {
+        return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+          <rect x="26" y="62" width="194" height="112" rx="14" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+          <text x="123" y="88" text-anchor="middle" font-size="12" font-weight="900" fill="#991b1b">📩 FATTURA OTA (15%)</text>
+          <text x="123" y="114" text-anchor="middle" font-size="14" font-weight="900" fill="#b91c1c">Provvigione € 60,00</text>
+          <text x="123" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">+ IVA 22%: € 13,20</text>
+          <text x="123" y="158" text-anchor="middle" font-size="12.5" font-weight="900" fill="#991b1b">Tot. Debito: € 73,20</text>
+          <g class="${solved ? 'anim-float' : ''}">
+            <rect x="244" y="62" width="210" height="112" rx="14" fill="#ecfeff" stroke="#0e7490" stroke-width="2"/>
+            <text x="349" y="90" text-anchor="middle" font-size="12" font-weight="800" fill="#0e7490">🧖 EFFETTO UPSELLING SPA</text>
+            <text x="349" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Sulla Spa venduta in hotel:</text>
+            <text x="349" y="142" text-anchor="middle" font-size="16" font-weight="900" fill="#15803d">0% Commissioni OTA!</text>
+            <text x="349" y="162" text-anchor="middle" font-size="10.5" fill="#475569">Tutto margine diretto dell’hotel</text>
+          </g>
+          ${badge}
+        </svg>`;
+      }
+      if (stepNum === 3) {
+        return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+          <rect x="30" y="66" width="136" height="102" rx="14" fill="#1d4ed8"/>
+          <text x="98" y="96" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">🏦 BANCA X C/C</text>
+          <text x="98" y="124" text-anchor="middle" font-size="16" font-weight="900" fill="#fde047">− € 77,20</text>
+          <text x="98" y="148" text-anchor="middle" font-size="10.5" fill="#dbeafe">SDD OTA + Comune</text>
+          <g class="${solved ? 'anim-float' : ''}">
+            <rect x="210" y="54" width="242" height="56" rx="12" fill="${solved ? '#dcfce7' : '#ffffff'}" stroke="#15803d" stroke-width="2"/>
+            <text x="331" y="78" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">🌐 Portale OTA: € 73,20</text>
+            <text x="331" y="98" text-anchor="middle" font-size="11.5" font-weight="800" fill="#15803d">${solved ? 'SALDATO → Debito € 0' : 'Addebito SDD da registrare'}</text>
+          </g>
+          <g class="${solved ? 'anim-coin' : ''}">
+            <rect x="210" y="122" width="242" height="56" rx="12" fill="${solved ? '#dcfce7' : '#fef3c7'}" stroke="#d97706" stroke-width="2"/>
+            <text x="331" y="146" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">🏛️ Comune (Art. 15): € 4,00</text>
+            <text x="331" y="166" text-anchor="middle" font-size="11.5" font-weight="800" fill="#b45309">${solved ? 'RIVERSATO → Debito € 0' : 'Imposta soggiorno da riversare'}</text>
+          </g>
+          ${badge}
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+        <rect x="24" y="60" width="194" height="114" rx="14" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+        <text x="121" y="86" text-anchor="middle" font-size="12" font-weight="800" fill="#4c1d95">🏛️ F24 IVA NETTA</text>
+        <text x="121" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">IVA Debito € 62,00 − Credito € 13,20</text>
+        <text x="121" y="142" text-anchor="middle" font-size="17" font-weight="900" fill="#6d28d9">Versati: € 48,80</text>
+        <g class="${solved ? 'anim-float' : ''}">
+          <rect x="242" y="60" width="214" height="114" rx="14" fill="#dcfce7" stroke="#15803d" stroke-width="2.5"/>
+          <text x="349" y="86" text-anchor="middle" font-size="11.5" font-weight="800" fill="#166534">📊 CONFRONTO MARGINE</text>
+          <text x="349" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Con OTA: € 500 − € 60 = € 440</text>
+          <text x="349" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">Prenotazione diretta: € 500</text>
+          <text x="349" y="160" text-anchor="middle" font-size="11" font-weight="900" fill="#15803d">Saldo Banca finale = € 440,00!</text>
+        </g>
+        ${badge}
+      </svg>`;
+    }
+
+    // =========================================================================
+    // RENDER & INTERAZIONE SANDBOX
+    // =========================================================================
+    function selectScenario(scId) {
+      state.scId = scId;
+      state.stepIdx = 0;
+      loadCurrentStep();
+      renderAll();
+    }
+
+    function selectStep(idx) {
+      state.stepIdx = idx;
+      loadCurrentStep();
+      renderAll();
+    }
+
+    function loadCurrentStep() {
+      const st = getStep();
+      if (state.solved[state.scId].has(st.num)) {
+        state.placed = {
+          D: st.rows.filter(r => r.side === 'D').map((r, i) => ({ ...r, uid: 'D' + i })),
+          A: st.rows.filter(r => r.side === 'A').map((r, i) => ({ ...r, uid: 'A' + i }))
+        };
+      } else {
+        state.placed = { D: [], A: [] };
+      }
+      document.getElementById('stage-hint').classList.add('hidden');
+      document.getElementById('step-fb').classList.add('hidden');
+    }
+
+    function renderScenarioTabs() {
+      const box = document.getElementById('scenario-tabs');
+      box.innerHTML = Object.values(SCENARIOS).map(sc => {
+        const done = state.solved[sc.id].size;
+        return `
+          <button class="sc-tab ${sc.id === state.scId ? 'active' : ''}" onclick="selectScenario('${sc.id}')">
+            <div class="row-between">
+              <span class="sc-tab-badge">${sc.level}</span>
+              <span class="mono" style="font-size:11.5px;font-weight:800;color:${done === 4 ? 'var(--success)' : 'var(--muted)'};">${done}/4 ${done === 4 ? '✅' : ''}</span>
+            </div>
+            <div style="font-size:15px;font-weight:800;">${sc.icon} ${sc.title}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px;">${sc.subtitle}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderStepNav() {
+      const sc = getSc();
+      const solvedSet = state.solved[state.scId];
+      document.getElementById('step-nav').innerHTML = sc.steps.map((st, idx) => {
+        const isSolved = solvedSet.has(st.num);
+        return `
+          <button class="step-pill ${idx === state.stepIdx ? 'active' : ''} ${isSolved ? 'solved' : ''}" onclick="selectStep(${idx})">
+            <div class="step-pill-num">Tappa ${st.num} · ${st.causale} ${isSolved ? '✅' : ''}</div>
+            <div class="step-pill-title">${st.short}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function isRowPlaced(row) {
+      return state.placed.D.some(x => x.codice === row.codice && x.amount === row.amount && x.desc === row.desc)
+          || state.placed.A.some(x => x.codice === row.codice && x.amount === row.amount && x.desc === row.desc);
+    }
+
+    function renderStageAndTokens() {
+      const sc = getSc();
+      const st = getStep();
+      const isSolved = state.solved[state.scId].has(st.num);
+
+      document.getElementById('stage-badge').textContent = `${sc.icon} Tappa ${st.num} / 4 · Causale ${st.causale} · ${st.doc}`;
+      document.getElementById('stage-title').textContent = st.title;
+      document.getElementById('stage-story').innerHTML = st.story;
+      document.getElementById('stage-hint').textContent = '💡 ' + st.hint;
+
+      const svgBox = document.getElementById('stage-svg-box');
+      svgBox.classList.toggle('solved-glow', isSolved);
+      svgBox.innerHTML = renderStageSvg(sc.id, st.num, isSolved);
+
+      // Deterministic shuffled order of tokens so students really think Dare vs Avere!
+      const ordered = [...st.rows].sort((a, b) => a.codice.localeCompare(b.codice) || (a.amount - b.amount));
+      document.getElementById('token-tray').innerHTML = ordered.map((r, idx) => {
+        const used = isRowPlaced(r);
+        return `
+          <div class="token-chip ${used ? 'used' : ''}" draggable="${!used}" ondragstart="onDragStart(event, ${idx})">
+            <div class="row-wrap" style="gap:5px;">
+              <span class="mono" style="font-weight:800;color:var(--primary);">${r.codice}</span>
+              <span>${r.conto}</span>
+            </div>
+            <div class="row-between" style="width:100%;gap:8px;margin-top:3px;">
+              <span class="mono tabular-nums" style="font-size:12.5px;font-weight:900;">${fmt(r.amount)}</span>
+              ${used
+                ? '<span style="font-size:11px;color:var(--success);font-weight:800;">Inserito ✓</span>'
+                : `<div class="row-wrap" style="gap:4px;">
+                    <button class="btn btn-xs" style="background:#dbeafe;color:#1e40af;border-color:#93c5fd;" onclick="placeToken(${idx},'D')">+DARE</button>
+                    <button class="btn btn-xs" style="background:#ccfbf1;color:#0f766e;border-color:#5eead4;" onclick="placeToken(${idx},'A')">+AVERE</button>
+                  </div>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderPlacedLists();
+      updateScale();
+
+      const nextBtn = document.getElementById('btn-next-step');
+      if (isSolved && state.stepIdx < sc.steps.length - 1) nextBtn.classList.remove('hidden');
+      else nextBtn.classList.add('hidden');
+    }
+
+    function getOrderedTokens() {
+      return [...getStep().rows].sort((a, b) => a.codice.localeCompare(b.codice) || (a.amount - b.amount));
+    }
+
+    let draggedTokenIdx = null;
+    function onDragStart(ev, idx) {
+      draggedTokenIdx = idx;
+      ev.dataTransfer.setData('text/plain', String(idx));
+    }
+    function allowDrop(ev) {
+      ev.preventDefault();
+      ev.currentTarget.classList.add('drag-over');
+    }
+    function leaveDrop(ev) {
+      ev.currentTarget.classList.remove('drag-over');
+    }
+    function handleDrop(ev, side) {
+      ev.preventDefault();
+      ev.currentTarget.classList.remove('drag-over');
+      const idx = draggedTokenIdx !== null ? draggedTokenIdx : parseInt(ev.dataTransfer.getData('text/plain'), 10);
+      draggedTokenIdx = null;
+      if (!Number.isNaN(idx)) placeToken(idx, side);
+    }
+
+    function placeToken(orderedIdx, side) {
+      const list = getOrderedTokens();
+      const row = list[orderedIdx];
+      if (!row || isRowPlaced(row)) return;
+      state.placed[side].push({ ...row, uid: side + Date.now() + Math.random() });
+      playDrop();
+      document.getElementById('step-fb').classList.add('hidden');
+      renderStageAndTokens();
+    }
+
+    function removePlaced(side, uid) {
+      state.placed[side] = state.placed[side].filter(x => x.uid !== uid);
+      document.getElementById('step-fb').classList.add('hidden');
+      renderStageAndTokens();
+    }
+
+    function resetCurrentStep() {
+      state.placed = { D: [], A: [] };
+      document.getElementById('step-fb').classList.add('hidden');
+      renderStageAndTokens();
+    }
+
+    function autoFillCurrentStep() {
+      const st = getStep();
+      state.placed = {
+        D: st.rows.filter(r => r.side === 'D').map((r, i) => ({ ...r, uid: 'AD' + i })),
+        A: st.rows.filter(r => r.side === 'A').map((r, i) => ({ ...r, uid: 'AA' + i }))
+      };
+      playDrop();
+      verifyStep();
+    }
+
+    function showHint() {
+      document.getElementById('stage-hint').classList.remove('hidden');
+    }
+
+    function renderPlacedLists() {
+      const isSolved = state.solved[state.scId].has(getStep().num);
+      ['D', 'A'].forEach(side => {
+        const el = document.getElementById(side === 'D' ? 'list-dare' : 'list-avere');
+        const arr = state.placed[side];
+        if (!arr.length) {
+          el.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:10px 4px;">Tocca <strong>+${side === 'D' ? 'DARE' : 'AVERE'}</strong> su un mattoncino qui sopra…</div>`;
+          return;
+        }
+        el.innerHTML = arr.map(item => `
+          <div class="placed-item ${isSolved ? 'good' : ''}">
+            <div>
+              <div style="font-weight:800;"><span class="mono" style="color:var(--primary);">${item.codice}</span> ${item.conto}</div>
+              <div style="font-size:11px;color:var(--muted);">${item.desc}</div>
+            </div>
+            <div class="row-wrap" style="gap:6px;flex-shrink:0;">
+              <strong class="mono tabular-nums">${fmt(item.amount)}</strong>
+              <button class="btn btn-xs" onclick="removePlaced('${side}','${item.uid}')" title="Rimuovi">✕</button>
+            </div>
+          </div>
+        `).join('');
+      });
+    }
+
+    function updateScale() {
+      const sumD = state.placed.D.reduce((s, r) => s + r.amount, 0);
+      const sumA = state.placed.A.reduce((s, r) => s + r.amount, 0);
+      document.getElementById('lbl-dare').textContent = fmt(sumD);
+      document.getElementById('lbl-avere').textContent = fmt(sumA);
+
+      const diff = sumD - sumA;
+      let angle = 0;
+      if (Math.abs(diff) > 0.005) {
+        angle = diff > 0 ? -Math.min(13, 3 + Math.abs(diff) / 45) : Math.min(13, 3 + Math.abs(diff) / 45);
+      }
+      document.getElementById('scale-beam-group').style.transform = `rotate(${angle.toFixed(1)}deg)`;
+
+      const card = document.getElementById('scale-card');
+      const status = document.getElementById('scale-status');
+      card.classList.remove('ok', 'warn');
+      if (sumD === 0 && sumA === 0) {
+        status.textContent = '⚖️ Inserisci i mattoncini';
+      } else if (Math.abs(diff) < 0.005) {
+        card.classList.add('ok');
+        status.textContent = '✅ Bilancia in equilibrio!';
+      } else {
+        card.classList.add('warn');
+        status.textContent = diff > 0 ? `⚠️ Dare eccede di ${fmt(diff)}` : `⚠️ Avere eccede di ${fmt(-diff)}`;
+      }
+    }
+
+    function verifyStep() {
+      const st = getStep();
+      const fb = document.getElementById('step-fb');
+      fb.classList.remove('hidden', 'fb-ok', 'fb-err', 'fb-info');
+
+      const totalPlaced = state.placed.D.length + state.placed.A.length;
+      if (totalPlaced < st.rows.length) {
+        playErr();
+        fb.classList.add('fb-err');
+        fb.textContent = `⚠️ Mancano ancora ${st.rows.length - totalPlaced} conti da posizionare in Dare o Avere!`;
+        return;
+      }
+
+      const wrong = [];
+      state.placed.D.forEach(item => { if (item.side !== 'D') wrong.push(`${item.codice} ${item.conto} va in AVERE`); });
+      state.placed.A.forEach(item => { if (item.side !== 'A') wrong.push(`${item.codice} ${item.conto} va in DARE`); });
+
+      if (wrong.length > 0) {
+        playErr();
+        fb.classList.add('fb-err');
+        fb.innerHTML = `❌ Controlla la sezione Dare/Avere: <strong>${wrong.join(' · ')}</strong>. Rimuovili con ✕ e riprova!`;
+        return;
+      }
+
+      state.solved[state.scId].add(st.num);
+      playWin();
+      fb.classList.add('fb-ok');
+      fb.innerHTML = `🎉 <strong>Perfetto!</strong> Tappa ${st.num} registrata e aggiunta allo <strong>Schema delle Scritture Generate</strong> e ai <strong>Mastrini</strong> qui sotto!`;
+      renderAll();
+    }
+
+    function nextStep() {
+      if (state.stepIdx < getSc().steps.length - 1) {
+        state.stepIdx++;
+        loadCurrentStep();
+        renderAll();
+      }
+    }
+
+    // =========================================================================
+    // PONTE DIRETTO VERSO PRIMA NOTA CONTASCUOLA
+    // =========================================================================
+    function sendStepToPrimaNota(stepIdx) {
+      const st = getSc().steps[stepIdx];
+      const payload = {
+        source: 'ciclo_turismo',
+        causale: st.causale,
+        descrizione: `${st.title} (${st.doc})`,
+        righe: st.rows.map(r => ({
+          codice: r.codice,
+          conto: r.conto,
+          nat: r.nat,
+          dare: r.side === 'D' ? r.amount : 0,
+          avere: r.side === 'A' ? r.amount : 0
+        }))
+      };
+      try { localStorage.setItem('contascuola_pending_spa_entry', JSON.stringify(payload)); } catch (_) {}
+      const fb = document.getElementById('step-fb');
+      fb.classList.remove('hidden', 'fb-err', 'fb-ok');
+      fb.classList.add('fb-info');
+      fb.innerHTML = `📤 Tappa ${st.num} pronta! Apri <a href="./index.html" style="color:inherit;font-weight:900;">Prima Nota ContaScuola</a>: troverai già precompilati causale <strong>${st.causale}</strong> e tutti i conti ufficiali.`;
+    }
+    function sendCurrentStepToPrimaNota() { sendStepToPrimaNota(state.stepIdx); }
+
+    // =========================================================================
+    // SCHEMA DELLE SCRITTURE GENERATE (LIBRO GIORNALE) + MASTRINI + KPI
+    // =========================================================================
+    function toggleRevealAllJournal() {
+      state.revealAllJournal = !state.revealAllJournal;
+      document.getElementById('btn-reveal-all').textContent = state.revealAllJournal
+        ? '🔒 Mostra solo tappe completate'
+        : '👁️ Mostra Schema Completo (Tutte le 4 Tappe)';
+      renderJournal();
+    }
+
+    function natClass(tag) {
+      if (tag === 'VF+') return 'nat-VFP';
+      if (tag === 'VF−') return 'nat-VFM';
+      if (tag === 'VE+') return 'nat-VEP';
+      return 'nat-VEM';
+    }
+
+    function renderJournal() {
+      const sc = getSc();
+      const solvedSet = state.solved[state.scId];
+      const tbody = document.getElementById('journal-tbody');
+      let html = '';
+      let totD = 0, totA = 0;
+
+      sc.steps.forEach((st, idx) => {
+        const unlocked = solvedSet.has(st.num) || state.revealAllJournal;
+        const stepTot = st.rows.filter(r => r.side === 'D').reduce((s, r) => s + r.amount, 0);
+        html += `
+          <tr class="step-sep">
+            <td colspan="7">${sc.icon} Tappa ${st.num} · [${st.causale}] ${st.title} — <em>${st.doc}</em> (${unlocked ? (solvedSet.has(st.num) ? '✅ Completata' : '👁️ Anteprima Guida') : '🔒 Da completare'})</td>
+            <td class="no-print" style="text-align:right;">
+              <button class="btn btn-xs" onclick="sendStepToPrimaNota(${idx})">📤 PN</button>
+            </td>
+          </tr>
+        `;
+        if (!unlocked) {
+          html += `<tr class="pending-row"><td colspan="8" style="color:var(--muted);">Completa la Tappa ${st.num} qui sopra (oppure clicca «👁️ Mostra Schema Completo») per generare le righe contabili in Libro Giornale.</td></tr>`;
+          return;
+        }
+        st.rows.forEach(r => {
+          const d = r.side === 'D' ? r.amount : 0;
+          const a = r.side === 'A' ? r.amount : 0;
+          totD += d; totA += a;
+          html += `
+            <tr>
+              <td class="mono" style="font-size:12px;">T${st.num} · <strong>${st.causale}</strong></td>
+              <td class="mono" style="font-weight:800;color:var(--primary);">${r.codice}</td>
+              <td><strong>${r.conto}</strong></td>
+              <td><span class="nat ${natClass(r.varTag)}">${r.varTag}</span></td>
+              <td style="font-size:12.5px;color:var(--muted);">${r.desc}</td>
+              <td class="num mono tabular-nums" style="font-weight:700;color:#1d4ed8;">${d > 0 ? fmtNum(d) : '—'}</td>
+              <td class="num mono tabular-nums" style="font-weight:700;color:#0f766e;">${a > 0 ? fmtNum(a) : '—'}</td>
+              <td class="no-print"></td>
+            </tr>
+          `;
+        });
+      });
+
+      html += `
+        <tr style="background:var(--surface-alt);font-weight:900;">
+          <td colspan="5" style="text-align:right;">TOTALE GENERALE SCRITTURE GENERATE (QUADRATURA DARE = AVERE)</td>
+          <td class="num mono tabular-nums" style="color:#1d4ed8;">${fmt(totD)}</td>
+          <td class="num mono tabular-nums" style="color:#0f766e;">${fmt(totA)}</td>
+          <td class="no-print"></td>
+        </tr>
+      `;
+      tbody.innerHTML = html;
+    }
+
+    function renderMastriniAndKpi() {
+      const sc = getSc();
+      const solvedSet = state.solved[state.scId];
+      const map = new Map();
+
+      sc.steps.forEach(st => {
+        if (!solvedSet.has(st.num)) return;
+        st.rows.forEach(r => {
+          if (!map.has(r.codice)) map.set(r.codice, { codice: r.codice, conto: r.conto, nat: r.nat, D: [], A: [] });
+          map.get(r.codice)[r.side].push({ t: st.num, amt: r.amount });
+        });
+      });
+
+      // KPI Calculation
+      let ricavi = 0, costi = 0, bancaD = 0, bancaA = 0, ivaCred = 0, ivaDeb = 0, comuneDeb = 0;
+      map.forEach(acc => {
+        const sD = acc.D.reduce((s, x) => s + x.amt, 0);
+        const sA = acc.A.reduce((s, x) => s + x.amt, 0);
+        if (acc.nat === 'RICAVO') ricavi += (sA - sD);
+        if (acc.nat === 'COSTO') costi += (sD - sA);
+        if (acc.codice === '06.01') { bancaD = sD; bancaA = sA; }
+        if (acc.codice === '16.01') ivaCred = sD - sA;
+        if (acc.codice === '16.02') ivaDeb = sA - sD;
+        if (acc.codice === '14.13') comuneDeb = sA - sD;
+      });
+      const utile = ricavi - costi;
+      const saldoBanca = bancaD - bancaA;
+
+      document.getElementById('scenario-eureka').textContent = sc.eureka;
+      document.getElementById('progress-pill').textContent = `${solvedSet.size} / 4 Tappe completate`;
+
+      document.getElementById('kpi-grid').innerHTML = `
+        <div class="kpi">
+          <div class="kpi-lbl">🏦 Saldo Banca X c/c (06.01)</div>
+          <div class="kpi-val mono tabular-nums" style="color:${saldoBanca >= 0 ? 'var(--accent)' : 'var(--danger)'};">${fmt(saldoBanca)}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">📈 Ricavi Hotel − Costi = Utile</div>
+          <div class="kpi-val mono tabular-nums" style="color:${utile >= 0 ? 'var(--success)' : 'var(--danger)'};">${fmt(utile)}</div>
+          <div style="font-size:11px;color:var(--muted);">Ricavi ${fmt(ricavi)} · Costi ${fmt(costi)}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">🏛️ Debito Comune Art. 15 (14.13)</div>
+          <div class="kpi-val mono tabular-nums" style="color:${comuneDeb === 0 ? 'var(--success)' : 'var(--warning)'};">${fmt(comuneDeb)}</div>
+          <div style="font-size:11px;color:var(--muted);">${comuneDeb === 0 && solvedSet.size >= 3 ? '✅ Riversato a zero!' : 'Partita di giro (no ricavo)'}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">🧾 Posizione IVA Aperta</div>
+          <div class="kpi-val mono tabular-nums" style="color:var(--purple);">${fmt(ivaDeb - ivaCred)}</div>
+          <div style="font-size:11px;color:var(--muted);">Deb. ${fmt(ivaDeb)} · Cred. ${fmt(ivaCred)}</div>
+        </div>
+      `;
+
+      // Mastrini Grid
+      const mGrid = document.getElementById('mastrini-grid');
+      if (map.size === 0) {
+        mGrid.innerHTML = `<div style="font-size:13px;color:var(--muted);grid-column:1/-1;padding:10px 0;">Completa la Tappa 1 per vedere aprirsi i primi Mastrini a T del ciclo turistico.</div>`;
+        return;
+      }
+      const sorted = Array.from(map.values()).sort((a, b) => a.codice.localeCompare(b.codice));
+      mGrid.innerHTML = sorted.map(acc => {
+        const sD = acc.D.reduce((s, x) => s + x.amt, 0);
+        const sA = acc.A.reduce((s, x) => s + x.amt, 0);
+        const saldo = Math.abs(sD - sA);
+        const lato = Math.abs(sD - sA) < 0.005 ? 'CHIUSO € 0' : (sD > sA ? `Saldo D ${fmt(saldo)}` : `Saldo A ${fmt(saldo)}`);
+        return `
+          <div class="t-acc">
+            <div class="t-head"><span class="mono" style="color:var(--primary);">${acc.codice}</span> ${acc.conto}</div>
+            <div class="t-body">
+              <div class="t-side d mono tabular-nums">${acc.D.map(x => `<div><span style="color:var(--muted);font-size:10px;">T${x.t}</span> ${fmtNum(x.amt)}</div>`).join('') || '<span style="color:var(--muted);">—</span>'}</div>
+              <div class="t-side a mono tabular-nums">${acc.A.map(x => `<div>${fmtNum(x.amt)} <span style="color:var(--muted);font-size:10px;">T${x.t}</span></div>`).join('') || '<span style="color:var(--muted);">—</span>'}</div>
+            </div>
+            <div class="t-foot">
+              <span>${acc.nat}</span>
+              <span class="mono" style="color:${lato.startsWith('CHIUSO') ? 'var(--success)' : 'var(--text)'};">${lato}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderScenarioTabs();
+      renderStepNav();
+      renderStageAndTokens();
+      renderJournal();
+      renderMastriniAndKpi();
+    }
+
+    // =========================================================================
+    // CONSEGNA CLOUD SU AUDIT_LOG (CONSOLE DOCENTE)
+    // =========================================================================
+    async function submitToCloud() {
+      const cls = (document.getElementById('inp-classe').value || '').trim().toUpperCase();
+      const stud = (document.getElementById('inp-studente').value || '').trim().toUpperCase();
+      const fb = document.getElementById('cloud-fb');
+      fb.classList.remove('hidden', 'fb-ok', 'fb-err', 'fb-info');
+
+      if (!cls || !stud) {
+        fb.classList.add('fb-err');
+        fb.textContent = '⚠️ Inserisci Codice Classe (es. 3ATUR) e il tuo Nome/Codice prima di consegnare al docente.';
+        return;
+      }
+
+      const totDone = state.solved.weekend.size + state.solved.gruppo.size + state.solved.ota.size;
+      const scDone = state.solved[state.scId].size;
+      fb.classList.add('fb-info');
+      fb.textContent = '⏳ Invio della consegna alla Console Docente in corso...';
+
+      try {
+        const res = await fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'ciclo_turismo_submit',
+            codice_classe: cls,
+            codice_studente: stud,
+            scenario_attivo: getSc().title,
+            tappe_scenario: scDone,
+            tappe_totali: totDone,
+            dettaglio: {
+              weekend: state.solved.weekend.size,
+              gruppo: state.solved.gruppo.size,
+              ota: state.solved.ota.size
+            }
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Errore server ' + res.status);
+        playWin();
+        fb.classList.remove('fb-info');
+        fb.classList.add('fb-ok');
+        fb.textContent = `✅ Consegna registrata in Console Docente! (${stud} · ${cls} · ${totDone}/12 tappe completate su 3 scenari turistici).`;
+      } catch (err) {
+        fb.classList.remove('fb-info');
+        fb.classList.add('fb-err');
+        fb.textContent = '❌ Consegna cloud non riuscita: ' + (err.message || 'riprova tra pochi secondi.');
+      }
+    }
+
+    // Avvio iniziale
+    renderAll();
+  </script>
+  <script src="./udl_sync.js"></script>
+</body>
+</html>

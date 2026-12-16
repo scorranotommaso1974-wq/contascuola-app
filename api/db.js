@@ -1442,6 +1442,72 @@ module.exports = async function handler(req, res) {
       }
     }
 
+    if (action === 'ciclo_turismo_submit') {
+      const cls = codiceClasse || cleanCode(body.codice_classe);
+      const stud = String(body.codice_studente || codiceStudente || '').trim().toUpperCase().slice(0, 40);
+      if (!cls || !stud) return res.status(400).json({ error: 'Codice Classe e Codice Studente obbligatori.' });
+
+      const tappeTot = Math.max(0, Math.min(12, parseInt(body.tappe_totali, 10) || 0));
+      const tappeSc = Math.max(0, Math.min(4, parseInt(body.tappe_scenario, 10) || 0));
+      const scen = String(body.scenario_attivo || 'Il Weekend in Hotel').slice(0, 80);
+      const det = body.dettaglio || {};
+      const auditId = genId();
+
+      try {
+        await sbFetch(cfg, 'audit_log', 'POST', '', {
+          id: auditId,
+          app: 'contascuola',
+          codice_classe: cls,
+          codice_studente: stud,
+          azienda_nome: 'Il Ciclo della Valigia (Turismo)',
+          azione: 'LAB_CICLO_TURISMO_CONSEGNA',
+          categoria: 'CREA',
+          descrizione: `🧳 Ciclo della Valigia (Turismo) · ${tappeTot}/12 tappe completate (Weekend: ${det.weekend || 0}/4 · Gruppo TO: ${det.gruppo || 0}/4 · OTA+Spa: ${det.ota || 0}/4) · Ultimo scenario: ${scen} (${tappeSc}/4)`,
+          snapshot: {
+            scenario_attivo: scen,
+            tappe_scenario: tappeSc,
+            tappe_totali: tappeTot,
+            dettaglio: det
+          }
+        });
+      } catch (err) {
+        return res.status(503).json({ error: 'Errore salvataggio consegna Ciclo Turismo: ' + err.message });
+      }
+      return res.status(200).json({ ok: true, id: auditId, tappe_totali: tappeTot });
+    }
+
+    if (action === 'ciclo_spa_submit') {
+      const cls = codiceClasse || cleanCode(body.codice_classe);
+      const stud = String(body.codice_studente || codiceStudente || '').trim().toUpperCase().slice(0, 40);
+      if (!cls || !stud) return res.status(400).json({ error: 'Codice Classe e Codice Studente obbligatori.' });
+
+      const tappeTot = Math.max(0, Math.min(17, parseInt(body.tappe_totali, 10) || 0));
+      const scen = String(body.scenario_attivo || 'Costituzione S.p.A.').slice(0, 80);
+      const det = body.dettaglio || {};
+      const auditId = genId();
+
+      try {
+        await sbFetch(cfg, 'audit_log', 'POST', '', {
+          id: auditId,
+          app: 'contascuola',
+          codice_classe: cls,
+          codice_studente: stud,
+          azienda_nome: 'Il Ciclo della S.p.A. (Animato)',
+          azione: 'LAB_CICLO_SPA_CONSEGNA',
+          categoria: 'CREA',
+          descrizione: `🏛️ Ciclo della S.p.A. · ${tappeTot}/17 tappe (Costit.: ${det.costituzione || 0}/5 · Impianto: ${det.impianto || 0}/4 · Dividendi: ${det.dividendi || 0}/4 · Aum. Cap.: ${det.aumento || 0}/4) · Ultimo: ${scen}`,
+          snapshot: {
+            scenario_attivo: scen,
+            tappe_totali: tappeTot,
+            dettaglio: det
+          }
+        });
+      } catch (err) {
+        return res.status(503).json({ error: 'Errore salvataggio consegna Ciclo S.p.A.: ' + err.message });
+      }
+      return res.status(200).json({ ok: true, id: auditId, tappe_totali: tappeTot });
+    }
+
     return res.status(400).json({ error: 'Azione non supportata: ' + action });
   } catch (err) {
     return res.status(500).json({ error: err.message || String(err) });

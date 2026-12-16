@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>Il Ciclo della S.p.A. — Sandbox Visiva Costituzione, Impianto, Dividendi &amp; Aumento Capitale | ContaScuola</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/opendyslexic" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eff6ff;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1e3a8a;
+      --primary-soft: #dbeafe;
+      --accent: #6d28d9;
+      --accent-soft: #ede9fe;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --font-main: 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
+    }
+    body[data-theme="crema"] {
+      --bg: #fdf6e3; --surface: #fffbf0; --surface-alt: #f5ebd6;
+      --border: #d6c7a9; --text: #2b2118; --muted: #5c4b3b;
+      --primary: #1e3a8a; --primary-soft: #e0e7ff;
+    }
+    body[data-theme="dark"] {
+      --bg: #0f172a; --surface: #1e293b; --surface-alt: #334155;
+      --border: #475569; --text: #f8fafc; --muted: #cbd5e1;
+      --primary: #60a5fa; --primary-soft: #1e3a8a;
+      --accent: #c4b5fd; --accent-soft: #3b0764;
+      --success: #4ade80; --success-soft: #14532d;
+      --warning: #fbbf24; --warning-soft: #78350f;
+      --danger: #f87171; --danger-soft: #7f1d1d;
+      --teal: #2dd4bf; --teal-soft: #134e4a;
+    }
+    body[data-theme="contrast"] {
+      --bg: #000000; --surface: #0a0a0a; --surface-alt: #171717;
+      --border: #facc15; --text: #ffffff; --muted: #fde047;
+      --primary: #facc15; --primary-soft: #27272a;
+      --accent: #38bdf8; --accent-soft: #1e293b;
+    }
+    body[data-font="lexend"] { --font-main: 'Lexend', sans-serif; }
+    body[data-font="dyslexic"] { --font-main: 'OpenDyslexic', sans-serif; }
+    body.udl-spacing { letter-spacing: 0.04em; word-spacing: 0.1em; line-height: 1.75; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--font-main);
+      background: var(--bg); color: var(--text); line-height: 1.55;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    #reading-ruler {
+      position: fixed; left: 0; right: 0; height: 36px;
+      background: rgba(250, 204, 21, 0.24);
+      border-top: 2px solid var(--primary); border-bottom: 2px solid var(--primary);
+      pointer-events: none; z-index: 9999; display: none;
+    }
+    body.udl-ruler #reading-ruler { display: block; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 10px 16px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .topbar-inner {
+      max-width: 1240px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #1e3a8a, #6d28d9); color: #fff;
+      font-weight: 800; display: grid; place-items: center; font-size: 20px;
+      box-shadow: 0 3px 10px rgba(30, 58, 138, 0.28);
+    }
+    body[data-theme="contrast"] .brand-logo { background: #facc15; color: #000; }
+
+    .udl-bar {
+      max-width: 1240px; margin: 10px auto 0;
+      padding: 10px 12px; border-radius: 10px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; font-size: 12.5px;
+    }
+
+    .container { max-width: 1240px; margin: 16px auto 64px; padding: 0 14px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .btn {
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      padding: 8px 13px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none; transition: background 0.15s, transform 0.1s;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { opacity: 0.92; background: var(--primary); }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-accent:hover { opacity: 0.92; background: var(--accent); }
+    .btn-ok { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-ok:hover { opacity: 0.92; background: var(--success); }
+    body[data-theme="contrast"] .btn-primary,
+    body[data-theme="contrast"] .btn-accent,
+    body[data-theme="contrast"] .btn-ok { color: #000; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-xs { padding: 4px 8px; font-size: 11.5px; border-radius: 6px; }
+
+    .input {
+      font-family: inherit; font-size: 13.5px;
+      padding: 8px 10px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    }
+
+    /* Scenario switcher (4 S.p.A. pillars) */
+    .scenario-tabs {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px;
+    }
+    .sc-tab {
+      text-align: left; padding: 12px 14px; border-radius: 14px;
+      border: 2px solid var(--border); background: var(--surface);
+      color: var(--text); cursor: pointer; font-family: inherit;
+      transition: border-color 0.15s, transform 0.12s, background 0.15s;
+    }
+    .sc-tab:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .sc-tab.active {
+      border-color: var(--primary); background: var(--primary-soft);
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.14);
+    }
+    .sc-tab-badge {
+      display: inline-block; font-size: 10.5px; font-weight: 800;
+      padding: 2px 8px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border); margin-bottom: 5px;
+    }
+
+    /* Stage step bar (dynamic 4 or 5 columns) */
+    .step-nav {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px;
+    }
+    .step-pill {
+      padding: 9px 11px; border-radius: 12px;
+      border: 2px solid var(--border); background: var(--surface);
+      color: var(--text); cursor: pointer; text-align: left; font-family: inherit;
+      transition: all 0.15s;
+    }
+    .step-pill.active { border-color: var(--primary); background: var(--primary-soft); }
+    .step-pill.solved { border-color: var(--success); background: var(--success-soft); }
+    .step-pill-num { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+    .step-pill-title { font-size: 12.5px; font-weight: 700; margin-top: 2px; }
+
+    /* Animated SVG Stage */
+    .scene-box {
+      position: relative; border-radius: 16px;
+      border: 2px solid var(--border);
+      background: linear-gradient(180deg, #dbeafe 0%, #f8fafc 60%, #ede9fe 100%);
+      padding: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 230px; overflow: hidden;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    body[data-theme="dark"] .scene-box {
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 65%, #312e81 100%);
+    }
+    .scene-box.solved-glow {
+      border-color: var(--success);
+      box-shadow: 0 0 0 4px rgba(21, 128, 61, 0.16);
+    }
+
+    @keyframes floatSlow { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+    @keyframes coinHop { 0%, 100% { transform: translateY(0px) scale(1); } 50% { transform: translateY(-9px) scale(1.06); } }
+    @keyframes stampPop { 0% { transform: scale(0.88); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+    .anim-float { animation: floatSlow 3s ease-in-out infinite; }
+    .anim-coin { animation: coinHop 1.8s ease-in-out infinite; }
+    .anim-pop { animation: stampPop 0.6s ease-out forwards; transform-origin: center; }
+
+    /* Balance Scale */
+    .scale-card {
+      border-radius: 14px; border: 2px solid var(--border);
+      background: var(--surface-alt); padding: 10px 12px; text-align: center;
+      transition: border-color 0.25s, background 0.25s;
+    }
+    .scale-card.ok { border-color: var(--success); background: var(--success-soft); }
+    .scale-card.warn { border-color: var(--warning); background: var(--warning-soft); }
+    #scale-beam-group {
+      transform-origin: 180px 36px;
+      transition: transform 0.45s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    /* Account chips */
+    .token-tray {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      padding: 10px; border-radius: 12px;
+      background: var(--surface-alt); border: 1px dashed var(--border);
+    }
+    .token-chip {
+      padding: 8px 11px; border-radius: 11px;
+      border: 1.5px solid var(--border); background: var(--surface);
+      color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px;
+      transition: transform 0.1s, border-color 0.15s, box-shadow 0.15s;
+      max-width: 100%;
+    }
+    .token-chip:hover { border-color: var(--primary); transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,0.08); }
+    .token-chip.used { opacity: 0.48; border-style: dashed; }
+
+    .da-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 680px) { .da-grid { grid-template-columns: 1fr; } }
+    .da-col {
+      border-radius: 14px; padding: 12px;
+      border: 2px solid var(--border); background: var(--surface);
+      min-height: 155px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .da-col.dare { border-top: 5px solid #1e3a8a; }
+    .da-col.avere { border-top: 5px solid #6d28d9; }
+    .da-col.drag-over { background: var(--primary-soft); border-color: var(--primary); }
+
+    .placed-item {
+      padding: 8px 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-alt);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px;
+    }
+    .placed-item.good { border-color: var(--success); background: var(--success-soft); }
+
+    .nat {
+      display: inline-block; font-size: 10.5px; font-weight: 800;
+      padding: 2px 6px; border-radius: 6px; letter-spacing: 0.02em;
+    }
+    .nat-VFP { background: #dbeafe; color: #1e40af; }
+    .nat-VFM { background: #ffedd5; color: #9a3412; }
+    .nat-VEP { background: #dcfce7; color: #166534; }
+    .nat-VEM { background: #fee2e2; color: #991b1b; }
+    body[data-theme="dark"] .nat-VFP { background: #1e3a8a; color: #bfdbfe; }
+    body[data-theme="dark"] .nat-VFM { background: #7c2d12; color: #fed7aa; }
+    body[data-theme="dark"] .nat-VEP { background: #14532d; color: #bbf7d0; }
+    body[data-theme="dark"] .nat-VEM { background: #7f1d1d; color: #fecaca; }
+
+    .fb {
+      padding: 12px 14px; border-radius: 12px;
+      font-size: 13.5px; font-weight: 600; border: 1.5px solid transparent;
+    }
+    .fb-ok { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+    .fb-err { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+    .fb-info { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+    /* T-Accounts */
+    .mastrini-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px;
+    }
+    .t-acc {
+      border: 1px solid var(--border); border-radius: 12px;
+      background: var(--surface); overflow: hidden; font-size: 12px;
+    }
+    .t-head {
+      background: var(--surface-alt); padding: 6px 8px;
+      font-weight: 800; text-align: center; border-bottom: 2px solid var(--text); font-size: 11.5px;
+    }
+    .t-body { display: grid; grid-template-columns: 1fr 1fr; min-height: 54px; }
+    .t-side { padding: 6px 7px; }
+    .t-side.d { border-right: 2px solid var(--text); text-align: right; }
+    .t-side.a { text-align: right; }
+    .t-foot {
+      border-top: 1px dashed var(--border); padding: 4px 8px;
+      font-size: 11px; font-weight: 700; display: flex; justify-content: space-between;
+      background: var(--surface-alt);
+    }
+
+    /* Journal Table */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+    table.journal {
+      width: 100%; border-collapse: collapse; font-size: 13px; background: var(--surface);
+    }
+    table.journal th {
+      background: var(--surface-alt); text-align: left;
+      padding: 9px 10px; border-bottom: 2px solid var(--border);
+      font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted);
+    }
+    table.journal td {
+      padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle;
+    }
+    table.journal tr.step-sep td {
+      background: var(--primary-soft); font-weight: 800; color: var(--primary);
+      font-size: 12.5px; padding: 7px 10px;
+    }
+    table.journal tr.pending-row td { opacity: 0.55; font-style: italic; }
+    table.journal td.num, table.journal th.num { text-align: right; white-space: nowrap; }
+
+    .kpi {
+      border-radius: 12px; padding: 11px 13px;
+      border: 1px solid var(--border); background: var(--surface-alt);
+    }
+    .kpi-lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 19px; font-weight: 800; margin-top: 3px; }
+
+    .law-chip {
+      display: inline-block; font-size: 11.5px; font-weight: 700;
+      padding: 3px 9px; border-radius: 8px;
+      background: var(--warning-soft); color: var(--warning);
+      border: 1px solid rgba(180, 83, 9, 0.28);
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card { box-shadow: none; border: 1px solid #999; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div id="reading-ruler" aria-hidden="true"></div>
+
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">🏛️</div>
+        <div>
+          <div style="font-weight:800;font-size:15.5px;line-height:1.15;">Il Ciclo della S.p.A. — Costituzione, Costi di Impianto, Dividendi &amp; Aumento Capitale</div>
+          <div style="font-size:12px;color:var(--muted);">Ambiente Animato 4ª/5ª AFM · Conti Reali ContaScuola · Schema Libro Giornale Live</div>
+        </div>
+      </div>
+      <div class="row-wrap">
+        <button class="btn btn-sm" id="btn-sfx" onclick="toggleSfx()">🔊 Suoni: ON</button>
+        <button class="btn btn-sm" onclick="speakCurrentStory()">🎙️ Ascolta Tappa</button>
+        <button class="btn btn-sm" onclick="toggleUdlBar()">♿ UDL / DSA</button>
+        <a class="btn btn-sm" href="./laboratori.html">🧪 Laboratori</a>
+        <a class="btn btn-sm btn-primary" href="./index.html">📒 Prima Nota</a>
+      </div>
+    </div>
+
+    <div id="udl-bar" class="udl-bar hidden">
+      <div class="row-wrap">
+        <strong>Tema:</strong>
+        <button class="btn btn-xs" onclick="setTheme('default')">Chiaro</button>
+        <button class="btn btn-xs" onclick="setTheme('crema')">Crema DSA</button>
+        <button class="btn btn-xs" onclick="setTheme('dark')">Scuro</button>
+        <button class="btn btn-xs" onclick="setTheme('contrast')">Alto Contrasto</button>
+      </div>
+      <div class="row-wrap">
+        <strong>Font:</strong>
+        <button class="btn btn-xs" onclick="setFont('default')">Atkinson</button>
+        <button class="btn btn-xs" onclick="setFont('lexend')">Lexend</button>
+        <button class="btn btn-xs" onclick="setFont('dyslexic')">OpenDyslexic</button>
+        <button class="btn btn-xs" onclick="document.body.classList.toggle('udl-spacing')">Spaziatura+</button>
+        <button class="btn btn-xs" onclick="document.body.classList.toggle('udl-ruler')">Righello</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container stack">
+
+    <!-- 1. IDENTIFICAZIONE STUDENTE & 4 PILASTRI S.p.A. -->
+    <section class="card stack">
+      <div class="row-between no-print">
+        <div>
+          <h1 style="margin:0;font-size:18px;">Scegli l’operazione societaria S.p.A. da animare e registrare</h1>
+          <p style="margin:3px 0 0;font-size:13px;color:var(--muted);">
+            Completa le tappe di ciascun ciclo societario: osserva gli articoli del Codice Civile prendere vita, i conti transitori chiudersi a zero nei Mastrini e lo <strong>Schema delle Scritture Generate</strong> comporsi in tempo reale.
+          </p>
+        </div>
+        <div class="row-wrap">
+          <input id="inp-classe" class="input mono" style="width:110px;text-transform:uppercase;" placeholder="Classe" value="4AAFM" aria-label="Codice Classe" />
+          <input id="inp-studente" class="input mono" style="width:165px;text-transform:uppercase;" placeholder="Nome / Codice" aria-label="Codice Studente" />
+          <button class="btn btn-ok btn-sm" onclick="submitToCloud()">☁️ Consegna al Docente</button>
+        </div>
+      </div>
+      <div id="cloud-fb" class="fb hidden no-print"></div>
+
+      <div class="scenario-tabs no-print" id="scenario-tabs"></div>
+      <div class="step-nav no-print" id="step-nav"></div>
+    </section>
+
+    <!-- 2. PALCOSCENICO ANIMATO + BILANCIA DARE/AVERE -->
+    <section class="grid-2 no-print">
+      <div class="card stack" style="gap:12px;">
+        <div class="row-between">
+          <span id="stage-badge" class="nat nat-VFP" style="font-size:12px;padding:4px 9px;">Tappa 1</span>
+          <div class="row-wrap">
+            <span id="stage-law" class="law-chip"></span>
+            <button class="btn btn-xs" onclick="showHint()">💡 Aiuto</button>
+            <button class="btn btn-xs" onclick="autoFillCurrentStep()" title="Compila per studiare">✨ Soluzione</button>
+          </div>
+        </div>
+        <h2 id="stage-title" style="margin:0;font-size:18px;"></h2>
+        <div id="stage-svg-box" class="scene-box" aria-live="polite"></div>
+        <div id="stage-story" style="font-size:14px;background:var(--surface-alt);padding:12px;border-radius:12px;border-left:4px solid var(--primary);"></div>
+        <div id="stage-hint" class="fb fb-info hidden"></div>
+      </div>
+
+      <div class="card stack" style="gap:12px;">
+        <!-- Bilancia Animata -->
+        <div id="scale-card" class="scale-card">
+          <div class="row-between" style="font-size:12.5px;font-weight:800;margin-bottom:4px;">
+            <span style="color:#1e3a8a;">DARE: <span id="lbl-dare" class="mono tabular-nums">€ 0,00</span></span>
+            <span id="scale-status">⚖️ Inserisci i conti</span>
+            <span style="color:#6d28d9;">AVERE: <span id="lbl-avere" class="mono tabular-nums">€ 0,00</span></span>
+          </div>
+          <svg viewBox="0 0 360 96" style="max-width:340px;width:100%;height:auto;" aria-hidden="true">
+            <rect x="130" y="84" width="100" height="8" rx="4" fill="#64748b"/>
+            <rect x="175" y="34" width="10" height="52" rx="3" fill="#475569"/>
+            <g id="scale-beam-group">
+              <rect x="46" y="32" width="268" height="8" rx="4" fill="#1e3a8a"/>
+              <circle cx="180" cy="36" r="7" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+              <line x1="68" y1="40" x2="48" y2="66" stroke="#64748b" stroke-width="2"/>
+              <line x1="68" y1="40" x2="88" y2="66" stroke="#64748b" stroke-width="2"/>
+              <path d="M40 66 Q68 80 96 66 Z" fill="#1e3a8a"/>
+              <text x="68" y="61" text-anchor="middle" font-size="10" font-weight="800" fill="#1e3a8a">DARE</text>
+              <line x1="292" y1="40" x2="272" y2="66" stroke="#64748b" stroke-width="2"/>
+              <line x1="292" y1="40" x2="312" y2="66" stroke="#64748b" stroke-width="2"/>
+              <path d="M264 66 Q292 80 320 66 Z" fill="#6d28d9"/>
+              <text x="292" y="61" text-anchor="middle" font-size="10" font-weight="800" fill="#6d28d9">AVERE</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Vassoio Mattoncini Conto -->
+        <div>
+          <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;color:var(--muted);">
+            🧩 MATTONCINI CONTO — Tocca <span style="color:#1e3a8a;">+DARE</span> o <span style="color:#6d28d9;">+AVERE</span> (oppure trascina):
+          </div>
+          <div id="token-tray" class="token-tray"></div>
+        </div>
+
+        <!-- Colonne Dare e Avere -->
+        <div class="da-grid">
+          <div class="da-col dare" id="drop-dare" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="handleDrop(event,'D')">
+            <div class="row-between">
+              <strong style="color:#1e3a8a;font-size:13.5px;">📥 DARE (Sinistra)</strong>
+              <span class="mono" style="font-size:11px;color:var(--muted);">VF+ · VE−</span>
+            </div>
+            <div id="list-dare" class="stack" style="gap:6px;"></div>
+          </div>
+          <div class="da-col avere" id="drop-avere" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="handleDrop(event,'A')">
+            <div class="row-between">
+              <strong style="color:#6d28d9;font-size:13.5px;">📤 AVERE (Destra)</strong>
+              <span class="mono" style="font-size:11px;color:var(--muted);">VF− · VE+</span>
+            </div>
+            <div id="list-avere" class="stack" style="gap:6px;"></div>
+          </div>
+        </div>
+
+        <div class="row-wrap">
+          <button class="btn btn-primary" onclick="verifyStep()">✅ Verifica Scrittura</button>
+          <button class="btn" onclick="resetCurrentStep()">🔄 Svuota Tappa</button>
+          <button class="btn btn-accent" onclick="sendCurrentStepToPrimaNota()">📤 Invia a Prima Nota ContaScuola</button>
+          <button class="btn btn-ok hidden" id="btn-next-step" onclick="nextStep()">Tappa Successiva →</button>
+        </div>
+        <div id="step-fb" class="fb hidden"></div>
+      </div>
+    </section>
+
+    <!-- 3. CRUSCOTTO PATRIMONIALE LIVE S.p.A. -->
+    <section class="card stack">
+      <div class="row-between">
+        <div>
+          <h2 style="margin:0;font-size:16.5px;">📊 Cruscotto Patrimoniale &amp; Fiscale Live della S.p.A.</h2>
+          <div id="scenario-eureka" style="font-size:13px;color:var(--muted);margin-top:2px;"></div>
+        </div>
+        <div id="progress-pill" class="nat nat-VEP" style="font-size:12px;padding:4px 10px;">0 tappe completate</div>
+      </div>
+      <div class="grid-4" id="kpi-grid"></div>
+    </section>
+
+    <!-- 4. SCHEMA DELLE SCRITTURE GENERATE (LIBRO GIORNALE COMPLETO) -->
+    <section class="card stack" id="journal-section">
+      <div class="row-between">
+        <div>
+          <h2 style="margin:0;font-size:17px;">📜 Schema delle Scritture Generate (Libro Giornale S.p.A.)</h2>
+          <p style="margin:3px 0 0;font-size:13px;color:var(--muted);">
+            Ogni operazione completata genera qui l’articolo completo in Partita Doppia con <strong>Codice ufficiale ContaScuola, Conto, Variazione (VF/VE), Dare, Avere e Riferimento normativo</strong>.
+          </p>
+        </div>
+        <div class="row-wrap no-print">
+          <button class="btn btn-sm" id="btn-reveal-all" onclick="toggleRevealAllJournal()">👁️ Mostra Schema Completo dello Scenario</button>
+          <button class="btn btn-sm" onclick="window.print()">🖨️ Stampa Scheda Scritture</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="journal">
+          <thead>
+            <tr>
+              <th style="width:86px;">Tappa / Caus.</th>
+              <th style="width:76px;">Codice</th>
+              <th>Conto (Piano dei Conti S.p.A. ContaScuola)</th>
+              <th style="width:86px;">Variazione</th>
+              <th>Significato Contabile / Norma</th>
+              <th class="num" style="width:115px;">Dare (€)</th>
+              <th class="num" style="width:115px;">Avere (€)</th>
+              <th class="no-print" style="width:78px;">Prima Nota</th>
+            </tr>
+          </thead>
+          <tbody id="journal-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. MASTRINI A T IN TEMPO REALE -->
+    <section class="card stack">
+      <div class="row-between">
+        <div>
+          <h2 style="margin:0;font-size:16.5px;">📚 Mastrini a T S.p.A. (Osserva i conti che si chiudono a € 0!)</h2>
+          <p style="margin:2px 0 0;font-size:12.5px;color:var(--muted);">
+            Guarda chiudersi automaticamente <code>05.30 Azionisti c/sottoscrizione</code>, <code>05.31 Decimi richiamati</code>, <code>06.05 Banca vincolata</code>, <code>14.40 Azionisti c/dividendi</code> e <code>14.09 Debiti per ritenute</code>!
+          </p>
+        </div>
+      </div>
+      <div id="mastrini-grid" class="mastrini-grid"></div>
+    </section>
+  </main>
+
+  <script src="./piano_conti_ite.js"></script>
+  <script>
+    const fmt = (n) => '€ ' + Number(n || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtNum = (n) => Number(n || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    // =========================================================================
+    // 4 SCENARI COMPLETI S.p.A. (17 TAPPE · 100% ALLINEATI A piano_conti_ite.js)
+    // =========================================================================
+    const SCENARIOS = {
+      costituzione: {
+        id: 'costituzione',
+        icon: '🏛️',
+        level: 'Pilastro 1 · Art. 2327 & 2342 c.c.',
+        title: '1. Costituzione della S.p.A.',
+        subtitle: 'Sottoscrizione € 100.000, Vincolo 25%, Svincolo, Richiamo 75% e Versamento',
+        eureka: '💡 Alla Tappa 5 tutti i conti transitori (05.30, 05.31, 06.05) si chiudono a ZERO e restano solo Banca X c/c (€ 100.000) in Dare e Capitale sociale (€ 100.000) in Avere!',
+        steps: [
+          {
+            num: 1, short: '1. Sottoscrizione', causale: 'CS', doc: 'Atto Costitutivo Notarile', law: 'Art. 2327 c.c.',
+            title: 'Tappa 1 — Sottoscrizione del Capitale Sociale (€ 100.000)',
+            story: 'Nasce <strong>Salento Green Energy S.p.A.</strong> con Capitale Sociale di <strong>€ 100.000,00</strong> (10.000 azioni da € 10 VN) conferito interamente in denaro. Gli azionisti sottoscrivono l’impegno davanti al notaio.',
+            hint: 'DARE Azionisti c/sottoscrizione (05.30 € 100.000: credito verso i soci) · AVERE Capitale sociale (10.01 € 100.000: nasce il Patrimonio Netto).',
+            rows: [
+              { side: 'D', codice: '05.30', conto: 'Azionisti c/sottoscrizione', nat: 'ATTIVO', varTag: 'VF+', amount: 100000, desc: 'Credito verso gli azionisti per capitale sottoscritto' },
+              { side: 'A', codice: '10.01', conto: 'Capitale sociale', nat: 'PASSIVO', varTag: 'VE+', amount: 100000, desc: 'Capitale sociale nominale (10.000 azioni × € 10)' }
+            ]
+          },
+          {
+            num: 2, short: '2. Vincolo 25%', causale: 'CS', doc: 'Contabile Deposito 25%', law: 'Art. 2342 c.c.',
+            title: 'Tappa 2 — Versamento obbligatorio del 25% su c/c vincolato',
+            story: 'Per legge (Art. 2342 c.c.), prima dell’atto notarile gli azionisti devono versare almeno il <strong>25% dei conferimenti in denaro (€ 25.000,00)</strong> su un conto corrente bancario vincolato.',
+            hint: 'DARE Banca c/c vincolato (06.05 € 25.000) · AVERE Azionisti c/sottoscrizione (05.30 € 25.000: diminuisce il credito verso i soci).',
+            rows: [
+              { side: 'D', codice: '06.05', conto: 'Banca c/c vincolato (25% conferimenti)', nat: 'ATTIVO', varTag: 'VF+', amount: 25000, desc: 'Deposito legale vincolato 25% (Art. 2342 c.c.)' },
+              { side: 'A', codice: '05.30', conto: 'Azionisti c/sottoscrizione', nat: 'ATTIVO', varTag: 'VF−', amount: 25000, desc: 'Riduzione credito v/soci (residuo € 75.000)' }
+            ]
+          },
+          {
+            num: 3, short: '3. Svincolo 25%', causale: 'CS', doc: 'Visura Registro Imprese', law: 'Art. 2331 c.c.',
+            title: 'Tappa 3 — Iscrizione al Registro Imprese & Svincolo del 25%',
+            story: 'La S.p.A. è iscritta al Registro delle Imprese e acquista personalità giuridica! Gli amministratori svincolano i <strong>€ 25.000,00</strong> trasferendoli sul conto corrente operativo libero <strong>Banca X c/c</strong>.',
+            hint: 'DARE Banca X c/c libero (06.01 € 25.000) · AVERE Banca c/c vincolato (06.05 € 25.000 → mastrino 06.05 chiuso a ZERO!).',
+            rows: [
+              { side: 'D', codice: '06.01', conto: 'Banca X c/c', nat: 'ATTIVO', varTag: 'VF+', amount: 25000, desc: 'Disponibilità libera sul conto corrente operativo' },
+              { side: 'A', codice: '06.05', conto: 'Banca c/c vincolato (25% conferimenti)', nat: 'ATTIVO', varTag: 'VF−', amount: 25000, desc: 'Estinzione del vincolo bancario (saldo € 0)' }
+            ]
+          },
+          {
+            num: 4, short: '4. Richiamo 75%', causale: 'CS', doc: 'Delibera CdA Richiamo', law: 'Art. 2344 c.c.',
+            title: 'Tappa 4 — Richiamo del 75% residuo da parte degli amministratori',
+            story: 'Il Consiglio di Amministrazione richiama il restante <strong>75% (€ 75.000,00)</strong> del capitale sottoscritto: il credito passa dal conto generico <em>Azionisti c/sottoscrizione</em> al conto esigibile <strong>Azionisti c/decimi richiamati</strong>.',
+            hint: 'DARE Azionisti c/decimi richiamati (05.31 € 75.000) · AVERE Azionisti c/sottoscrizione (05.30 € 75.000 → chiuso a ZERO!).',
+            rows: [
+              { side: 'D', codice: '05.31', conto: 'Azionisti c/decimi richiamati', nat: 'ATTIVO', varTag: 'VF+', amount: 75000, desc: 'Credito ormai esigibile verso gli azionisti (75%)' },
+              { side: 'A', codice: '05.30', conto: 'Azionisti c/sottoscrizione', nat: 'ATTIVO', varTag: 'VF−', amount: 75000, desc: 'Chiusura completa conto sottoscrizione (€ 0)' }
+            ]
+          },
+          {
+            num: 5, short: '5. Versamento 75%', causale: 'CS', doc: 'Bonifici Soci Saldo', law: 'Art. 2342 c.c.',
+            title: 'Tappa 5 — Versamento del 75% richiamato sul c/c bancario',
+            story: 'Gli azionisti versano i <strong>€ 75.000,00</strong> richiamati sul conto <strong>Banca X c/c</strong>. Ora il capitale sociale di € 100.000 è <strong>interamente versato</strong>!',
+            hint: 'DARE Banca X c/c (06.01 € 75.000) · AVERE Azionisti c/decimi richiamati (05.31 € 75.000 → chiuso a ZERO!).',
+            rows: [
+              { side: 'D', codice: '06.01', conto: 'Banca X c/c', nat: 'ATTIVO', varTag: 'VF+', amount: 75000, desc: 'Incasso del saldo 75% dagli azionisti' },
+              { side: 'A', codice: '05.31', conto: 'Azionisti c/decimi richiamati', nat: 'ATTIVO', varTag: 'VF−', amount: 75000, desc: 'Chiusura a zero del credito richiamato' }
+            ]
+          }
+        ]
+      },
+
+      impianto: {
+        id: 'impianto',
+        icon: '⚖️',
+        level: 'Pilastro 2 · Art. 2426 n. 5 c.c.',
+        title: '2. Costi di Impianto & Notaio',
+        subtitle: 'Parcella Notaio (Art. 15 + IVA 22%), Ritenuta 20%, F24 e Ammortamento 20%',
+        eureka: '💡 Attenzione ai 2 trabocchetti da esame: (1) sulle spese anticipate Art. 15 (€ 500) NON si calcolano né IVA né ritenuta 20%; (2) i Costi di impianto sono pluriennali (01.01) e si ammortizzano max in 5 anni!',
+        steps: [
+          {
+            num: 1, short: '1. Parcella Notaio', causale: 'SR', doc: 'Parcella Notarile n. 14', law: 'Art. 15 DPR 633',
+            title: 'Tappa 1 — Ricevimento Parcella del Notaio (Capitalizzazione)',
+            story: 'Il notaio fattura la costituzione della S.p.A.: <strong>€ 3.000,00</strong> di onorario (+ <strong>IVA 22% = € 660,00</strong>) e <strong>€ 500,00</strong> di imposte di registro/bolli anticipati in nome e per conto della società (esclusi IVA ex Art. 15). Totale <strong>Costi di impianto = € 3.500,00</strong>; totale parcella <strong>€ 4.160,00</strong>.',
+            hint: 'DARE Costi di impianto (01.01 € 3.500 = 3.000 + 500) e IVA ns/credito (16.01 € 660) · AVERE Debiti v/fornitori (14.01 € 4.160).',
+            rows: [
+              { side: 'D', codice: '01.01', conto: 'Costi di impianto', nat: 'ATTIVO', varTag: 'VE−', amount: 3500, desc: 'Immobilizzazione immateriale: onorario € 3.000 + bolli/registro € 500' },
+              { side: 'D', codice: '16.01', conto: 'IVA ns/credito', nat: 'IVA', varTag: 'VF+', amount: 660, desc: 'IVA 22% calcolata solo sull’onorario di € 3.000' },
+              { side: 'A', codice: '14.01', conto: 'Debiti v/fornitori', nat: 'PASSIVO', varTag: 'VF−', amount: 4160, desc: 'Debito lordo verso il notaio' }
+            ]
+          },
+          {
+            num: 2, short: '2. Pagamento −20%', causale: 'PG', doc: 'Bonifico Notaio (Netto)', law: 'Art. 25 DPR 600',
+            title: 'Tappa 2 — Pagamento Parcella con Ritenuta d’Acconto 20%',
+            story: 'La S.p.A. è <strong>sostituto d’imposta</strong>: trattiene il <strong>20% sul solo onorario</strong> (€ 3.000 × 20% = <strong>€ 600,00</strong>) e bonifica al notaio il netto di <strong>€ 3.560,00</strong> (€ 4.160 − € 600).',
+            hint: 'DARE Debiti v/fornitori (14.01 € 4.160 → chiuso a zero!) · AVERE Debiti per ritenute da versare (14.09 € 600) e Banca X c/c (06.01 € 3.560).',
+            rows: [
+              { side: 'D', codice: '14.01', conto: 'Debiti v/fornitori', nat: 'PASSIVO', varTag: 'VF+', amount: 4160, desc: 'Estinzione del debito lordo verso il notaio' },
+              { side: 'A', codice: '14.09', conto: 'Debiti per ritenute da versare', nat: 'PASSIVO', varTag: 'VF−', amount: 600, desc: 'Ritenuta fiscale 20% solo sull’onorario (€ 3.000)' },
+              { side: 'A', codice: '06.01', conto: 'Banca X c/c', nat: 'ATTIVO', varTag: 'VF−', amount: 3560, desc: 'Netto bonificato al notaio (€ 4.160 − € 600)' }
+            ]
+          },
+          {
+            num: 3, short: '3. F24 Ritenuta', causale: 'PG', doc: 'Modello F24 Cod. 1040', law: 'Entro il 16/mese',
+            title: 'Tappa 3 — Versamento della Ritenuta 20% allo Stato (F24)',
+            story: 'Entro il 16 del mese successivo, la S.p.A. versa allo Stato i <strong>€ 600,00</strong> trattenuti al notaio mediante Modello F24 (codice tributo 1040) addebitato su Banca X c/c.',
+            hint: 'DARE Debiti per ritenute da versare (14.09 € 600 → chiuso a ZERO!) · AVERE Banca X c/c (06.01 € 600).',
+            rows: [
+              { side: 'D', codice: '14.09', conto: 'Debiti per ritenute da versare', nat: 'PASSIVO', varTag: 'VF+', amount: 600, desc: 'Chiusura a zero del debito verso l’Erario' },
+              { side: 'A', codice: '06.01', conto: 'Banca X c/c', nat: 'ATTIVO', varTag: 'VF−', amount: 600, desc: 'Addebito F24 ritenuta d’acconto notaio' }
+            ]
+          },
+          {
+            num: 4, short: '4. Amm.to 31/12', causale: 'AM', doc: 'Assestamento 31/12', law: 'Art. 2426 n. 5 c.c.',
+            title: 'Tappa 4 — Ammortamento al 31/12 dei Costi di Impianto (20%)',
+            story: 'I Costi di impianto (€ 3.500) vanno ammortizzati entro <strong>massimo 5 anni (20% annuo)</strong>. Al 31/12 si imputa la 1ª quota di ammortamento pari a <strong>€ 700,00</strong> (€ 3.500 × 20%). Finché restano da ammortizzare, vincolano riserve disponibili!',
+            hint: 'DARE Ammortamento costi di impianto (20.36 € 700: costo d’esercizio) · AVERE Fondo amm.to costi di impianto (02.01 € 700: rettifica attivo).',
+            rows: [
+              { side: 'D', codice: '20.36', conto: 'Ammortamento costi di impianto', nat: 'COSTO', varTag: 'VE−', amount: 700, desc: 'Quota annua 20% (1/5 di € 3.500) al Conto Economico' },
+              { side: 'A', codice: '02.01', conto: 'Fondo amm.to costi di impianto', nat: 'PASSIVO', varTag: 'VE+', amount: 700, desc: 'Rettifica indiretta dell’immobilizzazione immateriale' }
+            ]
+          }
+        ]
+      },
+
+      dividendi: {
+        id: 'dividendi',
+        icon: '💰',
+        level: 'Pilastro 3 · Art. 2430 c.c.',
+        title: '3. Distribuzione Dividendi',
+        subtitle: 'Utile € 60.000, Riserva Legale 5%, Statutaria 10%, Dividendi & Ritenuta 26%',
+        eureka: '💡 Guarda l’autofinanziamento: su € 60.000 di utile, € 10.000 restano in azienda (Riserve + Utili a nuovo) rafforzando il Patrimonio Netto, mentre € 50.000 escono (€ 37.000 netti ai soci + € 13.000 di ritenuta 26% allo Stato)!',
+        steps: [
+          {
+            num: 1, short: '1. Utile da CE', causale: 'VR', doc: 'Chiusura Bilancio 31/12', law: 'Art. 2423 c.c.',
+            title: 'Tappa 1 — Rilevazione dell’Utile d’esercizio dal Conto Economico',
+            story: 'Al 31/12 il Conto Economico chiude con un risultato positivo di <strong>€ 60.000,00</strong>: giriamo il saldo del <em>Conto di risultato economico</em> al conto di Patrimonio Netto <strong>Utile d’esercizio</strong>.',
+            hint: 'DARE Conto di risultato economico (90.01 € 60.000) · AVERE Utile d’esercizio (10.04 € 60.000).',
+            rows: [
+              { side: 'D', codice: '90.01', conto: 'Conto di risultato economico', nat: 'PASSIVO', varTag: 'VE−', amount: 60000, desc: 'Chiusura del saldo positivo del Conto Economico' },
+              { side: 'A', codice: '10.04', conto: 'Utile d\'esercizio', nat: 'PASSIVO', varTag: 'VE+', amount: 60000, desc: 'Incremento del Patrimonio Netto da ripartire' }
+            ]
+          },
+          {
+            num: 2, short: '2. Delibera Riparto', causale: 'RU', doc: 'Verbale Assemblea Soci', law: 'Art. 2430 c.c.',
+            title: 'Tappa 2 — Delibera Assembleare di Riparto Utile (€ 60.000)',
+            story: 'L’Assemblea destina i € 60.000 così: <strong>5% a Riserva legale (€ 3.000)</strong>, <strong>10% a Riserva statutaria (€ 6.000)</strong>, dividendo di <strong>€ 5,00 × 10.000 azioni (€ 50.000)</strong> agli azionisti e il residuo di <strong>€ 1.000</strong> a <em>Utili a nuovo</em>.',
+            hint: 'Chiudi Utile d’esercizio in DARE (10.04 € 60.000 → va a ZERO!) · In AVERE ripartisci le 4 destinazioni (3.000 + 6.000 + 50.000 + 1.000).',
+            rows: [
+              { side: 'D', codice: '10.04', conto: 'Utile d\'esercizio', nat: 'PASSIVO', varTag: 'VE−', amount: 60000, desc: 'Chiusura a zero dell’utile da destinare' },
+              { side: 'A', codice: '10.03', conto: 'Riserva legale', nat: 'PASSIVO', varTag: 'VE+', amount: 3000, desc: '5% obbligatorio (fino a 1/5 del Capitale Sociale)' },
+              { side: 'A', codice: '10.20', conto: 'Riserva statutaria', nat: 'PASSIVO', varTag: 'VE+', amount: 6000, desc: '10% previsto dallo Statuto (autofinanziamento)' },
+              { side: 'A', codice: '14.40', conto: 'Azionisti c/dividendi', nat: 'PASSIVO', varTag: 'VF−', amount: 50000, desc: 'Debito verso gli azionisti (€ 5,00 × 10.000 azioni)' },
+              { side: 'A', codice: '10.06', conto: 'Utili a nuovo', nat: 'PASSIVO', varTag: 'VE+', amount: 1000, desc: 'Residuo rinviato al futuro esercizio' }
+            ]
+          },
+          {
+            num: 3, short: '3. Pagamento −26%', causale: 'RU', doc: 'Bonifici Dividendi Netti', law: 'Ritenuta 26%',
+            title: 'Tappa 3 — Pagamento Dividendi agli Azionisti (Ritenuta Fiscale 26%)',
+            story: 'Gli azionisti sono persone fisiche non imprenditori: sui <strong>€ 50.000,00</strong> di dividendi lordi la S.p.A. applica la <strong>ritenuta a titolo d’imposta del 26% (€ 13.000,00)</strong> e accredita il netto di <strong>€ 37.000,00</strong>!',
+            hint: 'DARE Azionisti c/dividendi (14.40 € 50.000 → chiuso a ZERO!) · AVERE Debiti per ritenute da versare (14.09 € 13.000) e Banca X c/c (06.01 € 37.000).',
+            rows: [
+              { side: 'D', codice: '14.40', conto: 'Azionisti c/dividendi', nat: 'PASSIVO', varTag: 'VF+', amount: 50000, desc: 'Estinzione del debito lordo verso gli azionisti' },
+              { side: 'A', codice: '14.09', conto: 'Debiti per ritenute da versare', nat: 'PASSIVO', varTag: 'VF−', amount: 13000, desc: 'Ritenuta fiscale 26% sui dividendi (€ 50.000 × 26%)' },
+              { side: 'A', codice: '06.01', conto: 'Banca X c/c', nat: 'ATTIVO', varTag: 'VF−', amount: 37000, desc: 'Dividendi netti accreditati agli azionisti' }
+            ]
+          },
+          {
+            num: 4, short: '4. F24 Ritenuta 26%', causale: 'PG', doc: 'Modello F24 Cod. 1035', law: 'Versamento F24',
+            title: 'Tappa 4 — Versamento della Ritenuta 26% allo Stato (Modello F24)',
+            story: 'La società versa all’Erario tramite Modello F24 i <strong>€ 13.000,00</strong> trattenuti sui dividendi: il debito tributario si estingue completamente.',
+            hint: 'DARE Debiti per ritenute da versare (14.09 € 13.000 → chiuso a ZERO!) · AVERE Banca X c/c (06.01 € 13.000).',
+            rows: [
+              { side: 'D', codice: '14.09', conto: 'Debiti per ritenute da versare', nat: 'PASSIVO', varTag: 'VF+', amount: 13000, desc: 'Chiusura a zero del debito fiscale verso l’Erario' },
+              { side: 'A', codice: '06.01', conto: 'Banca X c/c', nat: 'ATTIVO', varTag: 'VF−', amount: 13000, desc: 'Uscita bancaria per pagamento F24' }
+            ]
+          }
+        ]
+      },
+
+      aumento: {
+        id: 'aumento',
+        icon: '📈',
+        level: 'Pilastro 4 · Art. 2439 c.c.',
+        title: '4. Aumento Capitale + Sovrapprezzo',
+        subtitle: '5.000 nuove azioni (VN € 10 · Em. € 12): 25% VN + 100% Sovrapprezzo subito!',
+        eureka: '💡 Regola d’oro d’esame (Art. 2439 c.c.): nell’aumento di capitale NON si usa il c/c vincolato (la S.p.A. esiste già!) e va versato SUBITO il 25% del solo VN (€ 12.500) + il 100% del Sovrapprezzo (€ 10.000) = € 22.500!',
+        steps: [
+          {
+            num: 1, short: '1. Sottoscrizione', causale: 'CS', doc: 'Delibera Ass. Straordinaria', law: 'Art. 2439 c.c.',
+            title: 'Tappa 1 — Sottoscrizione Aumento di Capitale sopra la pari',
+            story: 'La S.p.A. emette <strong>5.000 nuove azioni</strong> (Valore Nominale € 10, Prezzo di Emissione € 12): <strong>€ 50.000,00</strong> aumentano il <em>Capitale sociale</em> e <strong>€ 10.000,00</strong> (€ 2 × 5.000) alimentano la <strong>Riserva sovrapprezzo azioni</strong>. Totale sottoscritto: <strong>€ 60.000,00</strong>.',
+            hint: 'DARE Azionisti c/sottoscrizione (05.30 € 60.000) · AVERE Capitale sociale (10.01 € 50.000) e Riserva sovrapprezzo azioni (10.30 € 10.000).',
+            rows: [
+              { side: 'D', codice: '05.30', conto: 'Azionisti c/sottoscrizione', nat: 'ATTIVO', varTag: 'VF+', amount: 60000, desc: 'Totale sottoscritto: 5.000 nuove azioni × € 12' },
+              { side: 'A', codice: '10.01', conto: 'Capitale sociale', nat: 'PASSIVO', varTag: 'VE+', amount: 50000, desc: 'Quota a Valore Nominale (5.000 × € 10)' },
+              { side: 'A', codice: '10.30', conto: 'Riserva sovrapprezzo azioni', nat: 'PASSIVO', varTag: 'VE+', amount: 10000, desc: 'Sovrapprezzo di emissione (5.000 × € 2)' }
+            ]
+          },
+          {
+            num: 2, short: '2. 25% + 100% Sovr.', causale: 'CS', doc: 'Bonifici Sottoscrizione', law: 'Art. 2439 c.c.',
+            title: 'Tappa 2 — Versamento immediato: 25% VN + 100% Sovrapprezzo su c/c libero',
+            story: 'Per l’Art. 2439 c.c. i soci versano subito direttamente su <strong>Banca X c/c</strong> (NON vincolato!) il <strong>25% del Valore Nominale (€ 12.500)</strong> più l’<strong>intero Sovrapprezzo (€ 10.000)</strong> = <strong>€ 22.500,00</strong>.',
+            hint: 'DARE Banca X c/c (06.01 € 22.500 = 12.500 + 10.000) · AVERE Azionisti c/sottoscrizione (05.30 € 22.500 → resta scoperto il 75% del solo VN = € 37.500).',
+            rows: [
+              { side: 'D', codice: '06.01', conto: 'Banca X c/c', nat: 'ATTIVO', varTag: 'VF+', amount: 22500, desc: 'Versamento immediato su c/c libero (25% VN + 100% sovrapprezzo)' },
+              { side: 'A', codice: '05.30', conto: 'Azionisti c/sottoscrizione', nat: 'ATTIVO', varTag: 'VF−', amount: 22500, desc: 'Riduzione credito v/soci (residuo 75% VN = € 37.500)' }
+            ]
+          },
+          {
+            num: 3, short: '3. Richiamo 75%', causale: 'CS', doc: 'Delibera CdA Richiamo', law: 'Art. 2439 c.c.',
+            title: 'Tappa 3 — Richiamo del 75% residuo sul Valore Nominale (€ 37.500)',
+            story: 'Gli amministratori richiamano l’ultimo <strong>75% del Valore Nominale (€ 37.500,00)</strong> per finanziare il nuovo impianto fotovoltaico.',
+            hint: 'DARE Azionisti c/decimi richiamati (05.31 € 37.500) · AVERE Azionisti c/sottoscrizione (05.30 € 37.500 → chiuso a ZERO!).',
+            rows: [
+              { side: 'D', codice: '05.31', conto: 'Azionisti c/decimi richiamati', nat: 'ATTIVO', varTag: 'VF+', amount: 37500, desc: '75% residuo sul VN ormai esigibile' },
+              { side: 'A', codice: '05.30', conto: 'Azionisti c/sottoscrizione', nat: 'ATTIVO', varTag: 'VF−', amount: 37500, desc: 'Chiusura a zero del conto sottoscrizione' }
+            ]
+          },
+          {
+            num: 4, short: '4. Saldo 75%', causale: 'CS', doc: 'Bonifici Saldo Aumento', law: 'Art. 2439 c.c.',
+            title: 'Tappa 4 — Versamento finale del 75% in Banca (€ 37.500)',
+            story: 'Gli azionisti completano i bonifici per <strong>€ 37.500,00</strong>: in Banca sono entrati in totale <strong>€ 60.000,00</strong> (€ 22.500 + € 37.500), esattamente pari a <em>Capitale sociale € 50.000 + Riserva sovrapprezzo € 10.000</em>!',
+            hint: 'DARE Banca X c/c (06.01 € 37.500) · AVERE Azionisti c/decimi richiamati (05.31 € 37.500 → chiuso a ZERO!).',
+            rows: [
+              { side: 'D', codice: '06.01', conto: 'Banca X c/c', nat: 'ATTIVO', varTag: 'VF+', amount: 37500, desc: 'Incasso finale dell’aumento di capitale (tot. € 60.000)' },
+              { side: 'A', codice: '05.31', conto: 'Azionisti c/decimi richiamati', nat: 'ATTIVO', varTag: 'VF−', amount: 37500, desc: 'Estinzione del credito verso gli azionisti (€ 0)' }
+            ]
+          }
+        ]
+      }
+    };
+
+    const state = {
+      scId: 'costituzione',
+      stepIdx: 0,
+      sfx: true,
+      revealAllJournal: false,
+      solved: { costituzione: new Set(), impianto: new Set(), dividendi: new Set(), aumento: new Set() },
+      placed: { D: [], A: [] }
+    };
+
+    function getSc() { return SCENARIOS[state.scId]; }
+    function getStep() { return getSc().steps[state.stepIdx]; }
+
+    // =========================================================================
+    // AUDIO & VOCE GUIDA + UDL
+    // =========================================================================
+    let audioCtx = null;
+    function playTone(freq, type = 'sine', duration = 0.12, delay = 0) {
+      if (!state.sfx) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type; o.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        g.gain.setValueAtTime(0.08, audioCtx.currentTime + delay);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(audioCtx.currentTime + delay);
+        o.stop(audioCtx.currentTime + delay + duration + 0.02);
+      } catch (_) {}
+    }
+    function playDrop() { playTone(360, 'triangle', 0.09); }
+    function playWin() { playTone(523.25, 'sine', 0.14, 0); playTone(659.25, 'sine', 0.14, 0.11); playTone(783.99, 'sine', 0.22, 0.22); }
+    function playErr() { playTone(210, 'sawtooth', 0.16, 0); playTone(170, 'sawtooth', 0.18, 0.12); }
+
+    function toggleSfx() {
+      state.sfx = !state.sfx;
+      document.getElementById('btn-sfx').textContent = state.sfx ? '🔊 Suoni: ON' : '🔇 Suoni: OFF';
+    }
+    function speakCurrentStory() {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const st = getStep();
+        const u = new SpeechSynthesisUtterance((st.title + '. ' + st.story).replace(/<[^>]+>/g, ''));
+        u.lang = 'it-IT'; u.rate = 0.98;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+    function toggleUdlBar() { document.getElementById('udl-bar').classList.toggle('hidden'); }
+    function setTheme(t) { if (t === 'default') document.body.removeAttribute('data-theme'); else document.body.setAttribute('data-theme', t); }
+    function setFont(f) { if (f === 'default') document.body.removeAttribute('data-font'); else document.body.setAttribute('data-font', f); }
+    document.addEventListener('mousemove', (e) => {
+      const r = document.getElementById('reading-ruler');
+      if (r) r.style.top = (e.clientY - 18) + 'px';
+    });
+
+    // =========================================================================
+    // 17 SCENE SVG ANIMATE S.p.A.
+    // =========================================================================
+    function renderStageSvg(scId, stepNum, solved) {
+      const badge = solved
+        ? `<g class="anim-pop"><rect x="148" y="8" width="184" height="26" rx="13" fill="#15803d"/><text x="240" y="25" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">✅ SCRITTURA REGISTRATA!</text></g>`
+        : `<g><rect x="132" y="8" width="216" height="24" rx="12" fill="#0f172a" opacity="0.8"/><text x="240" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fde047">⚡ Completa Dare e Avere per animare</text></g>`;
+
+      // 1. COSTITUZIONE S.p.A. (5 tappe)
+      if (scId === 'costituzione') {
+        if (stepNum === 1) {
+          return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+            <rect x="26" y="54" width="176" height="122" rx="14" fill="#1e3a8a"/>
+            <text x="114" y="82" text-anchor="middle" font-size="12" font-weight="800" fill="#fde047">📜 ATTO COSTITUTIVO</text>
+            <text x="114" y="108" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">Salento Green S.p.A.</text>
+            <text x="114" y="132" text-anchor="middle" font-size="11.5" fill="#dbeafe">10.000 azioni × € 10 VN</text>
+            <text x="114" y="158" text-anchor="middle" font-size="14" font-weight="900" fill="#4ade80">Cap. Soc. € 100.000</text>
+            <g class="${solved ? 'anim-float' : ''}">
+              <rect x="240" y="64" width="214" height="104" rx="14" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5"/>
+              <text x="347" y="92" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">👥 AZIONISTI C/SOTTOSCRIZIONE</text>
+              <text x="347" y="122" text-anchor="middle" font-size="18" font-weight="900" fill="#0f172a">€ 100.000,00</text>
+              <text x="347" y="148" text-anchor="middle" font-size="11" fill="#475569">Impegno firmato davanti al Notaio</text>
+            </g>
+            ${badge}
+          </svg>`;
+        }
+        if (stepNum === 2) {
+          return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+            <rect x="28" y="68" width="150" height="100" rx="14" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+            <text x="103" y="96" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">👥 05.30 SOTTOSCR.</text>
+            <text x="103" y="124" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a">− € 25.000 (25%)</text>
+            <text x="103" y="148" text-anchor="middle" font-size="11" fill="#475569">Residuo: € 75.000</text>
+            <text x="215" y="122" text-anchor="middle" font-size="26">➡️</text>
+            <g class="${solved ? 'anim-coin' : ''}">
+              <rect x="252" y="54" width="200" height="122" rx="16" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+              <text x="352" y="84" text-anchor="middle" font-size="13" font-weight="900" fill="#92400e">🔒 C/C VINCOLATO (06.05)</text>
+              <text x="352" y="116" text-anchor="middle" font-size="20" font-weight="900" fill="#b45309">€ 25.000,00</text>
+              <text x="352" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#78350f">Art. 2342 c.c.: bloccato fino</text>
+              <text x="352" y="158" text-anchor="middle" font-size="11" font-weight="700" fill="#78350f">all’iscrizione Registro Imprese</text>
+            </g>
+            ${badge}
+          </svg>`;
+        }
+        if (stepNum === 3) {
+          return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+            <rect x="26" y="62" width="168" height="110" rx="14" fill="${solved ? '#f1f5f9' : '#fef3c7'}" stroke="#d97706" stroke-width="2"/>
+            <text x="110" y="90" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">${solved ? '🔓 06.05 SVINCOLATO' : '🔒 06.05 VINCOLATO'}</text>
+            <text x="110" y="122" text-anchor="middle" font-size="17" font-weight="900" fill="${solved ? '#15803d' : '#b45309'}">${solved ? 'SALDO € 0,00' : '€ 25.000,00'}</text>
+            <text x="110" y="148" text-anchor="middle" font-size="10.5" fill="#475569">Iscrizione Registro Imprese OK</text>
+            <text x="234" y="120" text-anchor="middle" font-size="26">➡️</text>
+            <g class="${solved ? 'anim-float' : ''}">
+              <rect x="272" y="62" width="182" height="110" rx="14" fill="#dcfce7" stroke="#15803d" stroke-width="2.5"/>
+              <text x="363" y="90" text-anchor="middle" font-size="12" font-weight="900" fill="#166534">🏦 BANCA X C/C (06.01)</text>
+              <text x="363" y="122" text-anchor="middle" font-size="19" font-weight="900" fill="#15803d">+ € 25.000,00</text>
+              <text x="363" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">Conto operativo libero!</text>
+            </g>
+            ${badge}
+          </svg>`;
+        }
+        if (stepNum === 4) {
+          return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+            <rect x="26" y="64" width="174" height="106" rx="14" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+            <text x="113" y="92" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e3a8a">05.30 SOTTOSCRIZIONE</text>
+            <text x="113" y="122" text-anchor="middle" font-size="16" font-weight="900" fill="${solved ? '#15803d' : '#0f172a'}">${solved ? 'CHIUSO € 0,00' : 'Residuo € 75.000'}</text>
+            <text x="113" y="148" text-anchor="middle" font-size="10.5" fill="#475569">75% richiamato dal CdA</text>
+            <text x="238" y="120" text-anchor="middle" font-size="26">📣</text>
+            <g class="${solved ? 'anim-float' : ''}">
+              <rect x="274" y="64" width="180" height="106" rx="14" fill="#ede9fe" stroke="#6d28d9" stroke-width="2.5"/>
+              <text x="364" y="92" text-anchor="middle" font-size="11.5" font-weight="900" fill="#5b21b6">05.31 DECIMI RICHIAMATI</text>
+              <text x="364" y="122" text-anchor="middle" font-size="18" font-weight="900" fill="#6d28d9">€ 75.000,00</text>
+              <text x="364" y="148" text-anchor="middle" font-size="11" fill="#4c1d95">Credito esigibile dai soci</text>
+            </g>
+            ${badge}
+          </svg>`;
+        }
+        return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+          <rect x="26" y="64" width="166" height="106" rx="14" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+          <text x="109" y="92" text-anchor="middle" font-size="11.5" font-weight="800" fill="#5b21b6">05.31 RICHIAMATI</text>
+          <text x="109" y="122" text-anchor="middle" font-size="16" font-weight="900" fill="${solved ? '#15803d' : '#6d28d9'}">${solved ? 'CHIUSO € 0,00' : '€ 75.000,00'}</text>
+          <text x="109" y="148" text-anchor="middle" font-size="10.5" fill="#4c1d95">Tutti i soci hanno versato</text>
+          <text x="230" y="120" text-anchor="middle" font-size="26">➡️</text>
+          <g class="${solved ? 'anim-coin' : ''}">
+            <rect x="266" y="56" width="188" height="120" rx="16" fill="#dcfce7" stroke="#15803d" stroke-width="3"/>
+            <text x="360" y="84" text-anchor="middle" font-size="12" font-weight="900" fill="#166534">🏦 BANCA X C/C (06.01)</text>
+            <text x="360" y="114" text-anchor="middle" font-size="18" font-weight="900" fill="#15803d">+ € 75.000,00</text>
+            <text x="360" y="140" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">TOT. BANCA: € 100.000</text>
+            <text x="360" y="160" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">Capitale 100% versato!</text>
+          </g>
+          ${badge}
+        </svg>`;
+      }
+
+      // 2. COSTI DI IMPIANTO & NOTAIO (4 tappe)
+      if (scId === 'impianto') {
+        if (stepNum === 1) {
+          return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+            <rect x="24" y="56" width="214" height="120" rx="14" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5"/>
+            <text x="131" y="82" text-anchor="middle" font-size="12" font-weight="900" fill="#1e3a8a">⚖️ PARCELLA NOTAIO</text>
+            <text x="131" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Onorario (IVA 22%): € 3.000</text>
+            <text x="131" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">Spese Art. 15 (no IVA): € 500</text>
+            <text x="131" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#6d28d9">+ IVA 22% su 3.000: € 660</text>
+            <text x="131" y="166" text-anchor="middle" font-size="13" font-weight="900" fill="#1e3a8a">Totale Debito: € 4.160,00</text>
+            <g class="${solved ? 'anim-float' : ''}">
+              <rect x="256" y="64" width="200" height="104" rx="14" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+              <text x="356" y="92" text-anchor="middle" font-size="12" font-weight="900" fill="#1e3a8a">🏗️ 01.01 COSTI IMPIANTO</text>
+              <text x="356" y="122" text-anchor="middle" font-size="19" font-weight="900" fill="#0f172a">€ 3.500,00</text>
+              <text x="356" y="148" text-anchor="middle" font-size="10.5" fill="#334155">Immobilizzazione pluriennale</text>
+            </g>
+            ${badge}
+          </svg>`;
+        }
+        if (stepNum === 2) {
+          return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+            <rect x="24" y="62" width="144" height="110" rx="14" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+            <text x="96" y="90" text-anchor="middle" font-size="11.5" font-weight="800" fill="#991b1b">14.01 DEBITO NOTAIO</text>
+            <text x="96" y="122" text-anchor="middle" font-size="16" font-weight="900" fill="${solved ? '#15803d' : '#b91c1c'}">${solved ? 'CHIUSO € 0' : '€ 4.160,00'}</text>
+            <text x="96" y="148" text-anchor="middle" font-size="10.5" fill="#7f1d1d">Sostituto d’imposta</text>
+            <g class="${solved ? 'anim-float' : ''}">
+              <rect x="192" y="54" width="264" height="56" rx="12" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+              <text x="324" y="78" text-anchor="middle" font-size="12" font-weight="900" fill="#166534">🏦 Bonifico Netto Notaio: € 3.560,00</text>
+              <text x="324" y="98" text-anchor="middle" font-size="11" fill="#166534">(€ 4.160 lordo − € 600 ritenuta 20%)</text>
+            </g>
+            <g class="${solved ? 'anim-coin' : ''}">
+              <rect x="192" y="122" width="264" height="56" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+              <text x="324" y="146" text-anchor="middle" font-size="12" font-weight="900" fill="#92400e">🏛️ 14.09 Ritenuta 20%: € 600,00</text>
+              <text x="324" y="166" text-anchor="middle" font-size="11" fill="#78350f">Solo sull’onorario € 3.000 (NO su Art. 15!)</text>
+            </g>
+            ${badge}
+          </svg>`;
+        }
+        if (stepNum === 3) {
+          return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+            <rect x="30" y="64" width="174" height="106" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="117" y="92" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">14.09 RITENUTE ERARIO</text>
+            <text x="117" y="122" text-anchor="middle" font-size="17" font-weight="900" fill="${solved ? '#15803d' : '#b45309'}">${solved ? 'CHIUSO € 0,00' : '€ 600,00'}</text>
+            <text x="117" y="148" text-anchor="middle" font-size="10.5" fill="#78350f">Cod. tributo 1040 (entro il 16)</text>
+            <text x="242" y="120" text-anchor="middle" font-size="26">➡️</text>
+            <g class="${solved ? 'anim-coin' : ''}">
+              <rect x="278" y="64" width="174" height="106" rx="14" fill="#1e293b"/>
+              <text x="365" y="94" text-anchor="middle" font-size="12" font-weight="800" fill="#fde047">🏛️ MODELLO F24</text>
+              <text x="365" y="124" text-anchor="middle" font-size="18" font-weight="900" fill="#ffffff">€ 600,00</text>
+              <text x="365" y="148" text-anchor="middle" font-size="10.5" fill="#94a3b8">Addebito Banca X c/c</text>
+            </g>
+            ${badge}
+          </svg>`;
+        }
+        return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+          <rect x="24" y="62" width="210" height="112" rx="14" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+          <text x="129" y="88" text-anchor="middle" font-size="12" font-weight="900" fill="#1e3a8a">📅 PIANO 5 ANNI (20%/ANNO)</text>
+          <rect x="44" y="104" width="32" height="44" rx="4" fill="${solved ? '#15803d' : '#1e3a8a'}"/>
+          <rect x="82" y="104" width="32" height="44" rx="4" fill="#94a3b8" opacity="0.5"/>
+          <rect x="120" y="104" width="32" height="44" rx="4" fill="#94a3b8" opacity="0.5"/>
+          <rect x="158" y="104" width="32" height="44" rx="4" fill="#94a3b8" opacity="0.5"/>
+          <rect x="196" y="104" width="26" height="44" rx="4" fill="#94a3b8" opacity="0.5"/>
+          <text x="129" y="164" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">Anno 1: € 700 · Residuo € 2.800</text>
+          <g class="${solved ? 'anim-float' : ''}">
+            <rect x="254" y="62" width="202" height="112" rx="14" fill="#ede9fe" stroke="#6d28d9" stroke-width="2.5"/>
+            <text x="355" y="90" text-anchor="middle" font-size="12" font-weight="900" fill="#5b21b6">📉 AMM.TO AL 31/12</text>
+            <text x="355" y="120" text-anchor="middle" font-size="19" font-weight="900" fill="#6d28d9">€ 700,00</text>
+            <text x="355" y="146" text-anchor="middle" font-size="11" fill="#4c1d95">20.36 Costo / 02.01 Fondo</text>
+            <text x="355" y="162" text-anchor="middle" font-size="10" fill="#475569">Art. 2426 n. 5 c.c.</text>
+          </g>
+          ${badge}
+        </svg>`;
+      }
+
+      // 3. DISTRIBUZIONE DIVIDENDI (4 tappe)
+      if (scId === 'dividendi') {
+        if (stepNum === 1) {
+          return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+            <rect x="30" y="64" width="174" height="106" rx="14" fill="#1e293b"/>
+            <text x="117" y="92" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fde047">📊 90.01 CONTO ECON.</text>
+            <text x="117" y="124" text-anchor="middle" font-size="17" font-weight="900" fill="#4ade80">+ € 60.000,00</text>
+            <text x="117" y="148" text-anchor="middle" font-size="10.5" fill="#cbd5e1">Ricavi > Costi al 31/12</text>
+            <text x="242" y="120" text-anchor="middle" font-size="26">➡️</text>
+            <g class="${solved ? 'anim-float' : ''}">
+              <rect x="278" y="64" width="174" height="106" rx="14" fill="#dcfce7" stroke="#15803d" stroke-width="2.5"/>
+              <text x="365" y="92" text-anchor="middle" font-size="12" font-weight="900" fill="#166534">🏆 10.04 UTILE D’ESERC.</text>
+              <text x="365" y="124" text-anchor="middle" font-size="18" font-weight="900" fill="#15803d">€ 60.000,00</text>
+              <text x="365" y="148" text-anchor="middle" font-size="11" fill="#166534">Pronto per l’Assemblea</text>
+            </g>
+            ${badge}
+          </svg>`;
+        }
+        if (stepNum === 2) {
+          return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+            <rect x="22" y="60" width="128" height="116" rx="14" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+            <text x="86" y="88" text-anchor="middle" font-size="11.5" font-weight="800" fill="#166534">10.04 UTILE</text>
+            <text x="86" y="118" text-anchor="middle" font-size="15" font-weight="900" fill="#15803d">${solved ? 'CHIUSO € 0' : '€ 60.000'}</text>
+            <text x="86" y="146" text-anchor="middle" font-size="10.5" fill="#166534">Delibera riparto</text>
+            <g class="${solved ? 'anim-float' : ''}">
+              <rect x="168" y="50" width="138" height="132" rx="12" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+              <text x="237" y="74" text-anchor="middle" font-size="11" font-weight="900" fill="#1e3a8a">🛡️ RESTA IN AZIENDA</text>
+              <text x="237" y="98" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Ris. Legale 5%: € 3.000</text>
+              <text x="237" y="120" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Ris. Stat. 10%: € 6.000</text>
+              <text x="237" y="142" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Utili a nuovo: € 1.000</text>
+              <text x="237" y="168" text-anchor="middle" font-size="12.5" font-weight="900" fill="#1e3a8a">Tot. PN: € 10.000</text>
+            </g>
+            <g class="${solved ? 'anim-coin' : ''}">
+              <rect x="320" y="50" width="140" height="132" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+              <text x="390" y="78" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e">💰 AI SOCI (14.40)</text>
+              <text x="390" y="114" text-anchor="middle" font-size="18" font-weight="900" fill="#b45309">€ 50.000</text>
+              <text x="390" y="140" text-anchor="middle" font-size="11" font-weight="700" fill="#78350f">€ 5,00 × 10.000 az.</text>
+              <text x="390" y="164" text-anchor="middle" font-size="10.5" fill="#92400e">Debito v/azionisti</text>
+            </g>
+            ${badge}
+          </svg>`;
+        }
+        if (stepNum === 3) {
+          return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+            <rect x="24" y="62" width="144" height="110" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="96" y="90" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">14.40 DIVIDENDI</text>
+            <text x="96" y="122" text-anchor="middle" font-size="16" font-weight="900" fill="${solved ? '#15803d' : '#b45309'}">${solved ? 'CHIUSO € 0' : '€ 50.000'}</text>
+            <text x="96" y="148" text-anchor="middle" font-size="10.5" fill="#78350f">Persone fisiche 26%</text>
+            <g class="${solved ? 'anim-float' : ''}">
+              <rect x="192" y="54" width="264" height="56" rx="12" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+              <text x="324" y="78" text-anchor="middle" font-size="12.5" font-weight="900" fill="#166534">🏦 Netto agli Azionisti: € 37.000,00</text>
+              <text x="324" y="98" text-anchor="middle" font-size="11" fill="#166534">(74% del dividendo lordo bonificato)</text>
+            </g>
+            <g class="${solved ? 'anim-coin' : ''}">
+              <rect x="192" y="122" width="264" height="56" rx="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+              <text x="324" y="146" text-anchor="middle" font-size="12.5" font-weight="900" fill="#991b1b">🏛️ 14.09 Ritenuta 26%: € 13.000,00</text>
+              <text x="324" y="166" text-anchor="middle" font-size="11" fill="#7f1d1d">Trattenuta a titolo d’imposta per lo Stato</text>
+            </g>
+            ${badge}
+          </svg>`;
+        }
+        return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+          <rect x="30" y="64" width="174" height="106" rx="14" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+          <text x="117" y="92" text-anchor="middle" font-size="11.5" font-weight="800" fill="#991b1b">14.09 RITENUTE 26%</text>
+          <text x="117" y="122" text-anchor="middle" font-size="17" font-weight="900" fill="${solved ? '#15803d' : '#b91c1c'}">${solved ? 'CHIUSO € 0,00' : '€ 13.000,00'}</text>
+          <text x="117" y="148" text-anchor="middle" font-size="10.5" fill="#7f1d1d">Cod. tributo 1035</text>
+          <text x="242" y="120" text-anchor="middle" font-size="26">➡️</text>
+          <g class="${solved ? 'anim-coin' : ''}">
+            <rect x="278" y="64" width="174" height="106" rx="14" fill="#1e293b"/>
+            <text x="365" y="94" text-anchor="middle" font-size="12" font-weight="800" fill="#fde047">🏛️ F24 ERARIO</text>
+            <text x="365" y="124" text-anchor="middle" font-size="18" font-weight="900" fill="#ffffff">€ 13.000,00</text>
+            <text x="365" y="148" text-anchor="middle" font-size="10.5" fill="#4ade80">Uscita tot. € 50.000</text>
+          </g>
+          ${badge}
+        </svg>`;
+      }
+
+      // 4. AUMENTO DI CAPITALE CON SOVRAPPREZZO (4 tappe)
+      if (stepNum === 1) {
+        return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+          <rect x="24" y="60" width="184" height="114" rx="14" fill="#1e3a8a"/>
+          <text x="116" y="88" text-anchor="middle" font-size="12" font-weight="800" fill="#fde047">📈 NUOVE AZIONI (5.000)</text>
+          <text x="116" y="114" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">Prezzo Em.: € 12,00</text>
+          <text x="116" y="138" text-anchor="middle" font-size="11.5" fill="#bfdbfe">VN € 10 + Sovr. € 2</text>
+          <text x="116" y="162" text-anchor="middle" font-size="13.5" font-weight="900" fill="#4ade80">05.30: € 60.000,00</text>
+          <g class="${solved ? 'anim-float' : ''}">
+            <rect x="228" y="54" width="228" height="58" rx="12" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+            <text x="342" y="78" text-anchor="middle" font-size="12" font-weight="900" fill="#1e3a8a">10.01 Capitale Sociale: +€ 50.000</text>
+            <text x="342" y="98" text-anchor="middle" font-size="11" fill="#334155">Solo il Valore Nominale (5.000 × € 10)</text>
+          </g>
+          <g class="${solved ? 'anim-coin' : ''}">
+            <rect x="228" y="122" width="228" height="58" rx="12" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+            <text x="342" y="146" text-anchor="middle" font-size="12" font-weight="900" fill="#5b21b6">10.30 Riserva Sovrapprezzo: +€ 10.000</text>
+            <text x="342" y="166" text-anchor="middle" font-size="11" fill="#4c1d95">Eccedenza sopra la pari (5.000 × € 2)</text>
+          </g>
+          ${badge}
+        </svg>`;
+      }
+      if (stepNum === 2) {
+        return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+          <rect x="24" y="56" width="218" height="122" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+          <text x="133" y="82" text-anchor="middle" font-size="11.5" font-weight="900" fill="#92400e">⭐ REGOLA ART. 2439 C.C.</text>
+          <text x="133" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">25% del solo VN: € 12.500</text>
+          <text x="133" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#6d28d9">+ 100% Sovrapprezzo: € 10.000</text>
+          <text x="133" y="158" text-anchor="middle" font-size="14" font-weight="900" fill="#b45309">= SUBITO € 22.500,00</text>
+          <g class="${solved ? 'anim-coin' : ''}">
+            <rect x="262" y="60" width="194" height="114" rx="14" fill="#dcfce7" stroke="#15803d" stroke-width="2.5"/>
+            <text x="359" y="88" text-anchor="middle" font-size="12" font-weight="900" fill="#166534">🏦 BANCA X C/C (LIBERO!)</text>
+            <text x="359" y="118" text-anchor="middle" font-size="18" font-weight="900" fill="#15803d">+ € 22.500,00</text>
+            <text x="359" y="144" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">NO c/c vincolato: la S.p.A.</text>
+            <text x="359" y="160" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">esiste già!</text>
+          </g>
+          ${badge}
+        </svg>`;
+      }
+      if (stepNum === 3) {
+        return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+          <rect x="26" y="64" width="174" height="106" rx="14" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+          <text x="113" y="92" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e3a8a">05.30 SOTTOSCRIZIONE</text>
+          <text x="113" y="122" text-anchor="middle" font-size="16" font-weight="900" fill="${solved ? '#15803d' : '#0f172a'}">${solved ? 'CHIUSO € 0,00' : 'Residuo € 37.500'}</text>
+          <text x="113" y="148" text-anchor="middle" font-size="10.5" fill="#475569">75% residuo del solo VN</text>
+          <text x="238" y="120" text-anchor="middle" font-size="26">📣</text>
+          <g class="${solved ? 'anim-float' : ''}">
+            <rect x="274" y="64" width="180" height="106" rx="14" fill="#ede9fe" stroke="#6d28d9" stroke-width="2.5"/>
+            <text x="364" y="92" text-anchor="middle" font-size="11.5" font-weight="900" fill="#5b21b6">05.31 DECIMI RICHIAMATI</text>
+            <text x="364" y="122" text-anchor="middle" font-size="18" font-weight="900" fill="#6d28d9">€ 37.500,00</text>
+            <text x="364" y="148" text-anchor="middle" font-size="11" fill="#4c1d95">Richiamo 75% VN dal CdA</text>
+          </g>
+          ${badge}
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 480 200" style="max-width:460px;width:100%;height:auto;">
+        <rect x="26" y="64" width="166" height="106" rx="14" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+        <text x="109" y="92" text-anchor="middle" font-size="11.5" font-weight="800" fill="#5b21b6">05.31 RICHIAMATI</text>
+        <text x="109" y="122" text-anchor="middle" font-size="16" font-weight="900" fill="${solved ? '#15803d' : '#6d28d9'}">${solved ? 'CHIUSO € 0,00' : '€ 37.500,00'}</text>
+        <text x="109" y="148" text-anchor="middle" font-size="10.5" fill="#4c1d95">Saldo versato dai soci</text>
+        <text x="230" y="120" text-anchor="middle" font-size="26">➡️</text>
+        <g class="${solved ? 'anim-coin' : ''}">
+          <rect x="266" y="56" width="188" height="120" rx="16" fill="#dcfce7" stroke="#15803d" stroke-width="3"/>
+          <text x="360" y="84" text-anchor="middle" font-size="12" font-weight="900" fill="#166534">🏦 BANCA X C/C (06.01)</text>
+          <text x="360" y="114" text-anchor="middle" font-size="18" font-weight="900" fill="#15803d">+ € 37.500,00</text>
+          <text x="360" y="140" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">TOT. ENTRATO: € 60.000</text>
+          <text x="360" y="160" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">VN € 50k + Sovr. € 10k!</text>
+        </g>
+        ${badge}
+      </svg>`;
+    }
+
+    // =========================================================================
+    // RENDER & INTERAZIONE SANDBOX
+    // =========================================================================
+    function selectScenario(scId) {
+      state.scId = scId; state.stepIdx = 0;
+      loadCurrentStep(); renderAll();
+    }
+    function selectStep(idx) {
+      state.stepIdx = idx;
+      loadCurrentStep(); renderAll();
+    }
+    function loadCurrentStep() {
+      const st = getStep();
+      if (state.solved[state.scId].has(st.num)) {
+        state.placed = {
+          D: st.rows.filter(r => r.side === 'D').map((r, i) => ({ ...r, uid: 'D' + i })),
+          A: st.rows.filter(r => r.side === 'A').map((r, i) => ({ ...r, uid: 'A' + i }))
+        };
+      } else {
+        state.placed = { D: [], A: [] };
+      }
+      document.getElementById('stage-hint').classList.add('hidden');
+      document.getElementById('step-fb').classList.add('hidden');
+    }
+
+    function renderScenarioTabs() {
+      document.getElementById('scenario-tabs').innerHTML = Object.values(SCENARIOS).map(sc => {
+        const done = state.solved[sc.id].size;
+        const tot = sc.steps.length;
+        return `
+          <button class="sc-tab ${sc.id === state.scId ? 'active' : ''}" onclick="selectScenario('${sc.id}')">
+            <div class="row-between">
+              <span class="sc-tab-badge">${sc.level}</span>
+              <span class="mono" style="font-size:11.5px;font-weight:800;color:${done === tot ? 'var(--success)' : 'var(--muted)'};">${done}/${tot} ${done === tot ? '✅' : ''}</span>
+            </div>
+            <div style="font-size:14.5px;font-weight:800;">${sc.icon} ${sc.title}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px;">${sc.subtitle}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderStepNav() {
+      const sc = getSc();
+      const solvedSet = state.solved[state.scId];
+      document.getElementById('step-nav').innerHTML = sc.steps.map((st, idx) => {
+        const isSolved = solvedSet.has(st.num);
+        return `
+          <button class="step-pill ${idx === state.stepIdx ? 'active' : ''} ${isSolved ? 'solved' : ''}" onclick="selectStep(${idx})">
+            <div class="step-pill-num">Tappa ${st.num} · ${st.causale} ${isSolved ? '✅' : ''}</div>
+            <div class="step-pill-title">${st.short}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function isRowPlaced(row) {
+      return state.placed.D.some(x => x.codice === row.codice && x.amount === row.amount && x.desc === row.desc)
+          || state.placed.A.some(x => x.codice === row.codice && x.amount === row.amount && x.desc === row.desc);
+    }
+
+    function getOrderedTokens() {
+      return [...getStep().rows].sort((a, b) => a.codice.localeCompare(b.codice) || (a.amount - b.amount));
+    }
+
+    function renderStageAndTokens() {
+      const sc = getSc();
+      const st = getStep();
+      const isSolved = state.solved[state.scId].has(st.num);
+
+      document.getElementById('stage-badge').textContent = `${sc.icon} Tappa ${st.num} / ${sc.steps.length} · Causale ${st.causale} · ${st.doc}`;
+      document.getElementById('stage-law').textContent = '📖 ' + st.law;
+      document.getElementById('stage-title').textContent = st.title;
+      document.getElementById('stage-story').innerHTML = st.story;
+      document.getElementById('stage-hint').textContent = '💡 ' + st.hint;
+
+      const svgBox = document.getElementById('stage-svg-box');
+      svgBox.classList.toggle('solved-glow', isSolved);
+      svgBox.innerHTML = renderStageSvg(sc.id, st.num, isSolved);
+
+      const ordered = getOrderedTokens();
+      document.getElementById('token-tray').innerHTML = ordered.map((r, idx) => {
+        const used = isRowPlaced(r);
+        return `
+          <div class="token-chip ${used ? 'used' : ''}" draggable="${!used}" ondragstart="onDragStart(event, ${idx})">
+            <div class="row-wrap" style="gap:5px;">
+              <span class="mono" style="font-weight:800;color:var(--primary);">${r.codice}</span>
+              <span>${r.conto}</span>
+            </div>
+            <div class="row-between" style="width:100%;gap:8px;margin-top:3px;">
+              <span class="mono tabular-nums" style="font-size:12.5px;font-weight:900;">${fmt(r.amount)}</span>
+              ${used
+                ? '<span style="font-size:11px;color:var(--success);font-weight:800;">Inserito ✓</span>'
+                : `<div class="row-wrap" style="gap:4px;">
+                    <button class="btn btn-xs" style="background:#dbeafe;color:#1e3a8a;border-color:#93c5fd;" onclick="placeToken(${idx},'D')">+DARE</button>
+                    <button class="btn btn-xs" style="background:#ede9fe;color:#6d28d9;border-color:#c4b5fd;" onclick="placeToken(${idx},'A')">+AVERE</button>
+                  </div>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderPlacedLists();
+      updateScale();
+
+      const nextBtn = document.getElementById('btn-next-step');
+      if (isSolved && state.stepIdx < sc.steps.length - 1) nextBtn.classList.remove('hidden');
+      else nextBtn.classList.add('hidden');
+    }
+
+    let draggedTokenIdx = null;
+    function onDragStart(ev, idx) { draggedTokenIdx = idx; ev.dataTransfer.setData('text/plain', String(idx)); }
+    function allowDrop(ev) { ev.preventDefault(); ev.currentTarget.classList.add('drag-over'); }
+    function leaveDrop(ev) { ev.currentTarget.classList.remove('drag-over'); }
+    function handleDrop(ev, side) {
+      ev.preventDefault(); ev.currentTarget.classList.remove('drag-over');
+      const idx = draggedTokenIdx !== null ? draggedTokenIdx : parseInt(ev.dataTransfer.getData('text/plain'), 10);
+      draggedTokenIdx = null;
+      if (!Number.isNaN(idx)) placeToken(idx, side);
+    }
+
+    function placeToken(orderedIdx, side) {
+      const row = getOrderedTokens()[orderedIdx];
+      if (!row || isRowPlaced(row)) return;
+      state.placed[side].push({ ...row, uid: side + Date.now() + Math.random() });
+      playDrop();
+      document.getElementById('step-fb').classList.add('hidden');
+      renderStageAndTokens();
+    }
+    function removePlaced(side, uid) {
+      state.placed[side] = state.placed[side].filter(x => x.uid !== uid);
+      document.getElementById('step-fb').classList.add('hidden');
+      renderStageAndTokens();
+    }
+    function resetCurrentStep() {
+      state.placed = { D: [], A: [] };
+      document.getElementById('step-fb').classList.add('hidden');
+      renderStageAndTokens();
+    }
+    function autoFillCurrentStep() {
+      const st = getStep();
+      state.placed = {
+        D: st.rows.filter(r => r.side === 'D').map((r, i) => ({ ...r, uid: 'AD' + i })),
+        A: st.rows.filter(r => r.side === 'A').map((r, i) => ({ ...r, uid: 'AA' + i }))
+      };
+      playDrop();
+      verifyStep();
+    }
+    function showHint() { document.getElementById('stage-hint').classList.remove('hidden'); }
+
+    function renderPlacedLists() {
+      const isSolved = state.solved[state.scId].has(getStep().num);
+      ['D', 'A'].forEach(side => {
+        const el = document.getElementById(side === 'D' ? 'list-dare' : 'list-avere');
+        const arr = state.placed[side];
+        if (!arr.length) {
+          el.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:10px 4px;">Tocca <strong>+${side === 'D' ? 'DARE' : 'AVERE'}</strong> su un mattoncino qui sopra…</div>`;
+          return;
+        }
+        el.innerHTML = arr.map(item => `
+          <div class="placed-item ${isSolved ? 'good' : ''}">
+            <div>
+              <div style="font-weight:800;"><span class="mono" style="color:var(--primary);">${item.codice}</span> ${item.conto}</div>
+              <div style="font-size:11px;color:var(--muted);">${item.desc}</div>
+            </div>
+            <div class="row-wrap" style="gap:6px;flex-shrink:0;">
+              <strong class="mono tabular-nums">${fmt(item.amount)}</strong>
+              <button class="btn btn-xs" onclick="removePlaced('${side}','${item.uid}')" title="Rimuovi">✕</button>
+            </div>
+          </div>
+        `).join('');
+      });
+    }
+
+    function updateScale() {
+      const sumD = state.placed.D.reduce((s, r) => s + r.amount, 0);
+      const sumA = state.placed.A.reduce((s, r) => s + r.amount, 0);
+      document.getElementById('lbl-dare').textContent = fmt(sumD);
+      document.getElementById('lbl-avere').textContent = fmt(sumA);
+
+      const diff = sumD - sumA;
+      let angle = 0;
+      if (Math.abs(diff) > 0.005) {
+        angle = diff > 0 ? -Math.min(13, 3 + Math.abs(diff) / 4000) : Math.min(13, 3 + Math.abs(diff) / 4000);
+      }
+      document.getElementById('scale-beam-group').style.transform = `rotate(${angle.toFixed(1)}deg)`;
+
+      const card = document.getElementById('scale-card');
+      const status = document.getElementById('scale-status');
+      card.classList.remove('ok', 'warn');
+      if (sumD === 0 && sumA === 0) status.textContent = '⚖️ Inserisci i mattoncini';
+      else if (Math.abs(diff) < 0.005) { card.classList.add('ok'); status.textContent = '✅ Bilancia in equilibrio!'; }
+      else { card.classList.add('warn'); status.textContent = diff > 0 ? `⚠️ Dare eccede di ${fmt(diff)}` : `⚠️ Avere eccede di ${fmt(-diff)}`; }
+    }
+
+    function verifyStep() {
+      const st = getStep();
+      const fb = document.getElementById('step-fb');
+      fb.classList.remove('hidden', 'fb-ok', 'fb-err', 'fb-info');
+
+      const totalPlaced = state.placed.D.length + state.placed.A.length;
+      if (totalPlaced < st.rows.length) {
+        playErr();
+        fb.classList.add('fb-err');
+        fb.textContent = `⚠️ Mancano ancora ${st.rows.length - totalPlaced} conti da posizionare in Dare o Avere!`;
+        return;
+      }
+
+      const wrong = [];
+      state.placed.D.forEach(item => { if (item.side !== 'D') wrong.push(`${item.codice} ${item.conto} va in AVERE`); });
+      state.placed.A.forEach(item => { if (item.side !== 'A') wrong.push(`${item.codice} ${item.conto} va in DARE`); });
+      if (wrong.length > 0) {
+        playErr();
+        fb.classList.add('fb-err');
+        fb.innerHTML = `❌ Controlla la sezione Dare/Avere: <strong>${wrong.join(' · ')}</strong>. Rimuovili con ✕ e riprova!`;
+        return;
+      }
+
+      state.solved[state.scId].add(st.num);
+      playWin();
+      fb.classList.add('fb-ok');
+      fb.innerHTML = `🎉 <strong>Perfetto!</strong> Tappa ${st.num} registrata e aggiunta allo <strong>Schema delle Scritture Generate</strong> e ai <strong>Mastrini</strong> qui sotto!`;
+      renderAll();
+    }
+
+    function nextStep() {
+      if (state.stepIdx < getSc().steps.length - 1) {
+        state.stepIdx++; loadCurrentStep(); renderAll();
+      }
+    }
+
+    // =========================================================================
+    // PONTE PRIMA NOTA CONTASCUOLA
+    // =========================================================================
+    function sendStepToPrimaNota(stepIdx) {
+      const st = getSc().steps[stepIdx];
+      const payload = {
+        source: 'ciclo_spa',
+        causale: st.causale,
+        descrizione: `${st.title} (${st.doc})`,
+        righe: st.rows.map(r => ({
+          codice: r.codice, conto: r.conto, nat: r.nat,
+          dare: r.side === 'D' ? r.amount : 0,
+          avere: r.side === 'A' ? r.amount : 0
+        }))
+      };
+      try { localStorage.setItem('contascuola_pending_spa_entry', JSON.stringify(payload)); } catch (_) {}
+      const fb = document.getElementById('step-fb');
+      fb.classList.remove('hidden', 'fb-err', 'fb-ok');
+      fb.classList.add('fb-info');
+      fb.innerHTML = `📤 Tappa ${st.num} pronta! Apri <a href="./index.html" style="color:inherit;font-weight:900;">Prima Nota ContaScuola</a>: troverai già precompilati causale <strong>${st.causale}</strong> e tutti i conti ufficiali S.p.A.`;
+    }
+    function sendCurrentStepToPrimaNota() { sendStepToPrimaNota(state.stepIdx); }
+
+    // =========================================================================
+    // SCHEMA SCRITTURE GENERATE (LIBRO GIORNALE) + MASTRINI + KPI
+    // =========================================================================
+    function toggleRevealAllJournal() {
+      state.revealAllJournal = !state.revealAllJournal;
+      document.getElementById('btn-reveal-all').textContent = state.revealAllJournal
+        ? '🔒 Mostra solo tappe completate'
+        : '👁️ Mostra Schema Completo dello Scenario';
+      renderJournal();
+    }
+    function natClass(tag) {
+      if (tag === 'VF+') return 'nat-VFP';
+      if (tag === 'VF−') return 'nat-VFM';
+      if (tag === 'VE+') return 'nat-VEP';
+      return 'nat-VEM';
+    }
+
+    function renderJournal() {
+      const sc = getSc();
+      const solvedSet = state.solved[state.scId];
+      let html = '';
+      let totD = 0, totA = 0;
+
+      sc.steps.forEach((st, idx) => {
+        const unlocked = solvedSet.has(st.num) || state.revealAllJournal;
+        html += `
+          <tr class="step-sep">
+            <td colspan="7">${sc.icon} Tappa ${st.num} · [${st.causale}] ${st.title} — <em>${st.doc} (${st.law})</em> (${unlocked ? (solvedSet.has(st.num) ? '✅ Completata' : '👁️ Anteprima Guida') : '🔒 Da completare'})</td>
+            <td class="no-print" style="text-align:right;"><button class="btn btn-xs" onclick="sendStepToPrimaNota(${idx})">📤 PN</button></td>
+          </tr>
+        `;
+        if (!unlocked) {
+          html += `<tr class="pending-row"><td colspan="8" style="color:var(--muted);">Completa la Tappa ${st.num} qui sopra (oppure clicca «👁️ Mostra Schema Completo») per generare l’articolo in Libro Giornale.</td></tr>`;
+          return;
+        }
+        st.rows.forEach(r => {
+          const d = r.side === 'D' ? r.amount : 0;
+          const a = r.side === 'A' ? r.amount : 0;
+          totD += d; totA += a;
+          html += `
+            <tr>
+              <td class="mono" style="font-size:12px;">T${st.num} · <strong>${st.causale}</strong></td>
+              <td class="mono" style="font-weight:800;color:var(--primary);">${r.codice}</td>
+              <td><strong>${r.conto}</strong></td>
+              <td><span class="nat ${natClass(r.varTag)}">${r.varTag}</span></td>
+              <td style="font-size:12.5px;color:var(--muted);">${r.desc}</td>
+              <td class="num mono tabular-nums" style="font-weight:700;color:#1e3a8a;">${d > 0 ? fmtNum(d) : '—'}</td>
+              <td class="num mono tabular-nums" style="font-weight:700;color:#6d28d9;">${a > 0 ? fmtNum(a) : '—'}</td>
+              <td class="no-print"></td>
+            </tr>
+          `;
+        });
+      });
+
+      html += `
+        <tr style="background:var(--surface-alt);font-weight:900;">
+          <td colspan="5" style="text-align:right;">TOTALE GENERALE SCRITTURE GENERATE (QUADRATURA DARE = AVERE)</td>
+          <td class="num mono tabular-nums" style="color:#1e3a8a;">${fmt(totD)}</td>
+          <td class="num mono tabular-nums" style="color:#6d28d9;">${fmt(totA)}</td>
+          <td class="no-print"></td>
+        </tr>
+      `;
+      document.getElementById('journal-tbody').innerHTML = html;
+    }
+
+    function renderMastriniAndKpi() {
+      const sc = getSc();
+      const solvedSet = state.solved[state.scId];
+      const map = new Map();
+
+      sc.steps.forEach(st => {
+        if (!solvedSet.has(st.num)) return;
+        st.rows.forEach(r => {
+          if (!map.has(r.codice)) map.set(r.codice, { codice: r.codice, conto: r.conto, nat: r.nat, D: [], A: [] });
+          map.get(r.codice)[r.side].push({ t: st.num, amt: r.amount });
+        });
+      });
+
+      const getBal = (cod, side = 'D') => {
+        const acc = map.get(cod);
+        if (!acc) return 0;
+        const sD = acc.D.reduce((s, x) => s + x.amt, 0);
+        const sA = acc.A.reduce((s, x) => s + x.amt, 0);
+        return side === 'D' ? (sD - sA) : (sA - sD);
+      };
+
+      const bancaLib = getBal('06.01', 'D');
+      const bancaVinc = getBal('06.05', 'D');
+      const capSoc = getBal('10.01', 'A');
+      const riserve = getBal('10.03', 'A') + getBal('10.20', 'A') + getBal('10.06', 'A') + getBal('10.30', 'A');
+      const credSoci = getBal('05.30', 'D') + getBal('05.31', 'D');
+      const ritErario = getBal('14.09', 'A');
+      const immImmat = getBal('01.01', 'D') - getBal('02.01', 'A');
+
+      document.getElementById('scenario-eureka').textContent = sc.eureka;
+      document.getElementById('progress-pill').textContent = `${solvedSet.size} / ${sc.steps.length} Tappe completate`;
+
+      let kpiHtml = `
+        <div class="kpi">
+          <div class="kpi-lbl">🏦 Banca X c/c Libera (06.01)</div>
+          <div class="kpi-val mono tabular-nums" style="color:${bancaLib >= 0 ? 'var(--primary)' : 'var(--danger)'};">${fmt(bancaLib)}</div>
+          <div style="font-size:11px;color:var(--muted);">Vincolata (06.05): ${fmt(bancaVinc)}</div>
+        </div>
+      `;
+      if (state.scId === 'impianto') {
+        kpiHtml += `
+          <div class="kpi">
+            <div class="kpi-lbl">🏗️ Valore Netto Costi Impianto</div>
+            <div class="kpi-val mono tabular-nums" style="color:var(--primary);">${fmt(immImmat)}</div>
+            <div style="font-size:11px;color:var(--muted);">Storico ${fmt(getBal('01.01','D'))} − Fondo ${fmt(getBal('02.01','A'))}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">🧾 IVA ns/credito (16.01)</div>
+            <div class="kpi-val mono tabular-nums" style="color:var(--accent);">${fmt(getBal('16.01','D'))}</div>
+            <div style="font-size:11px;color:var(--muted);">22% solo sull’onorario</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">🏛️ Debiti Ritenute Erario (14.09)</div>
+            <div class="kpi-val mono tabular-nums" style="color:${ritErario === 0 ? 'var(--success)' : 'var(--warning)'};">${fmt(ritErario)}</div>
+            <div style="font-size:11px;color:var(--muted);">${ritErario === 0 && solvedSet.has(3) ? '✅ Versato F24!' : 'Ritenuta 20% notaio'}</div>
+          </div>
+        `;
+      } else if (state.scId === 'dividendi') {
+        kpiHtml += `
+          <div class="kpi">
+            <div class="kpi-lbl">🛡️ Riserve &amp; Autofinanziamento</div>
+            <div class="kpi-val mono tabular-nums" style="color:var(--success);">${fmt(riserve)}</div>
+            <div style="font-size:11px;color:var(--muted);">Legale + Statutaria + Utili a nuovo</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">💰 Debito Dividendi Aperto (14.40)</div>
+            <div class="kpi-val mono tabular-nums" style="color:${getBal('14.40','A') === 0 ? 'var(--success)' : 'var(--warning)'};">${fmt(getBal('14.40','A'))}</div>
+            <div style="font-size:11px;color:var(--muted);">${getBal('14.40','A') === 0 && solvedSet.has(3) ? '✅ Pagati ai soci!' : 'Lordo deliberato'}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">🏛️ Ritenuta 26% Erario (14.09)</div>
+            <div class="kpi-val mono tabular-nums" style="color:${ritErario === 0 ? 'var(--success)' : 'var(--danger)'};">${fmt(ritErario)}</div>
+            <div style="font-size:11px;color:var(--muted);">${ritErario === 0 && solvedSet.has(4) ? '✅ Versato F24!' : 'Debito fiscale 26%'}</div>
+          </div>
+        `;
+      } else {
+        kpiHtml += `
+          <div class="kpi">
+            <div class="kpi-lbl">🏛️ Capitale Sociale (10.01)</div>
+            <div class="kpi-val mono tabular-nums" style="color:var(--primary);">${fmt(capSoc)}</div>
+            <div style="font-size:11px;color:var(--muted);">Valore Nominale sottoscritto</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">💎 Riserve Patrimonio Netto</div>
+            <div class="kpi-val mono tabular-nums" style="color:var(--accent);">${fmt(riserve)}</div>
+            <div style="font-size:11px;color:var(--muted);">Sovrapprezzo / Riserve</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">👥 Crediti v/Azionisti Aperti</div>
+            <div class="kpi-val mono tabular-nums" style="color:${credSoci === 0 ? 'var(--success)' : 'var(--warning)'};">${fmt(credSoci)}</div>
+            <div style="font-size:11px;color:var(--muted);">${credSoci === 0 && solvedSet.size >= sc.steps.length ? '✅ Capitale 100% versato!' : '05.30 + 05.31 residui'}</div>
+          </div>
+        `;
+      }
+      document.getElementById('kpi-grid').innerHTML = kpiHtml;
+
+      const mGrid = document.getElementById('mastrini-grid');
+      if (map.size === 0) {
+        mGrid.innerHTML = `<div style="font-size:13px;color:var(--muted);grid-column:1/-1;padding:10px 0;">Completa la Tappa 1 per vedere aprirsi i primi Mastrini a T societari.</div>`;
+        return;
+      }
+      const sorted = Array.from(map.values()).sort((a, b) => a.codice.localeCompare(b.codice));
+      mGrid.innerHTML = sorted.map(acc => {
+        const sD = acc.D.reduce((s, x) => s + x.amt, 0);
+        const sA = acc.A.reduce((s, x) => s + x.amt, 0);
+        const saldo = Math.abs(sD - sA);
+        const lato = saldo < 0.005 ? 'CHIUSO € 0' : (sD > sA ? `Saldo D ${fmt(saldo)}` : `Saldo A ${fmt(saldo)}`);
+        return `
+          <div class="t-acc">
+            <div class="t-head"><span class="mono" style="color:var(--primary);">${acc.codice}</span> ${acc.conto}</div>
+            <div class="t-body">
+              <div class="t-side d mono tabular-nums">${acc.D.map(x => `<div><span style="color:var(--muted);font-size:10px;">T${x.t}</span> ${fmtNum(x.amt)}</div>`).join('') || '<span style="color:var(--muted);">—</span>'}</div>
+              <div class="t-side a mono tabular-nums">${acc.A.map(x => `<div>${fmtNum(x.amt)} <span style="color:var(--muted);font-size:10px;">T${x.t}</span></div>`).join('') || '<span style="color:var(--muted);">—</span>'}</div>
+            </div>
+            <div class="t-foot">
+              <span>${acc.nat}</span>
+              <span class="mono" style="color:${lato.startsWith('CHIUSO') ? 'var(--success)' : 'var(--text)'};">${lato}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderScenarioTabs();
+      renderStepNav();
+      renderStageAndTokens();
+      renderJournal();
+      renderMastriniAndKpi();
+    }
+
+    // =========================================================================
+    // CONSEGNA CLOUD IN AUDIT_LOG (CONSOLE DOCENTE)
+    // =========================================================================
+    async function submitToCloud() {
+      const cls = (document.getElementById('inp-classe').value || '').trim().toUpperCase();
+      const stud = (document.getElementById('inp-studente').value || '').trim().toUpperCase();
+      const fb = document.getElementById('cloud-fb');
+      fb.classList.remove('hidden', 'fb-ok', 'fb-err', 'fb-info');
+
+      if (!cls || !stud) {
+        fb.classList.add('fb-err');
+        fb.textContent = '⚠️ Inserisci Codice Classe (es. 4AAFM) e Nome/Codice prima di consegnare al docente.';
+        return;
+      }
+
+      const totDone = state.solved.costituzione.size + state.solved.impianto.size + state.solved.dividendi.size + state.solved.aumento.size;
+      fb.classList.add('fb-info');
+      fb.textContent = '⏳ Invio della consegna alla Console Docente in corso...';
+
+      try {
+        const res = await fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'ciclo_spa_submit',
+            codice_classe: cls,
+            codice_studente: stud,
+            scenario_attivo: getSc().title,
+            tappe_totali: totDone,
+            dettaglio: {
+              costituzione: state.solved.costituzione.size,
+              impianto: state.solved.impianto.size,
+              dividendi: state.solved.dividendi.size,
+              aumento: state.solved.aumento.size
+            }
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Errore server ' + res.status);
+        playWin();
+        fb.classList.remove('fb-info');
+        fb.classList.add('fb-ok');
+        fb.textContent = `✅ Consegna registrata in Console Docente! (${stud} · ${cls} · ${totDone}/17 tappe completate sui 4 pilastri S.p.A.).`;
+      } catch (err) {
+        fb.classList.remove('fb-info');
+        fb.classList.add('fb-err');
+        fb.textContent = '❌ Consegna cloud non riuscita: ' + (err.message || 'riprova tra pochi secondi.');
+      }
+    }
+
+    renderAll();
+  </script>
+  <script src="./udl_sync.js"></script>
+</body>
+</html>
