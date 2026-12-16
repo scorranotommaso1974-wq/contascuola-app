@@ -419,6 +419,7 @@
           <span class="label" style="margin-bottom:2px;">1. Ambientazione (Stessi Conti ITE)</span>
           <select id="sel-theme-scenario" class="select" style="width:auto;padding:6px 10px;font-weight:700;" onchange="changeScenario(this.value)">
             <option value="orso">🐻 Laboratorio Miele &amp; Frutta</option>
+            <option value="chef">👨‍🍳 Orsacchiotto Chef in Economato (Hotel)</option>
             <option value="tech">💻 Hub E-Commerce Hardware</option>
             <option value="space">🚀 Stazione Orbitale Marte</option>
           </select>
@@ -792,6 +793,41 @@
           }
         },
         masteryText: "Alla fine della missione, la Stazione Marte registra un saldo positivo di cassa di € 50,00 (+€ 150,00 incassati contro -€ 100,00 spesi) e conserva € 30,00 di celle energetiche nel modulo cargo."
+      },
+      chef: {
+        icon: '👨‍🍳',
+        entity: "l'Orsacchiotto Chef",
+        cashIcon: '💳', cashName: 'Banca / POS Hotel',
+        inIcon: '🍅', inName: 'Derrate Economato',
+        stockIcon: '❄️', stockName: 'Dispensa Anti-Spreco',
+        outIcon: '🍝', outName: 'Menu Ristorante',
+        codCash: '06.01', codAcq: '20.05', codStock: '03.03', codRim: '30.12', codVen: '30.10',
+        acqAliq: 4, venAliq: 10,
+        ivaLabel: 'Includi IVA Economato (4% derrate orto/olio · 10% ristorante)',
+        navSub: ['Ordina derrate da SimulaMarket', 'Salva avanzi in dispensa frigo', 'Serve i piatti del menu', 'Incassa saldo POS / Bonifico', 'Liquidazione IVA 4% vs 10%'],
+        steps: {
+          1: {
+            title: "Tappa 1 — L'Orsacchiotto Chef ordina le derrate in Economato",
+            story: (iva, tot) => `L'Orsacchiotto Chef riceve ortaggi, olio e farina salentina per <strong>€ 100,00</strong>${iva ? ' più <strong>€ 4,00 di IVA (4%)</strong>' : ''} pagando <strong>${fmt(tot)}</strong> dal conto bancario dell'hotel. Le derrate entrano in cucina (Costo <strong>20.05</strong> in Dare), il denaro esce da Banca (<strong>06.01</strong> in Avere).`,
+            tokIn: '🍅 Derrate Salentine (Costo)', tokOut: '💳 Pagamento Banca Hotel'
+          },
+          2: {
+            title: "Tappa 2 — Dispensa Anti-Spreco: Rimanenze di Cucina (03.03)",
+            story: () => "A fine servizio restano in cella frigo ingredienti freschi intatti per <strong>€ 30,00</strong> (zero sprechi!). Non sono stati ancora cucinati: vanno registrati come <strong>Rimanenze di derrate (03.03)</strong> per rinviare il costo al servizio successivo.",
+            tokStock: '❄️ Derrate in Dispensa Frigo (Attivo)', tokAdj: '📋 Rimanenze finali (Costo rinviato)'
+          },
+          3: {
+            title: "Tappa 3 — Servizio Ristorante: Fattura Menu agli Ospiti (IVA 10%)",
+            story: (iva, tot) => `Con gli ingredienti cucinati, l'Orsacchiotto Chef serve il menu del ristorante per <strong>€ 150,00</strong>${iva ? ' più <strong>€ 15,00 di IVA ristorazione (10%)</strong>' : ''}. Nasce un <strong>Ricavo ristorazione (30.10)</strong> in Avere e un credito verso gli ospiti/agenzia per <strong>${fmt(tot)}</strong> in Dare.`,
+            tokCred: '🧾 Fattura Ristorante (Credito)', tokRev: '🍝 Piatti Menu Serviti (Ricavo)'
+          },
+          4: {
+            title: "Tappa 4 — Incasso POS / Bonifico sul Conto dell'Hotel",
+            story: (iva, tot) => `Il cliente salda la cena versando <strong>${fmt(tot)}</strong> tramite POS/bonifico su <strong>Banca X c/c (06.01)</strong>. La liquidità entra in Dare e il credito verso clienti (05.01) si azzera in Avere.`,
+            tokCashIn: '💳 Incasso Banca / POS (Entrata)', tokCredClose: '✅ Credito cliente saldato'
+          }
+        },
+        masteryText: "Ciclo Economato completato! L'Orsacchiotto Chef ha generato € 50,00 di cassa netta (+€ 150,00 incassati contro −€ 100,00 di derrate) e ha salvato € 30,00 di ingredienti in dispensa frigo anti-spreco (03.03) pronti per il prossimo menu!"
       }
     };
 
@@ -974,6 +1010,79 @@
         </svg>`;
       }
 
+      // Scenario 4: Orsacchiotto Chef in Economato (con Cappello da Chef & Grembiule HotelScuola)
+      if (currentScenario === 'chef') {
+        const mouthChef = isSolved
+          ? `<path d="M86 78 Q94 86 102 78" stroke="#15803d" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
+          : `<line x1="89" y1="79" x2="99" y2="79" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>`;
+        const chefBear = `
+          <!-- Cappello da Chef -->
+          <circle cx="80" cy="24" r="11" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+          <circle cx="94" cy="20" r="13" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+          <circle cx="108" cy="24" r="11" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+          <rect x="74" y="28" width="40" height="14" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+          <line x1="75" y1="36" x2="113" y2="36" stroke="#0f766e" stroke-width="2.5"/>
+          <!-- Orsacchiotto -->
+          <circle cx="72" cy="48" r="13" fill="#78350f"/>
+          <circle cx="116" cy="48" r="13" fill="#78350f"/>
+          <circle cx="94" cy="68" r="27" fill="#92400e"/>
+          <ellipse cx="94" cy="75" rx="13" ry="10" fill="#fde68a"/>
+          <circle cx="94" cy="71" r="4" fill="#1e293b"/>
+          ${mouthChef}
+          <circle cx="85" cy="62" r="3" fill="#0f172a"/>
+          <circle cx="103" cy="62" r="3" fill="#0f172a"/>
+          <rect x="62" y="94" width="64" height="60" rx="20" fill="#92400e"/>
+          <path d="M72 98 H116 V152 H72 Z" fill="#0f766e"/>
+          <line x1="76" y1="94" x2="76" y2="104" stroke="#115e59" stroke-width="5"/>
+          <line x1="112" y1="94" x2="112" y2="104" stroke="#115e59" stroke-width="5"/>
+          <text x="94" y="130" text-anchor="middle" font-size="9.5" font-weight="900" fill="#fef08a">CHEF</text>
+        `;
+        if (scene === 1) {
+          return `<svg viewBox="0 0 480 205" style="max-width:460px;width:100%;height:auto;">
+            ${badgeOk}${chefBear}
+            <rect x="26" y="146" width="428" height="14" rx="5" fill="#0f766e"/>
+            <rect x="150" y="102" width="110" height="44" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+            <text x="205" y="122" text-anchor="middle" font-size="11.5" font-weight="800" fill="#14532d">🍅 DERRATE (20.05)</text>
+            <text x="205" y="138" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">Orto &amp; Olio · IVA 4%</text>
+            <rect x="304" y="104" width="120" height="42" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="364" y="124" text-anchor="middle" font-size="11" font-weight="800" fill="#78350f">💳 BANCA (06.01)</text>
+            <text x="364" y="139" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">Bonifico fornitore</text>
+            <text x="240" y="180" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">Derrate entrano in Economato (Dare) · Banca esce (Avere)</text>
+          </svg>`;
+        }
+        if (scene === 2) {
+          return `<svg viewBox="0 0 480 205" style="max-width:460px;width:100%;height:auto;">
+            ${badgeOk}${chefBear}
+            <rect x="26" y="146" width="428" height="14" rx="5" fill="#0f766e"/>
+            <rect x="210" y="62" width="150" height="84" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+            <line x1="210" y1="102" x2="360" y2="102" stroke="#0284c7" stroke-width="2"/>
+            <rect x="342" y="76" width="8" height="18" rx="3" fill="#0369a1"/>
+            <rect x="342" y="112" width="8" height="22" rx="3" fill="#0369a1"/>
+            <text x="278" y="88" text-anchor="middle" font-size="11.5" font-weight="900" fill="#0369a1">❄️ CELLA FRIGO</text>
+            <text x="278" y="128" text-anchor="middle" font-size="11" font-weight="800" fill="#0c4a6e">Scorte € 30 (03.03)</text>
+            <text x="255" y="180" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">Dispensa Anti-Spreco: gli avanzi intatti diventano Rimanenze!</text>
+          </svg>`;
+        }
+        if (scene === 3) {
+          return `<svg viewBox="0 0 480 205" style="max-width:460px;width:100%;height:auto;">
+            ${badgeOk}${chefBear}
+            <rect x="26" y="146" width="428" height="14" rx="5" fill="#0f766e"/>
+            <rect x="190" y="88" width="195" height="58" rx="10" fill="#ffedd5" stroke="#c2410c" stroke-width="2.5"/>
+            <text x="287" y="114" text-anchor="middle" font-size="12.5" font-weight="900" fill="#7c2d12">🍝 MENU RISTORANTE (30.10)</text>
+            <text x="287" y="134" text-anchor="middle" font-size="11" font-weight="700" fill="#c2410c">Somministrazione · IVA 10%</text>
+            <text x="250" y="180" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c2410c">Piatti serviti agli ospiti → Ricavo Ristorazione (Avere)</text>
+          </svg>`;
+        }
+        return `<svg viewBox="0 0 480 205" style="max-width:460px;width:100%;height:auto;">
+          ${badgeOk}${chefBear}
+          <rect x="26" y="146" width="428" height="14" rx="5" fill="#0f766e"/>
+          <rect x="205" y="72" width="166" height="74" rx="14" fill="#dcfce7" stroke="#15803d" stroke-width="3"/>
+          <text x="288" y="102" text-anchor="middle" font-size="12.5" font-weight="900" fill="#166534">💳 INCASSO POS / BANCA</text>
+          <text x="288" y="126" text-anchor="middle" font-size="12" font-weight="800" fill="#15803d">06.01 Banca X c/c (+€)</text>
+          <text x="255" y="180" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">Fattura ristorante incassata → Credito cliente chiuso a € 0!</text>
+        </svg>`;
+      }
+
       // Scenario Originale: Orsacchiotto con Grembiule Blu
       const mouthSvg = isSolved
         ? `<path d="M86 76 Q94 84 102 76" stroke="#15803d" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
@@ -1056,16 +1165,20 @@
     // =========================================================================
     function renderScenarioChrome() {
       const sc = SCENARIOS[currentScenario];
+      const cCash = sc.codCash || '06.03';
+      const cAcq = sc.codAcq || '20.02';
+      const cStock = sc.codStock || '03.02';
+      const cVen = sc.codVen || '30.02';
       document.getElementById('brand-icon').textContent = sc.icon;
       document.getElementById('lbl-iva-checkbox').textContent = sc.ivaLabel;
 
       document.getElementById('color-legend').innerHTML = `
         <strong style="font-size:12.5px;">Codice Colore Fisso:</strong>
         <div class="row-wrap">
-          <span class="pill" style="background:#fef3c7;border-color:#d97706;color:#78350f;">${sc.cashIcon} Oro = ${sc.cashName} (06.03)</span>
-          <span class="pill" style="background:#dcfce7;border-color:#15803d;color:#14532d;">${sc.inIcon} Verde = ${sc.inName} (20.02)</span>
-          <span class="pill" style="background:#dbeafe;border-color:#1d4ed8;color:#1e3a8a;">${sc.stockIcon} Azzurro = ${sc.stockName} (03.02)</span>
-          <span class="pill" style="background:#ffedd5;border-color:#c2410c;color:#7c2d12;">${sc.outIcon} Arancio = ${sc.outName} (30.02)</span>
+          <span class="pill" style="background:#fef3c7;border-color:#d97706;color:#78350f;">${sc.cashIcon} Oro = ${sc.cashName} (${cCash})</span>
+          <span class="pill" style="background:#dcfce7;border-color:#15803d;color:#14532d;">${sc.inIcon} Verde = ${sc.inName} (${cAcq})</span>
+          <span class="pill" style="background:#dbeafe;border-color:#1d4ed8;color:#1e3a8a;">${sc.stockIcon} Azzurro = ${sc.stockName} (${cStock})</span>
+          <span class="pill" style="background:#ffedd5;border-color:#c2410c;color:#7c2d12;">${sc.outIcon} Arancio = ${sc.outName} (${cVen})</span>
           <span class="pill" style="background:#ede9fe;border-color:#6d28d9;color:#4c1d95;">🏛️ Viola = IVA Erario (16.01 / 16.02)</span>
         </div>
       `;
@@ -1121,14 +1234,19 @@
     function buildStepData(step, withIva, isChallenge) {
       const sc = SCENARIOS[currentScenario];
       const st = sc.steps[step];
+      const cAcq = getConto(sc.codAcq || '20.02');
+      const cCash = getConto(sc.codCash || '06.03');
+      const cStock = getConto(sc.codStock || '03.02');
+      const cRim = getConto(sc.codRim || '30.08');
+      const cVen = getConto(sc.codVen || '30.02');
 
       if (step === 1) {
         const imp = 100;
         const iva = withIva ? Number((imp * (sc.acqAliq / 100)).toFixed(2)) : 0;
         const tot = Number((imp + iva).toFixed(2));
         const list = [
-          { id: 't1', side: 'dare', cod: '20.02', label: st.tokIn, sub: '20.02 Materie prime c/acquisti', targetAmount: imp, amount: imp, adjustable: false, cls: 'tok-green', pan: null },
-          { id: 't2', side: 'avere', cod: '06.03', label: st.tokOut, sub: '06.03 Denaro in cassa (Uscita)', targetAmount: tot, amount: isChallenge ? 0 : tot, adjustable: isChallenge, cls: 'tok-gold', pan: null }
+          { id: 't1', side: 'dare', cod: cAcq.codice, label: st.tokIn, sub: `${cAcq.codice} ${cAcq.nome}`, targetAmount: imp, amount: imp, adjustable: false, cls: 'tok-green', pan: null },
+          { id: 't2', side: 'avere', cod: cCash.codice, label: st.tokOut, sub: `${cCash.codice} ${cCash.nome} (Uscita)`, targetAmount: tot, amount: isChallenge ? 0 : tot, adjustable: isChallenge, cls: 'tok-gold', pan: null }
         ];
         if (withIva) {
           list.splice(1, 0, { id: 't3', side: 'dare', cod: '16.01', label: `🏛️ IVA ${sc.acqAliq}% anticipata`, sub: '16.01 IVA ns/credito', targetAmount: iva, amount: iva, adjustable: false, cls: 'tok-purple', pan: null });
@@ -1141,8 +1259,8 @@
           title: st.title,
           story: st.story(),
           tokens: [
-            { id: 't1', side: 'dare', cod: '03.02', label: st.tokStock, sub: '03.02 Materie prime (Magazzino)', targetAmount: 30, amount: 30, adjustable: false, cls: 'tok-blue', pan: null },
-            { id: 't2', side: 'avere', cod: '30.08', label: st.tokAdj, sub: '30.08 Merci c/rimanenze finali', targetAmount: 30, amount: isChallenge ? 0 : 30, adjustable: isChallenge, cls: 'tok-green', pan: null }
+            { id: 't1', side: 'dare', cod: cStock.codice, label: st.tokStock, sub: `${cStock.codice} ${cStock.nome}`, targetAmount: 30, amount: 30, adjustable: false, cls: 'tok-blue', pan: null },
+            { id: 't2', side: 'avere', cod: cRim.codice, label: st.tokAdj, sub: `${cRim.codice} ${cRim.nome}`, targetAmount: 30, amount: isChallenge ? 0 : 30, adjustable: isChallenge, cls: 'tok-green', pan: null }
           ]
         };
       }
@@ -1153,7 +1271,7 @@
         const tot = Number((imp + iva).toFixed(2));
         const list = [
           { id: 't1', side: 'dare', cod: '05.01', label: st.tokCred, sub: '05.01 Crediti v/clienti', targetAmount: tot, amount: isChallenge ? 0 : tot, adjustable: isChallenge, cls: 'tok-blue', pan: null },
-          { id: 't2', side: 'avere', cod: '30.02', label: st.tokRev, sub: '30.02 Prodotti finiti c/vendite (Ricavo)', targetAmount: imp, amount: imp, adjustable: false, cls: 'tok-amber', pan: null }
+          { id: 't2', side: 'avere', cod: cVen.codice, label: st.tokRev, sub: `${cVen.codice} ${cVen.nome} (Ricavo)`, targetAmount: imp, amount: imp, adjustable: false, cls: 'tok-amber', pan: null }
         ];
         if (withIva) {
           list.push({ id: 't3', side: 'avere', cod: '16.02', label: `🏛️ IVA ${sc.venAliq}% da versare`, sub: '16.02 IVA ns/debito', targetAmount: iva, amount: iva, adjustable: false, cls: 'tok-purple', pan: null });
@@ -1167,7 +1285,7 @@
         title: st.title,
         story: st.story(withIva, inc),
         tokens: [
-          { id: 't1', side: 'dare', cod: '06.03', label: st.tokCashIn, sub: '06.03 Denaro in cassa (Entrata)', targetAmount: inc, amount: isChallenge ? 0 : inc, adjustable: isChallenge, cls: 'tok-gold', pan: null },
+          { id: 't1', side: 'dare', cod: cCash.codice, label: st.tokCashIn, sub: `${cCash.codice} ${cCash.nome} (Entrata)`, targetAmount: inc, amount: isChallenge ? 0 : inc, adjustable: isChallenge, cls: 'tok-gold', pan: null },
           { id: 't2', side: 'avere', cod: '05.01', label: st.tokCredClose, sub: '05.01 Crediti v/clienti', targetAmount: inc, amount: inc, adjustable: false, cls: 'tok-blue', pan: null }
         ]
       };
@@ -1429,8 +1547,26 @@
       toast.innerHTML = `✅ Liquidazione IVA esportata con i codici 16.01 / 16.02 / 16.03! Apri <a href="./index.html" style="color:inherit;">ContaScuola → Prima Nota</a>.`;
     }
 
-    // Avvio
-    selectStep(1);
+    // Avvio (supporta ?scenario=chef&embed=1 dal Tour Economato di HotelScuola!)
+    (function initFromQuery() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const scParam = (params.get('scenario') || '').toLowerCase();
+        if (scParam && SCENARIOS[scParam]) {
+          currentScenario = scParam;
+          const sel = document.getElementById('sel-theme-scenario');
+          if (sel) sel.value = scParam;
+          const sc = SCENARIOS[scParam];
+          document.getElementById('iva-acq-aliq').value = String(sc.acqAliq);
+          document.getElementById('iva-ven-aliq').value = String(sc.venAliq);
+        }
+        if (params.get('embed') === '1') {
+          const topbar = document.querySelector('.topbar');
+          if (topbar) topbar.style.padding = '6px 12px';
+        }
+      } catch (_) {}
+      selectStep(1);
+    })();
   </script>
   <script src="./udl_sync.js"></script>
 </body>
