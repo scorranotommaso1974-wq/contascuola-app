@@ -1,4 +1,4 @@
-const CACHE_NAME = 'contascuola-pwa-v49';
+const CACHE_NAME = 'contascuola-pwa-v50';
 const SHELL_ASSETS = [
   './',
   './index.html',
