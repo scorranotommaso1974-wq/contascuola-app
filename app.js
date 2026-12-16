@@ -3505,10 +3505,17 @@ function renderDocAuditLog() {
   const spaTbody = document.getElementById('doc-spa-tbody');
   const spaCnt = document.getElementById('doc-spa-count');
   if (spaTbody) {
-    const spaRows = (state.docenteData.audit_log || []).filter(r => r.azione === 'LAB_SPA_K_CONSEGNA' || r.azione === 'LAB_ATTO_DIVIDENDI_CONSEGNA');
+    const LAB_ACTIONS = new Set([
+      'LAB_SPA_K_CONSEGNA',
+      'LAB_ATTO_DIVIDENDI_CONSEGNA',
+      'LAB_GRANPREMIO_SPA_CONSEGNA',
+      'LAB_RECUPERO_PD_CONSEGNA',
+      'LAB_MAINCOURANTE_RACE'
+    ]);
+    const spaRows = (state.docenteData.audit_log || []).filter(r => LAB_ACTIONS.has(r.azione));
     if (spaCnt) spaCnt.textContent = `${spaRows.length} consegn${spaRows.length === 1 ? 'a' : 'e'}`;
     if (!spaRows.length) {
-      spaTbody.innerHTML = '<tr><td colspan="3" style="color:var(--muted);">Nessuna consegna Laboratori S.p.A. / S.r.l. per questa classe.</td></tr>';
+      spaTbody.innerHTML = '<tr><td colspan="3" style="color:var(--muted);">Nessuna consegna Laboratori (Main Courante, S.p.A., Gran Premio, Recupero PD) per questa classe.</td></tr>';
     } else {
       spaTbody.innerHTML = spaRows.map(r => `
         <tr>

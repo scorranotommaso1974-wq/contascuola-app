@@ -1373,8 +1373,8 @@ module.exports = async function handler(req, res) {
         return res.status(503).json({ error: 'Errore salvataggio classifica Main Courante: ' + err.message });
       }
 
-      // Registra anche in Console Docente (audit_log) al completamento dei 4 scenari
-      if (scenOk >= 4) {
+      // Registra anche in Console Docente (audit_log) già dal 1° scenario superato (1/4..4/4)
+      if (scenOk >= 1) {
         try {
           const fmtMin = (s) => `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
           await sbFetch(cfg, 'audit_log', 'POST', '', {
