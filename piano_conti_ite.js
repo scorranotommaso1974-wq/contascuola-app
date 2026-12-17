@@ -161,6 +161,7 @@ window.PIANO_CONTI_ITE = [
   { codice: '20.16', nome: 'Costi lavanderia e noleggio biancheria',   nat: 'COSTO', sez: 'D', gruppo: 'Turismo & Hotel' },
   { codice: '20.17', nome: 'Provvigioni passive OTA (Booking/Expedia)',nat: 'COSTO', sez: 'D', gruppo: 'Turismo & Hotel' },
   { codice: '20.18', nome: 'Materiali di consumo alberghiero e Spa',   nat: 'COSTO', sez: 'D', gruppo: 'Turismo & Hotel' },
+  { codice: '20.19', nome: 'Spese telefoniche e connettività',         nat: 'COSTO', sez: 'D', gruppo: 'Costi Servizi' },
   { codice: '20.20', nome: 'Salari e stipendi',                 nat: 'COSTO',   sez: 'D', gruppo: 'Personale' },
   { codice: '20.21', nome: 'Oneri sociali',                     nat: 'COSTO',   sez: 'D', gruppo: 'Personale' },
   { codice: '20.22', nome: 'Trattamento di fine rapporto (TFR)',nat: 'COSTO',   sez: 'D', gruppo: 'Personale' },

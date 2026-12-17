@@ -1585,6 +1585,40 @@ module.exports = async function handler(req, res) {
       }
     }
 
+    if (action === 'missione_3at_submit') {
+      const cls = codiceClasse || cleanCode(body.codice_classe);
+      const stud = String(body.codice_studente || codiceStudente || '').trim().toUpperCase().slice(0, 40);
+      if (!cls || !stud) return res.status(400).json({ error: 'Codice Classe e Codice Studente obbligatori.' });
+
+      const opOk = Math.max(0, Math.min(20, parseInt(body.operazioni_ok, 10) || 0));
+      const opTot = Math.max(1, Math.min(20, parseInt(body.operazioni_tot, 10) || 13));
+      const azNome = String(body.azienda_nome || 'Hotel Stella del Salento').slice(0, 80);
+      const det = Array.isArray(body.dettaglio) ? body.dettaglio.slice(0, 20) : [];
+      const auditId = genId();
+
+      try {
+        await sbFetch(cfg, 'audit_log', 'POST', '', {
+          id: auditId,
+          app: 'contascuola',
+          codice_classe: cls,
+          codice_studente: stud,
+          azienda_nome: azNome,
+          azione: 'LAB_MISSIONE_3AT_CONSEGNA',
+          categoria: 'CREA',
+          descrizione: `🧭 Missione 3ª TUR Prima Nota (${azNome}) · ${opOk}/${opTot} operazioni verificate [${det.join(', ')}]`,
+          snapshot: {
+            azienda_nome: azNome,
+            operazioni_ok: opOk,
+            operazioni_tot: opTot,
+            dettaglio: det
+          }
+        });
+      } catch (err) {
+        return res.status(503).json({ error: 'Errore salvataggio consegna Missione 3ª TUR: ' + err.message });
+      }
+      return res.status(200).json({ ok: true, id: auditId, operazioni_ok: opOk });
+    }
+
     return res.status(400).json({ error: 'Azione non supportata: ' + action });
   } catch (err) {
     return res.status(500).json({ error: err.message || String(err) });
