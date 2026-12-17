@@ -3513,12 +3513,13 @@ function renderDocAuditLog() {
       'LAB_MAINCOURANTE_RACE',
       'LAB_CICLO_TURISMO_CONSEGNA',
       'LAB_CICLO_SPA_CONSEGNA',
-      'LAB_MISSIONE_3AT_CONSEGNA'
+      'LAB_MISSIONE_3AT_CONSEGNA',
+      'LAB_SFIDA_NATALE_GRANT'
     ]);
     const spaRows = (state.docenteData.audit_log || []).filter(r => LAB_ACTIONS.has(r.azione));
     if (spaCnt) spaCnt.textContent = `${spaRows.length} consegn${spaRows.length === 1 ? 'a' : 'e'}`;
     if (!spaRows.length) {
-      spaTbody.innerHTML = '<tr><td colspan="3" style="color:var(--muted);">Nessuna consegna Laboratori (Missione 3ª TUR, Main Courante, Cicli Animati, Gran Premio, Recupero PD) per questa classe.</td></tr>';
+      spaTbody.innerHTML = '<tr><td colspan="3" style="color:var(--muted);">Nessuna consegna Laboratori (Sfida Natale Grant +1, Missione 3ª TUR, Main Courante, Cicli Animati, Gran Premio, Recupero PD) per questa classe.</td></tr>';
     } else {
       spaTbody.innerHTML = spaRows.map(r => `
         <tr>

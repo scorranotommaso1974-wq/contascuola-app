@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#991b1b" />
+  <title>Sfida di Natale 2026 · Grant +1 Punto Bonus (3ª Turismo &amp; 4ª AFM) | ContaScuola</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/opendyslexic" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --ink: #0f172a;
+      --muted: #475569;
+      --red: #991b1b;
+      --red-soft: #fee2e2;
+      --pine: #0f766e;
+      --pine-soft: #ccfbf1;
+      --gold: #b45309;
+      --gold-soft: #fef3c7;
+      --navy: #1e3a8a;
+      --navy-soft: #dbeafe;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --font-main: 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
+    }
+    body.dsa-mode {
+      --bg: #fdf6e3; --surface: #fffbf0; --surface-alt: #f5ebd6;
+      --font-main: 'OpenDyslexic', 'Atkinson Hyperlegible', sans-serif;
+      letter-spacing: 0.03em; line-height: 1.72;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--font-main);
+      background: var(--bg); color: var(--ink); line-height: 1.55;
+    }
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* HERO NATALIZIO ELEGANTE */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #7f1d1d 48%, #0f766e 100%);
+      color: #fff; padding: 16px 16px 22px;
+      border-bottom: 4px solid #f59e0b;
+    }
+    .hero-in { max-width: 1180px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+
+    .container { max-width: 1180px; margin: 18px auto 64px; padding: 0 14px; }
+    .stack { display: flex; flex-direction: column; gap: 15px; }
+    .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 17px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .btn {
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      padding: 8px 13px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: var(--surface); color: var(--ink);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-ghost { background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.32); }
+    .btn-ghost.active { background: #f59e0b; color: #0f172a; border-color: #fde047; }
+    .btn-red { background: var(--red); color: #fff; border-color: var(--red); }
+    .btn-pine { background: var(--pine); color: #fff; border-color: var(--pine); }
+    .btn-navy { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .btn-gold { background: #d97706; color: #fff; border-color: #d97706; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    .input, .select {
+      font-family: inherit; font-size: 14px;
+      padding: 8px 10px; border-radius: 9px;
+      border: 1.5px solid var(--border); background: #fff; color: var(--ink); width: 100%;
+    }
+    .input-num { font-family: ui-monospace, Consolas, monospace; font-weight: 800; text-align: right; }
+    .label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+
+    /* Badge Variazioni VFA / VFP / VEN / VEP */
+    .var-badge {
+      display: inline-block; font-size: 11px; font-weight: 900;
+      padding: 2px 7px; border-radius: 6px; letter-spacing: 0.03em;
+    }
+    .v-VFA { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+    .v-VFP { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+    .v-VEN { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .v-VEP { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+
+    /* Track cards in lobby */
+    .track-card {
+      padding: 16px; border-radius: 14px; border: 2px solid var(--border);
+      background: var(--surface-alt); cursor: pointer; text-align: left; font-family: inherit;
+      transition: all 0.15s;
+    }
+    .track-card.active {
+      border-color: var(--red); background: #fff7ed;
+      box-shadow: 0 5px 16px rgba(153, 27, 27, 0.14);
+    }
+
+    /* HUD */
+    .hud {
+      background: linear-gradient(90deg, #0f172a, #1e293b); color: #fff;
+      border-radius: 14px; padding: 11px 15px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      border: 2px solid #f59e0b;
+    }
+    .grant-pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    }
+    .grant-on { background: #dcfce7; color: #14532d; }
+    .grant-off { background: #fef3c7; color: #78350f; }
+
+    /* Stepper */
+    .stepper { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 7px; }
+    .step-btn {
+      padding: 8px 10px; border-radius: 11px; border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--ink); cursor: pointer; text-align: left; font-family: inherit;
+    }
+    .step-btn.active { border-color: var(--navy); background: var(--navy-soft); }
+    .step-btn.done { border-color: var(--ok); background: var(--ok-soft); }
+
+    /* Interactive widgets (Tour Builder & Concierge) */
+    .mini-opt {
+      padding: 10px 12px; border-radius: 11px; border: 1.5px solid var(--border);
+      background: var(--surface-alt); cursor: pointer; text-align: left; font-family: inherit;
+      font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .mini-opt.selected { border-color: var(--pine); background: var(--pine-soft); color: #115e59; }
+
+    .fb { padding: 11px 14px; border-radius: 11px; font-size: 13.5px; font-weight: 700; border: 1.5px solid transparent; }
+    .fb-ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+    .fb-err { background: var(--red-soft); color: var(--red); border-color: var(--red); }
+    .fb-info { background: var(--navy-soft); color: var(--navy); border-color: #93c5fd; }
+    .fb-warn { background: var(--gold-soft); color: var(--gold); border-color: #fcd34d; }
+
+    table.sc-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+    table.sc-tbl th, table.sc-tbl td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+    table.sc-tbl th { background: var(--surface-alt); font-size: 11px; text-transform: uppercase; color: var(--muted); }
+    table.sc-tbl td.num, table.sc-tbl th.num { text-align: right; white-space: nowrap; }
+
+    /* Attestato ufficiale stampabile */
+    .cert-frame {
+      background: linear-gradient(180deg, #fffdf7 0%, #fefce8 100%);
+      border: 6px double #b45309; border-radius: 18px;
+      padding: 26px 28px; text-align: center;
+      box-shadow: 0 12px 32px rgba(180, 83, 9, 0.16);
+    }
+    .cert-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 26px; font-weight: 800; color: #7f1d1d; margin: 8px 0 4px;
+    }
+    .cert-code {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: #0f172a; color: #fde047; font-weight: 900; font-size: 13.5px; letter-spacing: 0.06em;
+    }
+
+    /* Drawer Schede & Tutor */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 999;
+      background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(2px);
+      display: flex; align-items: center; justify-content: center; padding: 12px;
+    }
+    .modal-box {
+      background: #fff; width: min(940px, 98vw); max-height: 88vh;
+      border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+      border: 2px solid var(--navy); box-shadow: 0 22px 54px rgba(0,0,0,0.38);
+    }
+    .modal-hdr {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff;
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .modal-body { padding: 16px; overflow-y: auto; }
+
+    @media print {
+      .no-print, .hero, #lobby-view, #challenge-view { display: none !important; }
+      #cert-view { display: block !important; }
+      body { background: #fff !important; }
+      .cert-frame { box-shadow: none; border: 6px double #b45309; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero no-print">
+    <div class="hero-in">
+      <div class="topbar">
+        <div class="row-wrap">
+          <a href="./laboratori.html" class="btn btn-ghost btn-sm">← Laboratori</a>
+          <a href="./index.html" class="btn btn-ghost btn-sm">📒 Prima Nota</a>
+          <span style="font-size:12px;font-weight:800;background:rgba(245,158,11,0.22);border:1px solid #fde047;color:#fef3c7;padding:4px 10px;border-radius:999px;">
+            🎄 Vacanze di Natale 2026 · Scadenza: 6 Gennaio 2027
+          </span>
+        </div>
+        <div class="row-wrap">
+          <button class="btn btn-ghost btn-sm" onclick="openSchedeModal(false)">📚 Schede Approfondimento</button>
+          <button class="btn btn-ghost btn-sm" onclick="openTutorModal()">🤖 Tutor IA</button>
+          <button class="btn btn-ghost btn-sm" id="btn-dsa" onclick="toggleDsa()">♿ DSA / UDL</button>
+        </div>
+      </div>
+      <h1 style="margin:0;font-size:22px;line-height:1.25;">🎄 Christmas Accounting Challenge — Percorso a Tappe &amp; GRANT +1 Punto Bonus</h1>
+      <p style="margin:5px 0 0;font-size:13.5px;opacity:0.93;">
+        Allenati durante le vacanze su casi reali di <strong>3ª Turismo (Agriturismo, Eco-Resort, Tour Builder &amp; Concierge)</strong> o <strong>4ª AFM (S.n.c., S.p.A., Plusvalenze, Minusvalenze, Utile &amp; Copertura Perdite)</strong> con classificazione <strong>VFA · VFP · VEN · VEP</strong>. Chi completa senza facilitazioni sblocca l’<strong>Attestato Ufficiale +1 Punto</strong> certificato in Console Docente!
+      </p>
+    </div>
+  </header>
+
+  <main class="container stack">
+
+    <!-- LEGENDA VARIAZIONI SEMPRE VISIBILE -->
+    <section class="card no-print" style="padding:11px 15px;">
+      <div class="row-between" style="gap:8px;">
+        <strong style="font-size:12.5px;color:var(--muted);">🧭 LEGENDA VARIAZIONI CONTABILI:</strong>
+        <div class="row-wrap" style="gap:7px;font-size:12px;">
+          <span><span class="var-badge v-VFA">VFA</span> +Denaro/+Crediti/−Debiti (<strong>DARE</strong>)</span>
+          <span><span class="var-badge v-VFP">VFP</span> −Denaro/−Crediti/+Debiti (<strong>AVERE</strong>)</span>
+          <span><span class="var-badge v-VEN">VEN</span> +Costi/−Ricavi/−PN (<strong>DARE</strong>)</span>
+          <span><span class="var-badge v-VEP">VEP</span> +Ricavi/−Costi/+PN (<strong>AVERE</strong>)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 1. LOBBY DI PARTENZA ==================== -->
+    <section id="lobby-view" class="card stack no-print">
+      <div>
+        <h2 style="margin:0;font-size:18px;">🎅 Scegli il tuo percorso e inserisci i tuoi codici anonimi</h2>
+        <p style="margin:4px 0 0;font-size:13px;color:var(--muted);">
+          <strong>Regola del Grant +1 Punto Bonus:</strong> studia pure prima le <strong>📚 Schede di Approfondimento</strong> gratuitamente! Una volta avviata la sfida, per vincere l’<strong>Attestato Ufficiale +1 Punto</strong> sulla prossima prova scritta devi completare tutte le tappe con <strong>0 facilitazioni</strong> (nessun indizio e nessuna chiamata al Tutor IA durante la gara) e <strong>al massimo 2 errori totali</strong>. <em>Gli strumenti DSA/UDL (font e voce) non penalizzano mai il bonus!</em>
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <button type="button" class="track-card active" id="pick-turismo" onclick="selectTrack('turismo')">
+          <div style="font-size:11.5px;font-weight:800;color:var(--pine);text-transform:uppercase;">Percorso 3ª Turismo · 5 Tappe</div>
+          <div style="font-size:16.5px;font-weight:800;margin-top:3px;">🌾🌊 Agriturismo, Eco-Resort, Tour Builder &amp; Concierge</div>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:5px;">
+            Derrate IVA 4% (Registri IVA), Art. 15, doppia aliquota 10%+22% &amp; storno acconto, <strong>Costruttore Automatico di Tour</strong>, <strong>Concierge Automatico inclusivo</strong>, Liquidazione IVA &amp; Food Cost + variazioni VFA/VFP/VEN/VEP.
+          </div>
+        </button>
+
+        <button type="button" class="track-card" id="pick-afm" onclick="selectTrack('afm')">
+          <div style="font-size:11.5px;font-weight:800;color:var(--navy);text-transform:uppercase;">Percorso 4ª AFM · 6 Tappe</div>
+          <div style="font-size:16.5px;font-weight:800;margin-top:3px;">🏛️ S.n.c., S.p.A., Beni Strumentali (Plus/Minus) &amp; Perdite</div>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:5px;">
+            Costituzione S.n.c. (conferimenti misti), Costituzione S.p.A. + Notaio Art. 15/Rit. 20%, Acquisto/Vendita beni strumentali con <strong>Plusvalenza e Minusvalenza</strong>, Riparto Utile (Rit. 26%) e <strong>Rilevazione &amp; Copertura Perdite</strong> + VFA/VFP/VEN/VEP.
+          </div>
+        </button>
+      </div>
+
+      <div class="grid-3" style="align-items:end;">
+        <div>
+          <label class="label" for="inp-cls">Codice Classe (es. 3ATUR oppure 4AAFM)</label>
+          <input id="inp-cls" class="input mono" style="text-transform:uppercase;" placeholder="es. 3ATUR" value="3ATUR" />
+        </div>
+        <div>
+          <label class="label" for="inp-stud">Codice Studente anonimo (assegna la traccia anti-copia A/B/C)</label>
+          <input id="inp-stud" class="input mono" style="text-transform:uppercase;" placeholder="es. 3A-07" />
+        </div>
+        <div class="row-wrap">
+          <button type="button" class="btn btn-red" style="flex:1;justify-content:center;padding:10px 14px;font-size:14.5px;" onclick="startChallenge()">🚀 Avvia Sfida di Natale</button>
+        </div>
+      </div>
+      <div id="lobby-fb" class="fb hidden"></div>
+    </section>
+
+    <!-- ==================== 2. AREA SFIDA A TAPPE ==================== -->
+    <div id="challenge-view" class="stack hidden no-print">
+      <div class="hud">
+        <div class="row-wrap">
+          <strong id="hud-who" class="mono" style="color:#fde047;"></strong>
+          <span id="hud-variant" style="font-size:12px;opacity:0.9;"></span>
+        </div>
+        <div class="row-wrap">
+          <span id="hud-progress" class="mono" style="font-size:13px;font-weight:800;">0 / 5</span>
+          <span id="hud-errors" class="mono" style="font-size:12.5px;">Errori: 0</span>
+          <span id="hud-aids" class="mono" style="font-size:12.5px;">Aiuti: 0</span>
+          <span id="hud-grant-pill" class="grant-pill grant-on">🏆 GRANT +1 ATTIVO</span>
+          <button class="btn btn-ghost btn-sm" onclick="restartCleanChallenge()" title="Ricomincia da zero per provare il Grant +1">↻ Riavvia Pulita</button>
+        </div>
+      </div>
+
+      <div id="stepper" class="stepper"></div>
+
+      <section id="stage-card" class="card stack"></section>
+    </div>
+
+    <!-- ==================== 3. ATTESTATO UFFICIALE STAMPABILE ==================== -->
+    <section id="cert-view" class="stack hidden">
+      <div class="row-between no-print">
+        <button class="btn" onclick="backToChallenge()">← Torna alle Tappe</button>
+        <div class="row-wrap">
+          <button class="btn btn-ok" id="btn-cert-cloud" onclick="submitGrantToCloud()">☁️ Registra Attestato in Console Docente</button>
+          <button class="btn btn-navy" onclick="window.print()">🖨️ Stampa / Salva Attestato PDF</button>
+        </div>
+      </div>
+      <div id="cert-cloud-fb" class="fb hidden no-print"></div>
+      <div id="cert-frame" class="cert-frame"></div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALE SCHEDE DI APPROFONDIMENTO ==================== -->
+  <div id="schede-modal" class="modal-bg hidden no-print" onclick="if(event.target===this) closeModal('schede-modal')">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <strong>📚 Schede di Approfondimento Rapido — 3ª Turismo &amp; 4ª AFM (VFA · VFP · VEN · VEP)</strong>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('schede-modal')">Chiudi ✕</button>
+      </div>
+      <div class="modal-body stack" id="schede-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE TUTOR IA ==================== -->
+  <div id="tutor-modal" class="modal-bg hidden no-print" onclick="if(event.target===this) closeModal('tutor-modal')">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <strong>🤖 Tutor IA ContaScuola — Supporto Studio Natalizio</strong>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('tutor-modal')">Chiudi ✕</button>
+      </div>
+      <div class="modal-body stack">
+        <div id="tutor-warn-box" class="fb fb-warn hidden">
+          ⚠️ Sei dentro una sfida attiva: inviare una domanda al Tutor IA conta come <strong>facilitazione</strong> e converte la sessione in «Allenamento Guidato» (potrai comunque riavviare una sfida pulita senza aiuti per ottenere il Grant +1!).
+        </div>
+        <div id="tutor-chat" class="stack" style="gap:8px;max-height:300px;overflow-y:auto;padding:10px;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;">
+          <div style="font-size:13px;color:#334155;"><strong>🤖 Tutor IA:</strong> Ciao! Chiedimi una spiegazione su <em>VFA/VFP/VEN/VEP</em>, <em>Plusvalenze e Minusvalenze</em>, <em>Copertura perdite S.n.c./S.p.A.</em>, <em>Registri IVA</em> o <em>Imposta di soggiorno Art. 15</em>. Non ti darò la risposta pronta della gara, ma ti aiuterò a capire il metodo!</div>
+        </div>
+        <div class="row-wrap">
+          <input id="tutor-inp" class="input" style="flex:1;" placeholder="Scrivi la tua domanda (es. Come si calcola la minusvalenza?)" onkeydown="if(event.key==='Enter') askHolidayTutor()" />
+          <button class="btn btn-navy" id="btn-ask-tutor" onclick="askHolidayTutor()">Chiedi al Tutor</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fmt = (n) => '€ ' + Number(n || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const varBadge = (v) => `<span class="var-badge v-${v}">${v}</span>`;
+
+    // =========================================================================
+    // 6 TRACCE ANTI-COPIA (3ª TURISMO A/B/C + 4ª AFM A/B/C) — 100% VERIFICATE
+    // =========================================================================
+    const VARIANTS = {
+      turismo: {
+        A: {
+          code: 'A',
+          // Tappa 1: Agriturismo (derrate 4% + soggiorno 10% + art.15)
+          agriDerrImp: 400, agriDerrIva: 16, agriDerrTot: 416,
+          agriSoggImp: 250, agriRistImp: 150, agriVenIva: 40, agriArt15: 6, agriVenTot: 446,
+          // Tappa 2: Eco-Resort (Suite 10% + Spa 22% + storno acconto + Art.15)
+          resSuiteImp: 600, resSpaImp: 200, resAccImp: 300, resSaldoImp10: 300,
+          resIva10: 30, resIva22: 44, resIvaTot: 74, resArt15: 12, resCredSaldo: 586,
+          // Tappa 3: Tour Builder target
+          tourPax: 4, tourBudgetMax: 420,
+          // Tappa 4: Concierge extra service (Cena riservata sala tranquilla + transfer 10%/22%)
+          concCenaImp: 120, concCenaIva: 12, concTransfImp: 50, concTransfIva: 11, concTot: 193,
+          // Tappa 5: Liquidazione IVA + Food Cost Cenone
+          ivaDebTot: 126, // 40 + 74 + 12 (es. esempio riepilogativo coerente) -> usiamo dati espliciti in Tappa 5!
+          t5IvaDeb: 184, t5IvaCred: 112, t5IvaSaldo: 72,
+          t5RicaviCenone: 2000, t5DerrateCenone: 560, t5FoodCostPct: 28
+        },
+        B: {
+          code: 'B',
+          agriDerrImp: 500, agriDerrIva: 20, agriDerrTot: 520,
+          agriSoggImp: 300, agriRistImp: 100, agriVenIva: 40, agriArt15: 8, agriVenTot: 448,
+          resSuiteImp: 700, resSpaImp: 150, resAccImp: 300, resSaldoImp10: 400,
+          resIva10: 40, resIva22: 33, resIvaTot: 73, resArt15: 10, resCredSaldo: 633,
+          tourPax: 5, tourBudgetMax: 520,
+          concCenaImp: 150, concCenaIva: 15, concTransfImp: 100, concTransfIva: 22, concTot: 287,
+          t5IvaDeb: 210, t5IvaCred: 125, t5IvaSaldo: 85,
+          t5RicaviCenone: 2500, t5DerrateCenone: 750, t5FoodCostPct: 30
+        },
+        C: {
+          code: 'C',
+          agriDerrImp: 600, agriDerrIva: 24, agriDerrTot: 624,
+          agriSoggImp: 350, agriRistImp: 150, agriVenIva: 50, agriArt15: 10, agriVenTot: 560,
+          resSuiteImp: 800, resSpaImp: 250, resAccImp: 400, resSaldoImp10: 400,
+          resIva10: 40, resIva22: 55, resIvaTot: 95, resArt15: 14, resCredSaldo: 759,
+          tourPax: 6, tourBudgetMax: 620,
+          concCenaImp: 180, concCenaIva: 18, concTransfImp: 50, concTransfIva: 11, concTot: 259,
+          t5IvaDeb: 245, t5IvaCred: 140, t5IvaSaldo: 105,
+          t5RicaviCenone: 3000, t5DerrateCenone: 810, t5FoodCostPct: 27
+        }
+      },
+      afm: {
+        A: {
+          code: 'A',
+          // Tappa 1: S.n.c. (Socio A denaro + Socio B automezzo)
+          sncA: 30000, sncB: 20000, sncCap: 50000,
+          // Tappa 2: S.p.A. (Cap Soc, 25% vincolato + Notaio: onorario + Art.15 + IVA 22% + Rit. 20%)
+          spaCap: 100000, spaVinc25: 25000,
+          notOnor: 2000, notArt15: 400, notCostiImp: 2400, notIva22: 440, notTotFatt: 2840, notRit20: 400, notNetto: 2440,
+          // Tappa 3: Vendita bene strumentale con PLUSVALENZA
+          plusCosto: 40000, plusFondo: 28000, plusVcn: 12000, plusPrezzo: 15000, plusVal: 3000, plusIva22: 3300, plusTotFatt: 18300,
+          // Tappa 4: Vendita bene strumentale con MINUSVALENZA
+          minCosto: 30000, minFondo: 18000, minVcn: 12000, minPrezzo: 9000, minVal: 3000, minIva22: 1980, minTotFatt: 10980,
+          // Tappa 5: Riparto Utile S.p.A. (5% Ris. Legale + 10% Statutaria + Dividendi + Rit. 26%)
+          utTot: 40000, utLeg5: 2000, utStat10: 4000, utDivLordi: 30000, utRit26: 7800, utDivNetti: 22200, utNuovo: 4000,
+          // Tappa 6: Perdita d'esercizio & Copertura (Riserve + Reintegro soci)
+          perdTot: 25000, perdRisStraord: 15000, perdRisLeg: 4000, perdReintegro: 6000
+        },
+        B: {
+          code: 'B',
+          sncA: 40000, sncB: 25000, sncCap: 65000,
+          spaCap: 120000, spaVinc25: 30000,
+          notOnor: 3000, notArt15: 500, notCostiImp: 3500, notIva22: 660, notTotFatt: 4160, notRit20: 600, notNetto: 3560,
+          plusCosto: 50000, plusFondo: 35000, plusVcn: 15000, plusPrezzo: 19000, plusVal: 4000, plusIva22: 4180, plusTotFatt: 23180,
+          minCosto: 24000, minFondo: 14000, minVcn: 10000, minPrezzo: 7500, minVal: 2500, minIva22: 1650, minTotFatt: 9150,
+          utTot: 60000, utLeg5: 3000, utStat10: 6000, utDivLordi: 50000, utRit26: 13000, utDivNetti: 37000, utNuovo: 1000,
+          perdTot: 32000, perdRisStraord: 18000, perdRisLeg: 6000, perdReintegro: 8000
+        },
+        C: {
+          code: 'C',
+          sncA: 50000, sncB: 30000, sncCap: 80000,
+          spaCap: 160000, spaVinc25: 40000,
+          notOnor: 2500, notArt15: 600, notCostiImp: 3100, notIva22: 550, notTotFatt: 3650, notRit20: 500, notNetto: 3150,
+          plusCosto: 45000, plusFondo: 30000, plusVcn: 15000, plusPrezzo: 20000, plusVal: 5000, plusIva22: 4400, plusTotFatt: 24400,
+          minCosto: 36000, minFondo: 22000, minVcn: 14000, minPrezzo: 10000, minVal: 4000, minIva22: 2200, minTotFatt: 12200,
+          utTot: 80000, utLeg5: 4000, utStat10: 8000, utDivLordi: 60000, utRit26: 15600, utDivNetti: 44400, utNuovo: 8000,
+          perdTot: 40000, perdRisStraord: 22000, perdRisLeg: 8000, perdReintegro: 10000
+        }
+      }
+    };
+
+    // Catalogo esperienze per il Costruttore Automatico di Tour (3ª TUR Tappa 3)
+    const TOUR_EXPERIENCES = [
+      { id: 'frantoio', icon: '🫒', name: 'Frantoio Ipogeo & Degustazione Olio EVO', costPerPax: 25, pricePerPax: 40, vat: 10 },
+      { id: 'otranto', icon: '🏰', name: 'Visita Guidata Otranto & Borghi del Natale', costPerPax: 20, pricePerPax: 35, vat: 10 },
+      { id: 'cantina', icon: '🍷', name: 'Cantina Negroamaro & Prodotti Tipici', costPerPax: 30, pricePerPax: 50, vat: 10 },
+      { id: 'shuttle', icon: '🚐', name: 'Transfer Elettrico Privato A/R', costPerPax: 15, pricePerPax: 25, vat: 22 }
+    ];
+
+    // =========================================================================
+    // SCHEDE DI APPROFONDIMENTO (8 SCHEDE CHIARE CON VFA / VFP / VEN / VEP)
+    // =========================================================================
+    const SCHEDE = [
+      {
+        title: '1. Bussola VFA · VFP · VEN · VEP (Regola d’Oro della Partita Doppia)',
+        html: `
+          <p style="margin:0 0 6px;">Ogni fatto aziendale si legge sotto due aspetti (Finanziario ed Economico):</p>
+          <ul style="margin:0;padding-left:18px;font-size:13px;">
+            <li>${varBadge('VFA')} <strong>Variazione Finanziaria Attiva → DARE:</strong> +Denaro/Banca, +Crediti v/clienti, +IVA ns/credito, −Debiti v/fornitori o v/Comune.</li>
+            <li>${varBadge('VFP')} <strong>Variazione Finanziaria Passiva → AVERE:</strong> −Denaro/Banca, −Crediti, +Debiti v/fornitori, +IVA ns/debito, +Debiti per ritenute.</li>
+            <li>${varBadge('VEN')} <strong>Variazione Economica Negativa → DARE:</strong> +Costi d’esercizio (derrate, servizi, minusvalenze), +Costi pluriennali (impianti, costi di impianto), −Patrimonio Netto (perdite, storno utile).</li>
+            <li>${varBadge('VEP')} <strong>Variazione Economica Positiva → AVERE:</strong> +Ricavi (alloggio, ristorazione, plusvalenze), +Patrimonio Netto (capitale sociale, riserve).</li>
+          </ul>`
+      },
+      {
+        title: '2. Prassi Rigorosa dei Registri IVA (3ª & 4ª)',
+        html: `<p style="margin:0;font-size:13px;">Ogni <strong>fattura con IVA</strong> — anche se pagata o incassata nello stesso istante (POS, bonifico, SDD) — transita <strong>sempre</strong> da <code>14.01 Debiti v/fornitori</code> (${varBadge('VFP')}) o <code>05.01 Crediti v/clienti</code> (${varBadge('VFA')}) per alimentare i Registri IVA (artt. 23–25 D.P.R. 633/72) e il Partitario. Immediatamente dopo si registra la scrittura di regolamento bancario!</p>`
+      },
+      {
+        title: '3. Turismo: Aliquote IVA 4% / 10% / 22%, Art. 15 & Storno Acconti',
+        html: `<ul style="margin:0;padding-left:18px;font-size:13px;">
+          <li><strong>IVA 4%:</strong> prodotti agricoli di base (olio, farina, ortaggi freschi).</li>
+          <li><strong>IVA 10%:</strong> alloggio in agriturismo/resort e somministrazione ristorante/bar.</li>
+          <li><strong>IVA 22%:</strong> centro benessere Spa, noleggio sala meeting, provvigioni OTA, transfer.</li>
+          <li><strong>Imposta di soggiorno (Art. 15):</strong> esclusa IVA! Non è un ricavo, ma un debito su <code>14.13</code> (${varBadge('VFP')}) che si chiude in Dare (${varBadge('VFA')}) al riversamento al Comune.</li>
+          <li><strong>Storno Acconto:</strong> al check-out si chiude <code>14.04 Clienti c/acconti</code> in DARE (${varBadge('VFA')}) e l’IVA 10% si calcola <strong>solo sulla differenza imponibile</strong> non ancora fatturata!</li>
+        </ul>`
+      },
+      {
+        title: '4. Concierge Inclusivo & Privacy-by-Design (GDPR Art. 9)',
+        html: `<p style="margin:0;font-size:13px;">Un hotel o agriturismo <strong>non deve mai richiedere diagnosi cliniche</strong> agli ospiti con bisogni sensoriali o neurodivergenze (dati particolari GDPR Art. 9). Il Concierge professionale propone invece <strong>scelte pratiche di comfort</strong> (es. tavolo in sala meno affollata, orario flessibile, luci soffuse, accoglienza calma).</p>`
+      },
+      {
+        title: '5. Costituzione S.n.c. vs S.p.A. & Parcella del Notaio (4ª AFM)',
+        html: `<ul style="margin:0;padding-left:18px;font-size:13px;">
+          <li><strong>S.n.c.:</strong> conferimenti in denaro e in natura tramite <code>05.10/05.11 Socio c/conferimenti</code> (${varBadge('VFA')}) contro <code>10.01 Capitale sociale</code> (${varBadge('VEP')}). Nessun vincolo del 25%.</li>
+          <li><strong>S.p.A.:</strong> obbligo di versare il <strong>25% dei conferimenti in denaro</strong> su <code>06.05 Banca c/c vincolato</code> (${varBadge('VFA')}, Art. 2342 c.c.) fino all’iscrizione al Registro Imprese.</li>
+          <li><strong>Parcella Notaio:</strong> <code>01.01 Costi di impianto</code> = Onorario + Spese Art. 15 (${varBadge('VEN')}); <strong>IVA 22% e Ritenuta d’acconto 20%</strong> si calcolano <strong>solo sull’onorario</strong> (mai sulle spese Art. 15!).</li>
+        </ul>`
+      },
+      {
+        title: '6. Vendita di Beni Strumentali: Plusvalenza & Minusvalenza (4ª AFM)',
+        html: `<p style="margin:0 0 6px;font-size:13px;">Prima si calcola il <strong>Valore Contabile Netto (VCN) = Costo Storico − Fondo Ammortamento</strong>:</p>
+        <ul style="margin:0;padding-left:18px;font-size:13px;">
+          <li>Se <strong>Prezzo di vendita &gt; VCN</strong> → <strong>PLUSVALENZA</strong> = Prezzo − VCN → <code>30.07 Plusvalenze ordinarie</code> in AVERE (${varBadge('VEP')}).</li>
+          <li>Se <strong>Prezzo di vendita &lt; VCN</strong> → <strong>MINUSVALENZA</strong> = VCN − Prezzo → <code>20.42 Minusvalenze ordinarie</code> in DARE (${varBadge('VEN')}).</li>
+          <li>L’<strong>IVA 22%</strong> si calcola sempre sul <strong>Prezzo di vendita</strong> (mai sulla plusvalenza o sul VCN!), e il <strong>Fondo amm.to</strong> si chiude in DARE!</li>
+        </ul>`
+      },
+      {
+        title: '7. Riparto Utile S.p.A. & Ritenuta Fiscale 26%',
+        html: `<p style="margin:0;font-size:13px;">Dall’<code>10.04 Utile d’esercizio</code> (chiuso in DARE, ${varBadge('VEN')}): almeno <strong>5% a Riserva legale</strong> (<code>10.03</code>, ${varBadge('VEP')}, Art. 2430 c.c.), eventuale Riserva statutaria (${varBadge('VEP')}), e <code>14.40 Azionisti c/dividendi</code> (${varBadge('VFP')}). Al pagamento ai soci persone fisiche si trattiene la <strong>ritenuta 26%</strong> su <code>14.09 Debiti per ritenute da versare</code> (${varBadge('VFP')}).</p>`
+      },
+      {
+        title: '8. Rilevazione & Copertura della Perdita d’Esercizio',
+        html: `<p style="margin:0;font-size:13px;">Al 31/12 la perdita si rileva in DARE su <code>10.05 Perdita d’esercizio</code> (${varBadge('VEN')}) contro <code>90.01 Conto di risultato economico</code> (${varBadge('VEP')}). Si copre chiudendo <code>10.05</code> in AVERE (${varBadge('VEP')}) usando in DARE: (1) <strong>Riserve disponibili</strong> (<code>10.21</code> / <code>10.03</code>, ${varBadge('VEN')}), (2) <strong>Reintegro dei soci</strong> (<code>05.13</code> / <code>05.32</code>, ${varBadge('VFA')}), oppure (3) <strong>Riduzione del Capitale sociale</strong> (<code>10.01</code>, ${varBadge('VEN')}).</p>`
+      }
+    ];
+
+    // =========================================================================
+    // STATO APPLICAZIONE + PERSISTENZA VACANZE (localStorage)
+    // =========================================================================
+    const state = {
+      track: 'turismo',
+      cls: '',
+      stud: '',
+      varCode: 'A',
+      started: false,
+      stageIdx: 0,
+      done: new Set(),
+      errors: 0,
+      aidsUsed: 0,
+      tourSelected: new Set(['frantoio', 'otranto', 'shuttle']),
+      concChoice: null,
+      cloudSaved: false
+    };
+
+    function pickVariant(stud) {
+      let h = 0;
+      const s = String(stud || 'A').toUpperCase();
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 997;
+      return ['A', 'B', 'C'][h % 3];
+    }
+
+    function getStorageKey() {
+      return `contascuola_xmas2026_${state.track}_${state.cls}_${state.stud}`;
+    }
+
+    function saveProgress() {
+      if (!state.started) return;
+      try {
+        localStorage.setItem(getStorageKey(), JSON.stringify({
+          done: Array.from(state.done),
+          errors: state.errors,
+          aidsUsed: state.aidsUsed,
+          stageIdx: state.stageIdx,
+          tourSelected: Array.from(state.tourSelected),
+          concChoice: state.concChoice
+        }));
+      } catch (_) {}
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(getStorageKey());
+        if (!raw) return false;
+        const d = JSON.parse(raw);
+        if (!d) return false;
+        state.done = new Set(Array.isArray(d.done) ? d.done : []);
+        state.errors = Number(d.errors) || 0;
+        state.aidsUsed = Number(d.aidsUsed) || 0;
+        state.stageIdx = Number(d.stageIdx) || 0;
+        if (Array.isArray(d.tourSelected) && d.tourSelected.length) state.tourSelected = new Set(d.tourSelected);
+        state.concChoice = d.concChoice || null;
+        return true;
+      } catch (_) { return false; }
+    }
+
+    function getV() { return VARIANTS[state.track][state.varCode]; }
+    function getTotalStages() { return state.track === 'turismo' ? 5 : 6; }
+    function isGrantEligible() { return state.aidsUsed === 0 && state.errors <= 2; }
+
+    function selectTrack(tr) {
+      state.track = tr;
+      document.getElementById('pick-turismo').classList.toggle('active', tr === 'turismo');
+      document.getElementById('pick-afm').classList.toggle('active', tr === 'afm');
+      const clsInp = document.getElementById('inp-cls');
+      if (clsInp && (!clsInp.value || clsInp.value === '3ATUR' || clsInp.value === '4AAFM')) {
+        clsInp.value = tr === 'turismo' ? '3ATUR' : '4AAFM';
+      }
+    }
+
+    function toggleDsa() {
+      document.body.classList.toggle('dsa-mode');
+      document.getElementById('btn-dsa').classList.toggle('active', document.body.classList.contains('dsa-mode'));
+    }
+
+    function speakText(txt) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(txt || '').replace(/<[^>]+>/g, ' '));
+      u.lang = 'it-IT'; u.rate = 0.96;
+      window.speechSynthesis.speak(u);
+    }
+
+    function startChallenge() {
+      const cls = (document.getElementById('inp-cls').value || '').trim().toUpperCase();
+      const stud = (document.getElementById('inp-stud').value || '').trim().toUpperCase();
+      const fb = document.getElementById('lobby-fb');
+      if (!cls || !stud) {
+        fb.classList.remove('hidden'); fb.className = 'fb fb-err';
+        fb.textContent = '⚠️ Inserisci Codice Classe (es. 3ATUR o 4AAFM) e il tuo Codice Studente anonimo per iniziare!';
+        return;
+      }
+      fb.classList.add('hidden');
+      state.cls = cls; state.stud = stud;
+      state.varCode = pickVariant(stud);
+      state.started = true;
+      state.done = new Set(); state.errors = 0; state.aidsUsed = 0; state.stageIdx = 0; state.cloudSaved = false;
+      loadProgress();
+      document.getElementById('lobby-view').classList.add('hidden');
+      document.getElementById('cert-view').classList.add('hidden');
+      document.getElementById('challenge-view').classList.remove('hidden');
+      renderChallenge();
+    }
+
+    function restartCleanChallenge() {
+      if (!window.confirm('Vuoi azzerare i progressi di questa sfida per riprovare da capo a conquistare il GRANT +1 Punto (0 aiuti, ≤ 2 errori)?')) return;
+      state.done = new Set(); state.errors = 0; state.aidsUsed = 0; state.stageIdx = 0; state.cloudSaved = false;
+      try { localStorage.removeItem(getStorageKey()); } catch (_) {}
+      renderChallenge();
+    }
+
+    function renderHudAndStepper() {
+      const tot = getTotalStages();
+      document.getElementById('hud-who').textContent = `${state.stud} (${state.cls})`;
+      document.getElementById('hud-variant').textContent = `· ${state.track === 'turismo' ? '3ª Turismo' : '4ª AFM'} · Traccia ${state.varCode}`;
+      document.getElementById('hud-progress').textContent = `${state.done.size} / ${tot} Tappe`;
+      document.getElementById('hud-errors').textContent = `Errori: ${state.errors}`;
+      document.getElementById('hud-aids').textContent = `Aiuti: ${state.aidsUsed}`;
+      const pill = document.getElementById('hud-grant-pill');
+      if (isGrantEligible()) {
+        pill.className = 'grant-pill grant-on';
+        pill.textContent = '🏆 GRANT +1 ATTIVO';
+      } else {
+        pill.className = 'grant-pill grant-off';
+        pill.textContent = '🎄 Modalità Allenamento';
+      }
+
+      const labels = state.track === 'turismo'
+        ? ['1. Agriturismo 4%', '2. Eco-Resort & Acconto', '3. Tour Builder', '4. Concierge Auto', '5. Boss IVA & Food Cost']
+        : ['1. S.n.c. Conferimenti', '2. S.p.A. & Notaio', '3. Bene Str. Plusval.', '4. Bene Str. Minusval.', '5. Utile & Rit. 26%', '6. Boss Copert. Perdita'];
+
+      document.getElementById('stepper').innerHTML = labels.map((lbl, i) => {
+        const done = state.done.has(i + 1);
+        const act = i === state.stageIdx;
+        return `<button type="button" class="step-btn ${act ? 'active' : ''} ${done ? 'done' : ''}" onclick="goStage(${i})">
+          <div style="font-size:11px;font-weight:800;color:var(--muted);">Tappa ${i + 1} ${done ? '✅' : ''}</div>
+          <div style="font-size:12.5px;font-weight:800;">${lbl}</div>
+        </button>`;
+      }).join('');
+    }
+
+    function goStage(idx) {
+      state.stageIdx = idx;
+      saveProgress();
+      renderChallenge();
+    }
+
+    function recordAid(reason) {
+      if (!state.started) return;
+      state.aidsUsed++;
+      saveProgress();
+      renderHudAndStepper();
+    }
+
+    // =========================================================================
+    // COSTRUZIONE CONTENUTO TAPPE (3ª TURISMO & 4ª AFM) CON VFA/VFP/VEN/VEP
+    // =========================================================================
+    function getStageSpec(idx) {
+      const v = getV();
+      if (state.track === 'turismo') {
+        if (idx === 0) {
+          return {
+            num: 1, icon: '🌾', title: 'Tappa 1 · Agriturismo «Masseria Ulivi» — Derrate 4%, Registri IVA & Art. 15',
+            story: `Gestisci l’Agriturismo salentino per il ponte dell’Immacolata:<br/>
+              • <strong>Acquisto derrate km 0:</strong> imponibile <strong>${fmt(v.agriDerrImp)}</strong> + <strong>IVA 4%</strong> (pagate contestualmente con bonifico — ricorda la prassi dei Registri IVA: prima su <code>14.01</code>, poi pagamento!).<br/>
+              • <strong>Check-out famiglia:</strong> soggiorno <strong>${fmt(v.agriSoggImp)}</strong> + cena tipica <strong>${fmt(v.agriRistImp)}</strong> (entrambi <strong>IVA 10%</strong>) + imposta di soggiorno <strong>${fmt(v.agriArt15)}</strong> (esclusa IVA ex Art. 15).`,
+            hint: `IVA 4% su derrate = ${fmt(v.agriDerrImp)} × 0,04. Per il check-out somma soggiorno + cena, calcola il 10% di IVA e aggiungi l'Art. 15 senza IVA. L'imposta di soggiorno è un debito verso il Comune (${varBadge('VFP')})!`,
+            inputs: [
+              { id: 'q1', label: 'Totale Fattura Acquisto Derrate (con IVA 4%) €', expected: v.agriDerrTot },
+              { id: 'q2', label: 'IVA ns/debito 10% sul Check-out Famiglia €', expected: v.agriVenIva },
+              { id: 'q3', label: 'Totale Fattura Check-out (inclusa Imposta Soggiorno Art. 15) €', expected: v.agriVenTot }
+            ],
+            varQuestion: {
+              q: 'Come si classifica la registrazione di 14.13 Debiti v/Comune per imposta di soggiorno al check-out, e quale conto va usato PRIMA della banca nella fattura d’acquisto?',
+              opts: [
+                'VFP in Avere (è un debito verso il Comune, non un ricavo) · Fattura acquisto sempre su 14.01 Debiti v/fornitori (VFP)',
+                'VEP in Avere (è un ricavo extra dell’agriturismo) · Direttamente su Banca senza 14.01',
+                'VFA in Dare (è un credito fiscale verso il Comune) · Su 05.01 Crediti v/clienti'
+              ],
+              correct: 0
+            },
+            journal: [
+              { op: 'Fatt. Acq. Derrate', cod: '20.05', conto: 'Derrate alimentari e bevande c/acquisti', v: 'VEN', d: v.agriDerrImp, a: 0 },
+              { op: 'Fatt. Acq. Derrate', cod: '16.01', conto: 'IVA ns/credito (4%)', v: 'VFA', d: v.agriDerrIva, a: 0 },
+              { op: 'Fatt. Acq. Derrate', cod: '14.01', conto: 'Debiti v/fornitori (Registro IVA)', v: 'VFP', d: 0, a: v.agriDerrTot },
+              { op: 'Bonifico Contestuale', cod: '14.01', conto: 'Debiti v/fornitori (chiuso)', v: 'VFA', d: v.agriDerrTot, a: 0 },
+              { op: 'Bonifico Contestuale', cod: '06.01', conto: 'Banca X c/c', v: 'VFP', d: 0, a: v.agriDerrTot },
+              { op: 'Fatt. Check-out', cod: '05.01', conto: 'Crediti v/clienti (Registro IVA)', v: 'VFA', d: v.agriVenTot, a: 0 },
+              { op: 'Fatt. Check-out', cod: '30.09', conto: 'Ricavi prestazioni alberghiere (Alloggio)', v: 'VEP', d: 0, a: v.agriSoggImp },
+              { op: 'Fatt. Check-out', cod: '30.10', conto: 'Ricavi ristorazione e bar', v: 'VEP', d: 0, a: v.agriRistImp },
+              { op: 'Fatt. Check-out', cod: '16.02', conto: 'IVA ns/debito (10%)', v: 'VFP', d: 0, a: v.agriVenIva },
+              { op: 'Fatt. Check-out', cod: '14.13', conto: 'Debiti v/Comune per imposta di soggiorno', v: 'VFP', d: 0, a: v.agriArt15 },
+              { op: 'Incasso POS Check-out', cod: '06.01', conto: 'Banca X c/c (POS)', v: 'VFA', d: v.agriVenTot, a: 0 },
+              { op: 'Incasso POS Check-out', cod: '05.01', conto: 'Crediti v/clienti (chiuso)', v: 'VFP', d: 0, a: v.agriVenTot }
+            ]
+          };
+        }
+        if (idx === 1) {
+          return {
+            num: 2, icon: '🌊', title: 'Tappa 2 · Eco-Resort di Capodanno — Doppia IVA (10% + 22%) & Storno Acconto',
+            story: `All’Eco-Resort sul mare un ospite chiude il soggiorno di Capodanno:<br/>
+              • Suite + Cenone: imponibile <strong>${fmt(v.resSuiteImp)}</strong> (<strong>IVA 10%</strong>). Aveva già versato un <strong>acconto già fatturato</strong> di imponibile <strong>${fmt(v.resAccImp)}</strong> (+ IVA 10%) registrato in <code>14.04 Clienti c/acconti</code>.<br/>
+              • Percorso Spa Benessere: imponibile <strong>${fmt(v.resSpaImp)}</strong> (<strong>IVA 22%</strong>).<br/>
+              • Imposta di soggiorno Art. 15: <strong>${fmt(v.resArt15)}</strong>. Calcola IVA totale a saldo e Credito residuo verso il cliente!`,
+            hint: `IVA 10% solo sul saldo alloggio (${fmt(v.resSuiteImp)} − ${fmt(v.resAccImp)} = ${fmt(v.resSaldoImp10)} → ×10%). Somma l’IVA 22% sulla Spa (${fmt(v.resSpaImp)} × 22%). Credito saldo = saldo 10% + Spa + IVA totale + Art. 15.`,
+            inputs: [
+              { id: 'q1', label: 'IVA 10% sul solo saldo non ancora fatturato €', expected: v.resIva10 },
+              { id: 'q2', label: 'IVA totale della fattura a saldo (10% saldo + 22% Spa) €', expected: v.resIvaTot },
+              { id: 'q3', label: 'Credito residuo da incassare (05.01 Crediti v/clienti) €', expected: v.resCredSaldo }
+            ],
+            varQuestion: {
+              q: 'Qual è la variazione dello storno di 14.04 Clienti c/acconti in DARE nella fattura a saldo?',
+              opts: [
+                'VFA (diminuzione di un debito verso il cliente: il mastrino 14.04 si chiude a zero)',
+                'VEN (è un costo straordinario per il Resort)',
+                'VFP (aumenta il debito verso il cliente)'
+              ],
+              correct: 0
+            },
+            journal: [
+              { op: 'Fatt. Saldo Resort', cod: '05.01', conto: 'Crediti v/clienti', v: 'VFA', d: v.resCredSaldo, a: 0 },
+              { op: 'Fatt. Saldo Resort', cod: '14.04', conto: 'Clienti c/acconti (storno acconto)', v: 'VFA', d: v.resAccImp, a: 0 },
+              { op: 'Fatt. Saldo Resort', cod: '30.09', conto: 'Ricavi prestazioni alberghiere (Alloggio)', v: 'VEP', d: 0, a: v.resSuiteImp },
+              { op: 'Fatt. Saldo Resort', cod: '30.11', conto: 'Ricavi centro benessere e Spa', v: 'VEP', d: 0, a: v.resSpaImp },
+              { op: 'Fatt. Saldo Resort', cod: '16.02', conto: 'IVA ns/debito (10% saldo + 22% Spa)', v: 'VFP', d: 0, a: v.resIvaTot },
+              { op: 'Fatt. Saldo Resort', cod: '14.13', conto: 'Debiti v/Comune per imposta di soggiorno', v: 'VFP', d: 0, a: v.resArt15 }
+            ]
+          };
+        }
+        if (idx === 2) {
+          // Calcolo dinamico dal Tour Builder!
+          const chosen = TOUR_EXPERIENCES.filter(e => state.tourSelected.has(e.id));
+          const totCost = chosen.reduce((s, e) => s + e.costPerPax * v.tourPax, 0);
+          const totPrice = chosen.reduce((s, e) => s + e.pricePerPax * v.tourPax, 0);
+          const totIva = Number(chosen.reduce((s, e) => s + (e.pricePerPax * v.tourPax * e.vat / 100), 0).toFixed(2));
+          const margine = totPrice - totCost;
+          return {
+            num: 3, icon: '🗺️', title: 'Tappa 3 · Costruttore Automatico di Tour Salentini (Pacchetto & Margine)',
+            isTourBuilder: true,
+            story: `Configura un <strong>Tour Natalizio automatico</strong> per un gruppo di <strong>${v.tourPax} ospiti</strong> selezionando <strong>esattamente 3 esperienze locali</strong> qui sotto: il sistema calcola i dati operativi, poi tu verifica Ricavo netto, Margine lordo (senza IVA!) e variazioni contabili!`,
+            hint: `Ricorda: il margine del tour = Ricavo imponibile totale − Costo fornitori imponibile (senza mai includere l’IVA!). Scegli 3 esperienze per attivare i numeri esatti del tuo tour.`,
+            inputs: [
+              { id: 'q1', label: 'Ricavo imponibile totale del tuo Tour (senza IVA) €', expected: totPrice },
+              { id: 'q2', label: 'Margine operativo lordo del Tour (Ricavo netto − Costo netto) €', expected: margine }
+            ],
+            varQuestion: {
+              q: 'Quando il Resort fattura il pacchetto Tour agli ospiti, come si classificano 05.01 Crediti v/clienti e 30.03 Ricavi per prestazioni?',
+              opts: [
+                '05.01 Crediti v/clienti = VFA (Dare) · 30.03 Ricavi per prestazioni = VEP (Avere)',
+                '05.01 Crediti v/clienti = VEN (Dare) · 30.03 Ricavi per prestazioni = VFP (Avere)',
+                'Entrambi sono VFP (Avere)'
+              ],
+              correct: 0
+            },
+            journal: [
+              { op: 'Acq. Servizi Tour', cod: '20.10', conto: 'Costi per servizi (fornitori locali tour)', v: 'VEN', d: totCost, a: 0 },
+              { op: 'Acq. Servizi Tour', cod: '14.01', conto: 'Debiti v/fornitori (quota netta)', v: 'VFP', d: 0, a: totCost },
+              { op: 'Fatt. Vendita Tour', cod: '05.01', conto: 'Crediti v/clienti (totale con IVA)', v: 'VFA', d: Number((totPrice + totIva).toFixed(2)), a: 0 },
+              { op: 'Fatt. Vendita Tour', cod: '30.03', conto: 'Ricavi per prestazioni (Pacchetto Tour)', v: 'VEP', d: 0, a: totPrice },
+              { op: 'Fatt. Vendita Tour', cod: '16.02', conto: 'IVA ns/debito (10%/22% tour)', v: 'VFP', d: 0, a: totIva }
+            ]
+          };
+        }
+        if (idx === 3) {
+          return {
+            num: 4, icon: '🛎️', title: 'Tappa 4 · Concierge Automatico Multilingue & Inclusivo (Privacy-by-Design)',
+            isConcierge: true,
+            story: `Il <strong>Concierge Automatico</strong> riceve questo messaggio da una famiglia spagnola/inglese in arrivo:<br/>
+              <em>«Good evening / Buenas tardes! Our son gets stressed in loud rooms. Could we have a quiet dining area tonight and a private shuttle tomorrow?»</em><br/>
+              1) Scegli la risposta professionale e conforme al GDPR del Concierge;<br/>
+              2) Contabilizza i servizi extra richiesti: Cena in saletta tranquilla <strong>${fmt(v.concCenaImp)}</strong> (IVA 10%) + Transfer privato <strong>${fmt(v.concTransfImp)}</strong> (IVA 22%).`,
+            hint: `MAI chiedere diagnosi cliniche (GDPR Art. 9): offri subito comfort pratico! Per i conti: IVA 10% sulla cena (${fmt(v.concCenaImp)} × 10%) + IVA 22% sul transfer (${fmt(v.concTransfImp)} × 22%).`,
+            inputs: [
+              { id: 'q1', label: 'IVA totale sui due servizi extra (10% cena + 22% transfer) €', expected: v.concCenaIva + v.concTransfIva },
+              { id: 'q2', label: 'Totale Fattura Extra da addebitare su 05.01 Crediti v/clienti €', expected: v.concTot }
+            ],
+            varQuestion: {
+              q: 'Quale comportamento del Concierge rispetta il GDPR (Art. 9) e come si classifica l’incasso finale su 06.01 Banca X c/c?',
+              opts: [
+                'Riservare subito la saletta tranquilla senza chiedere certificati/diagnosi · Incasso Banca = VFA (Dare) / chiusura 05.01 = VFP (Avere)',
+                'Chiedere via email la diagnosi medica del bambino per autorizzare il tavolo · Incasso Banca = VEP (Avere)',
+                'Rifiutare la richiesta per parità di trattamento · Incasso Banca = VEN (Dare)'
+              ],
+              correct: 0
+            },
+            journal: [
+              { op: 'Fatt. Extra Concierge', cod: '05.01', conto: 'Crediti v/clienti', v: 'VFA', d: v.concTot, a: 0 },
+              { op: 'Fatt. Extra Concierge', cod: '30.10', conto: 'Ricavi ristorazione e bar (10%)', v: 'VEP', d: 0, a: v.concCenaImp },
+              { op: 'Fatt. Extra Concierge', cod: '30.03', conto: 'Ricavi per prestazioni (Transfer 22%)', v: 'VEP', d: 0, a: v.concTransfImp },
+              { op: 'Fatt. Extra Concierge', cod: '16.02', conto: 'IVA ns/debito (10% + 22%)', v: 'VFP', d: 0, a: v.concCenaIva + v.concTransfIva },
+              { op: 'Incasso Contestuale', cod: '06.01', conto: 'Banca X c/c', v: 'VFA', d: v.concTot, a: 0 },
+              { op: 'Incasso Contestuale', cod: '05.01', conto: 'Crediti v/clienti (chiuso)', v: 'VFP', d: 0, a: v.concTot }
+            ]
+          };
+        }
+        return {
+          num: 5, icon: '🧾', title: 'Tappa 5 (BOSS) · Liquidazione IVA di Dicembre & Food Cost del Cenone',
+          story: `Chiusura di fine anno tra Agriturismo e Eco-Resort:<br/>
+            • <strong>Liquidazione IVA:</strong> nel mese hai accumulato <code>16.02 IVA ns/debito</code> per <strong>${fmt(v.t5IvaDeb)}</strong> e <code>16.01 IVA ns/credito</code> per <strong>${fmt(v.t5IvaCred)}</strong>.<br/>
+            • <strong>Controllo Food Cost Cenone:</strong> Ricavi netti Cenone = <strong>${fmt(v.t5RicaviCenone)}</strong> · Costo netto derrate consumate = <strong>${fmt(v.t5DerrateCenone)}</strong>.`,
+          hint: `Saldo IVA da versare = IVA debito − IVA credito. Food Cost % = (Costo netto derrate ÷ Ricavi netti) × 100. Nella liquidazione IVA chiudi 16.02 in DARE (VFA) e 16.01 in AVERE (VFP)!`,
+          inputs: [
+            { id: 'q1', label: 'Saldo IVA a debito da girare a 16.03 Erario c/IVA €', expected: v.t5IvaSaldo },
+            { id: 'q2', label: 'Margine Lordo F&B del Cenone (Ricavi netti − Derrate nette) €', expected: v.t5RicaviCenone - v.t5DerrateCenone },
+            { id: 'q3', label: 'Food Cost % del Cenone (numero intero, es. 28)', expected: v.t5FoodCostPct }
+          ],
+          varQuestion: {
+            q: 'Nella scrittura di Liquidazione IVA a debito, quali sono le variazioni corrette di 16.02, 16.01 e 16.03?',
+            opts: [
+              '16.02 IVA ns/debito = VFA (Dare, chiude debito) · 16.01 IVA ns/credito = VFP (Avere, chiude credito) · 16.03 Erario c/IVA = VFP (Avere, debito F24)',
+              '16.02 = VEN (Dare) · 16.01 = VEP (Avere) · 16.03 = VEN (Dare)',
+              'Tutti e tre sono conti economici di reddito (VEN/VEP)'
+            ],
+            correct: 0
+          },
+          journal: [
+            { op: 'Liquidazione IVA Dic.', cod: '16.02', conto: 'IVA ns/debito (chiuso a zero)', v: 'VFA', d: v.t5IvaDeb, a: 0 },
+            { op: 'Liquidazione IVA Dic.', cod: '16.01', conto: 'IVA ns/credito (chiuso a zero)', v: 'VFP', d: 0, a: v.t5IvaCred },
+            { op: 'Liquidazione IVA Dic.', cod: '16.03', conto: 'Erario c/IVA (debito F24)', v: 'VFP', d: 0, a: v.t5IvaSaldo }
+          ]
+        };
+      }
+
+      // ==================== PERCORSO 4ª AFM (6 TAPPE) ====================
+      if (idx === 0) {
+        return {
+          num: 1, icon: '🤝', title: 'Tappa 1 · Costituzione di una S.n.c. (Conferimenti Misti)',
+          story: `Due soci costituiscono la <strong>Salento Logistica S.n.c.</strong>:<br/>
+            • <strong>Socio A</strong> sottoscrive e versa <strong>${fmt(v.sncA)}</strong> su <code>06.01 Banca X c/c</code>;<br/>
+            • <strong>Socio B</strong> sottoscrive e conferisce un automezzo aziendale valutato <strong>${fmt(v.sncB)}</strong> (<code>01.15 Automezzi</code>).`,
+          hint: `Capitale sociale = somma dei due conferimenti. Nella S.n.c. NON c'è l'obbligo del 25% vincolato. I soci hanno responsabilità illimitata e solidale!`,
+          inputs: [
+            { id: 'q1', label: 'Capitale Sociale complessivo della S.n.c. (10.01) €', expected: v.sncCap },
+            { id: 'q2', label: 'Valore del conferimento in natura del Socio B (01.15 Automezzi) €', expected: v.sncB }
+          ],
+          varQuestion: {
+            q: 'Quali variazioni si registrano alla sottoscrizione della S.n.c. e al conferimento dell’automezzo del Socio B?',
+            opts: [
+              'Sottoscrizione: Soci c/conferimenti VFA (Dare) / Capitale sociale VEP (Avere) · Conferimento automezzo: 01.15 Automezzi VEN (Dare) / Socio B c/conferimenti VFP (Avere)',
+              'Sottoscrizione: Capitale sociale VEN (Dare) / Soci VFP (Avere)',
+              'Nella S.n.c. il 25% va obbligatoriamente sul c/c vincolato 06.05'
+            ],
+            correct: 0
+          },
+          journal: [
+            { op: 'Sottoscrizione S.n.c.', cod: '05.10', conto: 'Socio A c/conferimenti', v: 'VFA', d: v.sncA, a: 0 },
+            { op: 'Sottoscrizione S.n.c.', cod: '05.11', conto: 'Socio B c/conferimenti', v: 'VFA', d: v.sncB, a: 0 },
+            { op: 'Sottoscrizione S.n.c.', cod: '10.01', conto: 'Capitale sociale', v: 'VEP', d: 0, a: v.sncCap },
+            { op: 'Conferimenti S.n.c.', cod: '06.01', conto: 'Banca X c/c', v: 'VFA', d: v.sncA, a: 0 },
+            { op: 'Conferimenti S.n.c.', cod: '01.15', conto: 'Automezzi (conferimento in natura)', v: 'VEN', d: v.sncB, a: 0 },
+            { op: 'Conferimenti S.n.c.', cod: '05.10', conto: 'Socio A c/conferimenti (chiuso)', v: 'VFP', d: 0, a: v.sncA },
+            { op: 'Conferimenti S.n.c.', cod: '05.11', conto: 'Socio B c/conferimenti (chiuso)', v: 'VFP', d: 0, a: v.sncB }
+          ]
+        };
+      }
+      if (idx === 1) {
+        return {
+          num: 2, icon: '🏛️', title: 'Tappa 2 · Costituzione S.p.A. (25% Vincolato) & Parcella Notaio',
+          story: `Nasce <strong>Adriatica Innovazione S.p.A.</strong> con Capitale Sociale interamente in denaro di <strong>${fmt(v.spaCap)}</strong>.<br/>
+            Inoltre il Notaio emette parcella per: onorario <strong>${fmt(v.notOnor)}</strong> (+ <strong>IVA 22%</strong>) + imposte di registro/bolli anticipati <strong>${fmt(v.notArt15)}</strong> (esclusi IVA ex Art. 15). Al pagamento si applica la <strong>ritenuta d’acconto 20%</strong> solo sull’onorario.`,
+          hint: `25% vincolato = Capitale × 0,25. Costi di impianto (01.01) = Onorario + Art. 15. IVA 22% e Ritenuta 20% si calcolano SOLO sull’onorario! Netto bonificato al notaio = Totale parcella − Ritenuta 20%.`,
+          inputs: [
+            { id: 'q1', label: 'Importo obbligatorio sul c/c vincolato (06.05 · 25%) €', expected: v.spaVinc25 },
+            { id: 'q2', label: 'Costi di impianto capitalizzati (01.01) €', expected: v.notCostiImp },
+            { id: 'q3', label: 'Netto bonificato al Notaio (dopo Ritenuta 20% solo su onorario) €', expected: v.notNetto }
+          ],
+          varQuestion: {
+            q: 'Nel pagamento della parcella notarile, quali variazioni si registrano per 14.01, 14.09 e 06.01?',
+            opts: [
+              '14.01 Debiti v/fornitori = VFA (Dare, estinto) · 14.09 Debiti per ritenute = VFP (Avere) · 06.01 Banca X c/c = VFP (Avere)',
+              '14.09 Debiti per ritenute = VEP (Avere, è un ricavo per la S.p.A.)',
+              '01.01 Costi di impianto = VFA (Dare)'
+            ],
+            correct: 0
+          },
+          journal: [
+            { op: 'Vincolo 25% S.p.A.', cod: '06.05', conto: 'Banca c/c vincolato (25% conferimenti)', v: 'VFA', d: v.spaVinc25, a: 0 },
+            { op: 'Vincolo 25% S.p.A.', cod: '05.30', conto: 'Azionisti c/sottoscrizione', v: 'VFP', d: 0, a: v.spaVinc25 },
+            { op: 'Parcella Notaio', cod: '01.01', conto: 'Costi di impianto (Onorario + Art.15)', v: 'VEN', d: v.notCostiImp, a: 0 },
+            { op: 'Parcella Notaio', cod: '16.01', conto: 'IVA ns/credito (22% su onorario)', v: 'VFA', d: v.notIva22, a: 0 },
+            { op: 'Parcella Notaio', cod: '14.01', conto: 'Debiti v/fornitori (Notaio)', v: 'VFP', d: 0, a: v.notTotFatt },
+            { op: 'Pagamento Notaio', cod: '14.01', conto: 'Debiti v/fornitori (chiuso)', v: 'VFA', d: v.notTotFatt, a: 0 },
+            { op: 'Pagamento Notaio', cod: '14.09', conto: 'Debiti per ritenute da versare (20%)', v: 'VFP', d: 0, a: v.notRit20 },
+            { op: 'Pagamento Notaio', cod: '06.01', conto: 'Banca X c/c (Netto pagato)', v: 'VFP', d: 0, a: v.notNetto }
+          ]
+        };
+      }
+      if (idx === 2) {
+        return {
+          num: 3, icon: '🚚', title: 'Tappa 3 · Vendita di Bene Strumentale con PLUSVALENZA',
+          story: `La società vende un vecchio automezzo per rinnovare la flotta:<br/>
+            • Costo storico (<code>01.15 Automezzi</code>): <strong>${fmt(v.plusCosto)}</strong><br/>
+            • Fondo ammortamento accumulato (<code>02.15</code>): <strong>${fmt(v.plusFondo)}</strong><br/>
+            • Prezzo di vendita concordato: <strong>${fmt(v.plusPrezzo)}</strong> + <strong>IVA 22%</strong> (fattura a 30 giorni).`,
+          hint: `1) Valore Contabile Netto (VCN) = Costo storico − Fondo amm.to. 2) Plusvalenza = Prezzo vendita − VCN. 3) IVA 22% = Prezzo vendita × 0,22 → Totale fattura = Prezzo + IVA 22%.`,
+          inputs: [
+            { id: 'q1', label: 'Valore Contabile Netto (VCN) dell’automezzo €', expected: v.plusVcn },
+            { id: 'q2', label: 'Plusvalenza ordinaria realizzata (30.07) €', expected: v.plusVal },
+            { id: 'q3', label: 'Totale Fattura di vendita (05.01 Crediti v/clienti, con IVA 22%) €', expected: v.plusTotFatt }
+          ],
+          varQuestion: {
+            q: 'Nella vendita con plusvalenza, qual è la classificazione corretta di 30.07 Plusvalenze ordinarie e su quale base si calcola l’IVA 22%?',
+            opts: [
+              '30.07 Plusvalenze ordinarie = VEP in Avere · IVA 22% calcolata sull’intero Prezzo di vendita',
+              '30.07 Plusvalenze ordinarie = VEN in Dare · IVA 22% calcolata solo sulla Plusvalenza',
+              '30.07 Plusvalenze ordinarie = VFA in Dare · Esente IVA'
+            ],
+            correct: 0
+          },
+          journal: [
+            { op: 'Storno Fondo Amm.to', cod: '02.15', conto: 'Fondo amm.to automezzi (chiuso)', v: 'VEN', d: v.plusFondo, a: 0 },
+            { op: 'Storno Fondo Amm.to', cod: '01.15', conto: 'Automezzi (riduzione al VCN)', v: 'VEP', d: 0, a: v.plusFondo },
+            { op: 'Fatt. Vendita + Plusv.', cod: '05.01', conto: 'Crediti v/clienti', v: 'VFA', d: v.plusTotFatt, a: 0 },
+            { op: 'Fatt. Vendita + Plusv.', cod: '01.15', conto: 'Automezzi (chiusura VCN)', v: 'VEP', d: 0, a: v.plusVcn },
+            { op: 'Fatt. Vendita + Plusv.', cod: '30.07', conto: 'Plusvalenze ordinarie', v: 'VEP', d: 0, a: v.plusVal },
+            { op: 'Fatt. Vendita + Plusv.', cod: '16.02', conto: 'IVA ns/debito (22% su prezzo)', v: 'VFP', d: 0, a: v.plusIva22 }
+          ]
+        };
+      }
+      if (idx === 3) {
+        return {
+          num: 4, icon: '💻', title: 'Tappa 4 · Vendita di Bene Strumentale con MINUSVALENZA',
+          story: `La società dismette delle macchine d’ufficio obsolete:<br/>
+            • Costo storico (<code>01.13 Macchine d’ufficio</code>): <strong>${fmt(v.minCosto)}</strong><br/>
+            • Fondo ammortamento (<code>02.13</code>): <strong>${fmt(v.minFondo)}</strong><br/>
+            • Prezzo di vendita: <strong>${fmt(v.minPrezzo)}</strong> + <strong>IVA 22%</strong> (fattura a 30 giorni).`,
+          hint: `VCN = Costo storico − Fondo amm.to. Poiché il Prezzo di vendita è inferiore al VCN, nasce una MINUSVALENZA = VCN − Prezzo (in DARE su 20.42, VEN!). IVA 22% sempre sul prezzo di vendita!`,
+          inputs: [
+            { id: 'q1', label: 'Valore Contabile Netto (VCN) €', expected: v.minVcn },
+            { id: 'q2', label: 'Minusvalenza ordinaria subita (20.42) €', expected: v.minVal },
+            { id: 'q3', label: 'Totale Fattura di vendita (05.01 Crediti v/clienti, con IVA 22%) €', expected: v.minTotFatt }
+          ],
+          varQuestion: {
+            q: 'Dove si registra 20.42 Minusvalenze ordinarie e che variazione rappresenta?',
+            opts: [
+              'In DARE — VEN (componente negativo di reddito nel Conto Economico)',
+              'In AVERE — VEP (componente positivo di reddito)',
+              'In AVERE — VFP (debito verso l’acquirente)'
+            ],
+            correct: 0
+          },
+          journal: [
+            { op: 'Storno Fondo Amm.to', cod: '02.13', conto: 'Fondo amm.to macchine d\'ufficio (chiuso)', v: 'VEN', d: v.minFondo, a: 0 },
+            { op: 'Storno Fondo Amm.to', cod: '01.13', conto: 'Macchine d\'ufficio (riduzione al VCN)', v: 'VEP', d: 0, a: v.minFondo },
+            { op: 'Fatt. Vendita + Minusv.', cod: '05.01', conto: 'Crediti v/clienti', v: 'VFA', d: v.minTotFatt, a: 0 },
+            { op: 'Fatt. Vendita + Minusv.', cod: '20.42', conto: 'Minusvalenze ordinarie', v: 'VEN', d: v.minVal, a: 0 },
+            { op: 'Fatt. Vendita + Minusv.', cod: '01.13', conto: 'Macchine d\'ufficio (chiusura VCN)', v: 'VEP', d: 0, a: v.minVcn },
+            { op: 'Fatt. Vendita + Minusv.', cod: '16.02', conto: 'IVA ns/debito (22% su prezzo)', v: 'VFP', d: 0, a: v.minIva22 }
+          ]
+        };
+      }
+      if (idx === 4) {
+        return {
+          num: 5, icon: '💰', title: 'Tappa 5 · Rilevazione & Riparto dell’Utile S.p.A. (Ritenuta 26%)',
+          story: `La S.p.A. chiude l’esercizio con <strong>Utile d’esercizio = ${fmt(v.utTot)}</strong>. L’Assemblea delibera:<br/>
+            • <strong>5%</strong> a Riserva legale (Art. 2430 c.c.); <strong>10%</strong> a Riserva statutaria;<br/>
+            • Dividendi lordi agli azionisti persone fisiche: <strong>${fmt(v.utDivLordi)}</strong> (soggetti a <strong>ritenuta fiscale 26%</strong>);<br/>
+            • Residuo rinviato a <code>10.06 Utili a nuovo</code>.`,
+          hint: `Riserva legale = Utile × 5%. Ritenuta 26% = Dividendi lordi × 0,26. Dividendi netti pagati in Banca = Dividendi lordi − Ritenuta 26%.`,
+          inputs: [
+            { id: 'q1', label: 'Quota obbligatoria a Riserva Legale 5% (10.03) €', expected: v.utLeg5 },
+            { id: 'q2', label: 'Ritenuta fiscale 26% sui dividendi (14.09) €', expected: v.utRit26 },
+            { id: 'q3', label: 'Dividendi netti accreditati da Banca X c/c €', expected: v.utDivNetti }
+          ],
+          varQuestion: {
+            q: 'Nel riparto dell’utile, come si classificano 10.03 Riserva legale e 14.40 Azionisti c/dividendi?',
+            opts: [
+              '10.03 Riserva legale = VEP in Avere (+Patrimonio Netto) · 14.40 Azionisti c/dividendi = VFP in Avere (+Debito v/soci)',
+              'Entrambi sono VFA in Dare',
+              '14.40 Azionisti c/dividendi = VEN in Dare (è un costo d’esercizio)'
+            ],
+            correct: 0
+          },
+          journal: [
+            { op: 'Delibera Riparto Utile', cod: '10.04', conto: 'Utile d\'esercizio (chiuso)', v: 'VEN', d: v.utTot, a: 0 },
+            { op: 'Delibera Riparto Utile', cod: '10.03', conto: 'Riserva legale (5%)', v: 'VEP', d: 0, a: v.utLeg5 },
+            { op: 'Delibera Riparto Utile', cod: '10.20', conto: 'Riserva statutaria (10%)', v: 'VEP', d: 0, a: v.utStat10 },
+            { op: 'Delibera Riparto Utile', cod: '14.40', conto: 'Azionisti c/dividendi (lordo)', v: 'VFP', d: 0, a: v.utDivLordi },
+            { op: 'Delibera Riparto Utile', cod: '10.06', conto: 'Utili a nuovo (residuo)', v: 'VEP', d: 0, a: v.utNuovo },
+            { op: 'Pagamento Dividendi', cod: '14.40', conto: 'Azionisti c/dividendi (chiuso)', v: 'VFA', d: v.utDivLordi, a: 0 },
+            { op: 'Pagamento Dividendi', cod: '14.09', conto: 'Debiti per ritenute da versare (26%)', v: 'VFP', d: 0, a: v.utRit26 },
+            { op: 'Pagamento Dividendi', cod: '06.01', conto: 'Banca X c/c (Netto ai soci)', v: 'VFP', d: 0, a: v.utDivNetti }
+          ]
+        };
+      }
+      return {
+        num: 6, icon: '🛡️', title: 'Tappa 6 (BOSS) · Rilevazione & Copertura della Perdita d’Esercizio',
+        story: `L’esercizio successivo chiude negativamente con una <strong>Perdita d’esercizio di ${fmt(v.perdTot)}</strong> (rilevata su <code>10.05 Perdita d’esercizio</code> / <code>90.01</code>).<br/>
+          L’Assemblea delibera la <strong>copertura integrale della perdita</strong> utilizzando:<br/>
+          • Tutta la <code>10.21 Riserva straordinaria</code> disponibile: <strong>${fmt(v.perdRisStraord)}</strong>;<br/>
+          • Parte della <code>10.03 Riserva legale</code>: <strong>${fmt(v.perdRisLeg)}</strong>;<br/>
+          • La parte residua mediante <strong>reintegro in denaro da parte degli azionisti</strong> (<code>05.32 Azionisti c/reintegro</code>, poi versato su <code>06.01 Banca X c/c</code>).`,
+        hint: `Totale coperto con riserve = Riserva straordinaria + Riserva legale. Reintegro soci = Perdita totale − Totale riserve usate. Quando copri la perdita chiudi 10.05 in AVERE (VEP)!`,
+        inputs: [
+          { id: 'q1', label: 'Totale perdita coperta mediante Riserve (10.21 + 10.03) €', expected: v.perdRisStraord + v.perdRisLeg },
+          { id: 'q2', label: 'Quota residua da coprire con Reintegro Azionisti (05.32) €', expected: v.perdReintegro }
+        ],
+        varQuestion: {
+          q: 'Nella scrittura di copertura della perdita, come si classificano l’utilizzo delle Riserve (Dare), 05.32 Azionisti c/reintegro (Dare) e la chiusura di 10.05 Perdita d’esercizio (Avere)?',
+          opts: [
+            'Riserve = VEN (Dare, −PN) · 05.32 Azionisti c/reintegro = VFA (Dare, +Credito v/soci) · 10.05 Perdita d’esercizio = VEP (Avere, estinzione perdita)',
+            'Riserve = VFA (Dare) · 10.05 Perdita d’esercizio = VFP (Avere)',
+            '05.32 Azionisti c/reintegro = VEN (Dare) · Riserve = VEP (Avere)'
+          ],
+          correct: 0
+        },
+        journal: [
+          { op: 'Rilevazione Perdita', cod: '10.05', conto: 'Perdita d\'esercizio', v: 'VEN', d: v.perdTot, a: 0 },
+          { op: 'Rilevazione Perdita', cod: '90.01', conto: 'Conto di risultato economico', v: 'VEP', d: 0, a: v.perdTot },
+          { op: 'Copertura Perdita', cod: '10.21', conto: 'Riserva straordinaria (utilizzo)', v: 'VEN', d: v.perdRisStraord, a: 0 },
+          { op: 'Copertura Perdita', cod: '10.03', conto: 'Riserva legale (utilizzo)', v: 'VEN', d: v.perdRisLeg, a: 0 },
+          { op: 'Copertura Perdita', cod: '05.32', conto: 'Azionisti c/reintegro', v: 'VFA', d: v.perdReintegro, a: 0 },
+          { op: 'Copertura Perdita', cod: '10.05', conto: 'Perdita d\'esercizio (chiusa a € 0)', v: 'VEP', d: 0, a: v.perdTot },
+          { op: 'Versamento Reintegro', cod: '06.01', conto: 'Banca X c/c', v: 'VFA', d: v.perdReintegro, a: 0 },
+          { op: 'Versamento Reintegro', cod: '05.32', conto: 'Azionisti c/reintegro (chiuso)', v: 'VFP', d: 0, a: v.perdReintegro }
+        ]
+      };
+    }
+
+    // =========================================================================
+    // RENDER TAPPA ATTIVA + TOUR BUILDER + CONCIERGE AUTOMATICO
+    // =========================================================================
+    function toggleTourExp(id) {
+      if (state.tourSelected.has(id)) {
+        if (state.tourSelected.size <= 1) return;
+        state.tourSelected.delete(id);
+      } else {
+        if (state.tourSelected.size >= 3) {
+          const first = state.tourSelected.values().next().value;
+          state.tourSelected.delete(first);
+        }
+        state.tourSelected.add(id);
+      }
+      saveProgress();
+      renderChallenge();
+    }
+
+    function selectConciergeReply(idx) {
+      state.concChoice = idx;
+      saveProgress();
+      renderChallenge();
+    }
+
+    function renderChallenge() {
+      renderHudAndStepper();
+      const spec = getStageSpec(state.stageIdx);
+      const v = getV();
+      const isDone = state.done.has(spec.num);
+      const tot = getTotalStages();
+
+      let extraWidgetHtml = '';
+      if (spec.isTourBuilder) {
+        const chosen = TOUR_EXPERIENCES.filter(e => state.tourSelected.has(e.id));
+        const totCost = chosen.reduce((s, e) => s + e.costPerPax * v.tourPax, 0);
+        const totPrice = chosen.reduce((s, e) => s + e.pricePerPax * v.tourPax, 0);
+        extraWidgetHtml = `
+          <div style="padding:12px;border-radius:12px;background:#f0fdfa;border:1.5px solid #5eead4;">
+            <strong style="font-size:13px;color:#0f766e;">🗺️ Configuratore Automatico Tour (${v.tourPax} ospiti · seleziona 3 tappe: ${chosen.length}/3):</strong>
+            <div class="grid-2" style="margin-top:8px;">
+              ${TOUR_EXPERIENCES.map(e => {
+                const sel = state.tourSelected.has(e.id);
+                return `<button type="button" class="mini-opt ${sel ? 'selected' : ''}" onclick="toggleTourExp('${e.id}')">
+                  <span>${e.icon} ${e.name} <small style="color:var(--muted);">(IVA ${e.vat}%)</small></span>
+                  <span class="mono" style="font-size:11.5px;white-space:nowrap;">Costo €${e.costPerPax} · Vend. €${e.pricePerPax}/pax</span>
+                </button>`;
+              }).join('')}
+            </div>
+            <div style="margin-top:9px;font-size:12.5px;color:#115e59;">
+              <strong>Dati generati automaticamente dal Tour:</strong> ${v.tourPax} ospiti × (${chosen.map(e => `${e.icon} Costo €${e.costPerPax} / Prezzo €${e.pricePerPax}`).join(' + ')}) → Costo fornitori netto: <strong>${fmt(totCost)}</strong>. Calcola tu qui sotto Ricavo netto e Margine!
+            </div>
+          </div>
+        `;
+      }
+
+      if (spec.isConcierge) {
+        const replies = [
+          '✅ «We are delighted to reserve a calm, less-crowded dining room for your family tonight and arrange your private shuttle tomorrow. No documentation is needed—just let us know your preferred time!»',
+          '❌ «Please send us your child’s medical diagnosis certificate first so our hotel manager can approve the quiet table.»',
+          '❌ «All guests must eat in the main hall; quiet rooms are only available for VIP suites.»'
+        ];
+        extraWidgetHtml = `
+          <div style="padding:12px;border-radius:12px;background:#eef2ff;border:1.5px solid #a5b4fc;">
+            <strong style="font-size:13px;color:#3730a3;">🛎️ Risposta del Concierge Automatico — Scegli il messaggio da inviare all’ospite:</strong>
+            <div class="stack" style="gap:7px;margin-top:8px;">
+              ${replies.map((r, i) => `
+                <button type="button" class="mini-opt ${state.concChoice === i ? 'selected' : ''}" onclick="selectConciergeReply(${i})" style="font-weight:600;">
+                  <span>${r.replace(/^[✅❌]\s*/, '')}</span>
+                  <span style="font-size:12px;">${state.concChoice === i ? '● Scelta' : '○'}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      const journalHtml = isDone ? `
+        <div style="margin-top:6px;padding:12px;border-radius:12px;background:#f8fafc;border:1.5px solid #86efac;">
+          <strong style="font-size:13.5px;color:#15803d;">📜 Schema delle Scritture Generate &amp; Variazioni (VFA · VFP · VEN · VEP)</strong>
+          <div style="overflow-x:auto;">
+            <table class="sc-tbl">
+              <thead>
+                <tr><th>Operazione</th><th>Codice</th><th>Conto ContaScuola</th><th>Variazione</th><th class="num">Dare (€)</th><th class="num">Avere (€)</th></tr>
+              </thead>
+              <tbody>
+                ${spec.journal.map(r => `
+                  <tr>
+                    <td style="font-size:11.5px;color:var(--muted);">${r.op}</td>
+                    <td class="mono" style="font-weight:800;color:var(--navy);">${r.cod}</td>
+                    <td><strong>${r.conto}</strong></td>
+                    <td>${varBadge(r.v)}</td>
+                    <td class="num mono">${r.d > 0 ? fmt(r.d) : '—'}</td>
+                    <td class="num mono">${r.a > 0 ? fmt(r.a) : '—'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ` : '';
+
+      document.getElementById('stage-card').innerHTML = `
+        <div class="row-between">
+          <h2 style="margin:0;font-size:17.5px;">${spec.icon} ${spec.title}</h2>
+          <div class="row-wrap">
+            <button type="button" class="btn btn-sm" onclick="speakText(document.getElementById('st-story').innerText)">🔊 Ascolta</button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="revealStageHint()">💡 Indizio (disattiva Grant +1)</button>
+          </div>
+        </div>
+
+        <div id="st-story" style="padding:12px 14px;border-radius:12px;background:var(--surface-alt);border-left:4px solid var(--red);font-size:14px;">
+          ${spec.story}
+        </div>
+        <div id="st-hint" class="fb fb-warn hidden">💡 ${spec.hint}</div>
+
+        ${extraWidgetHtml}
+
+        <div class="grid-3">
+          ${spec.inputs.map(inp => `
+            <div>
+              <label class="label" for="inp-${inp.id}">${inp.label}</label>
+              <input id="inp-${inp.id}" type="number" step="0.01" class="input input-num" placeholder="0,00" value="${isDone ? inp.expected : ''}" />
+            </div>
+          `).join('')}
+        </div>
+
+        <div style="padding:12px;border-radius:12px;background:#fff;border:1.5px solid var(--border);">
+          <strong style="font-size:13px;display:block;margin-bottom:7px;">🧭 Controllo Variazioni (VFA / VFP / VEN / VEP): ${spec.varQuestion.q}</strong>
+          <div class="stack" style="gap:6px;">
+            ${spec.varQuestion.opts.map((opt, oi) => `
+              <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer;padding:6px 8px;border-radius:8px;background:var(--surface-alt);">
+                <input type="radio" name="var-q" value="${oi}" ${isDone && oi === spec.varQuestion.correct ? 'checked' : ''} />
+                <span>${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="row-between">
+          <div class="row-wrap">
+            <button type="button" class="btn btn-pine" onclick="verifyStage()">✅ Verifica Tappa ${spec.num}</button>
+            ${isDone && state.stageIdx < tot - 1 ? `<button type="button" class="btn btn-navy" onclick="goStage(${state.stageIdx + 1})">Tappa Successiva →</button>` : ''}
+          </div>
+          ${state.done.size === tot ? `<button type="button" class="btn btn-gold" style="font-size:14.5px;padding:10px 16px;" onclick="openCertificate()">🏆 Sblocca &amp; Stampa Attestato Finale!</button>` : ''}
+        </div>
+        <div id="stage-fb" class="fb hidden"></div>
+        ${journalHtml}
+      `;
+    }
+
+    function revealStageHint() {
+      const box = document.getElementById('st-hint');
+      if (box && box.classList.contains('hidden')) {
+        if (state.aidsUsed === 0 && !window.confirm('Attenzione: aprire un indizio durante la sfida disattiva il GRANT +1 Punto Bonus (passi in modalità Allenamento Guidato). Vuoi aprire comunque l’indizio?')) {
+          return;
+        }
+        recordAid('hint');
+        box.classList.remove('hidden');
+      }
+    }
+
+    function verifyStage() {
+      const spec = getStageSpec(state.stageIdx);
+      const fb = document.getElementById('stage-fb');
+      fb.classList.remove('hidden', 'fb-ok', 'fb-err', 'fb-warn');
+
+      if (spec.isTourBuilder && state.tourSelected.size !== 3) {
+        fb.classList.add('fb-err');
+        fb.textContent = '⚠️ Seleziona esattamente 3 esperienze nel Costruttore Automatico di Tour prima di verificare!';
+        return;
+      }
+      if (spec.isConcierge && state.concChoice !== 0) {
+        state.errors++;
+        saveProgress(); renderHudAndStepper();
+        fb.classList.add('fb-err');
+        fb.textContent = '❌ Controlla la risposta del Concierge: ricorda la Privacy-by-Design (GDPR Art. 9) — mai chiedere diagnosi cliniche, offri subito il comfort ambientale pratico!';
+        return;
+      }
+
+      const errs = [];
+      spec.inputs.forEach(inp => {
+        const raw = document.getElementById('inp-' + inp.id)?.value;
+        const val = parseFloat(String(raw || '').replace(',', '.'));
+        if (Number.isNaN(val) || Math.abs(val - inp.expected) > 0.05) {
+          errs.push(inp.label);
+        }
+      });
+
+      const radio = document.querySelector('input[name="var-q"]:checked');
+      if (!radio || Number(radio.value) !== spec.varQuestion.correct) {
+        errs.push('Domanda sulle variazioni VFA/VFP/VEN/VEP');
+      }
+
+      if (errs.length > 0) {
+        state.errors++;
+        saveProgress(); renderHudAndStepper();
+        fb.classList.add('fb-err');
+        fb.innerHTML = `❌ Ricontrolla questi campi: <strong>${errs.join(' · ')}</strong>. (Errori totali: ${state.errors})`;
+        return;
+      }
+
+      state.done.add(spec.num);
+      saveProgress();
+      renderChallenge();
+      const fb2 = document.getElementById('stage-fb');
+      fb2.classList.remove('hidden');
+      fb2.className = 'fb fb-ok';
+      fb2.innerHTML = state.done.size === getTotalStages()
+        ? '🎉 <strong>PERCORSO COMPLETATO!</strong> Hai sbloccato l’Attestato Finale: clicca il pulsante dorato qui sopra per certificarlo in Console Docente e stamparlo!'
+        : `🎉 <strong>Tappa ${spec.num} superata!</strong> Osserva qui sotto lo Schema completo delle Scritture Generate con le variazioni VFA/VFP/VEN/VEP, poi passa alla tappa successiva!`;
+    }
+
+    // =========================================================================
+    // ATTESTATO UFFICIALE GRANT +1 PUNTO BONUS + REGISTRAZIONE CLOUD
+    // =========================================================================
+    function buildVerificationCode() {
+      const base = `${state.track}|${state.cls}|${state.stud}|${state.varCode}|${state.aidsUsed}|${state.errors}`;
+      let h = 2166136261;
+      for (let i = 0; i < base.length; i++) h = Math.imul(h ^ base.charCodeAt(i), 16777619);
+      const hex = (h >>> 0).toString(16).toUpperCase().padStart(6, '0').slice(0, 6);
+      const tag = isGrantEligible() ? 'GRANT1' : 'TRAIN';
+      return `XMAS26-${tag}-${state.stud.replace(/[^A-Z0-9]/g, '').slice(0, 6)}-${hex}`;
+    }
+
+    function openCertificate() {
+      const grant = isGrantEligible();
+      const code = buildVerificationCode();
+      const trackLabel = state.track === 'turismo'
+        ? '3ª Turismo · Agriturismo, Eco-Resort, Tour Builder, Concierge & Liquidazione IVA'
+        : '4ª AFM · S.n.c., S.p.A., Plusvalenze, Minusvalenze, Riparto Utili & Copertura Perdite';
+      const nowStr = new Date().toLocaleString('it-IT');
+
+      document.getElementById('cert-frame').innerHTML = `
+        <div style="font-size:12px;font-weight:800;letter-spacing:0.08em;color:#0f766e;text-transform:uppercase;">
+          I.T.E. «A. De Viti De Marco» · Casarano (LE) · ContaScuola Christmas Challenge 2026
+        </div>
+        <div style="font-size:40px;margin:8px 0 2px;">${grant ? '🏆🎄' : '🎄📘'}</div>
+        <div class="cert-title">${grant ? 'ATTESTATO UFFICIALE — GRANT +1 PUNTO BONUS' : 'ATTESTATO DI ALLENAMENTO NATALIZIO'}</div>
+        <p style="margin:6px auto 14px;max-width:680px;font-size:14.5px;color:#334155;">
+          Si certifica che lo studente identificato dal codice anonimo
+        </p>
+        <div style="font-size:24px;font-weight:900;color:#0f172a;margin-bottom:4px;" class="mono">${state.stud} · Classe ${state.cls}</div>
+        <div style="font-size:13.5px;color:#475569;margin-bottom:14px;">
+          ha completato tutte le <strong>${getTotalStages()}/${getTotalStages()} tappe</strong> del percorso <strong>${trackLabel}</strong> (Traccia anti-copia <strong>${state.varCode}</strong>).
+        </div>
+        <div style="display:inline-flex;gap:14px;flex-wrap:wrap;justify-content:center;padding:10px 18px;border-radius:12px;background:#fff;border:1.5px solid #cbd5e1;margin-bottom:14px;font-size:13px;">
+          <span><strong>Facilitazioni / Aiuti usati:</strong> ${state.aidsUsed}</span>
+          <span><strong>Errori totali:</strong> ${state.errors}</span>
+          <span><strong>Esito Grant +1:</strong> ${grant ? '<strong style="color:#15803d;">✅ SBLOCCATO (+1 punto alla prossima scritta!)</strong>' : '<strong style="color:#b45309;">Modalità Allenamento (riprova con 0 aiuti e ≤ 2 errori!)</strong>'}</span>
+        </div>
+        <div style="margin:10px 0;">
+          <span class="cert-code mono">CODICE VERIFICA: ${code}</span>
+        </div>
+        <div style="font-size:11.5px;color:#64748b;margin-top:12px;">
+          Emesso il ${nowStr} · Valido se riscontrato nella Console Docente ContaScuola (anti-falsificazione) · Prof. T. Scorrano
+        </div>
+      `;
+
+      document.getElementById('challenge-view').classList.add('hidden');
+      document.getElementById('cert-view').classList.remove('hidden');
+      if (!state.cloudSaved) submitGrantToCloud();
+    }
+
+    function backToChallenge() {
+      document.getElementById('cert-view').classList.add('hidden');
+      document.getElementById('challenge-view').classList.remove('hidden');
+    }
+
+    async function submitGrantToCloud() {
+      const fb = document.getElementById('cert-cloud-fb');
+      const code = buildVerificationCode();
+      const grant = isGrantEligible();
+      fb.classList.remove('hidden', 'fb-ok', 'fb-err', 'fb-info');
+      fb.classList.add('fb-info');
+      fb.textContent = '⏳ Registrazione certificata in Console Docente...';
+      try {
+        const res = await fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'sfida_natale_submit',
+            codice_classe: state.cls,
+            codice_studente: state.stud,
+            percorso: state.track,
+            traccia: state.varCode,
+            tappe_ok: state.done.size,
+            tappe_tot: getTotalStages(),
+            errori: state.errors,
+            aiuti: state.aidsUsed,
+            grant_unlocked: grant,
+            codice_verifica: code
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Errore ' + res.status);
+        state.cloudSaved = true;
+        fb.classList.remove('fb-info');
+        fb.classList.add('fb-ok');
+        fb.textContent = `✅ Certificato registrato nella Console Docente! Codice: ${code} (${grant ? '🏆 GRANT +1 CONFERMATO' : '🎄 Allenamento registrato'}).`;
+      } catch (err) {
+        fb.classList.remove('fb-info');
+        fb.classList.add('fb-err');
+        fb.textContent = '❌ Errore salvataggio cloud: ' + (err.message || 'riprova tra poco.');
+      }
+    }
+
+    // =========================================================================
+    // SCHEDE APPROFONDIMENTO & TUTOR IA (/api/tutor)
+    // =========================================================================
+    function openSchedeModal() {
+      if (state.started && state.done.size < getTotalStages() && state.aidsUsed === 0) {
+        if (!window.confirm('Stai svolgendo la sfida per il GRANT +1: aprire le Schede di Approfondimento ora conta come facilitazione (passerai in modalità Allenamento Guidato). Vuoi aprirle comunque?')) {
+          return;
+        }
+        recordAid('schede');
+      } else if (state.started && state.done.size < getTotalStages()) {
+        recordAid('schede');
+      }
+      document.getElementById('schede-body').innerHTML = SCHEDE.map(s => `
+        <div style="padding:12px 14px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;">
+          <strong style="font-size:14px;color:#1e3a8a;display:block;margin-bottom:5px;">${s.title}</strong>
+          ${s.html}
+        </div>
+      `).join('');
+      document.getElementById('schede-modal').classList.remove('hidden');
+    }
+
+    function openTutorModal() {
+      document.getElementById('tutor-warn-box').classList.toggle('hidden', !state.started || state.done.size >= getTotalStages());
+      document.getElementById('tutor-modal').classList.remove('hidden');
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    async function askHolidayTutor() {
+      const inp = document.getElementById('tutor-inp');
+      const q = (inp.value || '').trim();
+      if (!q) return;
+      if (state.started && state.done.size < getTotalStages()) recordAid('tutor');
+
+      const chat = document.getElementById('tutor-chat');
+      chat.innerHTML += `<div style="padding:8px 10px;border-radius:10px;background:#dbeafe;font-size:13px;"><strong>Tu:</strong> ${q.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</div>`;
+      inp.value = '';
+      const btn = document.getElementById('btn-ask-tutor');
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/tutor', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            modalita: 'tutor_studente',
+            contesto: `Sfida di Natale ContaScuola (${state.track === 'turismo' ? '3ª Turismo: Agriturismo, Eco-Resort, Tour, Concierge GDPR, IVA' : '4ª AFM: S.n.c., S.p.A., Plusvalenze, Minusvalenze, Riparto Utili, Copertura Perdite'}). Usa SEMPRE le sigle VFA, VFP, VEN, VEP. Spiega il metodo senza dare risultati diretti di un esercizio.`,
+            messages: [{ role: 'user', content: q }]
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        const ans = data.risposta || 'Ricorda la regola d’oro: VFA (Dare: +Denaro/+Crediti/−Debiti), VFP (Avere: −Denaro/−Crediti/+Debiti), VEN (Dare: +Costi/−PN), VEP (Avere: +Ricavi/+PN).';
+        chat.innerHTML += `<div style="padding:8px 10px;border-radius:10px;background:#fff;border:1px solid #cbd5e1;font-size:13px;"><strong>🤖 Tutor IA:</strong> ${ans.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/\n/g, '<br/>')}</div>`;
+        chat.scrollTop = chat.scrollHeight;
+      } catch (_) {
+        chat.innerHTML += `<div style="padding:8px 10px;border-radius:10px;background:#fef3c7;font-size:13px;"><strong>🤖 Tutor IA (offline):</strong> Controlla le Schede di Approfondimento: ricorda VFA/VEN in Dare e VFP/VEP in Avere!</div>`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+  <script src="./udl_sync.js"></script>
+</body>
+</html>

@@ -1619,6 +1619,51 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true, id: auditId, operazioni_ok: opOk });
     }
 
+    if (action === 'sfida_natale_submit') {
+      const cls = codiceClasse || cleanCode(body.codice_classe);
+      const stud = String(body.codice_studente || codiceStudente || '').trim().toUpperCase().slice(0, 40);
+      if (!cls || !stud) return res.status(400).json({ error: 'Codice Classe e Codice Studente obbligatori.' });
+
+      const percorso = body.percorso === 'afm' ? '4ª AFM' : '3ª Turismo';
+      const traccia = ['A', 'B', 'C'].includes(String(body.traccia || '').toUpperCase())
+        ? String(body.traccia).toUpperCase()
+        : 'A';
+      const tappeOk = Math.max(0, Math.min(10, parseInt(body.tappe_ok, 10) || 0));
+      const tappeTot = Math.max(1, Math.min(10, parseInt(body.tappe_tot, 10) || (body.percorso === 'afm' ? 6 : 5)));
+      const errori = Math.max(0, Math.min(999, parseInt(body.errori, 10) || 0));
+      const aiuti = Math.max(0, Math.min(999, parseInt(body.aiuti, 10) || 0));
+      const grantUnlocked = Boolean(body.grant_unlocked) && tappeOk >= tappeTot && aiuti === 0 && errori <= 2;
+      const codiceVerifica = String(body.codice_verifica || '').trim().toUpperCase().slice(0, 40);
+      const badge = grantUnlocked ? '🏆 GRANT +1 BONUS SBLOCCATO' : '🎄 Modalità Allenamento';
+      const auditId = genId();
+
+      try {
+        await sbFetch(cfg, 'audit_log', 'POST', '', {
+          id: auditId,
+          app: 'contascuola',
+          codice_classe: cls,
+          codice_studente: stud,
+          azienda_nome: `Sfida Natale 2026 (${percorso})`,
+          azione: 'LAB_SFIDA_NATALE_GRANT',
+          categoria: 'CREA',
+          descrizione: `${badge} · ${percorso} (Traccia ${traccia}) · ${tappeOk}/${tappeTot} tappe · Errori: ${errori} · Aiuti: ${aiuti} · Codice: ${codiceVerifica || 'N/D'}`,
+          snapshot: {
+            percorso,
+            traccia,
+            tappe_ok: tappeOk,
+            tappe_tot: tappeTot,
+            errori,
+            aiuti,
+            grant_unlocked: grantUnlocked,
+            codice_verifica: codiceVerifica
+          }
+        });
+      } catch (err) {
+        return res.status(503).json({ error: 'Errore salvataggio certificato Sfida Natale: ' + err.message });
+      }
+      return res.status(200).json({ ok: true, id: auditId, grant_unlocked: grantUnlocked, codice_verifica: codiceVerifica });
+    }
+
     return res.status(400).json({ error: 'Azione non supportata: ' + action });
   } catch (err) {
     return res.status(500).json({ error: err.message || String(err) });

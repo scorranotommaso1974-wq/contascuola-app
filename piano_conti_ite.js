@@ -174,6 +174,7 @@ window.PIANO_CONTI_ITE = [
   { codice: '20.36', nome: 'Ammortamento costi di impianto',    nat: 'COSTO',   sez: 'D', gruppo: 'Ammortamenti' },
   { codice: '20.40', nome: 'Svalutazione crediti',              nat: 'COSTO',   sez: 'D', gruppo: 'Accantonamenti' },
   { codice: '20.41', nome: 'Accantonamento per rischi e oneri', nat: 'COSTO',   sez: 'D', gruppo: 'Accantonamenti' },
+  { codice: '20.42', nome: 'Minusvalenze ordinarie',            nat: 'COSTO',   sez: 'D', gruppo: 'Oneri Diversi' },
 
   // Costi societari & Imposte
   { codice: '20.50', nome: 'IRAP dell\'esercizio',              nat: 'COSTO',   sez: 'D', gruppo: 'Imposte Dirette', forme: ['S.n.c.', 'S.a.s.', 'S.r.l.', 'S.p.A.', 'Società cooperativa'] },
