@@ -11,7 +11,7 @@
     {
       num: 1, data: '2026-12-01', causale: 'VR', doc: 'Atto / Vers. Iniziale',
       title: 'Dotazione iniziale in Banca',
-      text: 'Si avvia la gestione dell’Hotel Stella del Salento con un conferimento iniziale di <strong>€ 20.000,00</strong> versati sul conto corrente <strong>Banca X c/c</strong>.',
+      text: 'Si avvia la gestione dell’Hotel Stella del Salento S.r.l. con un conferimento iniziale di <strong>€ 20.000,00</strong> versati sul conto corrente <strong>Banca X c/c</strong>.',
       hint: 'DARE: 06.01 Banca X c/c (€ 20.000) · AVERE: 10.02 Patrimonio netto (oppure 10.01 Capitale sociale) (€ 20.000).',
       checks: [
         { side: 'D', aliases: ['banca x c/c'], amount: 20000, label: 'Banca X c/c in DARE (€ 20.000)' },
@@ -20,66 +20,96 @@
     },
     {
       num: 2, data: '2026-12-03', causale: 'HA', doc: 'Fatt. Acq. n. 101',
-      title: 'Acquisto derrate alimentari (IVA 4% · 30 gg)',
+      title: 'Fattura acquisto derrate alimentari (IVA 4% · 30 gg)',
       text: 'Ricevuta fattura n. 101 da Agricola Salentina per derrate fresche (ortaggi, olio, farina): imponibile <strong>€ 500,00</strong> + <strong>IVA 4%</strong>. Pagamento a 30 giorni.',
-      hint: 'Calcola IVA 4% di € 500 = € 20 (totale € 520). DARE: 20.05 Derrate alimentari e bevande c/acquisti (€ 500) + 16.01 IVA ns/credito (€ 20) · AVERE: 14.01 Debiti v/fornitori (€ 520).',
+      hint: 'IVA 4% di € 500 = € 20 (tot. € 520). DARE: 20.05 Derrate alimentari e bevande c/acquisti (€ 500) + 16.01 IVA ns/credito (€ 20) · AVERE: 14.01 Debiti v/fornitori (€ 520).',
       checks: [
         { side: 'D', aliases: ['derrate alimentari e bevande c/acquisti', 'merci c/acquisti', 'materie prime c/acquisti'], amount: 500, label: 'Derrate alimentari (20.05) in DARE (€ 500)' },
         { side: 'D', aliases: ['iva ns/credito'], amount: 20, label: 'IVA ns/credito 4% in DARE (€ 20)' },
-        { side: 'A', aliases: ['debiti v/fornitori'], amount: 520, label: 'Debiti v/fornitori in AVERE (€ 520)' }
+        { side: 'A', aliases: ['debiti v/fornitori'], amount: 520, label: 'Debiti v/fornitori (14.01) in AVERE (€ 520)' }
       ]
     },
     {
       num: 3, data: '2026-12-05', causale: 'HA', doc: 'Fatt. Acq. n. 118',
-      title: 'Acquisto materiali alberghieri e Spa (IVA 22% · Bonifico)',
-      text: 'Acquistati kit cortesia camere e prodotti Spa per <strong>€ 300,00</strong> + <strong>IVA 22%</strong>, pagati contestualmente con bonifico su <strong>Banca X c/c</strong>.',
-      hint: 'IVA 22% di € 300 = € 66 (totale € 366). DARE: 20.18 Materiali di consumo alberghiero e Spa (€ 300) + 16.01 IVA ns/credito (€ 66) · AVERE: 06.01 Banca X c/c (€ 366).',
+      title: 'Fattura materiali alberghieri/Spa (IVA 22% · 1ª scrittura: Fattura)',
+      text: 'Ricevuta fattura n. 118 per kit cortesia camere e prodotti Spa: <strong>€ 300,00</strong> + <strong>IVA 22%</strong>, pagata contestualmente con bonifico. <strong>Regola Registro IVA:</strong> registra prima la fattura transitando sempre da <strong>14.01 Debiti v/fornitori</strong>!',
+      hint: 'IVA 22% di € 300 = € 66 (tot. € 366). DARE: 20.18 Materiali di consumo alberghiero e Spa (€ 300) + 16.01 IVA ns/credito (€ 66) · AVERE: 14.01 Debiti v/fornitori (€ 366).',
       checks: [
         { side: 'D', aliases: ['materiali di consumo alberghiero e spa', 'merci c/acquisti', 'costi per servizi'], amount: 300, label: 'Materiali alberghiero e Spa (20.18) in DARE (€ 300)' },
         { side: 'D', aliases: ['iva ns/credito'], amount: 66, label: 'IVA ns/credito 22% in DARE (€ 66)' },
+        { side: 'A', aliases: ['debiti v/fornitori'], amount: 366, label: 'Debiti v/fornitori (14.01) in AVERE (€ 366)' }
+      ]
+    },
+    {
+      num: 4, data: '2026-12-05', causale: 'PG', doc: 'Bonifico Fatt. 118',
+      title: 'Pagamento contestuale Fattura n. 118 (2ª scrittura: Bonifico)',
+      text: 'Contestualmente alla fattura n. 118, si chiude il debito verso il fornitore Spa di <strong>€ 366,00</strong> con bonifico addebitato su <strong>Banca X c/c</strong>.',
+      hint: 'DARE: 14.01 Debiti v/fornitori (€ 366 — si chiude!) · AVERE: 06.01 Banca X c/c (€ 366).',
+      checks: [
+        { side: 'D', aliases: ['debiti v/fornitori'], amount: 366, label: 'Debiti v/fornitori (14.01) in DARE (€ 366)' },
         { side: 'A', aliases: ['banca x c/c'], amount: 366, label: 'Banca X c/c in AVERE (€ 366)' }
       ]
     },
     {
-      num: 4, data: '2026-12-07', causale: 'SR', doc: 'Bolletta Enel n. 44',
+      num: 5, data: '2026-12-07', causale: 'SR', doc: 'Bolletta Enel n. 44',
       title: 'Bolletta Energia Elettrica & Utenze (IVA 22% · 30 gg)',
       text: 'Ricevuta bolletta energia elettrica dell’hotel: imponibile <strong>€ 250,00</strong> + <strong>IVA 22%</strong>. Scadenza a 30 giorni.',
-      hint: 'IVA 22% di € 250 = € 55 (totale € 305). DARE: 20.12 Energia elettrica e utenze (€ 250) + 16.01 IVA ns/credito (€ 55) · AVERE: 14.01 Debiti v/fornitori (€ 305).',
+      hint: 'IVA 22% di € 250 = € 55 (tot. € 305). DARE: 20.12 Energia elettrica e utenze (€ 250) + 16.01 IVA ns/credito (€ 55) · AVERE: 14.01 Debiti v/fornitori (€ 305).',
       checks: [
         { side: 'D', aliases: ['energia elettrica e utenze', 'costi per servizi'], amount: 250, label: 'Energia elettrica e utenze (20.12) in DARE (€ 250)' },
         { side: 'D', aliases: ['iva ns/credito'], amount: 55, label: 'IVA ns/credito 22% in DARE (€ 55)' },
-        { side: 'A', aliases: ['debiti v/fornitori'], amount: 305, label: 'Debiti v/fornitori in AVERE (€ 305)' }
+        { side: 'A', aliases: ['debiti v/fornitori'], amount: 305, label: 'Debiti v/fornitori (14.01) in AVERE (€ 305)' }
       ]
     },
     {
-      num: 5, data: '2026-12-09', causale: 'SR', doc: 'Fatt. Fibra/Tel n. 89',
-      title: 'Fattura Spese Telefoniche & Fibra Wi-Fi (IVA 22% · SDD Banca)',
-      text: 'Addebitata direttamente in conto corrente bancario (SDD) la fattura telefonica e fibra Wi-Fi dell’hotel: imponibile <strong>€ 100,00</strong> + <strong>IVA 22%</strong>.',
-      hint: 'IVA 22% di € 100 = € 22 (totale € 122). DARE: 20.19 Spese telefoniche e connettività (o 20.10 Costi per servizi) (€ 100) + 16.01 IVA ns/credito (€ 22) · AVERE: 06.01 Banca X c/c (€ 122).',
+      num: 6, data: '2026-12-09', causale: 'SR', doc: 'Fatt. Fibra/Tel n. 89',
+      title: 'Fattura Spese Telefoniche & Fibra (IVA 22% · 1ª scrittura: Fattura)',
+      text: 'Ricevuta fattura n. 89 telefonia e fibra Wi-Fi hotel (con addebito SDD immediato): imponibile <strong>€ 100,00</strong> + <strong>IVA 22%</strong>. Registra prima la fattura su <strong>14.01 Debiti v/fornitori</strong> per il Registro IVA Acquisti!',
+      hint: 'IVA 22% di € 100 = € 22 (tot. € 122). DARE: 20.19 Spese telefoniche e connettività (o 20.10) (€ 100) + 16.01 IVA ns/credito (€ 22) · AVERE: 14.01 Debiti v/fornitori (€ 122).',
       checks: [
         { side: 'D', aliases: ['spese telefoniche e connettività', 'costi per servizi'], amount: 100, label: 'Spese telefoniche (20.19) in DARE (€ 100)' },
         { side: 'D', aliases: ['iva ns/credito'], amount: 22, label: 'IVA ns/credito 22% in DARE (€ 22)' },
+        { side: 'A', aliases: ['debiti v/fornitori'], amount: 122, label: 'Debiti v/fornitori (14.01) in AVERE (€ 122)' }
+      ]
+    },
+    {
+      num: 7, data: '2026-12-09', causale: 'PG', doc: 'Addebito SDD Fatt. 89',
+      title: 'Regolamento SDD Fattura Telefonica n. 89 (2ª scrittura: Banca)',
+      text: 'Registra l’addebito SDD contestuale su <strong>Banca X c/c</strong> per chiudere il debito verso la compagnia telefonica di <strong>€ 122,00</strong>.',
+      hint: 'DARE: 14.01 Debiti v/fornitori (€ 122 — si chiude!) · AVERE: 06.01 Banca X c/c (€ 122).',
+      checks: [
+        { side: 'D', aliases: ['debiti v/fornitori'], amount: 122, label: 'Debiti v/fornitori (14.01) in DARE (€ 122)' },
         { side: 'A', aliases: ['banca x c/c'], amount: 122, label: 'Banca X c/c in AVERE (€ 122)' }
       ]
     },
     {
-      num: 6, data: '2026-12-11', causale: 'HV', doc: 'Fatt. Acconto n. 12',
-      title: 'Incasso Acconto da Tour Operator (IVA 10% · Bonifico)',
-      text: 'Il Tour Operator Salento Discovery versa un acconto di <strong>€ 440,00</strong> su <strong>Banca X c/c</strong> (<strong>€ 400,00</strong> imponibile + <strong>€ 40,00</strong> IVA 10%). Emetti la fattura di acconto.',
-      hint: 'Attenzione: l’acconto NON è ancora un ricavo! DARE: 06.01 Banca X c/c (€ 440) · AVERE: 14.04 Clienti c/acconti (€ 400) + 16.02 IVA ns/debito (€ 40).',
+      num: 8, data: '2026-12-11', causale: 'IN', doc: 'Bonifico Acconto TO',
+      title: 'Incasso Acconto da Tour Operator (1ª scrittura: Bonifico)',
+      text: 'Il Tour Operator Salento Discovery versa in banca un acconto di <strong>€ 440,00</strong> (comprensivo di IVA 10%). Registra l’incasso transitando dal partitario cliente <strong>05.01 Crediti v/clienti</strong>.',
+      hint: 'DARE: 06.01 Banca X c/c (€ 440) · AVERE: 05.01 Crediti v/clienti (€ 440). Nella scrittura successiva emetterai la fattura di acconto chiudendo 05.01!',
       checks: [
         { side: 'D', aliases: ['banca x c/c'], amount: 440, label: 'Banca X c/c in DARE (€ 440)' },
+        { side: 'A', aliases: ['crediti v/clienti'], amount: 440, label: 'Crediti v/clienti (05.01) in AVERE (€ 440)' }
+      ]
+    },
+    {
+      num: 9, data: '2026-12-11', causale: 'HV', doc: 'Fatt. Acconto n. 12',
+      title: 'Emissione Fattura di Acconto (2ª scrittura: Registro IVA Vendite)',
+      text: 'Si emette la fattura di acconto n. 12 al Tour Operator per <strong>€ 400,00</strong> di imponibile + <strong>€ 40,00</strong> di IVA 10% (= <strong>€ 440,00</strong>). Ricorda: l’acconto NON è un ricavo ma un debito su <strong>14.04 Clienti c/acconti</strong>!',
+      hint: 'DARE: 05.01 Crediti v/clienti (€ 440 — chiude l’incasso precedente!) · AVERE: 14.04 Clienti c/acconti (€ 400) + 16.02 IVA ns/debito (€ 40).',
+      checks: [
+        { side: 'D', aliases: ['crediti v/clienti'], amount: 440, label: 'Crediti v/clienti (05.01) in DARE (€ 440)' },
         { side: 'A', aliases: ['clienti c/acconti'], amount: 400, label: 'Clienti c/acconti (14.04) in AVERE (€ 400)' },
         { side: 'A', aliases: ['iva ns/debito'], amount: 40, label: 'IVA ns/debito 10% in AVERE (€ 40)' }
       ]
     },
     {
-      num: 7, data: '2026-12-13', causale: 'HV', doc: 'Fatt. Camera 104',
-      title: 'Check-out Ospite Privato (POS + Art. 15 Imposta Soggiorno)',
-      text: 'Check-out Camera 104 con incasso POS su <strong>Banca X c/c</strong>: pernottamento <strong>€ 300,00</strong> + cena ristorante <strong>€ 100,00</strong> (entrambi IVA 10%) + imposta di soggiorno <strong>€ 8,00</strong> (esclusa IVA ex Art. 15). Totale incassato: <strong>€ 448,00</strong>.',
-      hint: 'DARE: 06.01 Banca X c/c (€ 448) · AVERE: 30.09 Alloggio (€ 300) + 30.10 Ristorazione (€ 100) + 16.02 IVA ns/debito (€ 40) + 14.13 Debiti v/Comune per imposta di soggiorno (€ 8).',
+      num: 10, data: '2026-12-13', causale: 'HV', doc: 'Fatt. Camera 104',
+      title: 'Fattura Check-out Ospite Privato + Art. 15 (1ª scrittura: Fattura)',
+      text: 'Check-out Camera 104 (incassato con POS): emetti prima la fattura transitando da <strong>05.01 Crediti v/clienti</strong>! Pernottamento <strong>€ 300,00</strong> + cena <strong>€ 100,00</strong> (IVA 10% = € 40) + imposta di soggiorno <strong>€ 8,00</strong> (Art. 15). Totale: <strong>€ 448,00</strong>.',
+      hint: 'DARE: 05.01 Crediti v/clienti (€ 448) · AVERE: 30.09 Alloggio (€ 300) + 30.10 Ristorazione (€ 100) + 16.02 IVA ns/debito (€ 40) + 14.13 Comune (€ 8).',
       checks: [
-        { side: 'D', aliases: ['banca x c/c'], amount: 448, label: 'Banca X c/c in DARE (€ 448)' },
+        { side: 'D', aliases: ['crediti v/clienti'], amount: 448, label: 'Crediti v/clienti (05.01) in DARE (€ 448)' },
         { side: 'A', aliases: ['ricavi prestazioni alberghiere (alloggio)'], amount: 300, label: 'Ricavi Alloggio (30.09) in AVERE (€ 300)' },
         { side: 'A', aliases: ['ricavi ristorazione e bar'], amount: 100, label: 'Ricavi Ristorazione (30.10) in AVERE (€ 100)' },
         { side: 'A', aliases: ['iva ns/debito'], amount: 40, label: 'IVA ns/debito 10% in AVERE (€ 40)' },
@@ -87,12 +117,22 @@
       ]
     },
     {
-      num: 8, data: '2026-12-15', causale: 'HV', doc: 'Fatt. Business n. 208',
+      num: 11, data: '2026-12-13', causale: 'IN', doc: 'Incasso POS Cam. 104',
+      title: 'Incasso POS contestuale Camera 104 (2ª scrittura: Banca)',
+      text: 'Contestualmente alla fattura della Camera 104, registra l’accredito POS di <strong>€ 448,00</strong> su <strong>Banca X c/c</strong> chiudendo il credito verso il cliente.',
+      hint: 'DARE: 06.01 Banca X c/c (€ 448) · AVERE: 05.01 Crediti v/clienti (€ 448 — si chiude!).',
+      checks: [
+        { side: 'D', aliases: ['banca x c/c'], amount: 448, label: 'Banca X c/c in DARE (€ 448)' },
+        { side: 'A', aliases: ['crediti v/clienti'], amount: 448, label: 'Crediti v/clienti (05.01) in AVERE (€ 448)' }
+      ]
+    },
+    {
+      num: 12, data: '2026-12-15', causale: 'HV', doc: 'Fatt. Business n. 208',
       title: 'Check-out Cliente Business a 30 gg (Doppia IVA 10% + 22% + Art. 15)',
-      text: 'Fattura a 30 giorni (<strong>Crediti v/clienti</strong>) per Puglia Tech S.r.l.: pernottamento <strong>€ 200,00</strong> (IVA 10% = € 20) + noleggio sala meeting <strong>€ 150,00</strong> (IVA 22% = € 33) + imposta di soggiorno <strong>€ 3,00</strong>. Totale fattura: <strong>€ 406,00</strong>.',
+      text: 'Fattura a 30 giorni (<strong>05.01 Crediti v/clienti</strong>) per Puglia Tech S.r.l.: pernottamento <strong>€ 200,00</strong> (IVA 10% = € 20) + noleggio sala meeting <strong>€ 150,00</strong> (IVA 22% = € 33) + imposta di soggiorno <strong>€ 3,00</strong>. Totale fattura: <strong>€ 406,00</strong>.',
       hint: 'DARE: 05.01 Crediti v/clienti (€ 406) · AVERE: 30.09 Alloggio (€ 200) + 30.03 Ricavi per prestazioni (€ 150) + 16.02 IVA ns/debito (€ 53) + 14.13 Comune (€ 3).',
       checks: [
-        { side: 'D', aliases: ['crediti v/clienti'], amount: 406, label: 'Crediti v/clienti in DARE (€ 406)' },
+        { side: 'D', aliases: ['crediti v/clienti'], amount: 406, label: 'Crediti v/clienti (05.01) in DARE (€ 406)' },
         { side: 'A', aliases: ['ricavi prestazioni alberghiere (alloggio)'], amount: 200, label: 'Ricavi Alloggio (30.09) in AVERE (€ 200)' },
         { side: 'A', aliases: ['ricavi per prestazioni', 'ricavi centro benessere e spa'], amount: 150, label: 'Ricavi per prestazioni (30.03) in AVERE (€ 150)' },
         { side: 'A', aliases: ['iva ns/debito'], amount: 53, label: 'IVA ns/debito (10%+22%) in AVERE (€ 53)' },
@@ -100,12 +140,12 @@
       ]
     },
     {
-      num: 9, data: '2026-12-18', causale: 'HV', doc: 'Fatt. Saldo Gruppo n. 19',
+      num: 13, data: '2026-12-18', causale: 'HV', doc: 'Fatt. Saldo Gruppo n. 19',
       title: 'Check-out Gruppo Tour Operator a saldo (Storno Acconto € 400!)',
       text: 'Fattura a saldo (30 gg) al Tour Operator: alloggio <strong>€ 800,00</strong> + degustazione ristorante <strong>€ 200,00</strong> (tot. ricavi € 1.000). Stornando l’acconto di <strong>€ 400,00</strong>, l’IVA 10% si calcola solo sul saldo (€ 600 → <strong>€ 60,00</strong>) + imposta di soggiorno <strong>€ 16,00</strong>. Saldo da incassare: <strong>€ 676,00</strong>.',
-      hint: 'DARE: 05.01 Crediti v/clienti (€ 676) + 14.04 Clienti c/acconti (€ 400, si chiude!) · AVERE: 30.09 Alloggio (€ 800) + 30.10 Ristorazione (€ 200) + 16.02 IVA ns/debito (€ 60) + 14.13 Comune (€ 16).',
+      hint: 'DARE: 05.01 Crediti v/clienti (€ 676) + 14.04 Clienti c/acconti (€ 400 — si chiude!) · AVERE: 30.09 Alloggio (€ 800) + 30.10 Ristorazione (€ 200) + 16.02 IVA ns/debito (€ 60) + 14.13 Comune (€ 16).',
       checks: [
-        { side: 'D', aliases: ['crediti v/clienti'], amount: 676, label: 'Crediti v/clienti in DARE (€ 676)' },
+        { side: 'D', aliases: ['crediti v/clienti'], amount: 676, label: 'Crediti v/clienti (05.01) in DARE (€ 676)' },
         { side: 'D', aliases: ['clienti c/acconti'], amount: 400, label: 'Storno Clienti c/acconti (14.04) in DARE (€ 400)' },
         { side: 'A', aliases: ['ricavi prestazioni alberghiere (alloggio)'], amount: 800, label: 'Ricavi Alloggio (30.09) in AVERE (€ 800)' },
         { side: 'A', aliases: ['ricavi ristorazione e bar'], amount: 200, label: 'Ricavi Ristorazione (30.10) in AVERE (€ 200)' },
@@ -114,39 +154,39 @@
       ]
     },
     {
-      num: 10, data: '2026-12-20', causale: 'SR', doc: 'Fatt. OTA n. 502',
+      num: 14, data: '2026-12-20', causale: 'SR', doc: 'Fatt. OTA n. 502',
       title: 'Fattura Commissione Portale OTA (IVA 22% · 30 gg)',
       text: 'Ricevuta fattura di provvigioni dal portale OTA (Booking/Expedia): imponibile <strong>€ 100,00</strong> + <strong>IVA 22%</strong>. Pagamento a 30 giorni.',
-      hint: 'IVA 22% di € 100 = € 22 (totale € 122). DARE: 20.17 Provvigioni passive OTA (€ 100) + 16.01 IVA ns/credito (€ 22) · AVERE: 14.01 Debiti v/fornitori (€ 122).',
+      hint: 'IVA 22% di € 100 = € 22 (tot. € 122). DARE: 20.17 Provvigioni passive OTA (€ 100) + 16.01 IVA ns/credito (€ 22) · AVERE: 14.01 Debiti v/fornitori (€ 122).',
       checks: [
         { side: 'D', aliases: ['provvigioni passive ota (booking/expedia)', 'costi per servizi'], amount: 100, label: 'Provvigioni OTA (20.17) in DARE (€ 100)' },
         { side: 'D', aliases: ['iva ns/credito'], amount: 22, label: 'IVA ns/credito 22% in DARE (€ 22)' },
-        { side: 'A', aliases: ['debiti v/fornitori'], amount: 122, label: 'Debiti v/fornitori in AVERE (€ 122)' }
+        { side: 'A', aliases: ['debiti v/fornitori'], amount: 122, label: 'Debiti v/fornitori (14.01) in AVERE (€ 122)' }
       ]
     },
     {
-      num: 11, data: '2026-12-22', causale: 'IN', doc: 'Bonifico Puglia Tech',
+      num: 15, data: '2026-12-22', causale: 'IN', doc: 'Bonifico Puglia Tech',
       title: 'Incasso da Cliente Business a 30 giorni',
-      text: 'Puglia Tech S.r.l. salda con bonifico su <strong>Banca X c/c</strong> la fattura dell’Operazione 8 pari a <strong>€ 406,00</strong>.',
+      text: 'Puglia Tech S.r.l. salda con bonifico su <strong>Banca X c/c</strong> la fattura n. 208 pari a <strong>€ 406,00</strong>.',
       hint: 'DARE: 06.01 Banca X c/c (€ 406) · AVERE: 05.01 Crediti v/clienti (€ 406).',
       checks: [
         { side: 'D', aliases: ['banca x c/c'], amount: 406, label: 'Banca X c/c in DARE (€ 406)' },
-        { side: 'A', aliases: ['crediti v/clienti'], amount: 406, label: 'Crediti v/clienti in AVERE (€ 406)' }
+        { side: 'A', aliases: ['crediti v/clienti'], amount: 406, label: 'Crediti v/clienti (05.01) in AVERE (€ 406)' }
       ]
     },
     {
-      num: 12, data: '2026-12-27', causale: 'PG', doc: 'Bonifici Fornitore + Comune',
-      title: 'Pagamento Fornitore Derrate (€ 520) + Riversamento al Comune (€ 27)',
-      text: 'Si dispongono da <strong>Banca X c/c</strong> il pagamento della fattura derrate (<strong>€ 520,00</strong>) e il riversamento al Comune dell’intera imposta di soggiorno incassata nel mese (€ 8 + € 3 + € 16 = <strong>€ 27,00</strong>). Uscita totale: <strong>€ 547,00</strong>.',
-      hint: 'DARE: 14.01 Debiti v/fornitori (€ 520) + 14.13 Debiti v/Comune per imposta di soggiorno (€ 27 → si chiude a ZERO!) · AVERE: 06.01 Banca X c/c (€ 547).',
+      num: 16, data: '2026-12-27', causale: 'PG', doc: 'Bonifici Fornitore + Comune',
+      title: 'Pagamento Fornitore Derrate (€ 520) + Riversamento Comune (€ 27)',
+      text: 'Si dispongono da <strong>Banca X c/c</strong> il pagamento della fattura derrate n. 101 (<strong>€ 520,00</strong>) e il riversamento al Comune dell’intera imposta di soggiorno del mese (€ 8 + € 3 + € 16 = <strong>€ 27,00</strong>). Uscita totale: <strong>€ 547,00</strong>.',
+      hint: 'DARE: 14.01 Debiti v/fornitori (€ 520) + 14.13 Debiti v/Comune per imposta di soggiorno (€ 27 → a ZERO!) · AVERE: 06.01 Banca X c/c (€ 547).',
       checks: [
-        { side: 'D', aliases: ['debiti v/fornitori'], amount: 520, label: 'Debiti v/fornitori in DARE (€ 520)' },
+        { side: 'D', aliases: ['debiti v/fornitori'], amount: 520, label: 'Debiti v/fornitori (14.01) in DARE (€ 520)' },
         { side: 'D', aliases: ['debiti v/comune per imposta di soggiorno'], amount: 27, label: 'Debiti v/Comune (14.13) in DARE (€ 27)' },
         { side: 'A', aliases: ['banca x c/c'], amount: 547, label: 'Banca X c/c in AVERE (€ 547)' }
       ]
     },
     {
-      num: 13, data: '2026-12-31', causale: 'IV', doc: 'Liquidazione IVA Dic.',
+      num: 17, data: '2026-12-31', causale: 'IV', doc: 'Liquidazione IVA Dic.',
       title: 'Liquidazione Periodica IVA del Mese (Chiusura 16.01 e 16.02)',
       text: 'Calcola il saldo IVA del mese: <strong>IVA ns/debito</strong> (40 + 40 + 53 + 60 = <strong>€ 193,00</strong>) meno <strong>IVA ns/credito</strong> (20 + 66 + 55 + 22 + 22 = <strong>€ 185,00</strong>) = saldo a debito <strong>€ 8,00</strong> verso <strong>Erario c/IVA (debito)</strong>.',
       hint: 'DARE: 16.02 IVA ns/debito (€ 193) · AVERE: 16.01 IVA ns/credito (€ 185) + 16.03 Erario c/IVA (debito) (€ 8).',
@@ -277,8 +317,8 @@
       <div class="stack" style="gap:11px;">
         <div class="row-between">
           <div>
-            <strong style="font-size:14.5px;color:#0f766e;">🧭 Missione Laboratorio 3ª Turismo — 13 Operazioni Hotel Stella del Salento</strong>
-            <div style="font-size:12px;color:var(--muted);">Registra ogni operazione nella Prima Nota qui sotto, poi clicca <strong>Verifica</strong>. Alla fine stampa il <strong>Fascicolo PDF Completo</strong>!</div>
+            <strong style="font-size:14.5px;color:#0f766e;">🧭 Missione Laboratorio 3ª Turismo — 17 Scritture Hotel Stella del Salento (Registri IVA)</strong>
+            <div style="font-size:12px;color:var(--muted);">📌 <strong>Regola contabile:</strong> ogni fattura IVA transita SEMPRE da <code>14.01 Debiti v/fornitori</code> o <code>05.01 Crediti v/clienti</code>, seguita dal regolamento bancario!</div>
           </div>
           <div class="row-wrap">
             <span class="pill" style="background:#ccfbf1;color:#0f766e;border-color:#5eead4;font-weight:800;">${doneSet.size} / ${MISSION_OPS.length} (${pct}%)</span>
