@@ -197,6 +197,47 @@
     return done;
   }
 
+  const TARGET_AZIENDA_NAME = 'Hotel Stella del Salento S.r.l.';
+
+  function isTargetAziendaActive() {
+    const az = typeof getActiveAzienda === 'function' ? getActiveAzienda() : null;
+    if (!az) return false;
+    return normName(az.ragione_sociale).includes('stella del salento');
+  }
+
+  window.ensureHotelStellaAzienda = async function (silent) {
+    if (typeof state === 'undefined' || !Array.isArray(state.aziende)) return false;
+    let found = state.aziende.find(a => normName(a.ragione_sociale).includes('stella del salento'));
+    let created = false;
+    if (!found) {
+      found = {
+        id: Date.now(),
+        ragione_sociale: TARGET_AZIENDA_NAME,
+        forma_giuridica: 'S.r.l.',
+        periodicita_iva: 'mensile',
+        credito_iva_iniziale: 0
+      };
+      state.aziende.push(found);
+      created = true;
+    }
+    state.activeAziendaId = found.id;
+    if (typeof saveLocalState === 'function') saveLocalState();
+    if (typeof renderAll === 'function') renderAll();
+    if (created && typeof sbUpsertAzienda === 'function') {
+      try { await sbUpsertAzienda(found); } catch (_) {}
+    }
+    if (!silent) {
+      mState.feedback = {
+        kind: 'ok',
+        msg: created
+          ? `🏨 Azienda "${TARGET_AZIENDA_NAME}" creata e selezionata automaticamente (contabilità pulita da zero)!`
+          : `🏨 Selezionata automaticamente l’azienda "${found.ragione_sociale}"!`
+      };
+      renderMissionPanel();
+    }
+    return true;
+  };
+
   function renderMissionPanel() {
     const panel = document.getElementById('missione-3at-panel');
     if (!panel) return;
@@ -207,6 +248,17 @@
     const cur = MISSION_OPS[mState.activeIdx];
     const isCurDone = doneSet.has(cur.num);
     const pct = Math.round((doneSet.size / MISSION_OPS.length) * 100);
+    const activeAz = typeof getActiveAzienda === 'function' ? getActiveAzienda() : { ragione_sociale: '' };
+    const onTargetAz = isTargetAziendaActive();
+
+    const azBannerHtml = onTargetAz
+      ? `<div style="padding:7px 11px;border-radius:9px;background:#dcfce7;color:#14532d;font-size:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+           <span>🏨 Azienda attiva: <strong>${activeAz.ragione_sociale}</strong> (pronta per la missione!)</span>
+         </div>`
+      : `<div style="padding:8px 11px;border-radius:9px;background:#fef3c7;border:1.5px solid #f59e0b;color:#78350f;font-size:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+           <span>⚠️ Stai lavorando su <strong>«${activeAz.ragione_sociale || 'altra azienda'}»</strong>. Per non mescolare le scritture, passa all’azienda dedicata dell’esercizio:</span>
+           <button type="button" class="btn btn-sm" style="background:#d97706;color:#fff;border-color:#d97706;" onclick="ensureHotelStellaAzienda()">🏨 Crea / Seleziona «Hotel Stella del Salento S.r.l.»</button>
+         </div>`;
 
     const pillsHtml = MISSION_OPS.map((m, idx) => {
       const ok = doneSet.has(m.num);
@@ -233,6 +285,8 @@
             <button type="button" class="btn btn-sm" onclick="toggleMission3AT(false)">Chiudi ✕</button>
           </div>
         </div>
+
+        ${azBannerHtml}
 
         <div class="row-wrap" style="gap:5px;">${pillsHtml}</div>
 
@@ -287,7 +341,12 @@
     if (typeof speakText === 'function') speakText(plain);
   };
 
-  window.prepareMission3ATHeader = function () {
+  window.prepareMission3ATHeader = async function () {
+    let switchedMsg = '';
+    if (!isTargetAziendaActive()) {
+      await window.ensureHotelStellaAzienda(true);
+      switchedMsg = `🏨 Azienda impostata automaticamente su «${TARGET_AZIENDA_NAME}». `;
+    }
     const cur = MISSION_OPS[mState.activeIdx];
     const dEl = document.getElementById('pn-data');
     const cEl = document.getElementById('pn-causale');
@@ -297,9 +356,16 @@
     if (cEl) cEl.value = cur.causale;
     if (descEl) descEl.value = `Op. ${cur.num} — ${cur.title}`;
     if (docEl) docEl.value = cur.doc;
-    mState.feedback = { kind: 'info', msg: `📝 Intestazione precompilata per l’Operazione ${cur.num}. Ora inserisci tu i conti e gli importi in Dare/Avere qui sotto e clicca «Registra in Prima Nota»!` };
+    mState.feedback = { kind: 'info', msg: `${switchedMsg}📝 Intestazione precompilata per l’Operazione ${cur.num}. Ora inserisci tu i conti e gli importi in Dare/Avere qui sotto e clicca «Registra in Prima Nota»!` };
     renderMissionPanel();
   };
+
+  // Mantieni sincronizzato il pannello quando si cambia azienda dal menu in alto
+  window.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('hdr-azienda-select')?.addEventListener('change', () => {
+      if (mState.open) renderMissionPanel();
+    });
+  });
 
   window.verifyMission3ATCurrent = function () {
     const cur = MISSION_OPS[mState.activeIdx];
