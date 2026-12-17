@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#003399" />
+  <title>Erasmus+ Co-Design Lab — Voce a Studenti e Docenti (IT / ES / EN)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --eu-blue: #003399;
+      --eu-blue-dark: #002366;
+      --eu-gold: #ffcc00;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --err: #b91c1c;
+      --err-soft: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, #001f5c 0%, #003399 58%, #0f766e 100%);
+      color: #fff;
+      padding: 18px 16px 22px;
+      border-bottom: 4px solid var(--eu-gold);
+    }
+    .hero-in { max-width: 1020px; margin: 0 auto; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
+    }
+    .lang-group { display: inline-flex; gap: 6px; background: rgba(255,255,255,0.14); padding: 4px; border-radius: 12px; }
+    .lang-btn {
+      border: 0; background: transparent; color: #fff; font-family: inherit;
+      font-weight: 700; font-size: 13px; padding: 6px 11px; border-radius: 9px; cursor: pointer;
+    }
+    .lang-btn.active { background: var(--eu-gold); color: #0f172a; }
+
+    .container { max-width: 1020px; margin: 18px auto 64px; padding: 0 14px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+    }
+    .sec-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 26px; height: 26px; border-radius: 8px;
+      background: var(--eu-blue); color: #fff; font-weight: 800; font-size: 13px; margin-right: 6px;
+    }
+
+    .btn {
+      font-family: inherit; font-size: 13.5px; font-weight: 700;
+      padding: 9px 14px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      transition: transform 0.1s, opacity 0.15s, background 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-eu { background: var(--eu-blue); color: #fff; border-color: var(--eu-blue); }
+    .btn-eu:hover { opacity: 0.93; }
+    .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .btn-teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.32); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    .input, .select, .textarea {
+      font-family: inherit; font-size: 14px;
+      padding: 9px 11px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: #fff; color: var(--text); width: 100%;
+    }
+    .textarea { min-height: 108px; resize: vertical; }
+    .label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+
+    /* Role selector cards */
+    .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 540px) { .role-grid { grid-template-columns: 1fr; } }
+    .role-card {
+      padding: 14px; border-radius: 14px; border: 2px solid var(--border);
+      background: var(--surface-alt); cursor: pointer; text-align: left; font-family: inherit;
+      transition: all 0.15s;
+    }
+    .role-card.active {
+      border-color: var(--eu-blue); background: #eff6ff;
+      box-shadow: 0 4px 12px rgba(0, 51, 153, 0.14);
+    }
+
+    /* Multi-select pills */
+    .chip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+    .opt-chip {
+      padding: 10px 12px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: var(--surface-alt);
+      color: var(--text); font-family: inherit; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; text-align: left; display: flex; align-items: center; gap: 9px;
+      transition: all 0.12s;
+    }
+    .opt-chip:hover { border-color: var(--eu-blue); }
+    .opt-chip.selected {
+      border-color: var(--eu-blue); background: #dbeafe; color: #002366;
+      box-shadow: 0 2px 8px rgba(0, 51, 153, 0.14);
+    }
+    .opt-check {
+      width: 20px; height: 20px; border-radius: 6px; border: 2px solid #94a3b8;
+      display: grid; place-items: center; flex-shrink: 0; font-size: 12px; background: #fff;
+    }
+    .opt-chip.selected .opt-check { background: var(--eu-blue); border-color: var(--eu-blue); color: #fff; }
+
+    .fb {
+      padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 700;
+      border: 1.5px solid transparent;
+    }
+    .fb-ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+    .fb-err { background: var(--err-soft); color: var(--err); border-color: var(--err); }
+    .fb-info { background: #dbeafe; color: #1e3a8a; border-color: #93c5fd; }
+
+    /* Teacher Report & Bars */
+    .kpi {
+      padding: 12px 14px; border-radius: 12px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+    }
+    .kpi-lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 22px; font-weight: 800; color: var(--eu-blue); margin-top: 2px; }
+
+    .bar-row { margin-bottom: 9px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 3px; gap: 8px; }
+    .bar-track { height: 12px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #003399, #0f766e); }
+
+    .idea-card {
+      padding: 11px 13px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: #fff; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    }
+    .idea-card.excluded { opacity: 0.45; background: #fee2e2; border-color: #fca5a5; text-decoration: line-through; }
+
+    /* PRINT / PDF REPORT MODE */
+    .print-header { display: none; }
+    @media print {
+      body { background: #fff !important; color: #000 !important; font-size: 10.5pt; }
+      .no-print, #survey-view, .hero { display: none !important; }
+      #teacher-view, #report-printable { display: block !important; }
+      .print-header {
+        display: block !important;
+        border-bottom: 3px solid #003399;
+        padding-bottom: 10px;
+        margin-bottom: 16px;
+      }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; margin-bottom: 12px; }
+      .idea-card.excluded { display: none !important; }
+      .bar-fill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero no-print">
+    <div class="hero-in">
+      <div class="topbar">
+        <div class="row-wrap">
+          <a href="./index.html" class="btn btn-ghost btn-sm">← ContaScuola</a>
+          <span style="font-size:12px;font-weight:700;background:rgba(255,204,0,0.2);border:1px solid #ffcc00;color:#fef08a;padding:4px 10px;border-radius:999px;">
+            🇪🇺 Erasmus+ KA122-VET &amp; KA210-VET · Participatory Co-Design
+          </span>
+        </div>
+        <div class="row-wrap">
+          <div class="lang-group" role="group" aria-label="Language selector">
+            <button class="lang-btn active" id="lang-it" onclick="setLang('it')">🇮🇹 IT</button>
+            <button class="lang-btn" id="lang-es" onclick="setLang('es')">🇪🇸 ES</button>
+            <button class="lang-btn" id="lang-en" onclick="setLang('en')">🇬🇧 EN</button>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="btn-toggle-teacher" onclick="toggleTeacherView()">🔐 Area Docente / Report PDF</button>
+        </div>
+      </div>
+      <h1 id="hero-title" style="margin:0;font-size:22px;line-height:1.25;"></h1>
+      <p id="hero-sub" style="margin:6px 0 0;font-size:14px;opacity:0.93;"></p>
+    </div>
+  </header>
+
+  <main class="container stack">
+
+    <!-- ==================== VISTA 1: QUESTIONARIO MULTILINGUE ANONIMO ==================== -->
+    <div id="survey-view" class="stack">
+
+      <!-- Privacy & Profilo -->
+      <section class="card stack">
+        <div style="font-size:13px;background:var(--teal-soft);color:#115e59;padding:10px 12px;border-radius:10px;border-left:4px solid var(--teal);" id="privacy-note"></div>
+
+        <div>
+          <h2 style="margin:0 0 8px;font-size:16.5px;"><span class="sec-num">1</span><span id="lbl-sec1"></span></h2>
+          <div class="role-grid">
+            <button type="button" class="role-card active" id="role-student" onclick="setRole('student')">
+              <div style="font-size:20px;">🎓</div>
+              <div style="font-weight:800;font-size:15px;" id="lbl-role-student"></div>
+              <div style="font-size:12.5px;color:var(--muted);" id="lbl-role-student-sub"></div>
+            </button>
+            <button type="button" class="role-card" id="role-teacher" onclick="setRole('teacher')">
+              <div style="font-size:20px;">👩‍🏫</div>
+              <div style="font-weight:800;font-size:15px;" id="lbl-role-teacher"></div>
+              <div style="font-size:12.5px;color:var(--muted);" id="lbl-role-teacher-sub"></div>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label class="label" for="sel-country" id="lbl-country"></label>
+            <select id="sel-country" class="select">
+              <option value="IT">🇮🇹 Italia</option>
+              <option value="ES">🇪🇸 España</option>
+              <option value="PT">🇵🇹 Portugal</option>
+              <option value="IE">🇮🇪 Ireland</option>
+              <option value="DK">🇩🇰 Denmark</option>
+              <option value="LT">🇱🇹 Lithuania</option>
+              <option value="EU">🇪🇺 Other EU Country</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="inp-school" id="lbl-school"></label>
+            <input id="inp-school" class="input" value="ITE De Viti De Marco (Casarano)" maxlength="70" />
+          </div>
+          <div>
+            <label class="label" for="sel-track" id="lbl-track"></label>
+            <select id="sel-track" class="select"></select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sezione 2: Paure / Sfide -->
+      <section class="card stack">
+        <div>
+          <h2 style="margin:0;font-size:16.5px;"><span class="sec-num">2</span><span id="lbl-sec2"></span></h2>
+          <p id="lbl-sec2-sub" style="margin:4px 0 0;font-size:13px;color:var(--muted);"></p>
+        </div>
+        <div class="chip-grid" id="grid-fears"></div>
+      </section>
+
+      <!-- Sezione 3: Competenze chiave -->
+      <section class="card stack">
+        <div>
+          <h2 style="margin:0;font-size:16.5px;"><span class="sec-num">3</span><span id="lbl-sec3"></span></h2>
+          <p id="lbl-sec3-sub" style="margin:4px 0 0;font-size:13px;color:var(--muted);"></p>
+        </div>
+        <div class="chip-grid" id="grid-skills"></div>
+      </section>
+
+      <!-- Sezione 4: Come vuoi prepararti (Co-Design Lab) -->
+      <section class="card stack">
+        <div>
+          <h2 style="margin:0;font-size:16.5px;"><span class="sec-num">4</span><span id="lbl-sec4"></span></h2>
+          <p id="lbl-sec4-sub" style="margin:4px 0 0;font-size:13px;color:var(--muted);"></p>
+        </div>
+        <div class="chip-grid" id="grid-formats"></div>
+      </section>
+
+      <!-- Sezione 5: Inclusione e Benessere -->
+      <section class="card stack">
+        <div>
+          <h2 style="margin:0;font-size:16.5px;"><span class="sec-num">5</span><span id="lbl-sec5"></span></h2>
+          <p id="lbl-sec5-sub" style="margin:4px 0 0;font-size:13px;color:var(--muted);"></p>
+        </div>
+        <div class="chip-grid" id="grid-inclusion"></div>
+      </section>
+
+      <!-- Sezione 6: Campo libero "Mobilità da Sogno" -->
+      <section class="card stack" style="border-left:5px solid var(--eu-gold);">
+        <div>
+          <h2 style="margin:0;font-size:16.5px;"><span class="sec-num" style="background:#d97706;">✨</span><span id="lbl-sec6"></span></h2>
+          <p id="lbl-sec6-sub" style="margin:4px 0 0;font-size:13px;color:var(--muted);"></p>
+        </div>
+        <textarea id="inp-dream" class="textarea" maxlength="600"></textarea>
+        <div class="row-between">
+          <small id="lbl-dream-count" style="color:var(--muted);">0 / 600</small>
+          <button type="button" class="btn btn-eu" id="btn-submit-survey" onclick="submitSurvey()" style="font-size:15px;padding:11px 22px;"></button>
+        </div>
+        <div id="survey-fb" class="fb hidden"></div>
+      </section>
+    </div>
+
+    <!-- ==================== VISTA 2: AREA DOCENTE, MODERAZIONE & REPORT PDF ==================== -->
+    <div id="teacher-view" class="stack hidden">
+      <!-- Login PIN Docente -->
+      <section id="teacher-auth-card" class="card stack no-print">
+        <div class="row-between">
+          <div>
+            <h2 style="margin:0;font-size:17.5px;">🔐 Area Docente · Moderazione Idee &amp; Generazione Report PDF Erasmus+</h2>
+            <p style="margin:4px 0 0;font-size:13px;color:var(--muted);">
+              Inserisci il <strong>PIN Docente ContaScuola</strong> per caricare i risultati dal cloud, escludere eventuali amenità dal campo libero e stampare il <strong>Report PDF Ufficiale</strong> da allegare al KA122-VET o KA210-VET.
+            </p>
+          </div>
+          <button class="btn btn-sm" onclick="toggleTeacherView()">← Torna al Questionario</button>
+        </div>
+        <div class="row-wrap">
+          <input id="inp-teacher-pin" class="input mono" type="password" style="max-width:190px;" placeholder="PIN Docente (es. 2026)" onkeydown="if(event.key==='Enter') loadTeacherReport()" />
+          <button class="btn btn-eu" onclick="loadTeacherReport()">🔓 Carica Risultati dal Cloud</button>
+        </div>
+        <div id="teacher-auth-fb" class="fb hidden"></div>
+      </section>
+
+      <!-- Cruscotto + Report Stampabile -->
+      <div id="report-printable" class="stack hidden">
+        <!-- Intestazione esclusiva per stampa PDF -->
+        <div class="print-header">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+            <div>
+              <div style="font-size:11pt;font-weight:800;color:#003399;text-transform:uppercase;letter-spacing:0.04em;" id="pdf-kicker">
+                🇪🇺 ERASMUS+ KA122-VET / KA210-VET — PARTICIPATORY CO-DESIGN &amp; NEEDS ANALYSIS REPORT
+              </div>
+              <h1 style="margin:4px 0 2px;font-size:17pt;color:#0f172a;" id="pdf-main-title">
+                Report di Co-Progettazione Partecipativa · Studenti &amp; Docenti
+              </h1>
+              <div style="font-size:9.5pt;color:#475569;" id="pdf-meta-line"></div>
+            </div>
+            <div style="text-align:right;font-size:9pt;color:#475569;">
+              <strong>I.T.E. «A. De Viti De Marco» · Casarano (LE)</strong><br/>
+              OID: E10341221 · Privacy-by-Design (100% Anonimo)
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra controlli docente (non stampata nel PDF) -->
+        <section class="card row-between no-print" style="background:#eff6ff;border-color:#93c5fd;">
+          <div class="row-wrap">
+            <label style="font-size:12.5px;font-weight:800;">Filtro Profilo:</label>
+            <select id="rep-filter-role" class="select" style="width:auto;padding:6px 10px;" onchange="renderReport()">
+              <option value="all">Tutti (Studenti + Docenti)</option>
+              <option value="student">Solo Studenti</option>
+              <option value="teacher">Solo Docenti</option>
+            </select>
+            <select id="rep-filter-country" class="select" style="width:auto;padding:6px 10px;" onchange="renderReport()">
+              <option value="all">Tutti i Paesi</option>
+              <option value="IT">🇮🇹 Italia</option>
+              <option value="ES">🇪🇸 España</option>
+              <option value="PT">🇵🇹 Portugal</option>
+              <option value="IE">🇮🇪 Ireland</option>
+              <option value="DK">🇩🇰 Denmark</option>
+              <option value="LT">🇱🇹 Lithuania</option>
+              <option value="EU">🇪🇺 Other EU</option>
+            </select>
+            <select id="rep-lang" class="select" style="width:auto;padding:6px 10px;" onchange="renderReport()">
+              <option value="it">📄 Report in Italiano (KA122 INAPP)</option>
+              <option value="en">📄 Report in English (KA210 EU Partners)</option>
+            </select>
+          </div>
+          <div class="row-wrap">
+            <button class="btn btn-sm" onclick="loadTeacherReport()">🔄 Aggiorna</button>
+            <button class="btn btn-teal btn-sm" onclick="copyNarrativeSummary()">📋 Copia Sintesi per Web Form</button>
+            <button class="btn btn-eu btn-sm" onclick="window.print()">🖨️ Salva / Stampa Report PDF</button>
+          </div>
+        </section>
+        <div id="copy-fb" class="fb fb-ok hidden no-print"></div>
+
+        <!-- KPI Riepilogativi -->
+        <section class="card stack">
+          <h2 id="rep-kpi-title" style="margin:0;font-size:16px;">📊 Sintesi del Campione Partecipativo (100% Anonimo)</h2>
+          <div class="grid-3" id="rep-kpi-grid"></div>
+        </section>
+
+        <!-- 4 Grafici a Barre -->
+        <div class="grid-2">
+          <section class="card stack" style="gap:10px;">
+            <h3 id="rep-h-fears" style="margin:0;font-size:15px;"></h3>
+            <div id="rep-bars-fears"></div>
+          </section>
+          <section class="card stack" style="gap:10px;">
+            <h3 id="rep-h-skills" style="margin:0;font-size:15px;"></h3>
+            <div id="rep-bars-skills"></div>
+          </section>
+          <section class="card stack" style="gap:10px;">
+            <h3 id="rep-h-formats" style="margin:0;font-size:15px;"></h3>
+            <div id="rep-bars-formats"></div>
+          </section>
+          <section class="card stack" style="gap:10px;">
+            <h3 id="rep-h-inclusion" style="margin:0;font-size:15px;"></h3>
+            <div id="rep-bars-inclusion"></div>
+          </section>
+        </div>
+
+        <!-- Campo Libero Moderato -->
+        <section class="card stack">
+          <div class="row-between">
+            <div>
+              <h3 id="rep-h-dreams" style="margin:0;font-size:15.5px;"></h3>
+              <p class="no-print" style="margin:3px 0 0;font-size:12.5px;color:var(--muted);">
+                Clicca <strong>«🚫 Escludi dal PDF»</strong> su eventuali amenità o commenti fuori tema: le voci escluse spariranno automaticamente dal documento PDF stampato!
+              </p>
+            </div>
+            <span id="rep-dreams-count" class="mono" style="font-size:12px;font-weight:800;color:var(--teal);"></span>
+          </div>
+          <div id="rep-dreams-list" class="stack" style="gap:8px;"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // DIZIONARIO TRILINGUE COMPLETO (IT / ES / EN)
+    // =========================================================================
+    const I18N = {
+      it: {
+        heroTitle: '🇪🇺 Co-Progetta il tuo Erasmus+ (KA122 & KA210)',
+        heroSub: 'La tua voce conta! Rispondi in 3 minuti (100% anonimo): le tue idee guideranno i tirocini europei, i nuovi laboratori digitali e le misure di inclusione.',
+        privacy: '🔒 <strong>Scheda 100% anonima (Privacy-by-Design):</strong> non inserire nome, cognome, email o dati sanitari personali. I risultati aggregati serviranno a costruire una mobilità europea davvero su misura per studenti e docenti.',
+        sec1: 'Chi sei?',
+        roleStudent: 'Studente / Studentessa', roleStudentSub: 'Partecipa alla co-progettazione delle mobilità e dei laboratori',
+        roleTeacher: 'Docente / Staff Scolastico', roleTeacherSub: 'Contribuisci con bisogni formativi, inclusione e idee KA210',
+        country: 'Paese', school: 'Istituto / Organizzazione', track: 'Indirizzo / Area',
+        tracks: ['Turismo / Hospitality', 'AFM / Economia & Contabilità', 'SIA / Informatica Aziendale', 'RIM / Lingue & Marketing', 'Inclusione / Sostegno / BES', 'Staff Amministrativo / Tecnico'],
+        sec2: 'Cosa ti preoccupa o rappresenta la sfida più grande? (max 3)',
+        sec2Sub: 'Seleziona fino a 3 aspetti su cui dovremmo supportarti meglio prima e durante la mobilità.',
+        sec3: 'Quali competenze vorresti potenziare di più all’estero? (max 3)',
+        sec3Sub: 'Scegli fino a 3 aree che ritieni più utili per il tuo futuro lavorativo o didattico.',
+        sec4: 'Come impari o lavori meglio in preparazione alla partenza? (max 3)',
+        sec4Sub: 'Aiutaci a co-progettare i laboratori dell’Istituto e le future risorse aperte europee (OER).',
+        sec5: 'Inclusione e benessere: cosa ti farebbe sentire davvero al sicuro? (max 3)',
+        sec5Sub: 'Ogni persona apprende e vive la mobilità in modo diverso: indica gli accorgimenti che fanno davvero la differenza.',
+        sec6: 'Campo libero — Idee per rendere una mobilità "da sogno" per te',
+        sec6Sub: 'Scrivi una proposta concreta: un’esperienza in azienda, un’app/gioco da creare insieme, un’attività culturale o un supporto speciale che vorresti trovare nel tuo Erasmus+.',
+        dreamPlaceholder: 'Es. Vorrei fare un mini-scambio online con i ragazzi spagnoli prima di partire e avere una guida visiva dei trasporti locali...',
+        submitBtn: '🚀 Invia il mio contributo anonimo',
+        sending: '⏳ Invio in corso...',
+        needOne: '⚠️ Seleziona almeno un’opzione in una delle sezioni (o scrivi la tua idea) prima di inviare.',
+        thanks: '🎉 Grazie! Il tuo contributo anonimo è stato registrato e aiuterà a co-progettare il prossimo Erasmus+!',
+        errPrefix: '❌ Errore invio: '
+      },
+      es: {
+        heroTitle: '🇪🇺 Co-diseña tu Erasmus+ (KA122 y KA210)',
+        heroSub: '¡Tu voz cuenta! Responde en 3 minutos (100% anónimo): tus ideas guiarán las prácticas en Europa, los nuevos laboratorios digitales y las medidas de inclusión.',
+        privacy: '🔒 <strong>Encuesta 100% anónima (Privacidad desde el diseño):</strong> no escribas tu nombre, correo ni datos médicos personales. Los resultados agregados servirán para diseñar una movilidad europea a medida.',
+        sec1: '¿Quién eres?',
+        roleStudent: 'Estudiante de FP / VET', roleStudentSub: 'Participa en el co-diseño de las movilidades y laboratorios',
+        roleTeacher: 'Docente / Personal del centro', roleTeacherSub: 'Aporta necesidades formativas, inclusión e ideas KA210',
+        country: 'País', school: 'Centro educativo / Organización', track: 'Especialidad / Área',
+        tracks: ['Turismo y Hostelería', 'Administración y Contabilidad', 'Informática y Sistemas', 'Comercio y Marketing Internacional', 'Inclusión / Apoyo educativo', 'Personal Administrativo / Técnico'],
+        sec2: '¿Qué te preocupa o supone el mayor reto? (máx. 3)',
+        sec2Sub: 'Elige hasta 3 aspectos en los que deberíamos apoyarte mejor antes y durante la movilidad.',
+        sec3: '¿Qué competencias te gustaría potenciar más en el extranjero? (máx. 3)',
+        sec3Sub: 'Selecciona hasta 3 áreas que consideres clave para tu futuro profesional o docente.',
+        sec4: '¿Cómo aprendes o te preparas mejor antes de viajar? (máx. 3)',
+        sec4Sub: 'Ayúdanos a co-diseñar los laboratorios digitales y los futuros recursos educativos abiertos (REA).',
+        sec5: 'Inclusión y bienestar: ¿qué te haría sentir realmente seguro/a? (máx. 3)',
+        sec5Sub: 'Cada persona aprende y vive la experiencia de forma única: marca las medidas más útiles para ti.',
+        sec6: 'Campo libre — Ideas para hacer de tu movilidad una experiencia «de ensueño»',
+        sec6Sub: 'Propón algo concreto: una actividad en empresa, un juego/simulador que te gustaría crear, un apoyo práctico o una experiencia cultural.',
+        dreamPlaceholder: 'Ej. Me gustaría conocer por videollamada al grupo italiano antes de viajar y tener una guía visual clara del primer día en la empresa...',
+        submitBtn: '🚀 Enviar mi aportación anónima',
+        sending: '⏳ Enviando...',
+        needOne: '⚠️ Selecciona al menos una opción (o escribe tu idea) antes de enviar.',
+        thanks: '🎉 ¡Muchas gracias! Tu aportación anónima ha sido registrada para co-diseñar el próximo proyecto Erasmus+.',
+        errPrefix: '❌ Error al enviar: '
+      },
+      en: {
+        heroTitle: '🇪🇺 Co-Design Your Erasmus+ (KA122 & KA210)',
+        heroSub: 'Your voice matters! Take 3 minutes (100% anonymous): your ideas will shape our European traineeships, new digital VET simulators, and inclusion measures.',
+        privacy: '🔒 <strong>100% Anonymous Form (Privacy-by-Design):</strong> please do not enter your name, email, or personal health diagnoses. Aggregated results will guide a truly learner-centred European mobility.',
+        sec1: 'Who are you?',
+        roleStudent: 'VET Learner / Student', roleStudentSub: 'Co-design upcoming mobilities and interactive labs',
+        roleTeacher: 'Teacher / School Staff', roleTeacherSub: 'Share training needs, inclusion practices & KA210 ideas',
+        country: 'Country', school: 'School / Organisation', track: 'Field / Area',
+        tracks: ['Tourism & Hospitality', 'Accounting & Business Admin', 'IT & Business Systems', 'International Marketing & Languages', 'Inclusion / SEN Support', 'Administrative / Technical Staff'],
+        sec2: 'What worries you most or feels like the biggest challenge? (max 3)',
+        sec2Sub: 'Select up to 3 areas where stronger support before and during mobility would help you most.',
+        sec3: 'Which skills would you most like to develop abroad? (max 3)',
+        sec3Sub: 'Choose up to 3 priority areas for your professional or teaching future.',
+        sec4: 'How do you learn and prepare best before departure? (max 3)',
+        sec4Sub: 'Help us co-design our digital VET labs and upcoming European Open Educational Resources (OER).',
+        sec5: 'Inclusion & wellbeing: what would make you feel truly safe and supported? (max 3)',
+        sec5Sub: 'Everyone learns and experiences travel differently: pick the practical adjustments that matter most.',
+        sec6: 'Open field — Your ideas for a «dream mobility»',
+        sec6Sub: 'Share a concrete idea: a workplace task, a simulator/game to co-create, a cultural exchange, or a support measure you wish to see in Erasmus+.',
+        dreamPlaceholder: 'E.g. An online ice-breaker with European peers before departure and a clear visual checklist for day one at the host company...',
+        submitBtn: '🚀 Submit my anonymous input',
+        sending: '⏳ Submitting...',
+        needOne: '⚠️ Please pick at least one option (or write your idea) before submitting.',
+        thanks: '🎉 Thank you! Your anonymous contribution has been saved to co-design our upcoming Erasmus+ project!',
+        errPrefix: '❌ Submission error: '
+      }
+    };
+
+    const OPTIONS = {
+      fears: [
+        { id: 'lang', icon: '🗣️', it: 'Barriera linguistica sul lavoro', es: 'Barrera lingüística en el trabajo', en: 'Language barrier at work' },
+        { id: 'autonomy', icon: '🧭', it: 'Autonomia quotidiana (casa, trasporti, spese)', es: 'Autonomía diaria (casa, transporte, gastos)', en: 'Daily autonomy (housing, transport, budget)' },
+        { id: 'anxiety', icon: '🧠', it: 'Ansia da novità o sovraccarico sensoriale', es: 'Ansiedad ante lo nuevo o sobrecarga sensorial', en: 'Anxiety about new settings / sensory overload' },
+        { id: 'workplace', icon: '🏢', it: 'Timore di non essere all’altezza in azienda', es: 'Miedo a no estar a la altura en la empresa', en: 'Fear of not meeting workplace expectations' },
+        { id: 'costs', icon: '💶', it: 'Costi extra a carico della famiglia', es: 'Gastos extra para la familia', en: 'Extra financial costs for the family' },
+        { id: 'bureaucracy', icon: '📋', it: 'Burocrazia, ECVET e gestione inclusione (Staff)', es: 'Burocracia, ECVET y gestión inclusiva (Staff)', en: 'Paperwork, ECVET & inclusion management (Staff)' }
+      ],
+      skills: [
+        { id: 'pms_hosp', icon: '🏨', it: 'Gestione alberghiera PMS & accoglienza multilingue', es: 'Gestión hotelera PMS y recepción multilingüe', en: 'Hotel PMS & multilingual hospitality' },
+        { id: 'acc_vat', icon: '📒', it: 'Contabilità digitale, IVA & fatturazione europea', es: 'Contabilidad digital, IVA y facturación europea', en: 'Digital accounting, VAT & EU e-invoicing' },
+        { id: 'green_esg', icon: '🌿', it: 'Sostenibilità, anti-spreco F&B ed economia circolare', es: 'Sostenibilidad, cero desperdicio y economía circular', en: 'Sustainability, F&B anti-waste & circular economy' },
+        { id: 'ai_work', icon: '🤖', it: 'Uso pratico ed etico dell’IA nel lavoro e didattica', es: 'Uso práctico y ético de la IA en trabajo y aula', en: 'Practical & ethical AI for work and teaching' },
+        { id: 'soft_team', icon: '🤝', it: 'Lavoro in team internazionale e problem-solving', es: 'Trabajo en equipo internacional y resolución', en: 'International teamwork & problem-solving' },
+        { id: 'udl_incl', icon: '♿', it: 'Didattica inclusiva UDL e supporto neurodivergenze', es: 'Didáctica inclusiva DUA y apoyo a neurodivergencia', en: 'UDL inclusive teaching & neurodiversity support' }
+      ],
+      formats: [
+        { id: 'live_race', icon: '🏆', it: 'Sfide interattive a punti e podio live in classe', es: 'Retos interactivos con puntos y podio en clase', en: 'Interactive point challenges & live class podium' },
+        { id: 'animated', icon: '🧸', it: 'Ambienti animati visivi (stile Orsacchiotto / Valigia)', es: 'Entornos visuales animados paso a paso', en: 'Visual animated sandboxes (step-by-step)' },
+        { id: 'simulators', icon: '💻', it: 'Simulatori aziendali reali (PMS, Contabilità, Mercato)', es: 'Simuladores reales (PMS, Contabilidad, Mercado)', en: 'Real business simulators (PMS, Accounting, Market)' },
+        { id: 'vr_tours', icon: '🥽', it: 'Tour virtuali 360° delle aziende e città ospitanti', es: 'Tours virtuales 360° de empresas y ciudades', en: '360° virtual tours of host companies & cities' },
+        { id: 'peer_eu', icon: '💬', it: 'Incontri online pre-partenza con coetanei europei', es: 'Encuentros online previos con estudiantes europeos', en: 'Pre-departure online exchanges with EU peers' },
+        { id: 'short_vid', icon: '🎬', it: 'Micro-video pratici da 2 minuti + checklist', es: 'Micro-vídeos prácticos de 2 minutos + checklist', en: '2-minute practical micro-videos + checklists' }
+      ],
+      inclusion: [
+        { id: 'checklists', icon: '🗺️', it: 'Routine chiare, mappe e checklist visive del 1° giorno', es: 'Rutinas claras, mapas y checklist del primer día', en: 'Clear routines, maps & day-1 visual checklists' },
+        { id: 'buddy', icon: '🧑‍🤝‍🧑', it: 'Un compagno «peer-buddy» e tutor di riferimento fisso', es: 'Un compañero «peer-buddy» y tutor de referencia', en: 'A dedicated peer-buddy and stable mentor' },
+        { id: 'privacy', icon: '🛡️', it: 'Privacy garantita: solo accorgimenti pratici, zero etichette', es: 'Privacidad garantizada: ajustes prácticos, sin etiquetas', en: 'Privacy-by-design: practical adjustments, no clinical labels' },
+        { id: 'quiet', icon: '🎧', it: 'Spazi tranquilli / stanza singola contro il sovraccarico', es: 'Espacios tranquilos / habitación individual sin estrés', en: 'Quiet decompression spaces / low-sensory accommodation' },
+        { id: 'udl_tools', icon: '🔤', it: 'Strumenti digitali UDL (font leggibili, voce lenta, colori)', es: 'Herramientas DUA (fuentes claras, voz lenta, contraste)', en: 'UDL digital aids (readable fonts, slow voice, contrast)' },
+        { id: 'zero_cost', icon: '💚', it: 'Copertura totale spese (vitto, trasporti, divisa lavoro)', es: 'Cobertura total de gastos (comidas, transporte, ropa)', en: 'Full cost coverage (meals, local transport, workwear)' }
+      ]
+    };
+
+    const state = {
+      lang: 'it',
+      role: 'student',
+      fears: new Set(),
+      skills: new Set(),
+      formats: new Set(),
+      inclusion: new Set(),
+      teacherPin: '',
+      rawRows: [],
+      excludedIds: new Set()
+    };
+
+    function setLang(l) {
+      state.lang = I18N[l] ? l : 'it';
+      ['it', 'es', 'en'].forEach(k => document.getElementById('lang-' + k).classList.toggle('active', k === state.lang));
+      if (state.lang === 'es' && document.getElementById('sel-country').value === 'IT') {
+        document.getElementById('sel-country').value = 'ES';
+        document.getElementById('inp-school').value = '';
+      }
+      renderSurveyUI();
+    }
+
+    function setRole(r) {
+      state.role = r;
+      document.getElementById('role-student').classList.toggle('active', r === 'student');
+      document.getElementById('role-teacher').classList.toggle('active', r === 'teacher');
+    }
+
+    function toggleOption(cat, id) {
+      const set = state[cat];
+      if (set.has(id)) set.delete(id);
+      else {
+        if (set.size >= 3) {
+          const first = set.values().next().value;
+          set.delete(first);
+        }
+        set.add(id);
+      }
+      renderOptionGrid(cat);
+    }
+
+    function renderOptionGrid(cat) {
+      const box = document.getElementById('grid-' + cat);
+      const set = state[cat];
+      box.innerHTML = OPTIONS[cat].map(opt => {
+        const sel = set.has(opt.id);
+        return `
+          <button type="button" class="opt-chip ${sel ? 'selected' : ''}" onclick="toggleOption('${cat}','${opt.id}')">
+            <span class="opt-check">${sel ? '✓' : ''}</span>
+            <span>${opt.icon} ${opt[state.lang]}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderSurveyUI() {
+      const t = I18N[state.lang];
+      document.getElementById('hero-title').textContent = t.heroTitle;
+      document.getElementById('hero-sub').textContent = t.heroSub;
+      document.getElementById('privacy-note').innerHTML = t.privacy;
+      document.getElementById('lbl-sec1').textContent = t.sec1;
+      document.getElementById('lbl-role-student').textContent = t.roleStudent;
+      document.getElementById('lbl-role-student-sub').textContent = t.roleStudentSub;
+      document.getElementById('lbl-role-teacher').textContent = t.roleTeacher;
+      document.getElementById('lbl-role-teacher-sub').textContent = t.roleTeacherSub;
+      document.getElementById('lbl-country').textContent = t.country;
+      document.getElementById('lbl-school').textContent = t.school;
+      document.getElementById('lbl-track').textContent = t.track;
+      document.getElementById('lbl-sec2').textContent = t.sec2;
+      document.getElementById('lbl-sec2-sub').textContent = t.sec2Sub;
+      document.getElementById('lbl-sec3').textContent = t.sec3;
+      document.getElementById('lbl-sec3-sub').textContent = t.sec3Sub;
+      document.getElementById('lbl-sec4').textContent = t.sec4;
+      document.getElementById('lbl-sec4-sub').textContent = t.sec4Sub;
+      document.getElementById('lbl-sec5').textContent = t.sec5;
+      document.getElementById('lbl-sec5-sub').textContent = t.sec5Sub;
+      document.getElementById('lbl-sec6').textContent = t.sec6;
+      document.getElementById('lbl-sec6-sub').textContent = t.sec6Sub;
+      document.getElementById('inp-dream').placeholder = t.dreamPlaceholder;
+      document.getElementById('btn-submit-survey').textContent = t.submitBtn;
+
+      const selTrack = document.getElementById('sel-track');
+      const prevIdx = selTrack.selectedIndex >= 0 ? selTrack.selectedIndex : 0;
+      selTrack.innerHTML = t.tracks.map((label, i) => `<option value="${label}" ${i === prevIdx ? 'selected' : ''}>${label}</option>`).join('');
+
+      ['fears', 'skills', 'formats', 'inclusion'].forEach(renderOptionGrid);
+    }
+
+    document.getElementById('inp-dream').addEventListener('input', (e) => {
+      document.getElementById('lbl-dream-count').textContent = `${e.target.value.length} / 600`;
+    });
+
+    async function submitSurvey() {
+      const t = I18N[state.lang];
+      const fb = document.getElementById('survey-fb');
+      const dream = (document.getElementById('inp-dream').value || '').trim();
+      const totalSelected = state.fears.size + state.skills.size + state.formats.size + state.inclusion.size;
+      fb.classList.remove('hidden', 'fb-ok', 'fb-err', 'fb-info');
+
+      if (totalSelected === 0 && !dream) {
+        fb.classList.add('fb-err');
+        fb.textContent = t.needOne;
+        return;
+      }
+
+      const btn = document.getElementById('btn-submit-survey');
+      btn.disabled = true;
+      fb.classList.add('fb-info');
+      fb.textContent = t.sending;
+
+      try {
+        const res = await fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'erasmus_codesign_submit',
+            lang: state.lang,
+            role: state.role,
+            country: document.getElementById('sel-country').value,
+            school: (document.getElementById('inp-school').value || 'Partner School').trim().slice(0, 70),
+            track: document.getElementById('sel-track').value,
+            fears: Array.from(state.fears),
+            skills: Array.from(state.skills),
+            formats: Array.from(state.formats),
+            inclusion: Array.from(state.inclusion),
+            dream_idea: dream
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
+        fb.classList.remove('fb-info');
+        fb.classList.add('fb-ok');
+        fb.textContent = t.thanks;
+        // Reset choices to avoid accidental double submit
+        state.fears.clear(); state.skills.clear(); state.formats.clear(); state.inclusion.clear();
+        document.getElementById('inp-dream').value = '';
+        document.getElementById('lbl-dream-count').textContent = '0 / 600';
+        ['fears', 'skills', 'formats', 'inclusion'].forEach(renderOptionGrid);
+      } catch (err) {
+        fb.classList.remove('fb-info');
+        fb.classList.add('fb-err');
+        fb.textContent = t.errPrefix + (err.message || 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // AREA DOCENTE: CARICAMENTO CLOUD, MODERAZIONE AMENITÀ & REPORT PDF
+    // =========================================================================
+    function toggleTeacherView() {
+      const sv = document.getElementById('survey-view');
+      const tv = document.getElementById('teacher-view');
+      const showingTeacher = !tv.classList.contains('hidden');
+      sv.classList.toggle('hidden', !showingTeacher);
+      tv.classList.toggle('hidden', showingTeacher);
+    }
+
+    async function loadTeacherReport() {
+      const pin = (document.getElementById('inp-teacher-pin').value || state.teacherPin || '').trim();
+      const fb = document.getElementById('teacher-auth-fb');
+      fb.classList.remove('hidden', 'fb-ok', 'fb-err', 'fb-info');
+      if (!pin) {
+        fb.classList.add('fb-err');
+        fb.textContent = '⚠️ Inserisci il PIN Docente (predefinito: 2026).';
+        return;
+      }
+      fb.classList.add('fb-info');
+      fb.textContent = '⏳ Caricamento risultati di co-progettazione dal Cloud...';
+
+      try {
+        const res = await fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'erasmus_codesign_report', teacher_pin: pin })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'PIN errato');
+        state.teacherPin = pin;
+        state.rawRows = Array.isArray(data.rows) ? data.rows : [];
+        fb.classList.add('hidden');
+        document.getElementById('report-printable').classList.remove('hidden');
+        renderReport();
+      } catch (err) {
+        fb.classList.remove('fb-info');
+        fb.classList.add('fb-err');
+        fb.textContent = '❌ ' + (err.message || 'Impossibile caricare il report.');
+      }
+    }
+
+    function getFilteredRows() {
+      const rf = document.getElementById('rep-filter-role').value;
+      const cf = document.getElementById('rep-filter-country').value;
+      return state.rawRows.filter(r => {
+        if (rf !== 'all' && r.role !== rf) return false;
+        if (cf !== 'all' && r.country !== cf) return false;
+        return true;
+      });
+    }
+
+    function toggleExcludeIdea(id) {
+      if (state.excludedIds.has(id)) state.excludedIds.delete(id);
+      else state.excludedIds.add(id);
+      renderReport();
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function computeCategoryStats(rows, cat, lang) {
+      const counts = new Map();
+      OPTIONS[cat].forEach(o => counts.set(o.id, 0));
+      rows.forEach(r => {
+        (Array.isArray(r[cat]) ? r[cat] : []).forEach(id => {
+          if (counts.has(id)) counts.set(id, counts.get(id) + 1);
+        });
+      });
+      const n = rows.length || 1;
+      return OPTIONS[cat].map(o => ({
+        id: o.id,
+        label: `${o.icon} ${o[lang]}`,
+        count: counts.get(o.id) || 0,
+        pct: Math.round(((counts.get(o.id) || 0) / n) * 100)
+      })).sort((a, b) => b.count - a.count);
+    }
+
+    function renderBarList(elId, stats) {
+      const el = document.getElementById(elId);
+      if (!stats.length) { el.innerHTML = '<div style="color:var(--muted);font-size:13px;">—</div>'; return; }
+      el.innerHTML = stats.map(s => `
+        <div class="bar-row">
+          <div class="bar-head">
+            <span>${escapeHtml(s.label)}</span>
+            <span class="mono" style="white-space:nowrap;color:var(--eu-blue);">${s.pct}% (${s.count})</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${s.pct}%;"></div></div>
+        </div>
+      `).join('');
+    }
+
+    function renderReport() {
+      const rows = getFilteredRows();
+      const lang = document.getElementById('rep-lang').value || 'it';
+      const isEn = lang === 'en';
+      const studs = rows.filter(r => r.role === 'student').length;
+      const teachs = rows.filter(r => r.role === 'teacher').length;
+      const countries = Array.from(new Set(rows.map(r => r.country).filter(Boolean)));
+      const today = new Date().toLocaleDateString(isEn ? 'en-GB' : 'it-IT');
+
+      document.getElementById('pdf-main-title').textContent = isEn
+        ? 'Erasmus+ Participatory Co-Design Report — VET Learners & Staff'
+        : 'Report di Co-Progettazione Partecipativa Erasmus+ — Studenti & Docenti';
+      document.getElementById('pdf-meta-line').textContent = isEn
+        ? `Generated on ${today} · Sample: ${rows.length} anonymous respondents (${studs} learners, ${teachs} teachers) · Countries: ${countries.join(', ') || '—'}`
+        : `Generato il ${today} · Campione: ${rows.length} rispondenti anonimi (${studs} studenti, ${teachs} docenti) · Paesi: ${countries.join(', ') || '—'}`;
+
+      document.getElementById('rep-kpi-title').textContent = isEn
+        ? '📊 Participatory Sample Overview (100% Anonymous · GDPR Compliant)'
+        : '📊 Sintesi del Campione Partecipativo (100% Anonimo · GDPR)';
+
+      document.getElementById('rep-kpi-grid').innerHTML = `
+        <div class="kpi"><div class="kpi-lbl">${isEn ? 'Total Respondents' : 'Rispondenti Totali'}</div><div class="kpi-val">${rows.length}</div></div>
+        <div class="kpi"><div class="kpi-lbl">${isEn ? 'VET Learners / Staff' : 'Studenti / Docenti'}</div><div class="kpi-val">${studs} / ${teachs}</div></div>
+        <div class="kpi"><div class="kpi-lbl">${isEn ? 'Participating Countries' : 'Paesi Coinvolti'}</div><div class="kpi-val" style="font-size:17px;">${countries.join(' · ') || '—'}</div></div>
+      `;
+
+      document.getElementById('rep-h-fears').textContent = isEn ? '1. Main Perceived Barriers & Support Needs' : '1. Principali Barriere & Bisogni di Supporto';
+      document.getElementById('rep-h-skills').textContent = isEn ? '2. Priority Competences to Develop Abroad' : '2. Competenze Prioritarie da Potenziare all’Estero';
+      document.getElementById('rep-h-formats').textContent = isEn ? '3. Preferred Blended & Digital Prep Formats' : '3. Formati Didattici Preferiti (Co-Design Lab)';
+      document.getElementById('rep-h-inclusion').textContent = isEn ? '4. Key Inclusion & Wellbeing Safeguards' : '4. Misure Chiave di Inclusione & Benessere';
+      document.getElementById('rep-h-dreams').textContent = isEn ? '✨ Selected Qualitative Ideas for a «Dream Mobility»' : '✨ Idee Selezionate dal Campo Libero («Mobilità da Sogno»)';
+
+      renderBarList('rep-bars-fears', computeCategoryStats(rows, 'fears', lang));
+      renderBarList('rep-bars-skills', computeCategoryStats(rows, 'skills', lang));
+      renderBarList('rep-bars-formats', computeCategoryStats(rows, 'formats', lang));
+      renderBarList('rep-bars-inclusion', computeCategoryStats(rows, 'inclusion', lang));
+
+      const dreamRows = rows.filter(r => r.dream_idea && r.dream_idea.trim().length > 0);
+      const approvedCount = dreamRows.filter(r => !state.excludedIds.has(r.id)).length;
+      document.getElementById('rep-dreams-count').textContent = isEn
+        ? `${approvedCount} approved / ${dreamRows.length} total`
+        : `${approvedCount} incluse nel PDF / ${dreamRows.length} totali`;
+
+      const listEl = document.getElementById('rep-dreams-list');
+      if (!dreamRows.length) {
+        listEl.innerHTML = `<div style="color:var(--muted);font-size:13px;">${isEn ? 'No open-field ideas collected yet.' : 'Nessuna idea libera ancora inviata per questo filtro.'}</div>`;
+      } else {
+        listEl.innerHTML = dreamRows.map(r => {
+          const excl = state.excludedIds.has(r.id);
+          const roleBadge = r.role === 'teacher' ? (isEn ? '👩‍🏫 Staff' : '👩‍🏫 Docente') : (isEn ? '🎓 Learner' : '🎓 Studente');
+          return `
+            <div class="idea-card ${excl ? 'excluded' : ''}">
+              <div>
+                <div style="font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:3px;">
+                  ${roleBadge} · ${escapeHtml(r.country)} · ${escapeHtml(r.school)} · ${escapeHtml(r.track)}
+                </div>
+                <div style="font-size:13.5px;">«${escapeHtml(r.dream_idea)}»</div>
+              </div>
+              <button type="button" class="btn btn-sm no-print" onclick="toggleExcludeIdea('${r.id}')" style="flex-shrink:0;">
+                ${excl ? '↩️ Ripristina' : '🚫 Escludi dal PDF'}
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function copyNarrativeSummary() {
+      const rows = getFilteredRows();
+      const lang = document.getElementById('rep-lang').value || 'it';
+      const studs = rows.filter(r => r.role === 'student').length;
+      const teachs = rows.filter(r => r.role === 'teacher').length;
+      const topF = computeCategoryStats(rows, 'fears', lang).slice(0, 2).map(x => `${x.label.replace(/^\S+\s/, '')} (${x.pct}%)`).join(', ');
+      const topS = computeCategoryStats(rows, 'skills', lang).slice(0, 2).map(x => `${x.label.replace(/^\S+\s/, '')} (${x.pct}%)`).join(', ');
+      const topFmt = computeCategoryStats(rows, 'formats', lang).slice(0, 2).map(x => `${x.label.replace(/^\S+\s/, '')} (${x.pct}%)`).join(', ');
+      const topInc = computeCategoryStats(rows, 'inclusion', lang).slice(0, 2).map(x => `${x.label.replace(/^\S+\s/, '')} (${x.pct}%)`).join(', ');
+
+      const summary = lang === 'en'
+        ? `A participatory anonymous co-design survey involving ${rows.length} respondents (${studs} VET learners and ${teachs} teachers/staff) directly informed our project design. Top perceived challenges are ${topF}; priority competences requested are ${topS}; preferred preparation formats are ${topFmt}; and highest-rated inclusion safeguards are ${topInc}.`
+        : `Un’indagine anonima di co-progettazione partecipativa che ha coinvolto ${rows.length} rispondenti (${studs} studenti VET e ${teachs} docenti/staff) ha guidato direttamente il disegno del progetto. Le principali sfide emerse sono ${topF}; le competenze più richieste sono ${topS}; i formati di preparazione preferiti sono ${topFmt}; le misure di inclusione prioritarie sono ${topInc}.`;
+
+      navigator.clipboard?.writeText(summary).catch(() => {});
+      const fb = document.getElementById('copy-fb');
+      fb.classList.remove('hidden');
+      fb.innerHTML = `✅ <strong>Sintesi copiata negli appunti!</strong> Puoi incollarla direttamente nella Needs Analysis del KA122/KA210:<br/><em style="font-weight:400;">${escapeHtml(summary)}</em>`;
+    }
+
+    // Init da parametro URL (?lang=es / ?lang=en)
+    (function init() {
+      try {
+        const p = new URLSearchParams(window.location.search);
+        const l = (p.get('lang') || '').toLowerCase();
+        if (I18N[l]) state.lang = l;
+      } catch (_) {}
+      setLang(state.lang);
+    })();
+  </script>
+</body>
+</html>

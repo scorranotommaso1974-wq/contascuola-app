@@ -1508,6 +1508,83 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true, id: auditId, tappe_totali: tappeTot });
     }
 
+    if (action === 'erasmus_codesign_submit') {
+      const lang = ['it', 'es', 'en'].includes(body.lang) ? body.lang : 'it';
+      const role = body.role === 'teacher' ? 'teacher' : 'student';
+      const country = String(body.country || 'IT').trim().toUpperCase().slice(0, 6);
+      const school = String(body.school || 'Partner School').trim().slice(0, 70);
+      const track = String(body.track || '').trim().slice(0, 60);
+      const arrClean = (a) => (Array.isArray(a) ? a.map(x => String(x).slice(0, 24)).slice(0, 4) : []);
+      const fears = arrClean(body.fears);
+      const skills = arrClean(body.skills);
+      const formats = arrClean(body.formats);
+      const inclusion = arrClean(body.inclusion);
+      const dreamIdea = String(body.dream_idea || '').trim().slice(0, 600);
+      const auditId = genId();
+
+      try {
+        await sbFetch(cfg, 'audit_log', 'POST', '', {
+          id: auditId,
+          app: 'contascuola',
+          codice_classe: 'ERASMUS-CODESIGN',
+          codice_studente: `${role.toUpperCase()}-${country}`,
+          azienda_nome: school,
+          azione: 'ERASMUS_CODESIGN_SURVEY',
+          categoria: 'CREA',
+          descrizione: `🇪🇺 Co-Design Erasmus+ (${lang.toUpperCase()}) · ${role === 'teacher' ? 'Docente' : 'Studente'} · ${country} · ${school} · ${track}${dreamIdea ? ' · Idea: ' + dreamIdea.slice(0, 140) : ''}`,
+          snapshot: {
+            lang,
+            role,
+            country,
+            school,
+            track,
+            fears,
+            skills,
+            formats,
+            inclusion,
+            dream_idea: dreamIdea
+          }
+        });
+      } catch (err) {
+        return res.status(503).json({ error: 'Errore salvataggio Co-Design: ' + err.message });
+      }
+      return res.status(200).json({ ok: true, id: auditId });
+    }
+
+    if (action === 'erasmus_codesign_report') {
+      if (teacherPin !== getTeacherPin()) {
+        return res.status(401).json({ error: 'PIN Docente non valido (predefinito: 2026).' });
+      }
+      try {
+        const raw = await sbFetch(
+          cfg,
+          'audit_log',
+          'GET',
+          `app=eq.contascuola&azione=eq.ERASMUS_CODESIGN_SURVEY&order=created_at.desc&limit=500`
+        );
+        const rows = (raw || []).map((r) => {
+          const s = r.snapshot || {};
+          return {
+            id: String(r.id),
+            created_at: r.created_at,
+            lang: s.lang || 'it',
+            role: s.role || 'student',
+            country: s.country || 'IT',
+            school: s.school || r.azienda_nome || '',
+            track: s.track || '',
+            fears: Array.isArray(s.fears) ? s.fears : [],
+            skills: Array.isArray(s.skills) ? s.skills : [],
+            formats: Array.isArray(s.formats) ? s.formats : [],
+            inclusion: Array.isArray(s.inclusion) ? s.inclusion : [],
+            dream_idea: s.dream_idea || ''
+          };
+        });
+        return res.status(200).json({ ok: true, rows });
+      } catch (err) {
+        return res.status(503).json({ error: 'Errore lettura report Co-Design: ' + err.message });
+      }
+    }
+
     return res.status(400).json({ error: 'Azione non supportata: ' + action });
   } catch (err) {
     return res.status(500).json({ error: err.message || String(err) });

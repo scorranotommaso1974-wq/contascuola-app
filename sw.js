@@ -1,4 +1,4 @@
-const CACHE_NAME = 'contascuola-pwa-v51';
+const CACHE_NAME = 'contascuola-pwa-v52';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const SHELL_ASSETS = [
   './lab_maincourante_fattura.html',
   './ciclo_turismo.html',
   './ciclo_spa.html',
+  './erasmus_codesign.html',
   './lab_recupero_basi_pd.html',
   './lab_atto_dividendi.html',
   './lab_spa_k.html',
