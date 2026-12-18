@@ -284,6 +284,7 @@
         <div class="row-wrap">
           <strong id="hud-who" class="mono" style="color:#fde047;"></strong>
           <span id="hud-variant" style="font-size:12px;opacity:0.9;"></span>
+          <span id="hud-sync" style="font-size:11.5px;opacity:0.92;background:rgba(255,255,255,0.14);padding:2px 8px;border-radius:999px;">📡 Sync Console Docente attivo</span>
         </div>
         <div class="row-wrap">
           <span id="hud-progress" class="mono" style="font-size:13px;font-weight:800;">0 / 5</span>
@@ -1167,6 +1168,7 @@
           <div class="row-wrap">
             <button type="button" class="btn btn-pine" onclick="verifyStage()">✅ Verifica Tappa ${spec.num}</button>
             ${isDone && state.stageIdx < tot - 1 ? `<button type="button" class="btn btn-navy" onclick="goStage(${state.stageIdx + 1})">Tappa Successiva →</button>` : ''}
+            ${state.done.size < tot && (state.done.size > 0 || state.errors > 0) ? `<button type="button" class="btn btn-sm" onclick="submitPartialProgress()" title="Invia al docente il punto esatto a cui sei arrivato finora">📤 Consegna parziale</button>` : ''}
           </div>
           ${state.done.size === tot ? `<button type="button" class="btn btn-gold" style="font-size:14.5px;padding:10px 16px;" onclick="openCertificate()">🏆 Sblocca &amp; Stampa Attestato Finale!</button>` : ''}
         </div>
@@ -1226,6 +1228,7 @@
         return;
       }
 
+      const wasNew = !state.done.has(spec.num);
       state.done.add(spec.num);
       saveProgress();
       renderChallenge();
@@ -1234,7 +1237,84 @@
       fb2.className = 'fb fb-ok';
       fb2.innerHTML = state.done.size === getTotalStages()
         ? '🎉 <strong>PERCORSO COMPLETATO!</strong> Hai sbloccato l’Attestato Finale: clicca il pulsante dorato qui sopra per certificarlo in Console Docente e stamparlo!'
-        : `🎉 <strong>Tappa ${spec.num} superata!</strong> Osserva qui sotto lo Schema completo delle Scritture Generate con le variazioni VFA/VFP/VEN/VEP, poi passa alla tappa successiva!`;
+        : `🎉 <strong>Tappa ${spec.num} superata!</strong> Checkpoint registrato in Console Docente. Osserva qui sotto lo Schema completo delle Scritture Generate con le variazioni VFA/VFP/VEN/VEP, poi passa alla tappa successiva!`;
+
+      if (wasNew) {
+        sendStageCheckpoint(spec.num);
+      }
+    }
+
+    async function sendStageCheckpoint(stageNum) {
+      const syncEl = document.getElementById('hud-sync');
+      if (syncEl) syncEl.textContent = '⏳ Salvataggio checkpoint...';
+      try {
+        const res = await fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'sfida_natale_submit',
+            stato: 'checkpoint',
+            codice_classe: state.cls,
+            codice_studente: state.stud,
+            percorso: state.track,
+            traccia: state.varCode,
+            tappe_ok: state.done.size,
+            tappe_tot: getTotalStages(),
+            tappa_corrente: stageNum,
+            errori: state.errors,
+            aiuti: state.aidsUsed,
+            grant_unlocked: false
+          })
+        });
+        if (res.ok && syncEl) {
+          syncEl.textContent = `✅ Tappa ${state.done.size}/${getTotalStages()} salvata`;
+        }
+      } catch (_) {
+        if (syncEl) syncEl.textContent = '📡 Salvataggio locale attivo';
+      }
+    }
+
+    async function submitPartialProgress() {
+      const spec = getStageSpec(state.stageIdx);
+      const tot = getTotalStages();
+      if (!window.confirm(`Vuoi inviare al docente la consegna parziale attuale (${state.done.size}/${tot} tappe superate, fermo a Tappa ${spec.num}, ${state.errors} errori, ${state.aidsUsed} aiuti)? Potrai comunque riprendere e completare la sfida più tardi.`)) {
+        return;
+      }
+      const fb = document.getElementById('stage-fb');
+      fb.classList.remove('hidden', 'fb-ok', 'fb-err', 'fb-warn');
+      fb.classList.add('fb-info');
+      fb.textContent = '⏳ Invio consegna parziale in Console Docente...';
+      try {
+        const res = await fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'sfida_natale_submit',
+            stato: 'parziale',
+            codice_classe: state.cls,
+            codice_studente: state.stud,
+            percorso: state.track,
+            traccia: state.varCode,
+            tappe_ok: state.done.size,
+            tappe_tot: tot,
+            tappa_corrente: spec.num,
+            errori: state.errors,
+            aiuti: state.aidsUsed,
+            grant_unlocked: false
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Errore ' + res.status);
+        fb.classList.remove('fb-info');
+        fb.classList.add('fb-warn');
+        fb.innerHTML = `📤 <strong>Consegna parziale registrata in Console Docente</strong> (${state.done.size}/${tot} tappe · fermo a Tappa ${spec.num}). Se vuoi completare il percorso e puntare all’Attestato Finale, puoi continuare quando vuoi!`;
+        const syncEl = document.getElementById('hud-sync');
+        if (syncEl) syncEl.textContent = `📤 Parziale ${state.done.size}/${tot} inviata`;
+      } catch (err) {
+        fb.classList.remove('fb-info');
+        fb.classList.add('fb-err');
+        fb.textContent = '❌ Errore invio consegna parziale: ' + (err.message || 'riprova tra poco.');
+      }
     }
 
     // =========================================================================
@@ -1306,12 +1386,14 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             action: 'sfida_natale_submit',
+            stato: 'finale',
             codice_classe: state.cls,
             codice_studente: state.stud,
             percorso: state.track,
             traccia: state.varCode,
             tappe_ok: state.done.size,
             tappe_tot: getTotalStages(),
+            tappa_corrente: getTotalStages(),
             errori: state.errors,
             aiuti: state.aidsUsed,
             grant_unlocked: grant,

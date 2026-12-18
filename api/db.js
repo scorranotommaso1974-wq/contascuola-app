@@ -1628,13 +1628,24 @@ module.exports = async function handler(req, res) {
       const traccia = ['A', 'B', 'C'].includes(String(body.traccia || '').toUpperCase())
         ? String(body.traccia).toUpperCase()
         : 'A';
+      const stato = ['checkpoint', 'parziale', 'finale'].includes(String(body.stato || '').toLowerCase())
+        ? String(body.stato).toLowerCase()
+        : 'finale';
       const tappeOk = Math.max(0, Math.min(10, parseInt(body.tappe_ok, 10) || 0));
       const tappeTot = Math.max(1, Math.min(10, parseInt(body.tappe_tot, 10) || (body.percorso === 'afm' ? 6 : 5)));
+      const tappaCorr = Math.max(1, Math.min(tappeTot, parseInt(body.tappa_corrente, 10) || Math.min(tappeOk + 1, tappeTot)));
       const errori = Math.max(0, Math.min(999, parseInt(body.errori, 10) || 0));
       const aiuti = Math.max(0, Math.min(999, parseInt(body.aiuti, 10) || 0));
-      const grantUnlocked = Boolean(body.grant_unlocked) && tappeOk >= tappeTot && aiuti === 0 && errori <= 2;
+      const grantUnlocked = stato === 'finale' && Boolean(body.grant_unlocked) && tappeOk >= tappeTot && aiuti === 0 && errori <= 2;
       const codiceVerifica = String(body.codice_verifica || '').trim().toUpperCase().slice(0, 40);
-      const badge = grantUnlocked ? '🏆 GRANT +1 BONUS SBLOCCATO' : '🎄 Modalità Allenamento';
+
+      let badge = grantUnlocked ? '🏆 GRANT +1 BONUS SBLOCCATO' : '🎄 Modalità Allenamento (Completata)';
+      if (stato === 'checkpoint') {
+        badge = `📍 Checkpoint Tappa ${tappeOk}/${tappeTot}`;
+      } else if (stato === 'parziale') {
+        badge = `⏸️ Consegna Parziale (fermo a Tappa ${tappaCorr})`;
+      }
+      const descCode = codiceVerifica ? ` · Codice: ${codiceVerifica}` : '';
       const auditId = genId();
 
       try {
@@ -1646,12 +1657,14 @@ module.exports = async function handler(req, res) {
           azienda_nome: `Sfida Natale 2026 (${percorso})`,
           azione: 'LAB_SFIDA_NATALE_GRANT',
           categoria: 'CREA',
-          descrizione: `${badge} · ${percorso} (Traccia ${traccia}) · ${tappeOk}/${tappeTot} tappe · Errori: ${errori} · Aiuti: ${aiuti} · Codice: ${codiceVerifica || 'N/D'}`,
+          descrizione: `${badge} · ${percorso} (Traccia ${traccia}) · Tappe: ${tappeOk}/${tappeTot} · Errori: ${errori} · Aiuti: ${aiuti}${descCode}`,
           snapshot: {
+            stato,
             percorso,
             traccia,
             tappe_ok: tappeOk,
             tappe_tot: tappeTot,
+            tappa_corrente: tappaCorr,
             errori,
             aiuti,
             grant_unlocked: grantUnlocked,
@@ -1661,7 +1674,7 @@ module.exports = async function handler(req, res) {
       } catch (err) {
         return res.status(503).json({ error: 'Errore salvataggio certificato Sfida Natale: ' + err.message });
       }
-      return res.status(200).json({ ok: true, id: auditId, grant_unlocked: grantUnlocked, codice_verifica: codiceVerifica });
+      return res.status(200).json({ ok: true, id: auditId, stato, grant_unlocked: grantUnlocked, codice_verifica: codiceVerifica });
     }
 
     return res.status(400).json({ error: 'Azione non supportata: ' + action });
