@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Turno di Notte: Chiusura Bilancio — Erasmus+ OER Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700;800&family=VT323&display=swap" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/opendyslexic" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070b12;
+      --surface: #0f172a;
+      --surface-alt: #162136;
+      --border: #2b3a55;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --crt: #22c55e;
+      --crt-soft: rgba(34, 197, 94, 0.14);
+      --dare: #38bdf8;
+      --dare-soft: rgba(56, 189, 248, 0.15);
+      --avere: #c084fc;
+      --avere-soft: rgba(192, 132, 252, 0.15);
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --err: #f87171;
+      --err-soft: rgba(248, 113, 113, 0.16);
+      --font-main: 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
+      --font-crt: 'VT323', ui-monospace, monospace;
+    }
+
+    body[data-theme="contrast"] {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-alt: #171717;
+      --border: #facc15;
+      --text: #ffffff;
+      --muted: #fde047;
+      --crt: #facc15;
+      --crt-soft: rgba(250, 204, 21, 0.18);
+      --dare: #38bdf8;
+      --avere: #f0abfc;
+    }
+
+    body[data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #e2e8f0;
+      --border: #94a3b8;
+      --text: #0f172a;
+      --muted: #475569;
+      --crt: #15803d;
+      --crt-soft: rgba(21, 128, 61, 0.12);
+      --dare: #0369a1;
+      --dare-soft: #e0f2fe;
+      --avere: #6d28d9;
+      --avere-soft: #ede9fe;
+    }
+
+    body[data-font="lexend"] { --font-main: 'Lexend', sans-serif; }
+    body[data-font="dyslexic"] { --font-main: 'OpenDyslexic', sans-serif; }
+    body.udl-spacing { letter-spacing: 0.04em; word-spacing: 0.1em; line-height: 1.7; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-main);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Subtle CRT scanline overlay (disabled in light/contrast) */
+    body[data-theme="crt"]::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.14) 0px,
+        rgba(0, 0, 0, 0.14) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      z-index: 9000;
+    }
+
+    .hidden { display: none !important; }
+
+    #reading-ruler {
+      position: fixed; left: 0; right: 0; height: 38px;
+      background: rgba(250, 204, 21, 0.22);
+      border-top: 2px solid var(--warn);
+      border-bottom: 2px solid var(--warn);
+      pointer-events: none; z-index: 9500; display: none;
+    }
+    body.udl-ruler #reading-ruler { display: block; }
+
+    /* Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+    .topbar-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .brand-title {
+      font-weight: 800; font-size: 16px; letter-spacing: 0.02em;
+    }
+    .crt-badge {
+      font-family: var(--font-crt); font-size: 16px;
+      padding: 2px 8px; border-radius: 6px;
+      background: var(--crt-soft); color: var(--crt); border: 1px solid var(--crt);
+    }
+
+    .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      font-family: inherit; font-size: 12.5px; font-weight: 700;
+      padding: 7px 12px; border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt); color: var(--text);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: var(--crt); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--crt); color: #052e16; border-color: var(--crt);
+    }
+    .btn-danger {
+      background: var(--err-soft); color: var(--err); border-color: var(--err);
+    }
+    .btn-active {
+      border-color: var(--warn); background: rgba(251, 191, 36, 0.18); color: var(--warn);
+    }
+
+    .lang-group {
+      display: inline-flex; border: 1px solid var(--border); border-radius: 9px; overflow: hidden;
+    }
+    .lang-btn {
+      background: var(--surface-alt); color: var(--muted); border: none;
+      padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit;
+    }
+    .lang-btn.active {
+      background: var(--crt); color: #052e16;
+    }
+
+    .udl-bar {
+      max-width: 1200px; margin: 10px auto 0;
+      padding: 10px 12px; border-radius: 10px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      font-size: 12.5px;
+    }
+    .select {
+      font-family: inherit; font-size: 12px; padding: 5px 8px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    }
+
+    .container {
+      max-width: 1200px; margin: 16px auto 40px; padding: 0 16px;
+    }
+
+    /* Start Screen */
+    .hero {
+      background: radial-gradient(circle at top, #172554 0%, #0f172a 55%, #070b12 100%);
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 26px 22px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero h1 {
+      margin: 6px 0; font-size: clamp(24px, 4vw, 36px); line-height: 1.15;
+    }
+    .hero p { color: #cbd5e1; max-width: 720px; margin: 8px auto 0; font-size: 15px; }
+
+    .cast-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px; margin-top: 18px; text-align: left;
+    }
+    .cast-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #334155;
+      border-radius: 14px; padding: 14px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .cast-card svg { width: 62px; height: 62px; flex-shrink: 0; }
+    .cast-card h3 { margin: 0 0 4px; font-size: 14.5px; color: #f8fafc; }
+    .cast-card p { margin: 0; font-size: 12.5px; color: #94a3b8; line-height: 1.4; }
+
+    .night-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px; margin-top: 18px;
+    }
+    .night-card {
+      background: var(--surface); border: 2px solid var(--border);
+      border-radius: 14px; padding: 14px; cursor: pointer; text-align: left;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .night-card:hover { transform: translateY(-2px); border-color: var(--crt); }
+    .night-card.active { border-color: var(--crt); background: var(--crt-soft); }
+
+    .options-strip {
+      margin-top: 14px; padding: 12px 14px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 16px;
+      font-size: 13.5px;
+    }
+    .toggle-label {
+      display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700;
+    }
+
+    /* Game HUD */
+    .hud {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px; margin-bottom: 12px;
+    }
+    .hud-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .hud-label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .hud-val { font-family: var(--font-crt); font-size: 26px; line-height: 1; color: var(--crt); }
+    .hud-val.warn { color: var(--warn); }
+    .hud-val.err { color: var(--err); }
+
+    /* Main Office Grid */
+    .office-grid {
+      display: grid;
+      grid-template-columns: 230px 1fr 230px;
+      gap: 12px;
+      align-items: stretch;
+    }
+    @media (max-width: 960px) {
+      .office-grid { grid-template-columns: 1fr; }
+    }
+
+    .corridor-panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .corridor-panel.dare { border-color: var(--dare); }
+    .corridor-panel.avere { border-color: var(--avere); }
+    .corridor-panel.alert {
+      animation: pulseAlert 0.8s infinite alternate;
+      border-color: var(--err);
+    }
+    @keyframes pulseAlert {
+      from { box-shadow: 0 0 0 rgba(248, 113, 113, 0.1); }
+      to { box-shadow: 0 0 18px rgba(248, 113, 113, 0.55); }
+    }
+
+    .door-viewport {
+      position: relative;
+      height: 165px;
+      border-radius: 10px;
+      background: radial-gradient(circle at center, #1e293b 0%, #050810 85%);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .door-shutter {
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        #334155 0px, #334155 14px,
+        #1e293b 14px, #1e293b 18px
+      );
+      transform: translateY(-100%);
+      transition: transform 0.25s ease-in-out;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-crt); font-size: 24px; color: var(--warn);
+      letter-spacing: 2px;
+      z-index: 4;
+    }
+    .door-viewport.closed .door-shutter { transform: translateY(0); }
+
+    .bot-stage {
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .threat-dots {
+      display: flex; gap: 5px; justify-content: center; margin-top: 4px;
+    }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--surface-alt); border: 1px solid var(--border);
+    }
+    .dot.on { background: var(--warn); border-color: var(--warn); }
+    .dot.danger { background: var(--err); border-color: var(--err); }
+
+    .col-entries {
+      display: flex; flex-direction: column; gap: 5px;
+      max-height: 150px; overflow-y: auto;
+    }
+    .entry-chip {
+      font-size: 12px; padding: 6px 8px; border-radius: 8px;
+      display: flex; justify-content: space-between; gap: 6px;
+    }
+    .entry-chip.dare { background: var(--dare-soft); border: 1px solid var(--dare); }
+    .entry-chip.avere { background: var(--avere-soft); border: 1px solid var(--avere); }
+
+    /* Center Terminal */
+    .terminal {
+      background: var(--surface);
+      border: 2px solid var(--crt);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .tx-header {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px;
+    }
+    .tx-tag {
+      font-family: var(--font-crt); font-size: 16px; color: var(--crt);
+    }
+    .tx-desc {
+      margin: 4px 0 0; font-size: 15px; font-weight: 700;
+    }
+
+    .active-card {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+    .card-account { font-size: 20px; font-weight: 800; margin: 4px 0; }
+    .card-amount { font-family: var(--font-crt); font-size: 30px; color: var(--warn); }
+    .card-hint { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .card-var {
+      display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; background: var(--crt-soft); color: var(--crt); border: 1px solid var(--crt);
+    }
+
+    .choice-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .choice-btn {
+      font-family: inherit; font-size: 16px; font-weight: 800;
+      padding: 14px 10px; border-radius: 12px; cursor: pointer;
+      border: 2px solid transparent;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      transition: transform 0.1s;
+    }
+    .choice-btn:active { transform: scale(0.97); }
+    .choice-btn.dare { background: var(--dare); color: #082f49; }
+    .choice-btn.avere { background: var(--avere); color: #2e1065; }
+    body[data-theme="light"] .choice-btn.dare,
+    body[data-theme="light"] .choice-btn.avere { color: #ffffff; }
+
+    .feedback {
+      padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--surface-alt);
+    }
+    .feedback.ok { border-color: var(--ok); color: var(--ok); background: rgba(74, 222, 128, 0.1); }
+    .feedback.err { border-color: var(--err); color: var(--err); background: var(--err-soft); }
+
+    /* Security Camera Drawer */
+    .cam-panel {
+      margin-top: 12px;
+      background: #04070d;
+      border: 2px solid var(--crt);
+      border-radius: 14px;
+      padding: 12px;
+      color: #e2e8f0;
+    }
+    .cam-screen {
+      display: grid; grid-template-columns: 1fr 220px; gap: 12px; margin-top: 8px;
+    }
+    @media (max-width: 720px) {
+      .cam-screen { grid-template-columns: 1fr; }
+    }
+    .cam-feed {
+      background: radial-gradient(circle, #0f1e15 0%, #030705 85%);
+      border: 1px solid var(--crt);
+      border-radius: 10px;
+      min-height: 150px;
+      padding: 12px;
+      position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: var(--font-crt);
+    }
+    .cam-rec {
+      position: absolute; top: 8px; left: 10px;
+      color: #f87171; font-size: 16px; display: flex; align-items: center; gap: 6px;
+    }
+    .rec-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: #ef4444;
+      animation: blink 1s infinite;
+    }
+    @keyframes blink { 50% { opacity: 0.2; } }
+    .cam-buttons {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+
+    /* Overlay Modal (Game Over / Victory / Soft Alert) */
+    .overlay {
+      position: fixed; inset: 0; z-index: 9800;
+      background: rgba(2, 6, 23, 0.92);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .overlay-card {
+      max-width: 520px; width: 100%;
+      background: var(--surface); border: 2px solid var(--crt);
+      border-radius: 18px; padding: 24px; text-align: center;
+    }
+    .overlay-card.shake {
+      animation: scareShake 0.35s ease-in-out 2;
+      border-color: var(--err);
+    }
+    @keyframes scareShake {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(-8px, 6px) scale(1.04); }
+      50% { transform: translate(8px, -6px) scale(1.06); }
+      75% { transform: translate(-6px, -4px) scale(1.03); }
+    }
+
+    .footer-oer {
+      max-width: 1200px; margin: 20px auto 30px; padding: 0 16px;
+      text-align: center; font-size: 12px; color: var(--muted);
+    }
+  </style>
+</head>
+<body data-theme="crt" data-font="atkinson">
+  <div id="reading-ruler" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-title" id="ui-brand">🔦 Turno di Notte: Chiusura Bilancio</span>
+        <span class="crt-badge">OER · CC BY-SA 4.0</span>
+      </div>
+      <div class="row-wrap">
+        <a href="./laboratori.html" class="btn" style="text-decoration:none;">← Laboratori</a>
+        <a href="./index.html" class="btn" style="text-decoration:none;">📒 Prima Nota</a>
+        <div class="lang-group" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="it" onclick="setLang('it')">IT</button>
+          <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+          <button class="lang-btn" data-lang="es" onclick="setLang('es')">ES</button>
+        </div>
+        <button class="btn" onclick="toggleUdlBar()" id="ui-btn-udl">👁️ UDL / DSA</button>
+        <button class="btn" onclick="toggleMute()" id="ui-btn-audio">🔊 Audio ON</button>
+      </div>
+    </div>
+
+    <div id="udl-bar" class="udl-bar hidden">
+      <div class="row-wrap">
+        <strong id="ui-udl-font-lbl">Font:</strong>
+        <select class="select" id="sel-font" onchange="setFont(this.value)">
+          <option value="atkinson">Atkinson Hyperlegible</option>
+          <option value="lexend">Lexend</option>
+          <option value="dyslexic">OpenDyslexic</option>
+        </select>
+        <strong id="ui-udl-theme-lbl">Tema:</strong>
+        <select class="select" id="sel-theme" onchange="setTheme(this.value)">
+          <option value="crt">CRT Notte</option>
+          <option value="contrast">Alto Contrasto</option>
+          <option value="light">Chiaro (Classe)</option>
+        </select>
+        <button class="btn" onclick="toggleSpacing()" id="ui-btn-spacing">Spaziatura DSA</button>
+        <button class="btn" onclick="toggleRuler()" id="ui-btn-ruler">Righello</button>
+      </div>
+      <div class="row-wrap">
+        <button class="btn btn-primary" onclick="applyDsaPreset()" id="ui-btn-dsa-preset">✨ Preset DSA</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- START SCREEN -->
+    <section id="screen-start">
+      <div class="hero">
+        <span class="crt-badge" id="ui-hero-badge">00:00 — 06:00 · ARCHIVIO CONTABILE</span>
+        <h1 id="ui-hero-title">Turno di Notte: Chiusura Bilancio</h1>
+        <p id="ui-hero-sub">
+          Sei il contabile di turno di notte. Registra correttamente le scritture in Partita Doppia (DARE / AVERE) prima delle 06:00, gestisci la batteria del generatore e tieni lontani gli automi d'ufficio!
+        </p>
+
+        <div class="cast-grid">
+          <div class="cast-card">
+            <div id="svg-cast-mastro"></div>
+            <div>
+              <h3 id="ui-bot1-name">Mastro-01 (Corridoio DARE)</h3>
+              <p id="ui-bot1-desc">Vecchio registratore di cassa meccanico. Avanza da sinistra se sbagli una scrittura o perdi tempo.</p>
+            </div>
+          </div>
+          <div class="cast-card">
+            <div id="svg-cast-fisco"></div>
+            <div>
+              <h3 id="ui-bot2-name">Fisco-Bot (Corridoio AVERE)</h3>
+              <p id="ui-bot2-desc">Calcolatrice a nastro difettosa. Avanza da destra quando il bilancio non quadra.</p>
+            </div>
+          </div>
+          <div class="cast-card">
+            <div id="svg-cast-revisore"></div>
+            <div>
+              <h3 id="ui-bot3-name">Il Revisore (Sala Server)</h3>
+              <p id="ui-bot3-desc">Archivio semovente. Tienilo d'occhio sulle telecamere e mantieni alta la precisione!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="night-grid" id="night-selector">
+        <button class="night-card active" data-night="1" onclick="selectNight(1)">
+          <strong id="ui-n1-title">🌙 Notte 1 — Base (2 voci)</strong>
+          <p style="margin:6px 0 0; font-size:13px; color:var(--muted);" id="ui-n1-desc">Cassa, Banca, Acquisti, Vendite, Mutui e Ammortamenti.</p>
+        </button>
+        <button class="night-card" data-night="2" onclick="selectNight(2)">
+          <strong id="ui-n2-title">🌙 Notte 2 — Intermedio (3 voci)</strong>
+          <p style="margin:6px 0 0; font-size:13px; color:var(--muted);" id="ui-n2-desc">IVA, Fatture Hotel/Turismo, Stipendi, F24 e Rate Mutuo.</p>
+        </button>
+        <button class="night-card" data-night="3" onclick="selectNight(3)">
+          <strong id="ui-n3-title">🌙 Notte 3 — Avanzato (4 voci)</strong>
+          <p style="margin:6px 0 0; font-size:13px; color:var(--muted);" id="ui-n3-desc">Pagamenti misti, Imposta soggiorno Art. 15, Riparto utili e Dividendi.</p>
+        </button>
+      </div>
+
+      <div class="options-strip">
+        <label class="toggle-label">
+          <input type="checkbox" id="chk-no-scare" checked />
+          <span id="ui-opt-noscare">🛡️ Modalità Classe (No-Jumpscare)</span>
+        </label>
+        <label class="toggle-label">
+          <input type="checkbox" id="chk-zen" />
+          <span id="ui-opt-zen">🧘 Modalità Zen DSA (Batteria infinita, zero fretta)</span>
+        </label>
+        <label class="toggle-label">
+          <input type="checkbox" id="chk-hints" checked />
+          <span id="ui-opt-hints">💡 Mostra indizi VF / VE</span>
+        </label>
+      </div>
+
+      <div style="text-align:center; margin-top:18px;">
+        <button class="btn btn-primary" style="font-size:17px; padding:13px 28px;" onclick="startGame()" id="ui-btn-start">
+          ▶ INIZIA IL TURNO DI NOTTE
+        </button>
+      </div>
+    </section>
+
+    <!-- GAME SCREEN -->
+    <section id="screen-game" class="hidden">
+      <div class="hud">
+        <div class="hud-box">
+          <span class="hud-label" id="ui-hud-clock">ORA</span>
+          <span class="hud-val" id="hud-clock">00:00</span>
+        </div>
+        <div class="hud-box">
+          <span class="hud-label" id="ui-hud-power">BATTERIA</span>
+          <span class="hud-val" id="hud-power">100%</span>
+        </div>
+        <div class="hud-box">
+          <span class="hud-label" id="ui-hud-progress">SCRITTURE</span>
+          <span class="hud-val" id="hud-progress">0/6</span>
+        </div>
+        <div class="hud-box">
+          <span class="hud-label" id="ui-hud-score">PUNTI</span>
+          <span class="hud-val" id="hud-score">0</span>
+        </div>
+        <div class="hud-box" style="justify-content:center; gap:6px;">
+          <button class="btn" onclick="toggleCameras()" id="ui-btn-cams">📹 CAM</button>
+          <button class="btn btn-danger" onclick="quitToMenu()" id="ui-btn-quit">✖ Esci</button>
+        </div>
+      </div>
+
+      <div class="office-grid">
+        <!-- LEFT CORRIDOR (DARE) -->
+        <div class="corridor-panel dare" id="panel-left">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="color:var(--dare);" id="ui-col-dare">◀ DARE (Sx)</strong>
+              <span class="crt-badge" id="sum-dare">€ 0</span>
+            </div>
+            <div class="door-viewport" id="door-left">
+              <div class="door-shutter" id="ui-shutter-l">LOCKED</div>
+              <div class="bot-stage" id="stage-mastro"></div>
+            </div>
+            <div class="threat-dots" id="dots-mastro"></div>
+          </div>
+
+          <button class="btn" style="width:100%; justify-content:center;" id="btn-door-left" onclick="toggleDoor('left')">
+            🚪 Chiudi Porta DARE
+          </button>
+
+          <div class="col-entries" id="entries-dare"></div>
+        </div>
+
+        <!-- CENTER TERMINAL -->
+        <div class="terminal">
+          <div class="tx-header">
+            <div class="tx-tag" id="tx-tag">TERMINAL // SCRITTURA 1</div>
+            <div class="tx-desc" id="tx-desc">...</div>
+          </div>
+
+          <div class="active-card">
+            <div style="font-size:12px; color:var(--muted); text-transform:uppercase; font-weight:700;" id="ui-card-prompt">
+              REGISTRA QUESTA VOCE:
+            </div>
+            <div class="card-account" id="card-account">Banca c/c</div>
+            <div class="card-amount" id="card-amount">€ 1.000</div>
+            <div class="card-hint" id="card-hint">+ Disponibilità liquide</div>
+            <div class="card-var" id="card-var">VF+</div>
+          </div>
+
+          <div class="choice-grid">
+            <button class="choice-btn dare" onclick="answer('D')">
+              <span id="ui-choice-dare">◀ DARE</span>
+              <span style="font-size:11.5px; opacity:0.85;" id="ui-choice-dare-sub">VF+ / VE− (Tasto A / ←)</span>
+            </button>
+            <button class="choice-btn avere" onclick="answer('A')">
+              <span id="ui-choice-avere">AVERE ▶</span>
+              <span style="font-size:11.5px; opacity:0.85;" id="ui-choice-avere-sub">VF− / VE+ (Tasto D / →)</span>
+            </button>
+          </div>
+
+          <div class="feedback" id="feedback-box">
+            Pronto. Scegli DARE o AVERE per registrare la voce.
+          </div>
+        </div>
+
+        <!-- RIGHT CORRIDOR (AVERE) -->
+        <div class="corridor-panel avere" id="panel-right">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="color:var(--avere);" id="ui-col-avere">AVERE (Dx) ▶</strong>
+              <span class="crt-badge" id="sum-avere">€ 0</span>
+            </div>
+            <div class="door-viewport" id="door-right">
+              <div class="door-shutter" id="ui-shutter-r">LOCKED</div>
+              <div class="bot-stage" id="stage-fisco"></div>
+            </div>
+            <div class="threat-dots" id="dots-fisco"></div>
+          </div>
+
+          <button class="btn" style="width:100%; justify-content:center;" id="btn-door-right" onclick="toggleDoor('right')">
+            🚪 Chiudi Porta AVERE
+          </button>
+
+          <div class="col-entries" id="entries-avere"></div>
+        </div>
+      </div>
+
+      <!-- SECURITY CAMERAS -->
+      <div class="cam-panel hidden" id="cam-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-family:var(--font-crt); font-size:20px; color:var(--crt);" id="ui-cam-title">
+            📹 MONITOR DI SICUREZZA — ARCHIVIO
+          </strong>
+          <button class="btn" onclick="toggleCameras()" id="ui-cam-close">Chiudi Monitor</button>
+        </div>
+        <div class="cam-screen">
+          <div class="cam-feed" id="cam-feed">
+            <div class="cam-rec"><span class="rec-dot"></span> REC <span id="cam-label">CAM 1A</span></div>
+            <div id="cam-visual"></div>
+            <div id="cam-status" style="font-size:18px; color:var(--crt); margin-top:6px;"></div>
+          </div>
+          <div class="cam-buttons">
+            <button class="btn btn-active" onclick="selectCam('1A')" id="btn-cam-1A">CAM 1A · Hall</button>
+            <button class="btn" onclick="selectCam('2A')" id="btn-cam-2A">CAM 2A · Dare</button>
+            <button class="btn" onclick="selectCam('2B')" id="btn-cam-2B">CAM 2B · Avere</button>
+            <button class="btn" onclick="selectCam('3')" id="btn-cam-3">CAM 3 · Server</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- OVERLAY MODAL -->
+  <div class="overlay hidden" id="overlay">
+    <div class="overlay-card" id="overlay-card">
+      <div id="overlay-svg" style="margin-bottom:10px;"></div>
+      <h2 id="overlay-title" style="margin:6px 0;">06:00 AM!</h2>
+      <p id="overlay-text" style="color:var(--muted); font-size:14.5px;"></p>
+      <div id="overlay-stats" style="margin:12px 0; font-family:var(--font-crt); font-size:22px; color:var(--crt);"></div>
+      <div class="row-wrap" style="justify-content:center; margin-top:14px;">
+        <button class="btn btn-primary" onclick="startGame()" id="ui-btn-retry">↻ Rigioca Turno</button>
+        <button class="btn" onclick="quitToMenu()" id="ui-btn-menu">🏠 Menu Principale</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer-oer" id="ui-footer">
+    Risorsa Educativa Aperta (OER) — 100% grafica SVG e audio Web Audio originali, priva di contenuti protetti da copyright. Ideale per progetti Erasmus+ (CC BY-SA 4.0).
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. ORIGINAL SVG AUTOMATA (100% Copyright-Free)
+    // =========================================================================
+    function svgMastro(size = 84, angry = false) {
+      const eye = angry ? '#ef4444' : '#38bdf8';
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
+          <rect x="16" y="24" width="68" height="58" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+          <rect x="26" y="10" width="48" height="16" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="50" y="21" text-anchor="middle" fill="${eye}" font-family="monospace" font-size="10" font-weight="bold">€ 00.00</text>
+          <circle cx="37" cy="46" r="7" fill="#020617" stroke="${eye}" stroke-width="2.5"/>
+          <circle cx="63" cy="46" r="7" fill="#020617" stroke="${eye}" stroke-width="2.5"/>
+          <circle cx="37" cy="46" r="3" fill="${eye}"/>
+          <circle cx="63" cy="46" r="3" fill="${eye}"/>
+          <rect x="28" y="62" width="44" height="12" rx="3" fill="#020617" stroke="#64748b" stroke-width="2"/>
+          <line x1="36" y1="62" x2="36" y2="74" stroke="#64748b" stroke-width="2"/>
+          <line x1="46" y1="62" x2="46" y2="74" stroke="#64748b" stroke-width="2"/>
+          <line x1="56" y1="62" x2="56" y2="74" stroke="#64748b" stroke-width="2"/>
+          <line x1="64" y1="62" x2="64" y2="74" stroke="#64748b" stroke-width="2"/>
+        </svg>`;
+    }
+
+    function svgFisco(size = 84, angry = false) {
+      const eye = angry ? '#ef4444' : '#c084fc';
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M32 6 L68 6 L68 24 L32 24 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+          <line x1="38" y1="12" x2="62" y2="12" stroke="#475569" stroke-width="2"/>
+          <line x1="38" y1="18" x2="56" y2="18" stroke="#475569" stroke-width="2"/>
+          <rect x="20" y="22" width="60" height="66" rx="12" fill="#1e1b4b" stroke="#c084fc" stroke-width="3"/>
+          <rect x="28" y="32" width="44" height="18" rx="4" fill="#020617" stroke="${eye}" stroke-width="2"/>
+          <circle cx="40" cy="41" r="4" fill="${eye}"/>
+          <circle cx="60" cy="41" r="4" fill="${eye}"/>
+          <rect x="30" y="58" width="10" height="8" rx="2" fill="#475569"/>
+          <rect x="45" y="58" width="10" height="8" rx="2" fill="#475569"/>
+          <rect x="60" y="58" width="10" height="8" rx="2" fill="#475569"/>
+          <rect x="30" y="70" width="10" height="8" rx="2" fill="#475569"/>
+          <rect x="45" y="70" width="25" height="8" rx="2" fill="${eye}"/>
+        </svg>`;
+    }
+
+    function svgRevisore(size = 84, angry = false) {
+      const eye = angry ? '#ef4444' : '#fbbf24';
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
+          <rect x="22" y="14" width="56" height="74" rx="8" fill="#172554" stroke="#fbbf24" stroke-width="3"/>
+          <rect x="30" y="22" width="40" height="18" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+          <circle cx="42" cy="31" r="3.5" fill="${eye}"/>
+          <circle cx="58" cy="31" r="3.5" fill="${eye}"/>
+          <rect x="30" y="46" width="40" height="16" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+          <line x1="42" y1="54" x2="58" y2="54" stroke="#fbbf24" stroke-width="3"/>
+          <rect x="30" y="68" width="40" height="14" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+          <line x1="42" y1="75" x2="58" y2="75" stroke="#fbbf24" stroke-width="3"/>
+        </svg>`;
+    }
+
+    // =========================================================================
+    // 2. SYNTHESIZED WEB AUDIO API (100% Procedural, Zero Copyright)
+    // =========================================================================
+    let audioCtx = null;
+    let isMuted = false;
+
+    function getAudio() {
+      if (isMuted) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, dur, type = 'sine', vol = 0.08, endFreq = null) {
+      const ctx = getAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, ctx.currentTime + dur);
+      gain.gain.setValueAtTime(vol, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + dur);
+    }
+
+    function sfxOk() {
+      playTone(523.25, 0.11, 'triangle', 0.09);
+      setTimeout(() => playTone(659.25, 0.14, 'triangle', 0.09), 90);
+    }
+    function sfxErr() {
+      playTone(170, 0.25, 'sawtooth', 0.09, 95);
+    }
+    function sfxDoor() {
+      playTone(110, 0.18, 'square', 0.08, 55);
+    }
+    function sfxCam() {
+      playTone(880, 0.05, 'square', 0.04, 440);
+    }
+    function sfxWin() {
+      [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.22, 'triangle', 0.1), i * 140));
+    }
+    function sfxFail(soft) {
+      if (soft) {
+        playTone(220, 0.3, 'triangle', 0.08, 130);
+      } else {
+        playTone(140, 0.45, 'sawtooth', 0.14, 55);
+        setTimeout(() => playTone(95, 0.4, 'square', 0.12, 40), 120);
+      }
+    }
+
+    // =========================================================================
+    // 3. I18N DICTIONARY (IT / EN / ES)
+    // =========================================================================
+    let currentLang = 'it';
+
+    const I18N = {
+      it: {
+        brand: '🔦 Turno di Notte: Chiusura Bilancio',
+        heroBadge: '00:00 — 06:00 · ARCHIVIO CONTABILE',
+        heroTitle: 'Turno di Notte: Chiusura Bilancio',
+        heroSub: 'Sei il contabile di turno di notte. Registra correttamente le scritture in Partita Doppia (DARE / AVERE) prima delle 06:00, gestisci la batteria del generatore e tieni lontani gli automi d\'ufficio!',
+        bot1Name: 'Mastro-01 (Corridoio DARE)',
+        bot1Desc: 'Vecchio registratore di cassa meccanico. Avanza da sinistra se sbagli una scrittura o perdi tempo.',
+        bot2Name: 'Fisco-Bot (Corridoio AVERE)',
+        bot2Desc: 'Calcolatrice a nastro difettosa. Avanza da destra quando il bilancio non quadra.',
+        bot3Name: 'Il Revisore (Sala Server)',
+        bot3Desc: 'Archivio semovente. Tienilo d\'occhio sulle telecamere e mantieni alta la precisione!',
+        n1Title: '🌙 Notte 1 — Base (2 voci)',
+        n1Desc: 'Cassa, Banca, Acquisti, Vendite, Mutui e Ammortamenti.',
+        n2Title: '🌙 Notte 2 — Intermedio (3 voci)',
+        n2Desc: 'IVA, Fatture Hotel/Turismo, Stipendi, F24 e Rate Mutuo.',
+        n3Title: '🌙 Notte 3 — Avanzato (4 voci)',
+        n3Desc: 'Pagamenti misti, Imposta soggiorno Art. 15, Riparto utili e Dividendi.',
+        optNoScare: '🛡️ Modalità Classe (No-Jumpscare)',
+        optZen: '🧘 Modalità Zen DSA (Batteria infinita, zero fretta)',
+        optHints: '💡 Mostra indizi VF / VE',
+        btnStart: '▶ INIZIA IL TURNO DI NOTTE',
+        hudClock: 'ORA',
+        hudPower: 'BATTERIA',
+        hudProgress: 'SCRITTURE',
+        hudScore: 'PUNTI',
+        btnCams: '📹 CAM',
+        btnQuit: '✖ Esci',
+        colDare: '◀ DARE (Sx)',
+        colAvere: 'AVERE (Dx) ▶',
+        doorCloseL: '🚪 Chiudi Porta DARE',
+        doorOpenL: '🔓 Apri Porta DARE',
+        doorCloseR: '🚪 Chiudi Porta AVERE',
+        doorOpenR: '🔓 Apri Porta AVERE',
+        cardPrompt: 'REGISTRA QUESTA VOCE:',
+        choiceDare: '◀ DARE',
+        choiceAvere: 'AVERE ▶',
+        choiceDareSub: 'VF+ / VE− (Tasto A / ←)',
+        choiceAvereSub: 'VF− / VE+ (Tasto D / →)',
+        readyMsg: 'Pronto. Scegli DARE o AVERE per registrare la voce.',
+        okMsg: '✅ Esatto! Registrazione corretta (+100 pt).',
+        txDoneMsg: '🎉 Scrittura quadrata (DARE = AVERE)! L\'orologio avanza.',
+        errMsg: '❌ Errore! Questa voce andava in {SIDE}. Un automa si avvicina!',
+        doorBlockedMsg: '🛡️ Porta chiusa! Hai respinto l\'automa.',
+        camTitle: '📹 MONITOR DI SICUREZZA — ARCHIVIO',
+        camClose: 'Chiudi Monitor',
+        camClear: 'Nessun movimento rilevato.',
+        camDetected: '⚠️ MOVIMENTO RILEVATO: ',
+        winTitle: '🌅 06:00 AM — TURNO COMPLETATO!',
+        winText: 'Hai quadrato tutte le scritture di Partita Doppia e sei sopravvissuto al turno di notte!',
+        failPowerTitle: '⚡ BLACKOUT DEL GENERATORE',
+        failPowerText: 'La batteria si è esaurita prima delle 06:00. Gestisci meglio le porte e le risposte!',
+        failBotTitle: '⚠️ INTRUSIONE IN UFFICIO!',
+        failBotText: '{BOT} è entrato nella tua postazione! Ricorda di chiudere la porta o rispondere con precisione.',
+        btnRetry: '↻ Rigioca Turno',
+        btnMenu: '🏠 Menu Principale',
+        sideD: 'DARE',
+        sideA: 'AVERE',
+        footer: 'Risorsa Educativa Aperta (OER) — 100% grafica SVG e audio Web Audio originali, priva di contenuti protetti da copyright. Ideale per progetti Erasmus+ (CC BY-SA 4.0).'
+      },
+      en: {
+        brand: '🔦 Night Shift: Closing the Ledger',
+        heroBadge: '00:00 — 06:00 · ACCOUNTING ARCHIVE',
+        heroTitle: 'Night Shift: Closing the Ledger',
+        heroSub: 'You are the night-shift accountant. Record double-entry bookkeeping transactions (DEBIT / CREDIT) before 06:00 AM, manage generator power, and keep the office automata away!',
+        bot1Name: 'Ledger-01 (DEBIT Corridor)',
+        bot1Desc: 'Vintage mechanical cash register. Approaches from the left when you make mistakes or stall.',
+        bot2Name: 'Tax-Bot (CREDIT Corridor)',
+        bot2Desc: 'Faulty tape calculator. Approaches from the right whenever the ledger is unbalanced.',
+        bot3Name: 'The Auditor (Server Room)',
+        bot3Desc: 'Roving filing cabinet. Watch it on the security cameras and keep your accuracy high!',
+        n1Title: '🌙 Night 1 — Basic (2 entries)',
+        n1Desc: 'Cash, Bank, Purchases, Sales, Loans, and Depreciation.',
+        n2Title: '🌙 Night 2 — Intermediate (3 entries)',
+        n2Desc: 'VAT, Hotel/Tourism invoices, Payroll, Tax payments, and Loan installments.',
+        n3Title: '🌙 Night 3 — Advanced (4 entries)',
+        n3Desc: 'Mixed payments, Tourist tax, Profit allocation, and Dividends.',
+        optNoScare: '🛡️ Classroom Mode (No-Jumpscare)',
+        optZen: '🧘 Zen DSA Mode (Infinite power, no rush)',
+        optHints: '💡 Show VF / VE hints',
+        btnStart: '▶ START NIGHT SHIFT',
+        hudClock: 'TIME',
+        hudPower: 'POWER',
+        hudProgress: 'ENTRIES',
+        hudScore: 'SCORE',
+        btnCams: '📹 CAM',
+        btnQuit: '✖ Exit',
+        colDare: '◀ DEBIT (Left)',
+        colAvere: 'CREDIT (Right) ▶',
+        doorCloseL: '🚪 Lock DEBIT Door',
+        doorOpenL: '🔓 Open DEBIT Door',
+        doorCloseR: '🚪 Lock CREDIT Door',
+        doorOpenR: '🔓 Open CREDIT Door',
+        cardPrompt: 'RECORD THIS LINE ITEM:',
+        choiceDare: '◀ DEBIT',
+        choiceAvere: 'CREDIT ▶',
+        choiceDareSub: 'VF+ / VE− (Key A / ←)',
+        choiceAvereSub: 'VF− / VE+ (Key D / →)',
+        readyMsg: 'Ready. Choose DEBIT or CREDIT to post the entry.',
+        okMsg: '✅ Correct! Entry posted (+100 pts).',
+        txDoneMsg: '🎉 Transaction balanced (DEBIT = CREDIT)! Clock advances.',
+        errMsg: '❌ Wrong! That item belongs in {SIDE}. An automaton moves closer!',
+        doorBlockedMsg: '🛡️ Door locked! You repelled the automaton.',
+        camTitle: '📹 SECURITY MONITOR — ARCHIVE',
+        camClose: 'Close Monitor',
+        camClear: 'No movement detected.',
+        camDetected: '⚠️ MOVEMENT DETECTED: ',
+        winTitle: '🌅 06:00 AM — SHIFT COMPLETE!',
+        winText: 'You balanced all double-entry transactions and survived the night shift!',
+        failPowerTitle: '⚡ GENERATOR BLACKOUT',
+        failPowerText: 'Power ran out before 06:00 AM. Manage doors and accuracy carefully!',
+        failBotTitle: '⚠️ OFFICE BREACH!',
+        failBotText: '{BOT} reached your desk! Lock the door or answer accurately to push it back.',
+        btnRetry: '↻ Replay Shift',
+        btnMenu: '🏠 Main Menu',
+        sideD: 'DEBIT',
+        sideA: 'CREDIT',
+        footer: 'Open Educational Resource (OER) — 100% original SVG graphics & Web Audio, zero copyrighted assets. Built for Erasmus+ projects (CC BY-SA 4.0).'
+      },
+      es: {
+        brand: '🔦 Turno de Noche: Cierre Contable',
+        heroBadge: '00:00 — 06:00 · ARCHIVO CONTABLE',
+        heroTitle: 'Turno de Noche: Cierre Contable',
+        heroSub: 'Eres el contable del turno de noche. Registra correctamente los asientos de Partida Doble (DEBE / HABER) antes de las 06:00, gestiona la batería y mantén alejados a los autómatas de oficina.',
+        bot1Name: 'Libro-01 (Pasillo DEBE)',
+        bot1Desc: 'Vieja caja registradora mecánica. Avanza por la izquierda si cometes errores o tardas demasiado.',
+        bot2Name: 'Fisco-Bot (Pasillo HABER)',
+        bot2Desc: 'Calculadora de cinta defectuosa. Avanza por la derecha cuando el balance no cuadra.',
+        bot3Name: 'El Auditor (Sala Servidores)',
+        bot3Desc: 'Archivador móvil. Vigílalo en las cámaras de seguridad y mantén alta tu precisión.',
+        n1Title: '🌙 Noche 1 — Básico (2 apuntes)',
+        n1Desc: 'Caja, Bancos, Compras, Ventas, Préstamos y Amortizaciones.',
+        n2Title: '🌙 Noche 2 — Intermedio (3 apuntes)',
+        n2Desc: 'IVA, Facturas de Hotel/Turismo, Nóminas, Impuestos y Cuotas.',
+        n3Title: '🌙 Noche 3 — Avanzado (4 apuntes)',
+        n3Desc: 'Pagos mixtos, Tasa turística, Reparto de beneficios y Dividendos.',
+        optNoScare: '🛡️ Modo Aula (Sin sustos)',
+        optZen: '🧘 Modo Zen (Batería infinita, sin prisa)',
+        optHints: '💡 Mostrar pistas VF / VE',
+        btnStart: '▶ INICIAR TURNO DE NOCHE',
+        hudClock: 'HORA',
+        hudPower: 'BATERÍA',
+        hudProgress: 'ASIENTOS',
+        hudScore: 'PUNTOS',
+        btnCams: '📹 CAM',
+        btnQuit: '✖ Salir',
+        colDare: '◀ DEBE (Izq)',
+        colAvere: 'HABER (Der) ▶',
+        doorCloseL: '🚪 Cerrar Puerta DEBE',
+        doorOpenL: '🔓 Abrir Puerta DEBE',
+        doorCloseR: '🚪 Cerrar Puerta HABER',
+        doorOpenR: '🔓 Abrir Puerta HABER',
+        cardPrompt: 'REGISTRA ESTA PARTIDA:',
+        choiceDare: '◀ DEBE',
+        choiceAvere: 'HABER ▶',
+        choiceDareSub: 'VF+ / VE− (Tecla A / ←)',
+        choiceAvereSub: 'VF− / VE+ (Tecla D / →)',
+        readyMsg: 'Listo. Elige DEBE o HABER para registrar la partida.',
+        okMsg: '✅ ¡Correcto! Apunte registrado (+100 pts).',
+        txDoneMsg: '🎉 ¡Asiento cuadrado (DEBE = HABER)! El reloj avanza.',
+        errMsg: '❌ ¡Error! Esta partida iba en el {SIDE}. ¡Un autómata se acerca!',
+        doorBlockedMsg: '🛡️ ¡Puerta cerrada! Has repelido al autómata.',
+        camTitle: '📹 MONITOR DE SEGURIDAD — ARCHIVO',
+        camClose: 'Cerrar Monitor',
+        camClear: 'Sin movimiento detectado.',
+        camDetected: '⚠️ MOVIMIENTO DETECTADO: ',
+        winTitle: '🌅 06:00 AM — ¡TURNO COMPLETADO!',
+        winText: '¡Has cuadrado todos los asientos de Partida Doble y superado el turno de noche!',
+        failPowerTitle: '⚡ APAGÓN DEL GENERADOR',
+        failPowerText: 'La batería se agotó antes de las 06:00. ¡Gestiona mejor las puertas y tus respuestas!',
+        failBotTitle: '⚠️ ¡INTRUSIÓN EN LA OFICINA!',
+        failBotText: '¡{BOT} ha llegado a tu escritorio! Cierra la puerta o responde con precisión para frenarlo.',
+        btnRetry: '↻ Repetir Turno',
+        btnMenu: '🏠 Menú Principal',
+        sideD: 'DEBE',
+        sideA: 'HABER',
+        footer: 'Recurso Educativo Abierto (REA) — 100% gráficos SVG y audio Web Audio originales, sin derechos de autor de terceros. Ideal para proyectos Erasmus+ (CC BY-SA 4.0).'
+      }
+    };
+
+    // =========================================================================
+    // 4. MULTILINGUAL CERTIFIED DOUBLE-ENTRY TRANSACTIONS (DARE === AVERE)
+    // =========================================================================
+    const VAR_SIDE = { 'VF+': 'D', 'VE-': 'D', 'VF-': 'A', 'VE+': 'A' };
+
+    const TRANSACTIONS = {
+      1: [
+        {
+          desc: {
+            it: 'I soci versano € 10.000 di capitale sociale sul c/c bancario',
+            en: 'Shareholders deposit € 10,000 of share capital into the bank account',
+            es: 'Los socios ingresan € 10.000 de capital social en la cuenta bancaria'
+          },
+          rows: [
+            { acc: { it: 'Banca c/c', en: 'Bank Account', es: 'Bancos c/c' }, v: 'VF+', hint: { it: '+ Liquidità in banca', en: '+ Cash in bank', es: '+ Liquidez en banco' }, amt: 10000 },
+            { acc: { it: 'Capitale sociale', en: 'Share Capital', es: 'Capital Social' }, v: 'VE+', hint: { it: '+ Patrimonio Netto', en: '+ Equity', es: '+ Patrimonio Neto' }, amt: 10000 }
+          ]
+        },
+        {
+          desc: {
+            it: 'Acquisti merci per € 500 pagando subito in contanti',
+            en: 'Purchase goods for € 500 paying immediately in cash',
+            es: 'Compras mercaderías por € 500 pagando al contado en caja'
+          },
+          rows: [
+            { acc: { it: 'Merci c/acquisti', en: 'Purchases of Goods', es: 'Compras de mercaderías' }, v: 'VE-', hint: { it: '+ Costo d\'esercizio', en: '+ Operating expense', es: '+ Gasto del ejercicio' }, amt: 500 },
+            { acc: { it: 'Denaro in cassa', en: 'Cash on Hand', es: 'Caja (efectivo)' }, v: 'VF-', hint: { it: '− Denaro in cassa', en: '− Cash outflow', es: '− Salida de efectivo' }, amt: 500 }
+          ]
+        },
+        {
+          desc: {
+            it: 'Vendi merci incassando € 800 in contanti',
+            en: 'Sell goods collecting € 800 in cash',
+            es: 'Vendes mercaderías cobrando € 800 en efectivo'
+          },
+          rows: [
+            { acc: { it: 'Denaro in cassa', en: 'Cash on Hand', es: 'Caja (efectivo)' }, v: 'VF+', hint: { it: '+ Denaro in cassa', en: '+ Cash inflow', es: '+ Entrada de efectivo' }, amt: 800 },
+            { acc: { it: 'Merci c/vendite', en: 'Sales Revenue', es: 'Ventas de mercaderías' }, v: 'VE+', hint: { it: '+ Ricavo d\'esercizio', en: '+ Operating revenue', es: '+ Ingreso del ejercicio' }, amt: 800 }
+          ]
+        },
+        {
+          desc: {
+            it: 'Paghi un fornitore per € 900 con bonifico bancario',
+            en: 'Pay a supplier € 900 via bank transfer',
+            es: 'Pagas a un proveedor € 900 por transferencia bancaria'
+          },
+          rows: [
+            { acc: { it: 'Debiti v/fornitori', en: 'Accounts Payable', es: 'Proveedores' }, v: 'VF+', hint: { it: '− Debito verso fornitori', en: '− Liability decrease', es: '− Disminución de deuda' }, amt: 900 },
+            { acc: { it: 'Banca c/c', en: 'Bank Account', es: 'Bancos c/c' }, v: 'VF-', hint: { it: '− Denaro in banca', en: '− Bank outflow', es: '− Salida de banco' }, amt: 900 }
+          ]
+        },
+        {
+          desc: {
+            it: 'Un cliente salda una fattura da € 1.500 con bonifico',
+            en: 'A customer settles a € 1,500 invoice by bank transfer',
+            es: 'Un cliente paga una factura de € 1.500 por transferencia'
+          },
+          rows: [
+            { acc: { it: 'Banca c/c', en: 'Bank Account', es: 'Bancos c/c' }, v: 'VF+', hint: { it: '+ Denaro in banca', en: '+ Bank inflow', es: '+ Entrada en banco' }, amt: 1500 },
+            { acc: { it: 'Crediti v/clienti', en: 'Accounts Receivable', es: 'Clientes' }, v: 'VF-', hint: { it: '− Credito verso clienti', en: '− Receivable settled', es: '− Cobro de crédito' }, amt: 1500 }
+          ]
+        },
+        {
+          desc: {
+            it: 'Paghi l\'affitto del negozio di € 700 con bonifico',
+            en: 'Pay shop rent of € 700 via bank transfer',
+            es: 'Pagas el alquiler del local de € 700 por banco'
+          },
+          rows: [
+            { acc: { it: 'Fitti passivi', en: 'Rent Expense', es: 'Arrendamientos (gasto)' }, v: 'VE-', hint: { it: '+ Costo per affitto', en: '+ Rent cost', es: '+ Gasto de alquiler' }, amt: 700 },
+            { acc: { it: 'Banca c/c', en: 'Bank Account', es: 'Bancos c/c' }, v: 'VF-', hint: { it: '− Denaro in banca', en: '− Bank outflow', es: '− Salida de banco' }, amt: 700 }
+          ]
+        }
+      ],
+      2: [
+        {
+          desc: {
+            it: 'Fattura vendita merci a cliente: € 1.000 + IVA 22%',
+            en: 'Sales invoice to customer: € 1,000 + 22% VAT',
+            es: 'Factura de venta a cliente: € 1.000 + IVA 22%'
+          },
+          rows: [
+            { acc: { it: 'Crediti v/clienti', en: 'Accounts Receivable', es: 'Clientes' }, v: 'VF+', hint: { it: '+ Credito totale', en: '+ Total receivable', es: '+ Crédito total' }, amt: 1220 },
+            { acc: { it: 'Merci c/vendite', en: 'Sales Revenue', es: 'Ventas de mercaderías' }, v: 'VE+', hint: { it: '+ Ricavo di vendita', en: '+ Sales revenue', es: '+ Ingreso por venta' }, amt: 1000 },
+            { acc: { it: 'IVA ns/debito', en: 'VAT Payable', es: 'H.P. IVA repercutido' }, v: 'VF-', hint: { it: '+ Debito IVA verso Erario', en: '+ VAT owed to tax office', es: '+ Deuda de IVA' }, amt: 220 }
+          ]
+        },
+        {
+          desc: {
+            it: 'Fattura acquisto merci da fornitore: € 500 + IVA 22%',
+            en: 'Purchase invoice from supplier: € 500 + 22% VAT',
+            es: 'Factura de compra a proveedor: € 500 + IVA 22%'
+          },
+          rows: [
+            { acc: { it: 'Merci c/acquisti', en: 'Purchases of Goods', es: 'Compras de mercaderías' }, v: 'VE-', hint: { it: '+ Costo d\'esercizio', en: '+ Operating cost', es: '+ Gasto de compra' }, amt: 500 },
+            { acc: { it: 'IVA ns/credito', en: 'VAT Receivable', es: 'H.P. IVA soportado' }, v: 'VF+', hint: { it: '+ Credito IVA', en: '+ Input VAT credit', es: '+ Crédito fiscal IVA' }, amt: 110 },
+            { acc: { it: 'Debiti v/fornitori', en: 'Accounts Payable', es: 'Proveedores' }, v: 'VF-', hint: { it: '+ Debito commerciale', en: '+ Trade payable', es: '+ Deuda comercial' }, amt: 610 }
+          ]
+        },
+        {
+          desc: {
+            it: 'Hotel — Fattura soggiorno ospite: € 400 + IVA 10% (€ 40)',
+            en: 'Hotel — Guest stay invoice: € 400 + 10% VAT (€ 40)',
+            es: 'Hotel — Factura estancia huésped: € 400 + IVA 10% (€ 40)'
+          },
+          rows: [
+            { acc: { it: 'Crediti v/clienti', en: 'Guest Receivables', es: 'Clientes (huéspedes)' }, v: 'VF+', hint: { it: '+ Credito verso ospite', en: '+ Receivable from guest', es: '+ Crédito frente al huésped' }, amt: 440 },
+            { acc: { it: 'Ricavi camere', en: 'Room Revenue', es: 'Ingresos por habitaciones' }, v: 'VE+', hint: { it: '+ Ricavo alberghiero', en: '+ Hotel revenue', es: '+ Ingreso hotelero' }, amt: 400 },
+            { acc: { it: 'IVA ns/debito', en: 'VAT Payable (10%)', es: 'H.P. IVA repercutido (10%)' }, v: 'VF-', hint: { it: '+ Debito IVA 10%', en: '+ 10% VAT liability', es: '+ Deuda IVA 10%' }, amt: 40 }
+          ]
+        },
+        {
+          desc: {
+            it: 'Pagamento rata mutuo: € 800 quota capitale + € 100 interessi',
+            en: 'Loan installment payment: € 800 principal + € 100 interest',
+            es: 'Pago cuota préstamo: € 800 capital + € 100 intereses'
+          },
+          rows: [
+            { acc: { it: 'Mutui passivi', en: 'Bank Loan Payable', es: 'Deudas a L/P (Préstamo)' }, v: 'VF+', hint: { it: '− Debito residuo mutuo', en: '− Principal reduced', es: '− Reducción de capital' }, amt: 800 },
+            { acc: { it: 'Interessi passivi su mutui', en: 'Interest Expense', es: 'Intereses de deudas' }, v: 'VE-', hint: { it: '+ Costo finanziario', en: '+ Financial cost', es: '+ Gasto financiero' }, amt: 100 },
+            { acc: { it: 'Banca c/c', en: 'Bank Account', es: 'Bancos c/c' }, v: 'VF-', hint: { it: '− Addebito totale rata', en: '− Total bank outflow', es: '− Cargo total en banco' }, amt: 900 }
+          ]
+        },
+        {
+          desc: {
+            it: 'Pagamento stipendi € 2.000: € 1.500 in banca, € 500 ritenute IRPEF',
+            en: 'Payroll € 2,000: € 1,500 net via bank, € 500 income tax withheld',
+            es: 'Pago nóminas € 2.000: € 1.500 neto por banco, € 500 retención IRPF'
+          },
+          rows: [
+            { acc: { it: 'Dipendenti c/retribuzioni', en: 'Salaries Payable', es: 'Remuneraciones pendientes' }, v: 'VF+', hint: { it: '− Debito verso dipendenti', en: '− Payroll liability settled', es: '− Cancelación deuda nómina' }, amt: 2000 },
+            { acc: { it: 'Banca c/c', en: 'Bank Account', es: 'Bancos c/c' }, v: 'VF-', hint: { it: '− Bonifico netto', en: '− Net salary transfer', es: '− Transferencia neta' }, amt: 1500 },
+            { acc: { it: 'Erario c/ritenute', en: 'Tax Withholding Payable', es: 'H.P. acreedora por retenciones' }, v: 'VF-', hint: { it: '+ Debito fiscale', en: '+ Tax payable', es: '+ Deuda fiscal IRPF' }, amt: 500 }
+          ]
+        },
+        {
+          desc: {
+            it: 'Acquisto impianti € 3.000 + IVA 22% (€ 660) con fattura',
+            en: 'Purchase of machinery € 3,000 + 22% VAT (€ 660) on credit',
+            es: 'Compra de maquinaria € 3.000 + IVA 22% (€ 660) a crédito'
+          },
+          rows: [
+            { acc: { it: 'Impianti e macchinari', en: 'Plant & Machinery', es: 'Maquinaria (Inmovilizado)' }, v: 'VE-', hint: { it: '+ Costo pluriennale', en: '+ Fixed asset cost', es: '+ Inmovilizado material' }, amt: 3000 },
+            { acc: { it: 'IVA ns/credito', en: 'VAT Receivable', es: 'H.P. IVA soportado' }, v: 'VF+', hint: { it: '+ Credito IVA 22%', en: '+ 22% input VAT', es: '+ IVA soportado 22%' }, amt: 660 },
+            { acc: { it: 'Debiti v/fornitori', en: 'Suppliers of Fixed Assets', es: 'Proveedores de inmovilizado' }, v: 'VF-', hint: { it: '+ Debito fornitore', en: '+ Supplier liability', es: '+ Deuda con proveedor' }, amt: 3660 }
+          ]
+        }
+      ],
+      3: [
+        {
+          desc: {
+            it: 'Hotel — Soggiorno € 500 + IVA 10% (€ 50) + Tassa soggiorno € 12',
+            en: 'Hotel — Stay € 500 + 10% VAT (€ 50) + City Tourist Tax € 12',
+            es: 'Hotel — Estancia € 500 + IVA 10% (€ 50) + Tasa turística € 12'
+          },
+          rows: [
+            { acc: { it: 'Crediti v/clienti', en: 'Guest Receivables', es: 'Clientes (huéspedes)' }, v: 'VF+', hint: { it: '+ Totale conto ospite', en: '+ Total guest bill', es: '+ Total factura huésped' }, amt: 562 },
+            { acc: { it: 'Ricavi camere', en: 'Room Revenue', es: 'Ingresos por habitaciones' }, v: 'VE+', hint: { it: '+ Ricavo imponibile', en: '+ Taxable room revenue', es: '+ Ingreso imponible' }, amt: 500 },
+            { acc: { it: 'IVA ns/debito', en: 'VAT Payable (10%)', es: 'H.P. IVA repercutido' }, v: 'VF-', hint: { it: '+ Debito IVA 10%', en: '+ VAT liability', es: '+ Deuda IVA 10%' }, amt: 50 },
+            { acc: { it: 'Debiti imposta soggiorno', en: 'City Tax Payable', es: 'Tasa turística a pagar' }, v: 'VF-', hint: { it: '+ Debito verso il Comune', en: '+ Payable to Municipality', es: '+ Deuda con el Ayuntamiento' }, amt: 12 }
+          ]
+        },
+        {
+          desc: {
+            it: 'Vendita merci € 1.000 + IVA 22%: € 420 cassa, € 800 a credito',
+            en: 'Sale of goods € 1,000 + 22% VAT: € 420 cash, € 800 on credit',
+            es: 'Venta mercaderías € 1.000 + IVA 22%: € 420 caja, € 800 a crédito'
+          },
+          rows: [
+            { acc: { it: 'Denaro in cassa', en: 'Cash on Hand', es: 'Caja (efectivo)' }, v: 'VF+', hint: { it: '+ Incasso immediato', en: '+ Immediate cash', es: '+ Cobro inmediato' }, amt: 420 },
+            { acc: { it: 'Crediti v/clienti', en: 'Accounts Receivable', es: 'Clientes' }, v: 'VF+', hint: { it: '+ Credito residuo', en: '+ Remaining receivable', es: '+ Crédito pendiente' }, amt: 800 },
+            { acc: { it: 'Merci c/vendite', en: 'Sales Revenue', es: 'Ventas de mercaderías' }, v: 'VE+', hint: { it: '+ Ricavo di vendita', en: '+ Sales revenue', es: '+ Ingreso por ventas' }, amt: 1000 },
+            { acc: { it: 'IVA ns/debito', en: 'VAT Payable', es: 'H.P. IVA repercutido' }, v: 'VF-', hint: { it: '+ Debito IVA 22%', en: '+ 22% VAT liability', es: '+ Deuda IVA 22%' }, amt: 220 }
+          ]
+        },
+        {
+          desc: {
+            it: 'Saldo fornitore € 1.550: € 500 cassa, € 1.000 banca, € 50 abbuono attivo',
+            en: 'Settle supplier € 1,550: € 500 cash, € 1,000 bank, € 50 discount received',
+            es: 'Pago proveedor € 1.550: € 500 caja, € 1.000 banco, € 50 descuento obtenido'
+          },
+          rows: [
+            { acc: { it: 'Debiti v/fornitori', en: 'Accounts Payable', es: 'Proveedores' }, v: 'VF+', hint: { it: '− Estinzione totale debito', en: '− Full debt settled', es: '− Cancelación total deuda' }, amt: 1550 },
+            { acc: { it: 'Denaro in cassa', en: 'Cash on Hand', es: 'Caja (efectivo)' }, v: 'VF-', hint: { it: '− Contanti', en: '− Cash paid', es: '− Salida de caja' }, amt: 500 },
+            { acc: { it: 'Banca c/c', en: 'Bank Account', es: 'Bancos c/c' }, v: 'VF-', hint: { it: '− Bonifico bancario', en: '− Bank transfer', es: '− Salida de banco' }, amt: 1000 },
+            { acc: { it: 'Abbuoni e ribassi attivi', en: 'Purchase Discounts', es: 'Descuentos sobre compras' }, v: 'VE+', hint: { it: '+ Rettifica di costo', en: '+ Cost reduction', es: '+ Reducción de gasto' }, amt: 50 }
+          ]
+        },
+        {
+          desc: {
+            it: 'Riparto utile € 10.000: € 500 Riserva legale, € 500 Statutaria, € 9.000 dividendi',
+            en: 'Profit allocation € 10,000: € 500 Legal Res., € 500 Statutory Res., € 9,000 Dividends',
+            es: 'Reparto beneficio € 10.000: € 500 Res. Legal, € 500 Estatutaria, € 9.000 Dividendos'
+          },
+          rows: [
+            { acc: { it: 'Utile d\'esercizio', en: 'Net Profit', es: 'Resultado del ejercicio' }, v: 'VE-', hint: { it: 'Destinazione utile', en: 'Profit distribution', es: 'Aplicación del resultado' }, amt: 10000 },
+            { acc: { it: 'Riserva legale', en: 'Legal Reserve', es: 'Reserva legal' }, v: 'VE+', hint: { it: '+ Riserva obbligatoria', en: '+ Mandatory reserve', es: '+ Reserva obligatoria' }, amt: 500 },
+            { acc: { it: 'Riserva statutaria', en: 'Statutory Reserve', es: 'Reserva estatutaria' }, v: 'VE+', hint: { it: '+ Riserva da statuto', en: '+ Statutory reserve', es: '+ Reserva estatutaria' }, amt: 500 },
+            { acc: { it: 'Azionisti c/dividendi', en: 'Dividends Payable', es: 'Dividendo activo a pagar' }, v: 'VF-', hint: { it: '+ Debito verso azionisti', en: '+ Payable to shareholders', es: '+ Deuda con accionistas' }, amt: 9000 }
+          ]
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 5. GAME STATE & ENGINE
+    // =========================================================================
+    let selectedNight = 1;
+    let state = {
+      running: false,
+      power: 100,
+      score: 0,
+      txIndex: 0,
+      rowIndex: 0,
+      txList: [],
+      sumDare: 0,
+      sumAvere: 0,
+      doorLeft: false,
+      doorRight: false,
+      camsOpen: false,
+      activeCam: '1A',
+      mastroPos: 0,   // 0=Hall, 1=Corridor, 2=Door, 3=Breach
+      fiscoPos: 0,    // 0=Hall, 1=Corridor, 2=Door, 3=Breach
+      revisorePos: 0, // 0=Server, 1=Hall, 2=Alert
+      timerId: null
+    };
+
+    function t(key) {
+      return I18N[currentLang][key] || I18N.it[key] || key;
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      applyTranslations();
+      if (state.running) renderCurrentCard();
+    }
+
+    function applyTranslations() {
+      const map = {
+        'ui-brand': 'brand',
+        'ui-hero-badge': 'heroBadge',
+        'ui-hero-title': 'heroTitle',
+        'ui-hero-sub': 'heroSub',
+        'ui-bot1-name': 'bot1Name',
+        'ui-bot1-desc': 'bot1Desc',
+        'ui-bot2-name': 'bot2Name',
+        'ui-bot2-desc': 'bot2Desc',
+        'ui-bot3-name': 'bot3Name',
+        'ui-bot3-desc': 'bot3Desc',
+        'ui-n1-title': 'n1Title',
+        'ui-n1-desc': 'n1Desc',
+        'ui-n2-title': 'n2Title',
+        'ui-n2-desc': 'n2Desc',
+        'ui-n3-title': 'n3Title',
+        'ui-n3-desc': 'n3Desc',
+        'ui-opt-noscare': 'optNoScare',
+        'ui-opt-zen': 'optZen',
+        'ui-opt-hints': 'optHints',
+        'ui-btn-start': 'btnStart',
+        'ui-hud-clock': 'hudClock',
+        'ui-hud-power': 'hudPower',
+        'ui-hud-progress': 'hudProgress',
+        'ui-hud-score': 'hudScore',
+        'ui-btn-cams': 'btnCams',
+        'ui-btn-quit': 'btnQuit',
+        'ui-col-dare': 'colDare',
+        'ui-col-avere': 'colAvere',
+        'ui-card-prompt': 'cardPrompt',
+        'ui-choice-dare': 'choiceDare',
+        'ui-choice-avere': 'choiceAvere',
+        'ui-choice-dare-sub': 'choiceDareSub',
+        'ui-choice-avere-sub': 'choiceAvereSub',
+        'ui-cam-title': 'camTitle',
+        'ui-cam-close': 'camClose',
+        'ui-btn-retry': 'btnRetry',
+        'ui-btn-menu': 'btnMenu',
+        'ui-footer': 'footer'
+      };
+      for (const [id, key] of Object.entries(map)) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = t(key);
+      }
+      updateDoorButtons();
+    }
+
+    function selectNight(n) {
+      selectedNight = n;
+      document.querySelectorAll('.night-card').forEach(c => c.classList.toggle('active', Number(c.dataset.night) === n));
+    }
+
+    function startGame() {
+      clearInterval(state.timerId);
+      const list = [...TRANSACTIONS[selectedNight]];
+      state = {
+        running: true,
+        power: 100,
+        score: 0,
+        txIndex: 0,
+        rowIndex: 0,
+        txList: list,
+        sumDare: 0,
+        sumAvere: 0,
+        doorLeft: false,
+        doorRight: false,
+        camsOpen: false,
+        activeCam: '1A',
+        mastroPos: 0,
+        fiscoPos: 0,
+        revisorePos: 0,
+        timerId: null
+      };
+
+      document.getElementById('overlay').classList.add('hidden');
+      document.getElementById('screen-start').classList.add('hidden');
+      document.getElementById('screen-game').classList.remove('hidden');
+      document.getElementById('cam-panel').classList.add('hidden');
+      document.getElementById('entries-dare').innerHTML = '';
+      document.getElementById('entries-avere').innerHTML = '';
+
+      setFeedback(t('readyMsg'), '');
+      updateHud();
+      updateDoorsUI();
+      updateBotsUI();
+      renderCurrentCard();
+
+      state.timerId = setInterval(gameTick, 1000);
+    }
+
+    function quitToMenu() {
+      clearInterval(state.timerId);
+      state.running = false;
+      document.getElementById('overlay').classList.add('hidden');
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-start').classList.remove('hidden');
+    }
+
+    function gameTick() {
+      if (!state.running) return;
+      const isZen = document.getElementById('chk-zen').checked;
+      if (isZen) return;
+
+      // Power drain
+      let drain = 0.6;
+      if (state.doorLeft) drain += 1.4;
+      if (state.doorRight) drain += 1.4;
+      if (state.camsOpen) drain += 0.9;
+      state.power = Math.max(0, state.power - drain);
+
+      if (state.power <= 0) {
+        endGame(false, 'power');
+        return;
+      }
+
+      // Gentle automaton movement chance based on night difficulty
+      const moveChance = 0.14 + (selectedNight * 0.05);
+      if (Math.random() < moveChance) {
+        advanceBot('mastro');
+      }
+      if (Math.random() < moveChance) {
+        advanceBot('fisco');
+      }
+      if (Math.random() < 0.12) {
+        state.revisorePos = (state.revisorePos + 1) % 3;
+      }
+
+      updateHud();
+      updateBotsUI();
+      if (state.camsOpen) renderCamFeed();
+    }
+
+    function advanceBot(which) {
+      if (which === 'mastro') {
+        if (state.mastroPos < 2) {
+          state.mastroPos++;
+        } else {
+          if (state.doorLeft) {
+            state.mastroPos = 0;
+            sfxDoor();
+            setFeedback(t('doorBlockedMsg'), 'ok');
+          } else {
+            endGame(false, 'mastro');
+          }
+        }
+      } else {
+        if (state.fiscoPos < 2) {
+          state.fiscoPos++;
+        } else {
+          if (state.doorRight) {
+            state.fiscoPos = 0;
+            sfxDoor();
+            setFeedback(t('doorBlockedMsg'), 'ok');
+          } else {
+            endGame(false, 'fisco');
+          }
+        }
+      }
+    }
+
+    function renderCurrentCard() {
+      const tx = state.txList[state.txIndex];
+      const row = tx.rows[state.rowIndex];
+      const showHints = document.getElementById('chk-hints').checked;
+
+      document.getElementById('tx-tag').textContent = `TERMINAL // #${state.txIndex + 1} (${state.rowIndex + 1}/${tx.rows.length})`;
+      document.getElementById('tx-desc').textContent = tx.desc[currentLang];
+      document.getElementById('card-account').textContent = row.acc[currentLang];
+      document.getElementById('card-amount').textContent = '€ ' + row.amt.toLocaleString('it-IT');
+      document.getElementById('card-hint').textContent = showHints ? row.hint[currentLang] : '';
+      const varEl = document.getElementById('card-var');
+      varEl.textContent = row.v;
+      varEl.classList.toggle('hidden', !showHints);
+    }
+
+    function answer(side) {
+      if (!state.running) return;
+      const tx = state.txList[state.txIndex];
+      const row = tx.rows[state.rowIndex];
+      const expected = VAR_SIDE[row.v];
+      const isZen = document.getElementById('chk-zen').checked;
+
+      if (side === expected) {
+        sfxOk();
+        state.score += 100;
+        if (!isZen) state.power = Math.min(100, state.power + 3);
+
+        // Push back bots slightly on correct answer
+        if (side === 'D' && state.mastroPos > 0) state.mastroPos--;
+        if (side === 'A' && state.fiscoPos > 0) state.fiscoPos--;
+
+        // Add chip to column
+        const chip = document.createElement('div');
+        chip.className = 'entry-chip ' + (side === 'D' ? 'dare' : 'avere');
+        chip.innerHTML = `<span>${row.acc[currentLang]}</span><strong>€ ${row.amt.toLocaleString('it-IT')}</strong>`;
+        if (side === 'D') {
+          state.sumDare += row.amt;
+          document.getElementById('entries-dare').appendChild(chip);
+        } else {
+          state.sumAvere += row.amt;
+          document.getElementById('entries-avere').appendChild(chip);
+        }
+
+        state.rowIndex++;
+        if (state.rowIndex >= tx.rows.length) {
+          state.txIndex++;
+          state.rowIndex = 0;
+          setFeedback(t('txDoneMsg'), 'ok');
+          if (state.txIndex >= state.txList.length) {
+            updateHud();
+            endGame(true);
+            return;
+          }
+          // Reset columns for next transaction
+          setTimeout(() => {
+            if (!state.running) return;
+            state.sumDare = 0;
+            state.sumAvere = 0;
+            document.getElementById('entries-dare').innerHTML = '';
+            document.getElementById('entries-avere').innerHTML = '';
+            updateHud();
+            renderCurrentCard();
+          }, 550);
+        } else {
+          setFeedback(t('okMsg'), 'ok');
+          renderCurrentCard();
+        }
+      } else {
+        sfxErr();
+        if (!isZen) {
+          state.power = Math.max(0, state.power - 8);
+          advanceBot(expected === 'D' ? 'mastro' : 'fisco');
+        }
+        const sideLabel = expected === 'D' ? t('sideD') : t('sideA');
+        setFeedback(t('errMsg').replace('{SIDE}', sideLabel), 'err');
+      }
+
+      updateHud();
+      updateBotsUI();
+    }
+
+    function toggleDoor(which) {
+      if (!state.running) return;
+      sfxDoor();
+      if (which === 'left') state.doorLeft = !state.doorLeft;
+      else state.doorRight = !state.doorRight;
+      updateDoorsUI();
+    }
+
+    function updateDoorsUI() {
+      document.getElementById('door-left').classList.toggle('closed', state.doorLeft);
+      document.getElementById('door-right').classList.toggle('closed', state.doorRight);
+      updateDoorButtons();
+    }
+
+    function updateDoorButtons() {
+      const bL = document.getElementById('btn-door-left');
+      const bR = document.getElementById('btn-door-right');
+      if (bL) {
+        bL.textContent = state.doorLeft ? t('doorOpenL') : t('doorCloseL');
+        bL.classList.toggle('btn-active', state.doorLeft);
+      }
+      if (bR) {
+        bR.textContent = state.doorRight ? t('doorOpenR') : t('doorCloseR');
+        bR.classList.toggle('btn-active', state.doorRight);
+      }
+    }
+
+    function updateBotsUI() {
+      // Mastro-01 (Left)
+      const stageM = document.getElementById('stage-mastro');
+      const scaleM = state.mastroPos === 0 ? 0.5 : state.mastroPos === 1 ? 0.8 : 1.15;
+      const opM = state.mastroPos === 0 ? 0.25 : state.mastroPos === 1 ? 0.65 : 1;
+      stageM.innerHTML = svgMastro(96, state.mastroPos === 2);
+      stageM.style.transform = `scale(${scaleM})`;
+      stageM.style.opacity = opM;
+      document.getElementById('panel-left').classList.toggle('alert', state.mastroPos === 2 && !state.doorLeft);
+      renderDots('dots-mastro', state.mastroPos);
+
+      // Fisco-Bot (Right)
+      const stageF = document.getElementById('stage-fisco');
+      const scaleF = state.fiscoPos === 0 ? 0.5 : state.fiscoPos === 1 ? 0.8 : 1.15;
+      const opF = state.fiscoPos === 0 ? 0.25 : state.fiscoPos === 1 ? 0.65 : 1;
+      stageF.innerHTML = svgFisco(96, state.fiscoPos === 2);
+      stageF.style.transform = `scale(${scaleF})`;
+      stageF.style.opacity = opF;
+      document.getElementById('panel-right').classList.toggle('alert', state.fiscoPos === 2 && !state.doorRight);
+      renderDots('dots-fisco', state.fiscoPos);
+    }
+
+    function renderDots(elId, pos) {
+      const el = document.getElementById(elId);
+      el.innerHTML = '';
+      for (let i = 0; i < 3; i++) {
+        const d = document.createElement('span');
+        d.className = 'dot' + (i <= pos ? (pos === 2 ? ' danger' : ' on') : '');
+        el.appendChild(d);
+      }
+    }
+
+    function updateHud() {
+      const total = state.txList.length || 1;
+      const hour = Math.min(6, Math.floor((state.txIndex / total) * 6));
+      document.getElementById('hud-clock').textContent = `0${hour}:00`;
+
+      const pEl = document.getElementById('hud-power');
+      const isZen = document.getElementById('chk-zen').checked;
+      pEl.textContent = isZen ? '∞' : `${Math.ceil(state.power)}%`;
+      pEl.className = 'hud-val' + (!isZen && state.power < 25 ? ' err' : !isZen && state.power < 50 ? ' warn' : '');
+
+      document.getElementById('hud-progress').textContent = `${state.txIndex}/${total}`;
+      document.getElementById('hud-score').textContent = state.score;
+      document.getElementById('sum-dare').textContent = '€ ' + state.sumDare.toLocaleString('it-IT');
+      document.getElementById('sum-avere').textContent = '€ ' + state.sumAvere.toLocaleString('it-IT');
+    }
+
+    function setFeedback(msg, type) {
+      const el = document.getElementById('feedback-box');
+      el.textContent = msg;
+      el.className = 'feedback' + (type ? ' ' + type : '');
+    }
+
+    // Cameras
+    function toggleCameras() {
+      if (!state.running) return;
+      sfxCam();
+      state.camsOpen = !state.camsOpen;
+      document.getElementById('cam-panel').classList.toggle('hidden', !state.camsOpen);
+      if (state.camsOpen) renderCamFeed();
+    }
+
+    function selectCam(cam) {
+      sfxCam();
+      state.activeCam = cam;
+      ['1A', '2A', '2B', '3'].forEach(c => {
+        document.getElementById('btn-cam-' + c).classList.toggle('btn-active', c === cam);
+      });
+      renderCamFeed();
+    }
+
+    function renderCamFeed() {
+      document.getElementById('cam-label').textContent = 'CAM ' + state.activeCam;
+      const vis = document.getElementById('cam-visual');
+      const st = document.getElementById('cam-status');
+      let found = [];
+      let svgs = '';
+
+      if (state.activeCam === '1A') {
+        if (state.mastroPos === 0) { found.push('Mastro-01'); svgs += svgMastro(72, false); }
+        if (state.fiscoPos === 0) { found.push('Fisco-Bot'); svgs += svgFisco(72, false); }
+      } else if (state.activeCam === '2A') {
+        if (state.mastroPos >= 1) { found.push('Mastro-01'); svgs += svgMastro(84, state.mastroPos === 2); }
+      } else if (state.activeCam === '2B') {
+        if (state.fiscoPos >= 1) { found.push('Fisco-Bot'); svgs += svgFisco(84, state.fiscoPos === 2); }
+      } else if (state.activeCam === '3') {
+        found.push('Revisore');
+        svgs += svgRevisore(80, state.revisorePos === 2);
+      }
+
+      vis.innerHTML = svgs || '<div style="opacity:0.35; font-size:28px;">[ SIGNAL OK ]</div>';
+      st.textContent = found.length ? (t('camDetected') + found.join(', ')) : t('camClear');
+    }
+
+    function endGame(won, reason = '') {
+      clearInterval(state.timerId);
+      state.running = false;
+      const noScare = document.getElementById('chk-no-scare').checked;
+      const card = document.getElementById('overlay-card');
+      card.classList.remove('shake');
+
+      if (won) {
+        sfxWin();
+        document.getElementById('overlay-svg').innerHTML = '<div style="font-size:54px;">🌅</div>';
+        document.getElementById('overlay-title').textContent = t('winTitle');
+        document.getElementById('overlay-text').textContent = t('winText');
+      } else {
+        sfxFail(noScare);
+        if (!noScare) card.classList.add('shake');
+        if (reason === 'power') {
+          document.getElementById('overlay-svg').innerHTML = '<div style="font-size:54px;">⚡</div>';
+          document.getElementById('overlay-title').textContent = t('failPowerTitle');
+          document.getElementById('overlay-text').textContent = t('failPowerText');
+        } else {
+          const isMastro = reason === 'mastro';
+          document.getElementById('overlay-svg').innerHTML = isMastro ? svgMastro(110, true) : svgFisco(110, true);
+          document.getElementById('overlay-title').textContent = t('failBotTitle');
+          document.getElementById('overlay-text').textContent = t('failBotText').replace('{BOT}', isMastro ? 'Mastro-01' : 'Fisco-Bot');
+        }
+      }
+
+      document.getElementById('overlay-stats').textContent = `${t('hudScore')}: ${state.score} · ${t('hudProgress')}: ${state.txIndex}/${state.txList.length}`;
+      document.getElementById('overlay').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 6. UDL / DSA & CONTROLS
+    // =========================================================================
+    function toggleUdlBar() { document.getElementById('udl-bar').classList.toggle('hidden'); }
+    function setFont(f) { document.body.dataset.font = f; }
+    function setTheme(th) { document.body.dataset.theme = th; }
+    function toggleSpacing() { document.body.classList.toggle('udl-spacing'); }
+    function toggleRuler() { document.body.classList.toggle('udl-ruler'); }
+    function applyDsaPreset() {
+      setFont('dyslexic');
+      document.getElementById('sel-font').value = 'dyslexic';
+      document.body.classList.add('udl-spacing');
+      document.getElementById('chk-zen').checked = true;
+      document.getElementById('chk-no-scare').checked = true;
+    }
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('ui-btn-audio').textContent = isMuted ? '🔇 Audio OFF' : '🔊 Audio ON';
+    }
+
+    document.addEventListener('mousemove', (e) => {
+      const r = document.getElementById('reading-ruler');
+      if (document.body.classList.contains('udl-ruler')) {
+        r.style.top = (e.clientY - 19) + 'px';
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!state.running) return;
+      if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') answer('D');
+      if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') answer('A');
+      if (e.key.toLowerCase() === 'q') toggleDoor('left');
+      if (e.key.toLowerCase() === 'e') toggleDoor('right');
+      if (e.key.toLowerCase() === 'c') toggleCameras();
+    });
+
+    // Init cast SVGs & translations
+    document.getElementById('svg-cast-mastro').innerHTML = svgMastro(62, false);
+    document.getElementById('svg-cast-fisco').innerHTML = svgFisco(62, false);
+    document.getElementById('svg-cast-revisore').innerHTML = svgRevisore(62, false);
+    applyTranslations();
+  </script>
+</body>
+</html>
