@@ -1677,6 +1677,86 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true, id: auditId, stato, grant_unlocked: grantUnlocked, codice_verifica: codiceVerifica });
     }
 
+    if (action === 'variazioni_societa_submit') {
+      const cls = codiceClasse || cleanCode(body.codice_classe);
+      const stud = String(body.codice_studente || codiceStudente || '').trim().toUpperCase().slice(0, 40);
+      if (!cls || !stud) return res.status(400).json({ error: 'Codice Classe e Codice Studente obbligatori.' });
+
+      const puntiTot = Math.max(0, Math.min(20000, parseInt(body.punti_totali, 10) || 0));
+      const puntiArc = Math.max(0, Math.min(15000, parseInt(body.punti_arcade, 10) || 0));
+      const puntiBil = Math.max(0, Math.min(5000, parseInt(body.punti_bilancia, 10) || 0));
+      const carteOk = Math.max(0, Math.min(30, parseInt(body.carte_ok, 10) || 0));
+      const carteTot = Math.max(1, Math.min(30, parseInt(body.carte_tot, 10) || 18));
+      const bilOk = Math.max(0, Math.min(10, parseInt(body.bilancia_ok, 10) || 0));
+      const maxCombo = Math.max(0, Math.min(30, parseInt(body.max_combo, 10) || 0));
+      const tempoSec = Math.max(0, Math.min(7200, parseInt(body.tempo_sec, 10) || 0));
+      const auditId = genId();
+
+      try {
+        await sbFetch(cfg, 'audit_log', 'POST', '', {
+          id: auditId,
+          app: 'contascuola',
+          codice_classe: cls,
+          codice_studente: stud,
+          azienda_nome: 'Società Variazioni Rush (4ª AFM)',
+          azione: 'LAB_VARIAZIONI_SOCIETA_GAME',
+          categoria: 'CREA',
+          descrizione: `🏛️ Società Variazioni Rush (4ª AFM) · ${puntiTot} pt (Arcade ${puntiArc} + Bilancia ${puntiBil}) · Carte ${carteOk}/${carteTot} · Bilancia ${bilOk}/4 · Max Combo ×${maxCombo} · Tempo ${tempoSec}s`,
+          snapshot: {
+            punti_totali: puntiTot,
+            punti_arcade: puntiArc,
+            punti_bilancia: puntiBil,
+            carte_ok: carteOk,
+            carte_tot: carteTot,
+            bilancia_ok: bilOk,
+            max_combo: maxCombo,
+            tempo_sec: tempoSec
+          }
+        });
+      } catch (err) {
+        return res.status(503).json({ error: 'Errore salvataggio punteggio Società Rush: ' + err.message });
+      }
+      return res.status(200).json({ ok: true, id: auditId, punti_totali: puntiTot });
+    }
+
+    if (action === 'variazioni_societa_leaderboard') {
+      const cls = codiceClasse || cleanCode(body.codice_classe);
+      if (!cls) return res.status(400).json({ error: 'Codice Classe obbligatorio.' });
+      try {
+        const raw = await sbFetch(
+          cfg,
+          'audit_log',
+          'GET',
+          `app=eq.contascuola&azione=eq.LAB_VARIAZIONI_SOCIETA_GAME&codice_classe=eq.${encodeURIComponent(cls)}&order=created_at.desc&limit=300`
+        );
+        const bestByStud = {};
+        (raw || []).forEach((r) => {
+          const st = cleanCode(r.codice_studente);
+          if (!st) return;
+          const s = r.snapshot || {};
+          const punti = Number(s.punti_totali) || 0;
+          const tempo = Number(s.tempo_sec) || 9999;
+          const prev = bestByStud[st];
+          if (!prev || punti > prev.punti || (punti === prev.punti && tempo < prev.tempo_sec)) {
+            bestByStud[st] = {
+              studente: st,
+              punti,
+              carte_ok: Number(s.carte_ok) || 0,
+              carte_tot: Number(s.carte_tot) || 18,
+              bilancia_ok: Number(s.bilancia_ok) || 0,
+              max_combo: Number(s.max_combo) || 0,
+              tempo_sec: Number(s.tempo_sec) || 0,
+              ora: r.created_at ? new Date(r.created_at).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : '—'
+            };
+          }
+        });
+        const rows = Object.values(bestByStud).sort((a, b) => (b.punti - a.punti) || (a.tempo_sec - b.tempo_sec));
+        return res.status(200).json({ ok: true, rows });
+      } catch (err) {
+        return res.status(503).json({ error: 'Errore lettura Podio Società Rush: ' + err.message });
+      }
+    }
+
     return res.status(400).json({ error: 'Azione non supportata: ' + action });
   } catch (err) {
     return res.status(500).json({ error: err.message || String(err) });
