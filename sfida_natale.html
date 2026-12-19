@@ -262,9 +262,26 @@
         </button>
       </div>
 
+      <div class="grid-2">
+        <label class="track-card active" id="mode-std-lbl" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;" onclick="selectRunMode(false)">
+          <input type="radio" name="run-mode" id="rad-std" checked style="margin-top:4px;" />
+          <div>
+            <div style="font-size:13.5px;font-weight:800;color:var(--pine);">🏆 Percorso Standard — Grant +1 Punto Bonus</div>
+            <div style="font-size:12px;color:var(--muted);">Completi i calcoli in autonomia (0 facilitazioni, ≤ 2 errori) per sbloccare l’Attestato Grant +1 Punto.</div>
+          </div>
+        </label>
+        <label class="track-card" id="mode-fac-lbl" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;" onclick="selectRunMode(true)">
+          <input type="radio" name="run-mode" id="rad-fac" style="margin-top:4px;" />
+          <div>
+            <div style="font-size:13.5px;font-weight:800;color:var(--navy);">🧩 Percorso Facilitato — con Format Guidati di Calcolo</div>
+            <div style="font-size:12px;color:var(--muted);">Sblocca i <strong>Format di Calcolo passo-passo</strong> su ogni tappa (ideale per non bloccarsi o per misure compensative PDP/DSA!).</div>
+          </div>
+        </label>
+      </div>
+
       <div class="grid-3" style="align-items:end;">
         <div>
-          <label class="label" for="inp-cls">Codice Classe (es. 3ATUR oppure 4AAFM)</label>
+          <label class="label" for="inp-cls">Codice Classe (es. 3ATUR oppure 4G-AFM)</label>
           <input id="inp-cls" class="input mono" style="text-transform:uppercase;" placeholder="es. 3ATUR" value="3ATUR" />
         </div>
         <div>
@@ -322,6 +339,19 @@
         <button class="btn btn-ghost btn-sm" onclick="closeModal('schede-modal')">Chiudi ✕</button>
       </div>
       <div class="modal-body stack" id="schede-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE FORMAT DI CALCOLO FACILITATO ==================== -->
+  <div id="format-modal" class="modal-bg hidden no-print" onclick="if(event.target===this) closeModal('format-modal')">
+    <div class="modal-box" style="max-width:980px;">
+      <div class="modal-hdr" style="background:linear-gradient(135deg,#0f766e,#1e3a8a);">
+        <strong>🧮 Format Guidato di Calcolo Passo-Passo (3ª TUR &amp; 4ª AFM)</strong>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('format-modal')">Chiudi ✕</button>
+      </div>
+      <div style="padding:0;height:74vh;">
+        <iframe id="format-iframe" src="about:blank" title="Format Guidati di Calcolo" style="width:100%;height:100%;border:0;"></iframe>
+      </div>
     </div>
   </div>
 
@@ -513,6 +543,7 @@
       stud: '',
       varCode: 'A',
       started: false,
+      facilitato: false,
       stageIdx: 0,
       done: new Set(),
       errors: 0,
@@ -540,6 +571,7 @@
           done: Array.from(state.done),
           errors: state.errors,
           aidsUsed: state.aidsUsed,
+          facilitato: state.facilitato,
           stageIdx: state.stageIdx,
           tourSelected: Array.from(state.tourSelected),
           concChoice: state.concChoice
@@ -556,6 +588,7 @@
         state.done = new Set(Array.isArray(d.done) ? d.done : []);
         state.errors = Number(d.errors) || 0;
         state.aidsUsed = Number(d.aidsUsed) || 0;
+        if (typeof d.facilitato === 'boolean') state.facilitato = d.facilitato;
         state.stageIdx = Number(d.stageIdx) || 0;
         if (Array.isArray(d.tourSelected) && d.tourSelected.length) state.tourSelected = new Set(d.tourSelected);
         state.concChoice = d.concChoice || null;
@@ -565,15 +598,25 @@
 
     function getV() { return VARIANTS[state.track][state.varCode]; }
     function getTotalStages() { return state.track === 'turismo' ? 5 : 6; }
-    function isGrantEligible() { return state.aidsUsed === 0 && state.errors <= 2; }
+    function isGrantEligible() { return !state.facilitato && state.aidsUsed === 0 && state.errors <= 2; }
+
+    function selectRunMode(isFac) {
+      state.facilitato = Boolean(isFac);
+      document.getElementById('mode-std-lbl')?.classList.toggle('active', !state.facilitato);
+      document.getElementById('mode-fac-lbl')?.classList.toggle('active', state.facilitato);
+      const rStd = document.getElementById('rad-std');
+      const rFac = document.getElementById('rad-fac');
+      if (rStd) rStd.checked = !state.facilitato;
+      if (rFac) rFac.checked = state.facilitato;
+    }
 
     function selectTrack(tr) {
       state.track = tr;
       document.getElementById('pick-turismo').classList.toggle('active', tr === 'turismo');
       document.getElementById('pick-afm').classList.toggle('active', tr === 'afm');
       const clsInp = document.getElementById('inp-cls');
-      if (clsInp && (!clsInp.value || clsInp.value === '3ATUR' || clsInp.value === '4AAFM')) {
-        clsInp.value = tr === 'turismo' ? '3ATUR' : '4AAFM';
+      if (clsInp && (!clsInp.value || clsInp.value === '3ATUR' || clsInp.value === '4AAFM' || clsInp.value === '4G-AFM')) {
+        clsInp.value = tr === 'turismo' ? '3ATUR' : '4G-AFM';
       }
     }
 
@@ -596,15 +639,18 @@
       const fb = document.getElementById('lobby-fb');
       if (!cls || !stud) {
         fb.classList.remove('hidden'); fb.className = 'fb fb-err';
-        fb.textContent = '⚠️ Inserisci Codice Classe (es. 3ATUR o 4AAFM) e il tuo Codice Studente anonimo per iniziare!';
+        fb.textContent = '⚠️ Inserisci Codice Classe (es. 3ATUR o 4G-AFM) e il tuo Codice Studente anonimo per iniziare!';
         return;
       }
       fb.classList.add('hidden');
+      const chosenFac = Boolean(document.getElementById('rad-fac')?.checked);
       state.cls = cls; state.stud = stud;
       state.varCode = pickVariant(stud);
       state.started = true;
+      state.facilitato = chosenFac;
       state.done = new Set(); state.errors = 0; state.aidsUsed = 0; state.stageIdx = 0; state.cloudSaved = false;
       loadProgress();
+      if (chosenFac) state.facilitato = true;
       document.getElementById('lobby-view').classList.add('hidden');
       document.getElementById('cert-view').classList.add('hidden');
       document.getElementById('challenge-view').classList.remove('hidden');
@@ -612,8 +658,8 @@
     }
 
     function restartCleanChallenge() {
-      if (!window.confirm('Vuoi azzerare i progressi di questa sfida per riprovare da capo a conquistare il GRANT +1 Punto (0 aiuti, ≤ 2 errori)?')) return;
-      state.done = new Set(); state.errors = 0; state.aidsUsed = 0; state.stageIdx = 0; state.cloudSaved = false;
+      if (!window.confirm('Vuoi azzerare i progressi di questa sfida per riprovare da capo in modalità Standard (Grant +1 Punto: 0 aiuti, ≤ 2 errori)?')) return;
+      state.done = new Set(); state.errors = 0; state.aidsUsed = 0; state.facilitato = false; state.stageIdx = 0; state.cloudSaved = false;
       try { localStorage.removeItem(getStorageKey()); } catch (_) {}
       renderChallenge();
     }
@@ -629,6 +675,9 @@
       if (isGrantEligible()) {
         pill.className = 'grant-pill grant-on';
         pill.textContent = '🏆 GRANT +1 ATTIVO';
+      } else if (state.facilitato) {
+        pill.className = 'grant-pill grant-off';
+        pill.textContent = '🧩 Percorso Facilitato';
       } else {
         pill.className = 'grant-pill grant-off';
         pill.textContent = '🎄 Modalità Allenamento';
@@ -1132,7 +1181,8 @@
           <h2 style="margin:0;font-size:17.5px;">${spec.icon} ${spec.title}</h2>
           <div class="row-wrap">
             <button type="button" class="btn btn-sm" onclick="speakText(document.getElementById('st-story').innerText)">🔊 Ascolta</button>
-            <button type="button" class="btn btn-gold btn-sm" onclick="revealStageHint()">💡 Indizio (disattiva Grant +1)</button>
+            <button type="button" class="btn btn-navy btn-sm" onclick="openStageFormatModal()">🧮 Format di Calcolo${state.facilitato ? ' (Attivo)' : ''}</button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="revealStageHint()">💡 Indizio${state.facilitato ? '' : ' (disattiva Grant +1)'}</button>
           </div>
         </div>
 
@@ -1177,10 +1227,37 @@
       `;
     }
 
+    function getFormatToolForStage() {
+      if (state.track === 'turismo') {
+        if (state.stageIdx === 4) return 'iva';
+        return 'hotel';
+      }
+      if (state.stageIdx === 1) return 'notaio';
+      if (state.stageIdx === 2 || state.stageIdx === 3) return 'plusminus';
+      if (state.stageIdx === 4) return 'riparto';
+      if (state.stageIdx === 5) return 'perdita';
+      return 'notaio';
+    }
+
+    function openStageFormatModal() {
+      if (!state.facilitato && state.started && state.done.size < getTotalStages()) {
+        if (!window.confirm('Aprire il Format Guidato di Calcolo attiva il «Percorso Facilitato / Compensativo» (disattivando il Grant +1 Standard, ma registrando comunque il completamento in Console Docente). Vuoi aprirlo?')) {
+          return;
+        }
+        state.facilitato = true;
+        recordAid('format_calcolo');
+      }
+      const tool = getFormatToolForStage();
+      const mode = state.facilitato ? 'assist' : 'guided';
+      const iframe = document.getElementById('format-iframe');
+      if (iframe) iframe.src = `./format_calcolo.html?tool=${encodeURIComponent(tool)}&mode=${mode}&embed=1`;
+      document.getElementById('format-modal')?.classList.remove('hidden');
+    }
+
     function revealStageHint() {
       const box = document.getElementById('st-hint');
       if (box && box.classList.contains('hidden')) {
-        if (state.aidsUsed === 0 && !window.confirm('Attenzione: aprire un indizio durante la sfida disattiva il GRANT +1 Punto Bonus (passi in modalità Allenamento Guidato). Vuoi aprire comunque l’indizio?')) {
+        if (!state.facilitato && state.aidsUsed === 0 && !window.confirm('Attenzione: aprire un indizio durante la sfida disattiva il GRANT +1 Punto Bonus (passi in modalità Allenamento Guidato). Vuoi aprire comunque l’indizio?')) {
           return;
         }
         recordAid('hint');
@@ -1254,6 +1331,7 @@
           body: JSON.stringify({
             action: 'sfida_natale_submit',
             stato: 'checkpoint',
+            facilitato: state.facilitato,
             codice_classe: state.cls,
             codice_studente: state.stud,
             percorso: state.track,
@@ -1291,6 +1369,7 @@
           body: JSON.stringify({
             action: 'sfida_natale_submit',
             stato: 'parziale',
+            facilitato: state.facilitato,
             codice_classe: state.cls,
             codice_studente: state.stud,
             percorso: state.track,
@@ -1321,11 +1400,11 @@
     // ATTESTATO UFFICIALE GRANT +1 PUNTO BONUS + REGISTRAZIONE CLOUD
     // =========================================================================
     function buildVerificationCode() {
-      const base = `${state.track}|${state.cls}|${state.stud}|${state.varCode}|${state.aidsUsed}|${state.errors}`;
+      const base = `${state.track}|${state.cls}|${state.stud}|${state.varCode}|${state.aidsUsed}|${state.errors}|${state.facilitato ? 1 : 0}`;
       let h = 2166136261;
       for (let i = 0; i < base.length; i++) h = Math.imul(h ^ base.charCodeAt(i), 16777619);
       const hex = (h >>> 0).toString(16).toUpperCase().padStart(6, '0').slice(0, 6);
-      const tag = isGrantEligible() ? 'GRANT1' : 'TRAIN';
+      const tag = isGrantEligible() ? 'GRANT1' : (state.facilitato ? 'FACIL' : 'TRAIN');
       return `XMAS26-${tag}-${state.stud.replace(/[^A-Z0-9]/g, '').slice(0, 6)}-${hex}`;
     }
 
@@ -1336,13 +1415,16 @@
         ? '3ª Turismo · Agriturismo, Eco-Resort, Tour Builder, Concierge & Liquidazione IVA'
         : '4ª AFM · S.n.c., S.p.A., Plusvalenze, Minusvalenze, Riparto Utili & Copertura Perdite';
       const nowStr = new Date().toLocaleString('it-IT');
+      const certTitle = grant
+        ? 'ATTESTATO UFFICIALE — GRANT +1 PUNTO BONUS'
+        : (state.facilitato ? 'ATTESTATO PERCORSO FACILITATO / COMPENSATIVO' : 'ATTESTATO DI ALLENAMENTO NATALIZIO');
 
       document.getElementById('cert-frame').innerHTML = `
         <div style="font-size:12px;font-weight:800;letter-spacing:0.08em;color:#0f766e;text-transform:uppercase;">
           I.T.E. «A. De Viti De Marco» · Casarano (LE) · ContaScuola Christmas Challenge 2026
         </div>
-        <div style="font-size:40px;margin:8px 0 2px;">${grant ? '🏆🎄' : '🎄📘'}</div>
-        <div class="cert-title">${grant ? 'ATTESTATO UFFICIALE — GRANT +1 PUNTO BONUS' : 'ATTESTATO DI ALLENAMENTO NATALIZIO'}</div>
+        <div style="font-size:40px;margin:8px 0 2px;">${grant ? '🏆🎄' : (state.facilitato ? '🧩🎄' : '🎄📘')}</div>
+        <div class="cert-title">${certTitle}</div>
         <p style="margin:6px auto 14px;max-width:680px;font-size:14.5px;color:#334155;">
           Si certifica che lo studente identificato dal codice anonimo
         </p>
@@ -1351,9 +1433,10 @@
           ha completato tutte le <strong>${getTotalStages()}/${getTotalStages()} tappe</strong> del percorso <strong>${trackLabel}</strong> (Traccia anti-copia <strong>${state.varCode}</strong>).
         </div>
         <div style="display:inline-flex;gap:14px;flex-wrap:wrap;justify-content:center;padding:10px 18px;border-radius:12px;background:#fff;border:1.5px solid #cbd5e1;margin-bottom:14px;font-size:13px;">
-          <span><strong>Facilitazioni / Aiuti usati:</strong> ${state.aidsUsed}</span>
-          <span><strong>Errori totali:</strong> ${state.errors}</span>
-          <span><strong>Esito Grant +1:</strong> ${grant ? '<strong style="color:#15803d;">✅ SBLOCCATO (+1 punto alla prossima scritta!)</strong>' : '<strong style="color:#b45309;">Modalità Allenamento (riprova con 0 aiuti e ≤ 2 errori!)</strong>'}</span>
+          <span><strong>Modalità:</strong> ${state.facilitato ? '🧩 Percorso Facilitato (Format di Calcolo)' : '🏆 Standard'}</span>
+          <span><strong>Aiuti:</strong> ${state.aidsUsed}</span>
+          <span><strong>Errori:</strong> ${state.errors}</span>
+          <span><strong>Esito:</strong> ${grant ? '<strong style="color:#15803d;">✅ GRANT +1 SBLOCCATO!</strong>' : (state.facilitato ? '<strong style="color:#1e3a8a;">✅ Completato con Format Compensativi</strong>' : '<strong style="color:#b45309;">Modalità Allenamento</strong>')}</span>
         </div>
         <div style="margin:10px 0;">
           <span class="cert-code mono">CODICE VERIFICA: ${code}</span>
@@ -1387,6 +1470,7 @@
           body: JSON.stringify({
             action: 'sfida_natale_submit',
             stato: 'finale',
+            facilitato: state.facilitato,
             codice_classe: state.cls,
             codice_studente: state.stud,
             percorso: state.track,

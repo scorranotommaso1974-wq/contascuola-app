@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Format Guidati di Calcolo (3ª TUR &amp; 4ª AFM) — ContaScuola</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/opendyslexic" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --navy: #1e3a8a;
+      --teal: #0f766e;
+      --ok: #15803d; --ok-bg: #dcfce7;
+      --warn: #b45309; --warn-bg: #fef3c7;
+      --err: #b91c1c; --err-bg: #fee2e2;
+      --font-main: 'Atkinson Hyperlegible', system-ui, sans-serif;
+    }
+    body.dsa-mode {
+      --bg: #fdf6e3;
+      --surface: #fffbf0;
+      --surface-alt: #f5ebd6;
+      --font-main: 'OpenDyslexic', 'Lexend', sans-serif;
+      letter-spacing: 0.04em;
+      line-height: 1.65;
+    }
+    body.embed-mode .topbar { display: none; }
+    body.embed-mode .container { margin: 8px auto 20px; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-main);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a, #0f766e);
+      color: #fff;
+      padding: 10px 16px;
+      box-shadow: 0 4px 16px rgba(15,23,42,0.18);
+    }
+    .topbar-inner {
+      max-width: 1120px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .container { max-width: 1120px; margin: 18px auto 52px; padding: 0 14px; }
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 4px 14px rgba(15,23,42,0.05);
+    }
+
+    .btn {
+      font-family: inherit; font-weight: 800; font-size: 13px;
+      padding: 8px 13px; border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--text);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.34); }
+    .btn-navy { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn-teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn-gold { background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; border-color: #b45309; }
+
+    .tools-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px;
+    }
+    .tool-tab {
+      font-family: inherit; text-align: left; cursor: pointer;
+      padding: 10px 12px; border-radius: 12px;
+      border: 2px solid var(--border); background: var(--surface); color: var(--text);
+      transition: all 0.14s;
+    }
+    .tool-tab.active {
+      border-color: var(--teal); background: #f0fdfa;
+      box-shadow: 0 4px 12px rgba(15,118,110,0.16);
+    }
+
+    .mode-switch {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px;
+    }
+    .mode-pill {
+      font-family: inherit; text-align: left; cursor: pointer;
+      padding: 11px 14px; border-radius: 12px;
+      border: 2px solid var(--border); background: var(--surface-alt); color: var(--text);
+    }
+    .mode-pill.active-guided { border-color: #16a34a; background: #f0fdf4; }
+    .mode-pill.active-assist { border-color: #d97706; background: #fffbeb; }
+
+    .inputs-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;
+    }
+    .label { display: block; font-size: 12px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
+    .input {
+      width: 100%; font-family: inherit; font-size: 14.5px; font-weight: 700;
+      padding: 8px 10px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: #fff; color: var(--text);
+    }
+    .input-num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .var-badge {
+      display: inline-block; padding: 2px 7px; border-radius: 999px;
+      font-size: 11px; font-weight: 900; border: 1.5px solid;
+    }
+    .v-VFA { background: #dcfce7; color: #15803d; border-color: #86efac; }
+    .v-VFP { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
+    .v-VEN { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+    .v-VEP { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+
+    .step-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .step-tbl th, .step-tbl td {
+      padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: middle;
+    }
+    .step-tbl th {
+      background: var(--surface-alt); font-size: 11.5px; text-transform: uppercase;
+      color: var(--muted); text-align: left;
+    }
+    .step-ok { background: #f0fdf4; }
+    .step-err { background: #fef2f2; }
+    .formula-box {
+      font-size: 12px; color: #1e3a8a; background: #eff6ff;
+      padding: 4px 8px; border-radius: 7px; display: inline-block;
+    }
+    .calc-val {
+      font-size: 15px; font-weight: 900; color: #0f766e; text-align: right;
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+
+    .fb { padding: 10px 13px; border-radius: 10px; font-size: 13.5px; font-weight: 700; border: 1.5px solid; }
+    .fb-ok { background: var(--ok-bg); color: var(--ok); border-color: #86efac; }
+    .fb-warn { background: var(--warn-bg); color: var(--warn); border-color: #fcd34d; }
+    .fb-info { background: #dbeafe; color: #1e3a8a; border-color: #93c5fd; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border-color: #94a3b8; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="row-wrap">
+        <span style="font-size:24px;">🧮</span>
+        <div>
+          <strong style="font-size:15.5px;">Format Guidati di Calcolo — ContaScuola UDL</strong>
+          <div style="font-size:11.5px;opacity:0.88;">Schemi passo-passo + Percorso Facilitato Compensativo (3ª Turismo &amp; 4ª AFM · VFA/VFP/VEN/VEP)</div>
+        </div>
+      </div>
+      <div class="row-wrap">
+        <a href="./laboratori.html" class="btn btn-ghost btn-sm">🧪 Laboratori</a>
+        <a href="./sfida_natale.html" class="btn btn-gold btn-sm">🎄 Sfida Natale</a>
+        <button type="button" id="btn-dsa" class="btn btn-ghost btn-sm" onclick="toggleDsa()">👁️ Modalità DSA</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="window.print()">🖨️ Stampa Prospetto</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container stack">
+    <!-- SELETTORE 6 FORMAT -->
+    <section class="card stack no-print" style="gap:10px;">
+      <div class="row-between">
+        <strong style="font-size:14.5px;">1. Scegli lo schema di calcolo che ti serve:</strong>
+        <span style="font-size:12px;color:var(--muted);">Ogni passaggio mostra formula, conto ContaScuola e variazione VFA/VFP/VEN/VEP</span>
+      </div>
+      <div id="tools-bar" class="tools-grid"></div>
+    </section>
+
+    <!-- SELETTORE MODALITÀ: SCHEMA GUIDATO VS FACILITATO -->
+    <section class="card stack no-print" style="gap:10px;">
+      <strong style="font-size:14.5px;">2. Scegli la modalità di supporto:</strong>
+      <div class="mode-switch">
+        <button type="button" id="mode-guided" class="mode-pill active-guided" onclick="setMode('guided')">
+          <div style="font-size:14px;font-weight:900;color:#15803d;">🟢 Schema Guidato (Calcolo io riga per riga)</div>
+          <div style="font-size:12px;color:#334155;">Vedo la formula di ogni passaggio, inserisco il mio calcolo e controllo subito con la spunta verde!</div>
+        </button>
+        <button type="button" id="mode-assist" class="mode-pill" onclick="setMode('assist')">
+          <div style="font-size:14px;font-weight:900;color:#b45309;">🟡 Percorso Facilitato / Compensativo (Calcolo Assistito)</div>
+          <div style="font-size:12px;color:#334155;">Inserisco i dati dell’esercizio e lo schema svolge ed esplode ogni passaggio matematico (ideale per PDP/DSA o ripasso)!</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- AREA FORMAT ATTIVO -->
+    <section id="format-area" class="card stack"></section>
+  </main>
+
+  <script>
+    const fmt = (n) => '€ ' + Number(n || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+    const varBadge = (v) => v ? `<span class="var-badge v-${v}">${v}</span>` : '—';
+
+    // =========================================================================
+    // 6 FORMAT GUIDATI DI CALCOLO (4ª AFM + 3ª TURISMO) — 100% VERIFICATI
+    // =========================================================================
+    const TOOLS = {
+      riparto: {
+        id: 'riparto', icon: '💰', tag: '4ª AFM', short: 'Riparto Utili S.p.A.',
+        title: 'Format 1 · Riparto Utile d’Esercizio S.p.A. & Dividendi (Ritenuta 26%)',
+        tip: 'Ordine fisso: 1) accantona prima il 5% obbligatorio a Riserva legale (Art. 2430 c.c.); 2) eventuale Riserva statutaria; 3) calcola la ritenuta 26% SOLO sui dividendi lordi dei soci persone fisiche!',
+        fields: [
+          { id: 'utile', label: 'Utile d’esercizio da ripartire (€)', def: 60000 },
+          { id: 'pctLeg', label: '% Riserva legale (Art. 2430 c.c.)', def: 5 },
+          { id: 'pctStat', label: '% Riserva statutaria', def: 10 },
+          { id: 'divLordi', label: 'Dividendi lordi deliberati (€)', def: 50000 },
+          { id: 'pctRit', label: '% Ritenuta fiscale dividendi', def: 26 }
+        ],
+        compute(v) {
+          const leg = round2(v.utile * (v.pctLeg / 100));
+          const stat = round2(v.utile * (v.pctStat / 100));
+          const residuo = round2(v.utile - leg - stat - v.divLordi);
+          const rit = round2(v.divLordi * (v.pctRit / 100));
+          const netto = round2(v.divLordi - rit);
+          return [
+            { key: 'leg', label: `Quota Riserva legale (${v.pctLeg}%)`, cod: '10.03', v: 'VEP', formula: `${fmt(v.utile)} × ${v.pctLeg}%`, val: leg },
+            { key: 'stat', label: `Quota Riserva statutaria (${v.pctStat}%)`, cod: '10.20', v: 'VEP', formula: `${fmt(v.utile)} × ${v.pctStat}%`, val: stat },
+            { key: 'residuo', label: 'Utili a nuovo (residuo non distribuito)', cod: '10.06', v: 'VEP', formula: `${fmt(v.utile)} − ${fmt(leg)} − ${fmt(stat)} − ${fmt(v.divLordi)}`, val: residuo },
+            { key: 'rit', label: `Ritenuta fiscale ${v.pctRit}% sui dividendi lordi`, cod: '14.09', v: 'VFP', formula: `${fmt(v.divLordi)} × ${v.pctRit}%`, val: rit },
+            { key: 'netto', label: 'Dividendi NETTI pagati tramite Banca X c/c', cod: '06.01', v: 'VFP', formula: `${fmt(v.divLordi)} − ${fmt(rit)}`, val: netto }
+          ];
+        }
+      },
+
+      notaio: {
+        id: 'notaio', icon: '📜', tag: '4ª AFM', short: 'Parcella Notaio',
+        title: 'Format 2 · Parcella Notaio Costituzione S.p.A. (Art. 15 · IVA 22% · Rit. 20%)',
+        tip: 'Regola d’oro: 01.01 Costi di impianto somma Onorario + Art. 15, ma IVA 22% e Ritenuta d’acconto 20% si calcolano SEMPRE E SOLO sull’onorario!',
+        fields: [
+          { id: 'onor', label: 'Onorario del Notaio (€)', def: 2000 },
+          { id: 'art15', label: 'Spese anticipate Art. 15 (escluse IVA) (€)', def: 500 },
+          { id: 'pctIva', label: 'Aliquota IVA % (su onorario)', def: 22 },
+          { id: 'pctRit', label: 'Ritenuta d’acconto % (su onorario)', def: 20 }
+        ],
+        compute(v) {
+          const imp = round2(v.onor + v.art15);
+          const iva = round2(v.onor * (v.pctIva / 100));
+          const tot = round2(imp + iva);
+          const rit = round2(v.onor * (v.pctRit / 100));
+          const netto = round2(tot - rit);
+          return [
+            { key: 'imp', label: 'Costi di impianto capitalizzati (Onorario + Art. 15)', cod: '01.01', v: 'VEN', formula: `${fmt(v.onor)} + ${fmt(v.art15)}`, val: imp },
+            { key: 'iva', label: `IVA ns/credito (${v.pctIva}% SOLO sull’onorario!)`, cod: '16.01', v: 'VFA', formula: `${fmt(v.onor)} × ${v.pctIva}%`, val: iva },
+            { key: 'tot', label: 'Totale Parcella (Debito v/Notaio)', cod: '14.01', v: 'VFP', formula: `${fmt(imp)} + ${fmt(iva)}`, val: tot },
+            { key: 'rit', label: `Ritenuta d’acconto (${v.pctRit}% SOLO sull’onorario!)`, cod: '14.09', v: 'VFP', formula: `${fmt(v.onor)} × ${v.pctRit}%`, val: rit },
+            { key: 'netto', label: 'Netto bonificato al Notaio (Banca X c/c)', cod: '06.01', v: 'VFP', formula: `${fmt(tot)} − ${fmt(rit)}`, val: netto }
+          ];
+        }
+      },
+
+      plusminus: {
+        id: 'plusminus', icon: '🚚', tag: '4ª AFM', short: 'Plusval. / Minusval.',
+        title: 'Format 3 · Vendita Bene Strumentale (VCN · Plusvalenza / Minusvalenza · IVA 22%)',
+        tip: 'Prima calcola il Valore Contabile Netto (VCN = Costo storico − Fondo amm.to), poi confrontalo col Prezzo di vendita. L’IVA 22% si calcola SEMPRE sul Prezzo di vendita!',
+        fields: [
+          { id: 'costo', label: 'Costo storico del bene strumentale (€)', def: 40000 },
+          { id: 'fondo', label: 'Fondo ammortamento accumulato (€)', def: 28000 },
+          { id: 'prezzo', label: 'Prezzo di vendita concordato (€)', def: 15000 },
+          { id: 'pctIva', label: 'Aliquota IVA % (su prezzo di vendita)', def: 22 }
+        ],
+        compute(v) {
+          const vcn = round2(v.costo - v.fondo);
+          const diff = round2(v.prezzo - vcn);
+          const isPlus = diff >= 0;
+          const absDiff = Math.abs(diff);
+          const iva = round2(v.prezzo * (v.pctIva / 100));
+          const tot = round2(v.prezzo + iva);
+          return [
+            { key: 'vcn', label: 'Valore Contabile Netto (VCN = Costo − Fondo)', cod: '01.15', v: 'VEP', formula: `${fmt(v.costo)} − ${fmt(v.fondo)}`, val: vcn },
+            {
+              key: 'res',
+              label: diff === 0 ? 'Nessuna plus/minusvalenza (Prezzo = VCN)' : (isPlus ? 'PLUSVALENZA ordinaria (Prezzo > VCN)' : 'MINUSVALENZA ordinaria (Prezzo < VCN)'),
+              cod: isPlus ? '30.07' : '20.42',
+              v: isPlus ? 'VEP' : 'VEN',
+              formula: isPlus ? `${fmt(v.prezzo)} − ${fmt(vcn)}` : `${fmt(vcn)} − ${fmt(v.prezzo)}`,
+              val: absDiff
+            },
+            { key: 'iva', label: `IVA ns/debito (${v.pctIva}% sul Prezzo di vendita!)`, cod: '16.02', v: 'VFP', formula: `${fmt(v.prezzo)} × ${v.pctIva}%`, val: iva },
+            { key: 'tot', label: 'Totale Fattura di vendita (Crediti v/clienti)', cod: '05.01', v: 'VFA', formula: `${fmt(v.prezzo)} + ${fmt(iva)}`, val: tot }
+          ];
+        }
+      },
+
+      perdita: {
+        id: 'perdita', icon: '🛡️', tag: '4ª AFM', short: 'Copertura Perdita',
+        title: 'Format 4 · Rilevazione & Copertura della Perdita d’Esercizio',
+        tip: 'Si usano prima le Riserve disponibili (10.21 Straordinaria → 10.03 Legale, in Dare = VEN); l’eventuale residuo viene coperto con Reintegro soci (05.32, in Dare = VFA), chiudendo 10.05 in Avere (VEP)!',
+        fields: [
+          { id: 'perd', label: 'Perdita d’esercizio da coprire (10.05) (€)', def: 28000 },
+          { id: 'risS', label: 'Riserva straordinaria utilizzata (10.21) (€)', def: 15000 },
+          { id: 'risL', label: 'Riserva legale utilizzata (10.03) (€)', def: 5000 }
+        ],
+        compute(v) {
+          const totRis = round2(v.risS + v.risL);
+          const reint = round2(Math.max(0, v.perd - totRis));
+          return [
+            { key: 'totRis', label: 'Totale perdita coperta mediante Riserve (10.21 + 10.03)', cod: '10.21/03', v: 'VEN', formula: `${fmt(v.risS)} + ${fmt(v.risL)}`, val: totRis },
+            { key: 'reint', label: 'Quota residua a carico Azionisti (Reintegro in denaro)', cod: '05.32', v: 'VFA', formula: `${fmt(v.perd)} − ${fmt(totRis)}`, val: reint },
+            { key: 'chius', label: 'Estinzione integrale Perdita d’esercizio (in AVERE)', cod: '10.05', v: 'VEP', formula: `${fmt(totRis)} + ${fmt(reint)}`, val: round2(totRis + reint) }
+          ];
+        }
+      },
+
+      hotel: {
+        id: 'hotel', icon: '🏨', tag: '3ª TUR', short: 'Fattura Hotel & Acconto',
+        title: 'Format 5 · Fattura Hotel / Eco-Resort (Doppia IVA 10%/22% · Storno Acconto · Art. 15)',
+        tip: 'L’IVA 10% si calcola SOLO sulla differenza tra Alloggio/Ristorante e l’Acconto già fatturato! L’imposta di soggiorno Art. 15 è esclusa IVA (debito su 14.13 VFP).',
+        fields: [
+          { id: 'allog', label: 'Alloggio + Ristorazione imponibile 10% (€)', def: 1200 },
+          { id: 'acc', label: 'Acconto imponibile già fatturato (14.04) (€)', def: 400 },
+          { id: 'spa', label: 'Servizi Spa / Extra imponibile 22% (€)', def: 200 },
+          { id: 'art15', label: 'Imposta di soggiorno Art. 15 (esclusa IVA) (€)', def: 32 }
+        ],
+        compute(v) {
+          const saldo10 = round2(Math.max(0, v.allog - v.acc));
+          const iva10 = round2(saldo10 * 0.10);
+          const iva22 = round2(v.spa * 0.22);
+          const ivaTot = round2(iva10 + iva22);
+          const credSaldo = round2(saldo10 + v.spa + ivaTot + v.art15);
+          return [
+            { key: 'saldo10', label: 'Imponibile residuo 10% (dopo storno acconto 14.04 VFA)', cod: '14.04', v: 'VFA', formula: `${fmt(v.allog)} − ${fmt(v.acc)}`, val: saldo10 },
+            { key: 'iva10', label: 'IVA 10% sul solo saldo non ancora fatturato', cod: '16.02', v: 'VFP', formula: `${fmt(saldo10)} × 10%`, val: iva10 },
+            { key: 'iva22', label: 'IVA 22% sui servizi Spa / Extra', cod: '16.02', v: 'VFP', formula: `${fmt(v.spa)} × 22%`, val: iva22 },
+            { key: 'ivaTot', label: 'IVA ns/debito TOTALE della fattura a saldo', cod: '16.02', v: 'VFP', formula: `${fmt(iva10)} + ${fmt(iva22)}`, val: ivaTot },
+            { key: 'cred', label: 'Credito residuo da incassare dal cliente (incluso Art. 15)', cod: '05.01', v: 'VFA', formula: `${fmt(saldo10)} + ${fmt(v.spa)} + ${fmt(ivaTot)} + ${fmt(v.art15)}`, val: credSaldo }
+          ];
+        }
+      },
+
+      iva: {
+        id: 'iva', icon: '🧾', tag: '3ª TUR', short: 'Liquid. IVA & Food Cost',
+        title: 'Format 6 · Liquidazione IVA Mensile & Controllo Food Cost %',
+        tip: 'Liquidazione IVA = IVA ns/debito (16.02 chiuso in Dare = VFA) − IVA ns/credito (16.01 chiuso in Avere = VFP). Food Cost % = (Costo netto derrate ÷ Ricavi netti) × 100!',
+        fields: [
+          { id: 'ivaDeb', label: 'IVA ns/debito del mese (16.02) (€)', def: 960 },
+          { id: 'ivaCred', label: 'IVA ns/credito del mese (16.01) (€)', def: 420 },
+          { id: 'ricFb', label: 'Ricavi netti Ristorante / Cenone (senza IVA) (€)', def: 4000 },
+          { id: 'costFb', label: 'Costo netto Derrate consumate (senza IVA) (€)', def: 1120 }
+        ],
+        compute(v) {
+          const saldoIva = round2(v.ivaDeb - v.ivaCred);
+          const isDeb = saldoIva >= 0;
+          const margine = round2(v.ricFb - v.costFb);
+          const fcPct = v.ricFb > 0 ? round2((v.costFb / v.ricFb) * 100) : 0;
+          return [
+            {
+              key: 'ivaSaldo',
+              label: isDeb ? 'Saldo IVA a DEBITO da versare (Mod. F24)' : 'Saldo IVA a CREDITO (riportato al mese dopo)',
+              cod: '16.03',
+              v: isDeb ? 'VFP' : 'VFA',
+              formula: `${fmt(v.ivaDeb)} − ${fmt(v.ivaCred)}`,
+              val: Math.abs(saldoIva)
+            },
+            { key: 'marg', label: 'Margine Lordo F&B (Ricavi netti − Derrate nette)', cod: '30.10−20.05', v: 'VEP', formula: `${fmt(v.ricFb)} − ${fmt(v.costFb)}`, val: margine },
+            { key: 'fc', label: 'Food Cost % (obiettivo ottimale albergo: 25%–32%)', cod: 'KPI %', v: '', formula: `(${fmt(v.costFb)} ÷ ${fmt(v.ricFb)}) × 100`, val: fcPct, isPct: true }
+          ];
+        }
+      }
+    };
+
+    const appState = {
+      toolId: 'riparto',
+      mode: 'guided', // 'guided' | 'assist'
+      values: {},
+      userChecks: {}
+    };
+
+    function initValuesForTool(toolId) {
+      const t = TOOLS[toolId];
+      appState.values[toolId] = {};
+      t.fields.forEach(f => { appState.values[toolId][f.id] = f.def; });
+      appState.userChecks[toolId] = {};
+    }
+
+    function toggleDsa() {
+      document.body.classList.toggle('dsa-mode');
+      const b = document.getElementById('btn-dsa');
+      if (b) b.textContent = document.body.classList.contains('dsa-mode') ? '👁️ DSA ON' : '👁️ Modalità DSA';
+    }
+
+    function speakText(txt) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'it-IT'; u.rate = 0.96;
+      window.speechSynthesis.speak(u);
+    }
+
+    function selectTool(id) {
+      if (!TOOLS[id]) return;
+      appState.toolId = id;
+      if (!appState.values[id]) initValuesForTool(id);
+      renderAll();
+    }
+
+    function setMode(m) {
+      appState.mode = m;
+      renderAll();
+    }
+
+    function onInputChange(fieldId, rawVal) {
+      const tId = appState.toolId;
+      const num = parseFloat(String(rawVal || '0').replace(',', '.'));
+      appState.values[tId][fieldId] = Number.isNaN(num) ? 0 : num;
+      appState.userChecks[tId] = {};
+      renderStepsOnly();
+    }
+
+    function checkGuidedRow(rowKey, expectedVal, isPct) {
+      const inp = document.getElementById('g-' + rowKey);
+      const val = parseFloat(String(inp?.value || '').replace(',', '.'));
+      const ok = !Number.isNaN(val) && Math.abs(val - expectedVal) <= 0.05;
+      appState.userChecks[appState.toolId][rowKey] = {
+        val: inp?.value || '',
+        ok,
+        hint: ok ? '✅ Esatto!' : `❌ Riprova applicando la formula a sinistra!`
+      };
+      renderStepsOnly();
+    }
+
+    function revealSingleRow(rowKey, expectedVal) {
+      appState.userChecks[appState.toolId][rowKey] = {
+        val: String(expectedVal),
+        ok: true,
+        hint: '💡 Valore compilato in modalità facilitata'
+      };
+      renderStepsOnly();
+    }
+
+    function renderAll() {
+      document.getElementById('tools-bar').innerHTML = Object.values(TOOLS).map(t => `
+        <button type="button" class="tool-tab ${t.id === appState.toolId ? 'active' : ''}" onclick="selectTool('${t.id}')">
+          <div style="font-size:11px;font-weight:800;color:var(--muted);">${t.tag}</div>
+          <div style="font-size:13.5px;font-weight:900;">${t.icon} ${t.short}</div>
+        </button>
+      `).join('');
+
+      const bG = document.getElementById('mode-guided');
+      const bA = document.getElementById('mode-assist');
+      bG.className = 'mode-pill ' + (appState.mode === 'guided' ? 'active-guided' : '');
+      bA.className = 'mode-pill ' + (appState.mode === 'assist' ? 'active-assist' : '');
+
+      const t = TOOLS[appState.toolId];
+      const vals = appState.values[appState.toolId];
+      document.getElementById('format-area').innerHTML = `
+        <div class="row-between">
+          <div>
+            <h2 style="margin:0;font-size:18px;color:var(--navy);">${t.icon} ${t.title}</h2>
+            <div style="font-size:13px;color:var(--muted);margin-top:3px;">${t.tip}</div>
+          </div>
+          <button type="button" class="btn btn-sm no-print" onclick="speakText('${t.title}. ${t.tip.replace(/'/g, ' ')}')">🔊 Ascolta Regola</button>
+        </div>
+
+        <div style="padding:12px 14px;border-radius:12px;background:var(--surface-alt);border:1.5px solid var(--border);">
+          <strong style="font-size:13px;display:block;margin-bottom:8px;">📥 Inserisci i dati del tuo esercizio (o usa l’esempio già pronto):</strong>
+          <div class="inputs-grid">
+            ${t.fields.map(f => `
+              <div>
+                <label class="label" for="fld-${f.id}">${f.label}</label>
+                <input id="fld-${f.id}" type="number" step="0.01" class="input input-num" value="${vals[f.id]}" oninput="onInputChange('${f.id}', this.value)" />
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div id="steps-host" class="stack"></div>
+      `;
+      renderStepsOnly();
+    }
+
+    function renderStepsOnly() {
+      const t = TOOLS[appState.toolId];
+      const vals = appState.values[appState.toolId];
+      const rows = t.compute(vals);
+      const checks = appState.userChecks[appState.toolId] || {};
+      const isAssist = appState.mode === 'assist';
+      const solvedCnt = rows.filter(r => checks[r.key]?.ok).length;
+
+      document.getElementById('steps-host').innerHTML = `
+        <div class="row-between">
+          <strong style="font-size:14px;">${isAssist ? '🟡 Prospetto Calcolo Facilitato Passo-Passo (Compensativo)' : `🟢 Prospetto Schema Guidato (${solvedCnt}/${rows.length} righe verificate)`}</strong>
+          ${!isAssist ? `<span style="font-size:12px;color:var(--muted);">Calcola una riga alla volta e clicca ✓</span>` : `<span style="font-size:12px;color:#b45309;font-weight:700;">Ogni riga mostra formula esplosa, risultato, conto e variazione!</span>`}
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="step-tbl">
+            <thead>
+              <tr>
+                <th>Passo</th>
+                <th>Voce del Prospetto</th>
+                <th>Conto</th>
+                <th>Var.</th>
+                <th>Formula Passo-Passo</th>
+                <th style="text-align:right;">${isAssist ? 'Risultato' : 'Il tuo calcolo'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((r, i) => {
+                const st = checks[r.key];
+                const rowCls = !isAssist && st ? (st.ok ? 'step-ok' : 'step-err') : '';
+                const dispVal = r.isPct ? `${r.val.toFixed(1)}%` : fmt(r.val);
+                return `
+                  <tr class="${rowCls}">
+                    <td class="mono" style="font-weight:900;color:var(--muted);">${i + 1}</td>
+                    <td><strong>${r.label}</strong></td>
+                    <td class="mono" style="font-weight:800;color:var(--navy);">${r.cod}</td>
+                    <td>${varBadge(r.v)}</td>
+                    <td><span class="formula-box mono">${r.formula}</span></td>
+                    <td style="text-align:right;">
+                      ${isAssist
+                        ? `<span class="calc-val mono">${dispVal}</span>`
+                        : `<div class="row-wrap" style="justify-content:flex-end;gap:5px;">
+                            <input id="g-${r.key}" type="number" step="0.01" class="input input-num" style="width:110px;padding:5px 7px;font-size:13.5px;" value="${st ? st.val : ''}" placeholder="${r.isPct ? 'es. 28' : '0,00'}" onkeydown="if(event.key==='Enter') checkGuidedRow('${r.key}', ${r.val}, ${Boolean(r.isPct)})" />
+                            <button type="button" class="btn btn-teal btn-sm" onclick="checkGuidedRow('${r.key}', ${r.val}, ${Boolean(r.isPct)})">✓</button>
+                            <button type="button" class="btn btn-sm" title="Mostra risultato di questa riga" onclick="revealSingleRow('${r.key}', ${r.val})">💡</button>
+                          </div>
+                          ${st ? `<div style="font-size:11.5px;margin-top:3px;font-weight:800;color:${st.ok ? '#15803d' : '#b91c1c'};">${st.hint}</div>` : ''}`
+                      }
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+        ${!isAssist && solvedCnt === rows.length ? `<div class="fb fb-ok">🎉 Bravissimo! Hai verificato correttamente tutte le ${rows.length} righe dello schema passo-passo!</div>` : ''}
+      `;
+    }
+
+    // Avvio con supporto ?tool=...&mode=...&embed=1
+    (function boot() {
+      const qs = new URLSearchParams(window.location.search);
+      if (qs.get('embed') === '1') document.body.classList.add('embed-mode');
+      const t = qs.get('tool');
+      if (t && TOOLS[t]) appState.toolId = t;
+      const m = qs.get('mode');
+      if (m === 'assist' || m === 'guided') appState.mode = m;
+      Object.keys(TOOLS).forEach(initValuesForTool);
+      renderAll();
+    })();
+  </script>
+  <script src="./udl_sync.js"></script>
+</body>
+</html>

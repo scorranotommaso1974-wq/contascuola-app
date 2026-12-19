@@ -1636,14 +1636,17 @@ module.exports = async function handler(req, res) {
       const tappaCorr = Math.max(1, Math.min(tappeTot, parseInt(body.tappa_corrente, 10) || Math.min(tappeOk + 1, tappeTot)));
       const errori = Math.max(0, Math.min(999, parseInt(body.errori, 10) || 0));
       const aiuti = Math.max(0, Math.min(999, parseInt(body.aiuti, 10) || 0));
-      const grantUnlocked = stato === 'finale' && Boolean(body.grant_unlocked) && tappeOk >= tappeTot && aiuti === 0 && errori <= 2;
+      const facilitato = Boolean(body.facilitato);
+      const grantUnlocked = stato === 'finale' && !facilitato && Boolean(body.grant_unlocked) && tappeOk >= tappeTot && aiuti === 0 && errori <= 2;
       const codiceVerifica = String(body.codice_verifica || '').trim().toUpperCase().slice(0, 40);
 
-      let badge = grantUnlocked ? '🏆 GRANT +1 BONUS SBLOCCATO' : '🎄 Modalità Allenamento (Completata)';
+      let badge = grantUnlocked
+        ? '🏆 GRANT +1 BONUS SBLOCCATO'
+        : (facilitato ? '🧩 Percorso Facilitato (Completato)' : '🎄 Modalità Allenamento (Completata)');
       if (stato === 'checkpoint') {
-        badge = `📍 Checkpoint Tappa ${tappeOk}/${tappeTot}`;
+        badge = `📍 Checkpoint Tappa ${tappeOk}/${tappeTot}${facilitato ? ' [Facilitato]' : ''}`;
       } else if (stato === 'parziale') {
-        badge = `⏸️ Consegna Parziale (fermo a Tappa ${tappaCorr})`;
+        badge = `⏸️ Consegna Parziale (fermo a Tappa ${tappaCorr})${facilitato ? ' [Facilitato]' : ''}`;
       }
       const descCode = codiceVerifica ? ` · Codice: ${codiceVerifica}` : '';
       const auditId = genId();
@@ -1660,6 +1663,7 @@ module.exports = async function handler(req, res) {
           descrizione: `${badge} · ${percorso} (Traccia ${traccia}) · Tappe: ${tappeOk}/${tappeTot} · Errori: ${errori} · Aiuti: ${aiuti}${descCode}`,
           snapshot: {
             stato,
+            facilitato,
             percorso,
             traccia,
             tappe_ok: tappeOk,
@@ -1674,7 +1678,7 @@ module.exports = async function handler(req, res) {
       } catch (err) {
         return res.status(503).json({ error: 'Errore salvataggio certificato Sfida Natale: ' + err.message });
       }
-      return res.status(200).json({ ok: true, id: auditId, stato, grant_unlocked: grantUnlocked, codice_verifica: codiceVerifica });
+      return res.status(200).json({ ok: true, id: auditId, stato, facilitato, grant_unlocked: grantUnlocked, codice_verifica: codiceVerifica });
     }
 
     if (action === 'variazioni_societa_submit') {
