@@ -1761,6 +1761,42 @@ module.exports = async function handler(req, res) {
       }
     }
 
+    if (action === 'percorso_spa_4afm_submit') {
+      const cls = codiceClasse || cleanCode(body.codice_classe);
+      const stud = String(body.codice_studente || codiceStudente || '').trim().toUpperCase().slice(0, 40);
+      if (!cls || !stud) return res.status(400).json({ error: 'Codice Classe e Codice Studente obbligatori.' });
+
+      const quizOk = Math.max(0, Math.min(20, parseInt(body.quiz_ok, 10) || 0));
+      const quizTot = Math.max(1, Math.min(20, parseInt(body.quiz_tot, 10) || 16));
+      const exOk = Math.max(0, Math.min(10, parseInt(body.esercizi_ok, 10) || 0));
+      const exTot = Math.max(1, Math.min(10, parseInt(body.esercizi_tot, 10) || 4));
+      const det = Array.isArray(body.dettaglio) ? body.dettaglio.slice(0, 10).map(x => String(x).slice(0, 30)) : [];
+      const auditId = genId();
+
+      try {
+        await sbFetch(cfg, 'audit_log', 'POST', '', {
+          id: auditId,
+          app: 'contascuola',
+          codice_classe: cls,
+          codice_studente: stud,
+          azienda_nome: 'Percorso Completo 4ª AFM (Teoria + Quiz + Esercizi)',
+          azione: 'LAB_PERCORSO_SPA_4AFM',
+          categoria: 'CREA',
+          descrizione: `📘 Percorso 4ª AFM (S.p.A., Dividendi, Aum. CS, Obblig.) · Quiz ${quizOk}/${quizTot} · Esercizi ${exOk}/${exTot} [${det.join(' · ')}]`,
+          snapshot: {
+            quiz_ok: quizOk,
+            quiz_tot: quizTot,
+            esercizi_ok: exOk,
+            esercizi_tot: exTot,
+            dettaglio: det
+          }
+        });
+      } catch (err) {
+        return res.status(503).json({ error: 'Errore salvataggio Percorso 4ª AFM: ' + err.message });
+      }
+      return res.status(200).json({ ok: true, id: auditId, quiz_ok: quizOk, esercizi_ok: exOk });
+    }
+
     return res.status(400).json({ error: 'Azione non supportata: ' + action });
   } catch (err) {
     return res.status(500).json({ error: err.message || String(err) });

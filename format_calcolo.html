@@ -377,6 +377,70 @@
             { key: 'fc', label: 'Food Cost % (obiettivo ottimale albergo: 25%–32%)', cod: 'KPI %', v: '', formula: `(${fmt(v.costFb)} ÷ ${fmt(v.ricFb)}) × 100`, val: fcPct, isPct: true }
           ];
         }
+      },
+
+      aumento: {
+        id: 'aumento', icon: '📈', tag: '4ª AFM', short: 'Aumento Capitale S.p.A.',
+        title: 'Format 7 · Aumento di Capitale Sociale Sopra la Pari (Art. 2439 c.c.)',
+        tip: 'Regola Art. 2439 c.c.: alla sottoscrizione gli azionisti devono versare subito il 25% del solo Valore Nominale + il 100% integrale del Sovrapprezzo azioni (10.30)!',
+        fields: [
+          { id: 'numAz', label: 'Numero nuove azioni emesse', def: 10000 },
+          { id: 'vn', label: 'Valore Nominale unitario (€)', def: 10 },
+          { id: 'pe', label: 'Prezzo di Emissione unitario (€)', def: 12 }
+        ],
+        compute(v) {
+          const cap = round2(v.numAz * v.vn);
+          const sovrUnit = round2(Math.max(0, v.pe - v.vn));
+          const sovrTot = round2(v.numAz * sovrUnit);
+          const totSott = round2(cap + sovrTot);
+          const versImm = round2(cap * 0.25 + sovrTot);
+          const residuo = round2(totSott - versImm);
+          return [
+            { key: 'cap', label: 'Aumento Capitale Sociale (al Valore Nominale)', cod: '10.01', v: 'VEP', formula: `${v.numAz} × ${fmt(v.vn)}`, val: cap },
+            { key: 'sovr', label: 'Riserva sovrapprezzo azioni (Art. 2431 c.c.)', cod: '10.30', v: 'VEP', formula: `${v.numAz} × (${fmt(v.pe)} − ${fmt(v.vn)})`, val: sovrTot },
+            { key: 'tot', label: 'Totale credito sottoscrizione (Azionisti c/sottoscrizione)', cod: '05.30', v: 'VFA', formula: `${fmt(cap)} + ${fmt(sovrTot)}`, val: totSott },
+            { key: 'vers', label: 'Versamento immediato obbligatorio (25% VN + 100% Sovrapprezzo!)', cod: '06.01', v: 'VFA', formula: `(${fmt(cap)} × 25%) + ${fmt(sovrTot)}`, val: versImm },
+            { key: 'res', label: 'Residuo 75% del VN da richiamare successivamente', cod: '05.31', v: 'VFA', formula: `${fmt(totSott)} − ${fmt(versImm)}`, val: residuo }
+          ];
+        }
+      },
+
+      obbligazioni: {
+        id: 'obbligazioni', icon: '🎫', tag: '4ª AFM', short: 'Prestito Obbligazionario',
+        title: 'Format 8 · Emissione Prestito Obbligazionario (Disaggio / Aggio & Cedola Semestrale)',
+        tip: 'Se Prezzo Emissione < VN nasce 04.03 Disaggio su prestiti (VEN in Dare); se PE > VN nasce 14.46 Aggio su prestiti (VEP in Avere). Il debito 14.41 è SEMPRE al Valore Nominale!',
+        fields: [
+          { id: 'numOb', label: 'Numero obbligazioni emesse', def: 10000 },
+          { id: 'vn', label: 'Valore Nominale unitario (€)', def: 10 },
+          { id: 'pe', label: 'Prezzo di Emissione unitario (€)', def: 9.6 },
+          { id: 'tasso', label: 'Tasso interesse annuo lordo (%)', def: 5 },
+          { id: 'rit', label: 'Ritenuta fiscale cedole (%)', def: 26 }
+        ],
+        compute(v) {
+          const vnTot = round2(v.numOb * v.vn);
+          const peTot = round2(v.numOb * v.pe);
+          const diff = round2(peTot - vnTot);
+          const isAggio = diff > 0;
+          const isDisaggio = diff < 0;
+          const cedLorda = round2(vnTot * (v.tasso / 100) * 0.5);
+          const ritVal = round2(cedLorda * (v.rit / 100));
+          const cedNetta = round2(cedLorda - ritVal);
+          return [
+            { key: 'vnTot', label: 'Debito Prestito Obbligazionario (SEMPRE al Valore Nominale!)', cod: '14.41', v: 'VFP', formula: `${v.numOb} × ${fmt(v.vn)}`, val: vnTot },
+            { key: 'peTot', label: 'Somma sottoscritta / incassata (Obbligazionisti c/sottoscr.)', cod: '05.33', v: 'VFA', formula: `${v.numOb} × ${fmt(v.pe)}`, val: peTot },
+            {
+              key: 'diff',
+              label: isDisaggio ? 'DISAGGIO su prestiti (sotto la pari · onere pluriennale)' : (isAggio ? 'AGGIO su prestiti (sopra la pari)' : 'Emissione ALLA PARI (nessun disaggio/aggio)'),
+              cod: isDisaggio ? '04.03' : (isAggio ? '14.46' : '—'),
+              v: isDisaggio ? 'VEN' : (isAggio ? 'VEP' : ''),
+              formula: isDisaggio ? `${fmt(vnTot)} − ${fmt(peTot)}` : `${fmt(peTot)} − ${fmt(vnTot)}`,
+              val: Math.abs(diff)
+            },
+            { key: 'cedL', label: `Cedola semestrale LORDA (6 mesi · ${v.tasso}% annuo su VN)`, cod: '40.06', v: 'VEN', formula: `${fmt(vnTot)} × ${v.tasso}% × 6/12`, val: cedLorda },
+            { key: 'ritV', label: `Ritenuta fiscale ${v.rit}% su cedola (sostituto d’imposta)`, cod: '14.09', v: 'VFP', formula: `${fmt(cedLorda)} × ${v.rit}%`, val: ritVal },
+            { key: 'cedN', label: 'Cedola semestrale NETTA pagata agli obbligazionisti', cod: '06.01', v: 'VFP', formula: `${fmt(cedLorda)} − ${fmt(ritVal)}`, val: cedNetta }
+          ];
+        }
       }
     };
 
