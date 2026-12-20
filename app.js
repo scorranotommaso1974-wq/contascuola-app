@@ -3516,7 +3516,8 @@ function renderDocAuditLog() {
       'LAB_MISSIONE_3AT_CONSEGNA',
       'LAB_SFIDA_NATALE_GRANT',
       'LAB_VARIAZIONI_SOCIETA_GAME',
-      'LAB_PERCORSO_SPA_4AFM'
+      'LAB_PERCORSO_SPA_4AFM',
+      'LAB_PERCORSO_TURISMO_3TUR'
     ]);
     const spaRows = (state.docenteData.audit_log || []).filter(r => LAB_ACTIONS.has(r.azione));
     if (spaCnt) spaCnt.textContent = `${spaRows.length} consegn${spaRows.length === 1 ? 'a' : 'e'}`;
