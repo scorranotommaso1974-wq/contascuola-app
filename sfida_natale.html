@@ -1510,7 +1510,17 @@
       } else if (state.started && state.done.size < getTotalStages()) {
         recordAid('schede');
       }
-      document.getElementById('schede-body').innerHTML = SCHEDE.map(s => `
+      const nbHtml = `
+        <div style="padding:13px 15px;border-radius:12px;background:linear-gradient(135deg,#eef2ff,#f0fdfa);border:1.5px solid #93c5fd;">
+          <strong style="font-size:14.5px;color:#1e3a8a;display:block;margin-bottom:5px;">🎙️ Materiali Interattivi NotebookLM (Audio Podcast, Mappe &amp; Sintesi)</strong>
+          <p style="margin:0 0 9px;font-size:12.5px;color:#334155;">Apri i Notebook ufficiali del corso in una nuova scheda per ascoltare i riassunti audio, consultare le mappe concettuali e fare domande sui documenti:</p>
+          <div class="row-wrap" style="gap:8px;">
+            <a href="https://notebook.google.com/notebook/f0cb3b26-d9f7-44db-8c4c-92a3d1615f05" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">📊 NotebookLM · Partita Doppia ↗</a>
+            <a href="https://notebook.google.com/notebook/5fecc08b-bc5f-4a47-80a5-e7003c353cbf" target="_blank" rel="noopener noreferrer" class="btn btn-pine btn-sm">🏛️ NotebookLM · Patrimonio Netto &amp; S.p.A. (4ª AFM) ↗</a>
+          </div>
+        </div>
+      `;
+      document.getElementById('schede-body').innerHTML = nbHtml + SCHEDE.map(s => `
         <div style="padding:12px 14px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;">
           <strong style="font-size:14px;color:#1e3a8a;display:block;margin-bottom:5px;">${s.title}</strong>
           ${s.html}
