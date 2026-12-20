@@ -192,6 +192,29 @@
       background: linear-gradient(135deg, #0f766e, #1e3a8a); color: #fff;
       padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
     }
+    .comic-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      padding: 11px 15px; border-radius: 15px;
+      background: linear-gradient(135deg, #fffbeb, #eef2ff);
+      border: 2px solid #f59e0b; box-shadow: 0 6px 18px rgba(245,158,11,0.14);
+    }
+    .comic-thumb {
+      width: 96px; height: 54px; object-fit: cover; border-radius: 9px;
+      border: 2px solid #f59e0b; cursor: pointer; flex-shrink: 0;
+    }
+    .comic-stage {
+      background: #0f172a; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .comic-img {
+      width: 100%; max-height: 66vh; object-fit: contain; border-radius: 10px;
+      background: #020617; user-select: none; -webkit-user-drag: none;
+    }
+    .comic-dots { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; }
+    .comic-dot {
+      padding: 5px 11px; border-radius: 999px; border: 1.5px solid #cbd5e1;
+      background: #f8fafc; color: #1e293b; font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .comic-dot.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
 
     @media print {
       .no-print { display: none !important; }
@@ -244,8 +267,23 @@
       </div>
       <div class="row-between" style="font-size:12.5px;border-top:1px solid rgba(255,255,255,0.18);padding-top:8px;">
         <span id="global-progress">Progresso complessivo: 0 / 4 Moduli completati · Quiz: 0/16 · Esercizi: 0/4</span>
-        <button type="button" class="btn btn-ghost btn-sm" onclick="window.print()">🖨️ Stampa Scheda Modulo</button>
+        <div class="row-wrap">
+          <button type="button" class="btn btn-gold btn-sm" onclick="openComicModal(0)">💥 Fumetto S.p.A. (5 tavole)</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="window.print()">🖨️ Stampa Scheda Modulo</button>
+        </div>
       </div>
+    </section>
+
+    <!-- BANNER FUMETTO VISIVO IMMEDIATO (ZERO LOGIN) -->
+    <section class="comic-banner no-print">
+      <div class="row-wrap" style="gap:12px;flex:1;min-width:260px;">
+        <img src="./assets/fumetti/spa/tavola_01.jpg" alt="Anteprima Fumetto Dividendi e Sovrapprezzo Azioni" class="comic-thumb" onclick="openComicModal(0)" />
+        <div>
+          <strong style="font-size:14.5px;color:var(--navy);display:block;">💥 Ripasso Lampo a Fumetti — “Dividendi e azioni al giusto prezzo” (Salento Tech S.p.A.)</strong>
+          <span style="font-size:12.5px;color:var(--muted);">5 tavole illustrate su Riserva Legale (5% → 20%), Dividendi (26%), Sovrapprezzo Azioni OIC 28 (A.I / A.II) e Art. 2439 c.c. — sfogliabile qui in 90 secondi senza login!</span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-navy btn-sm" onclick="openComicModal(0)">📖 Sfoglia il Fumetto (5 tavole)</button>
     </section>
 
     <div id="cloud-fb" class="fb hidden no-print"></div>
@@ -269,6 +307,29 @@
       </div>
       <div style="height:74vh;">
         <iframe id="format-iframe" src="about:blank" title="Format Guidati di Calcolo" style="width:100%;height:100%;border:0;"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE FUMETTO INTERATTIVO 4ª AFM -->
+  <div id="comic-modal" class="modal-bg hidden no-print" onclick="if(event.target===this) closeComicModal()">
+    <div class="modal-box" style="width:min(1060px,98vw);">
+      <div class="modal-hdr" style="background:linear-gradient(135deg,#1e3a8a,#b45309);">
+        <strong id="comic-title">💥 Fumetto 4ª AFM — Dividendi e azioni al giusto prezzo</strong>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeComicModal()">Chiudi ✕</button>
+      </div>
+      <div id="comic-stage" class="comic-stage">
+        <img id="comic-img" class="comic-img" src="" alt="Tavola fumetto S.p.A." />
+        <div id="comic-caption" style="color:#f8fafc;font-size:13.5px;text-align:center;max-width:860px;line-height:1.45;"></div>
+        <div id="comic-note" class="hidden" style="background:rgba(254,243,199,0.16);border:1px solid #fbbf24;color:#fde68a;padding:6px 12px;border-radius:10px;font-size:12.5px;text-align:center;max-width:860px;"></div>
+      </div>
+      <div class="row-between" style="padding:10px 14px;background:#f8fafc;border-top:1px solid var(--border);">
+        <button type="button" class="btn btn-navy btn-sm" id="comic-prev" onclick="stepComic(-1)">← Precedente</button>
+        <div id="comic-dots" class="comic-dots"></div>
+        <div class="row-wrap">
+          <a href="https://drive.google.com/file/d/1bCIc5PCAUCN7dYvxUxlG6s0iQM9l_6OR/view?usp=sharing" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="background:#fff;border:1px solid var(--border);color:var(--text);">📄 PDF HD ↗</a>
+          <button type="button" class="btn btn-teal btn-sm" id="comic-next" onclick="stepComic(1)">Successiva →</button>
+        </div>
       </div>
     </div>
   </div>
@@ -943,6 +1004,7 @@
             <div class="no-print" style="padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,#eef2ff,#f0fdfa);border:1.5px solid #93c5fd;">
               <strong style="font-size:13.5px;color:var(--navy);display:block;margin-bottom:6px;">🎙️ Approfondisci su NotebookLM (Audio, Mappe &amp; Guide del Corso):</strong>
               <div class="row-wrap">
+                <button type="button" class="btn btn-gold btn-sm" onclick="openComicModal(0)">💥 Sfoglia Fumetto S.p.A. (5 tavole)</button>
                 <a href="https://notebook.google.com/notebook/5fecc08b-bc5f-4a47-80a5-e7003c353cbf" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">🏛️ NotebookLM · Patrimonio Netto &amp; S.p.A. ↗</a>
                 <a href="https://notebook.google.com/notebook/f0cb3b26-d9f7-44db-8c4c-92a3d1615f05" target="_blank" rel="noopener noreferrer" class="btn btn-teal btn-sm">📊 NotebookLM · Laboratorio Partita Doppia ↗</a>
               </div>
@@ -1102,6 +1164,90 @@
         fb.classList.add('fb-err');
         fb.textContent = '❌ Errore salvataggio cloud: ' + (err.message || 'riprova tra poco.');
       }
+    }
+
+    // =========================================================================
+    // VISUALIZZATORE FUMETTO INTERATTIVO 4ª AFM (5 TAVOLE · SWIPE + FRECCE)
+    // =========================================================================
+    const COMIC_PAGES = [
+      {
+        src: './assets/fumetti/spa/tavola_01.jpg',
+        title: 'Tavola 1/5 — Dividendi e Riserva Legale (5% fino al 20% del CS)',
+        caption: 'Salento Tech S.p.A.: prima di distribuire gli utili, almeno il 5% va accantonato nella Riserva Legale (Art. 2430 c.c.) finché non raggiunge il 20% del Capitale Sociale.',
+        note: '💡 Nota del Prof: la ritenuta del 26% si applica ai soci persone fisiche (“nettisti”). Per i soci società/imprese (“lordisti”) la ritenuta è pari a 0%!'
+      },
+      {
+        src: './assets/fumetti/spa/tavola_02.jpg',
+        title: 'Tavola 2/5 — Aumento di Capitale a Pagamento: perché € 10 non bastano?',
+        caption: 'La nuova investitrice Elena vorrebbe comprare le nuove azioni al solo Valore Nominale (€ 10), ma l’azienda oggi vale molto più del capitale iniziale.'
+      },
+      {
+        src: './assets/fumetti/spa/tavola_03.jpg',
+        title: 'Tavola 3/5 — Valore Nominale vs Patrimonio Netto (Terreno vs Casa Arredata)',
+        caption: 'Entrare al solo Valore Nominale significherebbe comprare metà casa già costruita e arredata (Riserve accumulate + Avviamento) al prezzo del solo terreno vuoto!'
+      },
+      {
+        src: './assets/fumetti/spa/tavola_04.jpg',
+        title: 'Tavola 4/5 — OIC 28 (A.I / A.II), Art. 2439 & Art. 2431 c.c.',
+        caption: 'Prezzo di emissione = € 10 Nominale (cassetto A.I Capitale Sociale) + € 5 Sovrapprezzo (cassetto A.II Riserva Sovrapprezzo Azioni). Subito: 100% Sovrapprezzo + almeno 25% Nominale!',
+        note: '🔒 Art. 2431 c.c.: la Riserva Sovrapprezzo Azioni resta non distribuibile finché la Riserva Legale non ha raggiunto il 20% del Capitale Sociale.'
+      },
+      {
+        src: './assets/fumetti/spa/tavola_05.jpg',
+        title: 'Tavola 5/5 — Il Circolo Virtuoso del Patrimonio Netto (Soci alla Pari)',
+        caption: 'Utili → Riserva Legale (5%) e Dividendi → Patrimonio Netto più solido → Sovrapprezzo Azioni per crescere in equilibrio senza danneggiare nessun socio.'
+      }
+    ];
+    let comicIdx = 0, comicTouchX = 0;
+
+    function openComicModal(startIdx = 0) {
+      comicIdx = Math.max(0, Math.min(COMIC_PAGES.length - 1, Number(startIdx) || 0));
+      renderComicSlide();
+      document.getElementById('comic-modal').classList.remove('hidden');
+    }
+    function closeComicModal() {
+      document.getElementById('comic-modal').classList.add('hidden');
+    }
+    function stepComic(delta) {
+      comicIdx = (comicIdx + delta + COMIC_PAGES.length) % COMIC_PAGES.length;
+      renderComicSlide();
+    }
+    function renderComicSlide() {
+      const p = COMIC_PAGES[comicIdx];
+      document.getElementById('comic-title').textContent = '💥 ' + p.title;
+      document.getElementById('comic-img').src = p.src;
+      document.getElementById('comic-img').alt = p.title;
+      document.getElementById('comic-caption').textContent = p.caption;
+      const noteEl = document.getElementById('comic-note');
+      if (p.note) {
+        noteEl.textContent = p.note;
+        noteEl.classList.remove('hidden');
+      } else {
+        noteEl.classList.add('hidden');
+      }
+      document.getElementById('comic-dots').innerHTML = COMIC_PAGES.map((_, i) =>
+        `<button type="button" class="comic-dot ${i === comicIdx ? 'active' : ''}" onclick="openComicModal(${i})">Tav. ${i + 1}</button>`
+      ).join('');
+      document.getElementById('comic-prev').disabled = comicIdx === 0;
+      document.getElementById('comic-next').textContent = comicIdx === COMIC_PAGES.length - 1 ? 'Torna a Tav. 1 ↺' : 'Successiva →';
+    }
+    document.addEventListener('keydown', (e) => {
+      const m = document.getElementById('comic-modal');
+      if (!m || m.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeComicModal();
+      else if (e.key === 'ArrowRight') stepComic(1);
+      else if (e.key === 'ArrowLeft' && comicIdx > 0) stepComic(-1);
+    });
+    const comicStageEl = document.getElementById('comic-stage');
+    if (comicStageEl) {
+      comicStageEl.addEventListener('touchstart', (e) => { comicTouchX = e.touches[0].clientX; }, { passive: true });
+      comicStageEl.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - comicTouchX;
+        if (Math.abs(dx) > 45) {
+          if (dx < 0) stepComic(1);
+          else if (comicIdx > 0) stepComic(-1);
+        }
+      }, { passive: true });
     }
 
     loadLocal();
